@@ -1,5 +1,5 @@
 box::use(
-  SeqArray[seqOpen, seqGetData, seqClose]
+  SeqArray[seqClose, seqGetData, seqOpen],
 )
 
 #' @export
