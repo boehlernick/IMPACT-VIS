@@ -30,3 +30,9 @@ main_panel_style <- "
   border: 1px solid #ccc;
   margin: 10px;
 "
+
+#' @export
+main_container_style <- "
+  display: flex;
+  height: calc(100% - 60px;
+"

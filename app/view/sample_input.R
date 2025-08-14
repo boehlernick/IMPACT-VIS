@@ -1,0 +1,136 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# File: app/view/sidebar/sample_input.R
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Imports
+# ─────────────────────────────────────────────────────────────────────────────
+
+box::use(
+  config[get],
+  SeqArray[seqOpen, seqClose, seqSummary],
+  shiny[...],
+  shinyFiles[parseDirPath, shinyDirChoose],
+  sf = shiny.fluent,
+  dplyr,
+  fs[path, file_exists],
+)
+
+box::use(
+  app/logic/sample_loader[
+    close_gds_handle,
+    expected_sample_paths, 
+    get_sample_names
+    ],
+)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# UI
+# ─────────────────────────────────────────────────────────────────────────────
+#' Sample Manager UI
+#' @export
+ui <- function(id) {
+  ns <- NS(id)
+  sf$Stack(
+    tokens = list(childrenGap = 10),
+    children = list(
+      sf$Dropdown.shinyInput(
+        inputId = ns("sample_dropdown"),
+        label = "Current Sample",
+        options = list(),  # initially empty
+        placeholder = "Select a sample",
+        multiSelect = FALSE,
+        styles = list(root = list(width = "100%"))
+      )
+    )
+  )
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Server
+# ─────────────────────────────────────────────────────────────────────────────
+#' @export
+server <- function(id, default_dir = "app/data") {
+  moduleServer(id, function(input, output, session) {
+    message(paste0("Sample directory is: ", get("default_sample_dir")))
+    # Reactive state
+    sample_dir <- reactiveVal(get("default_sample_dir"))
+    gds_handle <- reactiveVal(NULL)
+    gds_path   <- reactiveVal(NULL)
+    
+    # Derived reactives
+    sample_names <- reactive({
+      req(sample_dir())
+      get_sample_names(sample_dir())
+    })
+    
+    sample_file_paths <- reactive({
+      req(selected_sample())
+      expected_sample_paths(selected_sample(), sample_dir())
+    })
+    
+    selected_sample <- reactive({
+      req(input$sample_dropdown)
+      input$sample_dropdown
+    })
+    
+    # Populate dropdown when sample list changes
+    observe({
+      samples <- sample_names()
+      
+      if (length(samples) == 0) {
+        showNotification(
+          paste0(
+            "No .gds files found in directory: '", sample_dir(), "'. ",
+            "Please check the folder path or file naming convention."
+          ),
+          type = "warning",
+          duration = NULL
+        )
+      
+      
+      }
+        
+      # Populate Dropdown with sample names
+      sf$updateDropdown.shinyInput(
+        inputId = "sample_dropdown",
+        options = lapply(sample_names(), function(name) list(key = name, text = name)),
+        placeholder = "Select a sample"
+      )
+    })
+    
+    # Open GDS file when sample changes safely
+    observeEvent(selected_sample(), {
+      paths <- sample_file_paths()
+      gds_fp <- paths$snv
+      
+      if (is.null(gds_fp)) {
+        close_gds_handle(gds_handle, gds_path)
+        return()
+      }
+      
+      full_path <- normalizePath(gds_fp, mustWork = FALSE)
+      if (!file.exists(full_path)) {
+        close_gds_handle(gds_handle, gds_path)
+        return()
+      }
+      
+      if (!is.null(gds_path()) && identical(gds_path(), full_path)) {
+        return() # already open
+      }
+      
+      close_gds_handle(gds_handle, gds_path)
+      gds_path(full_path)
+      
+
+     }, ignoreNULL = TRUE)
+    
+    # Return module API for other modules
+    list(
+      sample_file_paths = sample_file_paths,
+      gds_handle = reactive(gds_handle()),
+      gds_path   = reactive(gds_path()),
+      close      = function() close_gds_handle(gds_handle, gds_path)
+    )
+  })
+}

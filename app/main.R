@@ -1,25 +1,28 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # File: main.R
-# Purpose: Top-level UI and server definitions for the Rhino application
-# Structure: This file defines the exported `ui` and `server` functions that
-# are loaded by `rhino::app()` from app.R. It serves as the entry point for
-# the Shiny app and wires together the view modules.
 # ─────────────────────────────────────────────────────────────────────────────
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Imports
 # ─────────────────────────────────────────────────────────────────────────────
-# Import required functions for main.R
-# Import the modules in app/view/
+
 box::use(
-  shiny[NS, div, img, moduleServer, tags, titlePanel, uiOutput],
-  shiny.fluent[Text, fluentPage],
+  SeqArray[...],
+  shiny[...],
+  sf = shiny.fluent,
 )
 
 box::use(
-  app / styles / layout[border_style, sidebar_style, main_panel_style],
-  app / view / header_panel,
-  app / view / main_panel,
-  app / view / sidebar_controls,
+  app/styles/layout[
+    border_style, sidebar_style, main_container_style, main_panel_style
+    ],
+  app/view/header_panel,
+  app/view/main_panel,
+  app/view/export_ui,
+  app/view/filters_ui,
+  app/view/plot_settings,
+  app/view/sample_input,
+  app/view/tooltip_ui,
 )
 
 
@@ -32,7 +35,7 @@ box::use(
 #' @export
 ui <- function(id) {
   ns <- NS(id)
-  fluentPage(
+  sf$fluentPage(
 
     # Outer container UI margins
     tags$div(style = border_style,
@@ -45,14 +48,30 @@ ui <- function(id) {
 
         # Side panel UI container definition
         tags$div(style = sidebar_style,
-          # Call sidebar control module
-          sidebar_controls$ui(ns("sidebar_controls"))
+          # Sidebar control modules
+          sf$Stack(
+            tokens = list(childrenGap = 10),
+            styles = list(
+              root = list(
+                padding = 5
+              )
+            ),
+            style = list(width = 300),
+            # Call the sidebar control modules
+            children = list(
+              sample_input$ui(ns("sample_input")),
+              plot_settings$ui(ns("plot_settings")),
+              filters_ui$ui(ns("filters")),
+              tooltip_ui$ui(ns("tooltip")),
+              export_ui$ui(ns("export"))
+            )
+          )
         ),
-
         # Main panel container definition
-        tags$div(style = main_panel_style,
+        tags$div(
+          style = main_panel_style, 
           main_panel$ui(ns("main_panel"))
-        ),
+        )
       )
     )
   )
@@ -66,7 +85,12 @@ ui <- function(id) {
 #' @export
 server <- function(id) {
   moduleServer(id, function(input, output, session) {
-    message("main module loaded!")
-    sidebar_controls$server("sidebar_controls")
+    # Save output of sample_input module
+    sample_input_data <- sample_input$server("sample_input")
+    # Passing 'sample_input_data' to the main_panel sibling module
+    main_panel$server("main_panel", sample_input_data)
+    
   })
 }
+
+options(shiny.maxRequestSize = 100*1024^2) # Increase file size limit to 100 MB
