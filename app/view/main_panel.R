@@ -155,15 +155,30 @@ server <- function(id, sample_input_data) {
     # ─────────────────────────────────────────────────────────────────────────
     # Data plumbing
     # ─────────────────────────────────────────────────────────────────────────
-
+    # Helper logger
+    log_msg <- function(...) try(message("[main_panel] ", paste0(..., collapse = "")), silent = TRUE)
+    
     ### MOVE TO sample_input.R ?
-    # Extract the entire GDS data frame with hard-coded annotations
+    # Extract the entire GDS data frame
     gds_data <- reactive({
       gds_path <- sample_input_data$gds_path()
       req(is.character(gds_path), length(gds_path) == 1, nzchar(gds_path))
       withProgress(message = 'Loading data...', value = 0, {
         incProgress(0.2)
         result <- data_manager$load_gds_data(gds_path)
+        
+        ### DEBUG
+        if (is.data.frame(result)) {
+          log_msg("load_gds_data returned a data.frame with ", nrow(result), " rows.")
+          if (nrow(result) > 0) {
+            log_msg("Column names: ", paste(names(result), collapse=", "))
+          } else {
+            log_msg("⚠️ data.frame has zero rows.")
+          }
+        } else {
+          log_msg("⚠️ load_gds_data did not return a data.frame. Class: ", paste(class(result), collapse=", "))
+        }
+        
         incProgress(1)
         result
       })
@@ -172,43 +187,41 @@ server <- function(id, sample_input_data) {
     # Minimal, inline filtering (replace with plot_manager$filter_data if available)
     filtered_data <- reactive({
       df <- try(gds_data(), silent = TRUE)
-      if (inherits(df, "try-error") || is.null(df) || !is.data.frame(df) || nrow(df) == 0) return(NULL)
+      if (inherits(df, "try-error") || is.null(df) || !is.data.frame(df) || nrow(df) == 0) {
+        log_msg("filtered_data: No rows or invalid data.frame")
+        return(NULL)
+      }
       
-      # Resolve critical columns (case-insensitive); bail out if key fields missing
+      # Resolve key columns
       chr_col    <- find_colname(df, c("Chromosome", "chr", "CHROM"))
       pos_col    <- find_colname(df, c("Position", "POS"))
       impact_col <- find_colname(df, c("IMPACT_Score", "impact_score", "patho_score"))
       
+      ### DEBUG
+      log_msg("filtered_data: chr_col=", chr_col, " | pos_col=", pos_col, " | impact_col=", impact_col)
+      
       if (is.null(chr_col) || is.null(pos_col) || is.null(impact_col)) {
-        log_msg("Missing required columns; rendering baseline. (chr=", chr_col,
-                ", pos=", pos_col, ", impact=", impact_col, ")")
+        log_msg("Missing required columns; returning NULL")
         return(NULL)
       }
-
-      # Normalize/select columns used by the plot
+      
+      # Normalize columns
       df$Chromosome   <- as.character(df[[chr_col]])
       df$Position     <- as.numeric(df[[pos_col]])
       df$IMPACT_Score <- suppressWarnings(as.numeric(df[[impact_col]]))
       
-      # Optional aesthetics (fill/shape/outline). Provide safe defaults.
-      tier_col  <- find_colname(df, c("Tier", "tier"))
-      shape_col <- find_colname(df, c("Shape", "shape"))
-      hi_col    <- find_colname(df, c("High_IMPACT", "high_impact"))
-      pc_col    <- find_colname(df, c("Potential_Candidate", "potential_candidate"))
-      rm_col    <- find_colname(df, c("Discard", "discard", "filter_out"))
-      info_col  <- find_colname(df, c("VarInfo", "varinfo", "variant_id", "rsid"))
+      ### DEBUG: show chromosome labels before filtering
+      log_msg("Unique Chromosome labels (before filter): ", paste(unique(df$Chromosome), collapse=", "))
       
-      df$Tier                <- if (!is.null(tier_col)) as.character(df[[tier_col]]) else "NA"
-      df$Shape               <- if (!is.null(shape_col)) as.character(df[[shape_col]]) else "circle"
-      df$High_IMPACT         <- if (!is.null(hi_col)) as.logical(df[[hi_col]]) else FALSE
-      df$Potential_Candidate <- if (!is.null(pc_col)) as.logical(df[[pc_col]]) else FALSE
-      df$Discard             <- if (!is.null(rm_col)) as.logical(df[[rm_col]]) else FALSE
-      df$VarInfo             <- if (!is.null(info_col)) df[[info_col]] else NA
-      
-      # Keep only autosomes we know lengths for; order by Chromosome then Position
+      # Drop non-autosomes
       df <- df[df$Chromosome %in% chr_lengths$Chromosome, , drop = FALSE]
-      df$Chromosome <- factor(df$Chromosome, levels = chr_lengths$Chromosome)
-      df <- df[order(df$Chromosome, df$Position), , drop = FALSE]
+      
+      ### DEBUG: how many rows left after filtering
+      log_msg("Rows after filtering to autosomes: ", nrow(df))
+      
+      if (nrow(df) == 0) {
+        log_msg("All rows dropped in chromosome filter")
+      }
       
       df
     })
@@ -218,6 +231,7 @@ server <- function(id, sample_input_data) {
     # ─────────────────────────────────────────────────────────────────────────
     gds_plotly <- reactive({
       # Upstream controls (defensive defaults)
+      # Add default plotting flags if missing
       selected_chr   <- get_from_ctx(sample_input_data, "chromosome",    default = "All")
       tooltip_vars   <- get_from_ctx(sample_input_data, "tooltip_vars",  default = c("IMPACT Score"))
       jitter_height  <- get_from_ctx(sample_input_data, "jitter_height", default = 0)
@@ -231,6 +245,12 @@ server <- function(id, sample_input_data) {
         base <- baseline_gds_plot(chr_lengths, selected_chr)
         return(ggplotly(base) %>% layout(yaxis = list(range = if (dynamic_y_axis) NULL else c(0, 100))))
       }
+      
+      # Add default plotting flags if missing
+      if (!"High_IMPACT" %in% names(df)) df$High_IMPACT <- FALSE
+      if (!"Potential_Candidate" %in% names(df)) df$Potential_Candidate <- FALSE
+      if (!"Discard" %in% names(df)) df$Discard <- FALSE
+      if (!"Shape" %in% names(df)) df$Shape <- "circle"
       
       # Slice chromosome panel & x-axis reference
       chr_df <- chr_lengths
