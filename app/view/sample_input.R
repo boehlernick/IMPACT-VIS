@@ -9,7 +9,7 @@
 box::use(
   config[get],
   SeqArray[seqOpen, seqClose, seqSummary],
-  shiny[...],
+  shiny[NS, moduleServer, reactive, reactiveVal, req, observe, observeEvent, showNotification, tags],
   shinyFiles[parseDirPath, shinyDirChoose],
   sf = shiny.fluent,
   dplyr,
@@ -27,7 +27,8 @@ box::use(
 # ─────────────────────────────────────────────────────────────────────────────
 # UI
 # ─────────────────────────────────────────────────────────────────────────────
-#' Sample Manager UI
+
+#' Sample Manager UI: Dropdown for selecting current sample
 #' @export
 ui <- function(id) {
   ns <- NS(id)
@@ -49,35 +50,39 @@ ui <- function(id) {
 # ─────────────────────────────────────────────────────────────────────────────
 # Server
 # ─────────────────────────────────────────────────────────────────────────────
+
+#' Sample Manager server: manages sample selection and GDS file state
 #' @export
 server <- function(id, default_dir = "app/data") {
   moduleServer(id, function(input, output, session) {
     message(paste0("Sample directory is: ", get("default_sample_dir")))
-    # Reactive state
+
+    # Reactive state for sample directory and GDS file
     sample_dir <- reactiveVal(get("default_sample_dir"))
     gds_handle <- reactiveVal(NULL)
     gds_path   <- reactiveVal(NULL)
-    
-    # Derived reactives
+
+    # Reactive: list of available sample names in directory
     sample_names <- reactive({
       req(sample_dir())
       get_sample_names(sample_dir())
     })
-    
+
+    # Reactive: file paths for selected sample
     sample_file_paths <- reactive({
       req(selected_sample())
       expected_sample_paths(selected_sample(), sample_dir())
     })
-    
+
+    # Reactive: currently selected sample from dropdown
     selected_sample <- reactive({
       req(input$sample_dropdown)
       input$sample_dropdown
     })
-    
-    # Populate dropdown when sample list changes
+
+    # Update dropdown options when sample list changes
     observe({
       samples <- sample_names()
-      
       if (length(samples) == 0) {
         showNotification(
           paste0(
@@ -87,10 +92,7 @@ server <- function(id, default_dir = "app/data") {
           type = "warning",
           duration = NULL
         )
-      
-      
       }
-        
       # Populate Dropdown with sample names
       sf$updateDropdown.shinyInput(
         inputId = "sample_dropdown",
@@ -98,39 +100,33 @@ server <- function(id, default_dir = "app/data") {
         placeholder = "Select a sample"
       )
     })
-    
-    # Open GDS file when sample changes safely
+
+    # Open GDS file when sample changes, close previous if needed
     observeEvent(selected_sample(), {
       paths <- sample_file_paths()
       gds_fp <- paths$snv
-      
       if (is.null(gds_fp)) {
         close_gds_handle(gds_handle, gds_path)
         return()
       }
-      
       full_path <- normalizePath(gds_fp, mustWork = FALSE)
       if (!file.exists(full_path)) {
         close_gds_handle(gds_handle, gds_path)
         return()
       }
-      
       if (!is.null(gds_path()) && identical(gds_path(), full_path)) {
         return() # already open
       }
-      
       close_gds_handle(gds_handle, gds_path)
       gds_path(full_path)
-      
+    }, ignoreNULL = TRUE)
 
-     }, ignoreNULL = TRUE)
-    
     # Return module API for other modules
     list(
-      sample_file_paths = sample_file_paths,
-      gds_handle = reactive(gds_handle()),
-      gds_path   = reactive(gds_path()),
-      close      = function() close_gds_handle(gds_handle, gds_path)
+      sample_file_paths = sample_file_paths,   # File paths for selected sample
+      gds_handle = reactive(gds_handle()),     # Current GDS file handle
+      gds_path   = reactive(gds_path()),       # Current GDS file path
+      close      = function() close_gds_handle(gds_handle, gds_path) # Close handle utility
     )
   })
 }
