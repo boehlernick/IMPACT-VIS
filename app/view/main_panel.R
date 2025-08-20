@@ -110,12 +110,12 @@ server <- function(id, sample_input_data) {
     # Baseline (empty) ggplot for the genome panel
     # ─────────────────────────────────────────────────────────────────────────
     baseline_gds_plot <- function(chr_df, selected_chr) {
-      g <- ggplot(data.frame(cum_position = numeric(), IMPACT_Score = numeric())) +
+      g <- ggplot(data.frame(cum_position = numeric(), impact_score = numeric())) +
         geom_blank(aes(x = 0, y = 0)) +
         theme_minimal() +
         labs(x = if (identical(selected_chr, "All")) "Chromosome" else "Position (Mb)",
              y = "IMPACT Score", title = "Whole-Genome IMPACT Plot") +
-        scale_y_continuous(limits = c(0, 100)) +
+       # scale_y_continuous(limits = c(0, 100)) +
         theme(
           panel.grid   = element_blank(),
           legend.position = "none",
@@ -141,11 +141,11 @@ server <- function(id, sample_input_data) {
       if (is.null(vars) || length(vars) == 0) return("")
       one <- function(var) {
         key <- switch(var,
-                      "IMPACT Calculation" = "IMPACT_Calc",
-                      "IMPACT Score"       = "IMPACT_Score",
-                      "Bravo AF"           = "Bravo_AF",
-                      "ALoFT Prediction"   = "ALoFT_Prediction",
-                      "ALoFT Score"        = "ALoFT_Score",
+                      "IMPACT Calculation" = "impact_calc",
+                      "IMPACT Score"       = "impact_score",
+                      "Bravo AF"           = "bravo_af",
+                      "ALoFT Prediction"   = "aloft_prediction",
+                      "ALoFT Score"        = "aloft_score",
                       var
         )
         val <- try(row[[key]], silent = TRUE)
@@ -202,7 +202,7 @@ server <- function(id, sample_input_data) {
       # Resolve key columns
       chr_col    <- find_colname(df, c("Chromosome", "chr", "CHROM"))
       pos_col    <- find_colname(df, c("Position", "POS"))
-      impact_col <- find_colname(df, c("IMPACT_Score", "impact_score", "patho_score"))
+      impact_col <- find_colname(df, c("impact_score", "impact_score", "patho_score"))
       
       ### DEBUG
       log_msg("filtered_data: chr_col=", chr_col, " | pos_col=", pos_col, " | impact_col=", impact_col)
@@ -215,7 +215,7 @@ server <- function(id, sample_input_data) {
       # Normalize columns
       df$Chromosome   <- as.character(df[[chr_col]])
       df$Position     <- as.numeric(df[[pos_col]])
-      df$IMPACT_Score <- suppressWarnings(as.numeric(df[[impact_col]]))
+      df$impact_score <- suppressWarnings(as.numeric(df[[impact_col]]))
       
       ### DEBUG: show chromosome labels before filtering
       log_msg("Unique Chromosome labels (before filter): ", paste(unique(df$Chromosome), collapse=", "))
@@ -243,7 +243,7 @@ server <- function(id, sample_input_data) {
       tooltip_vars   <- get_from_ctx(sample_input_data, "tooltip_vars",  default = c("IMPACT Score"))
       jitter_height  <- get_from_ctx(sample_input_data, "jitter_height", default = 0)
       num_variants <- get_from_ctx(sample_input_data, "num_variants", default = 1000) ### Not used yet
-      dynamic_y_axis <- isTRUE(get_from_ctx(sample_input_data, "dynamic_y_axis", default = FALSE))
+      dynamic_y_axis <- isTRUE(get_from_ctx(sample_input_data, "dynamic_y_axis", default = TRUE))
       
       df <- try(filtered_data(), silent = TRUE)
       
@@ -284,7 +284,7 @@ server <- function(id, sample_input_data) {
       # Main genome plot
       p <- ggplot(
         df,
-        aes(x = cum_position, y = IMPACT_Score, text = tooltip_text, customdata = VarInfo)
+        aes(x = cum_position, y = impact_score, text = tooltip_text, customdata = VarInfo)
       ) +
         # Light chromosome boundaries when plotting "All"
         { if (identical(selected_chr, "All")) geom_vline(xintercept = c(0, chr_df$cum_length), linetype = "dotted") } +
@@ -321,8 +321,11 @@ server <- function(id, sample_input_data) {
       }
       
       # Y-axis scaling (fixed vs autorange)
-      y_limits <- if (dynamic_y_axis) NULL else c(0, 100)
-      ggplotly(p, tooltip = "text") %>% layout(yaxis = list(range = y_limits))
+      if (dynamic_y_axis) {
+        ggplotly(p, tooltip = "text") %>% layout(yaxis = list(autorange = TRUE))
+      } else {
+        ggplotly(p, tooltip = "text") %>% layout(yaxis = list(range = c(0, 100)))
+      }
     })
     
     # ─────────────────────────────────────────────────────────────────────────
