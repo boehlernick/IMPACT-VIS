@@ -4,7 +4,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 box::use(
-  SeqArray[seqOpen, seqClose, seqGetData, seqSummary],
+  SeqArray[seqOpen, seqClose, seqGetData, seqSetFilter, seqSummary],
   fs[file_exists],
   dplyr[`%>%`, tibble],
   readr[read_tsv, read_delim],
@@ -12,7 +12,6 @@ box::use(
 )
 
 #' Load GDS data for a sample
-#' Load GDS data for a sample (safe + limited for performance)
 #' @export
 load_gds_data <- function(gds_path, num_variants = 1000) {
   if (!file.exists(gds_path)) {
@@ -23,8 +22,10 @@ load_gds_data <- function(gds_path, num_variants = 1000) {
   gds <- seqOpen(gds_path)
   on.exit(seqClose(gds), add = TRUE)
   
+  
   # Get total number of variants
-  n_var <- length(seqGetData(gds, "variant.id"))
+  variant_ids <- seqGetData(gds, "variant.id")
+  n_var <- length(variant_ids)
   if (n_var == 0) {
     warning("No variants found in GDS: ", gds_path)
     return(NULL)
@@ -34,12 +35,23 @@ load_gds_data <- function(gds_path, num_variants = 1000) {
   num_variants <- min(num_variants, n_var)
   idx <- seq_len(num_variants)
   
+  # Get impact_score to rank
+  patho_score <- tryCatch(seqGetData(gds, "annotation/info/patho_score"),
+                          error = function(e) rep(NA_real_, n_var))
+  
+  # Rank by impact_score (descending) and pick top N
+  top_ids <- variant_ids[order(patho_score, decreasing = TRUE)[seq_len(num_variants)]]
+  
+  # Apply filter so all downstream seqGetData calls are restricted
+  seqSetFilter(gds, variant.id = top_ids, verbose = FALSE)
+  
+  
   # Helper to safely extract annotation fields
   safe_get <- function(node, default = NA) {
     out <- tryCatch(seqGetData(gds, node), error = function(e) NULL)
     if (is.null(out)) return(rep(default, num_variants))
-    out <- out[idx]
-    length(out) <- num_variants  # pad if too short
+    # Defensive: pad/truncate to num_variants
+  #  length(out) <- num_variants  # pad if too short
     return(out)
   }
   
@@ -60,6 +72,7 @@ load_gds_data <- function(gds_path, num_variants = 1000) {
   # Dosage matrices (special handling for samples × variants)
   dosage      <- tryCatch(seqGetData(gds, "$dosage"), error = function(e) NULL)
   dosage_alt  <- tryCatch(seqGetData(gds, "$dosage_alt"), error = function(e) NULL)
+  
   
   if (!is.null(dosage)) {
     dosage <- dosage[, idx, drop = FALSE]

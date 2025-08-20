@@ -22,22 +22,29 @@ box::use(
 
 box::use(
   app/logic/data_manager,
-  app/logic/plot_manager
+  app/logic/plot_manager,
 )
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Public API
-# ─────────────────────────────────────────────────────────────────────────────
 
 #' Main panel UI: shows combined plot and (temporary) data preview.
 #' @export
 ui <- function(id) {
   ns <- NS(id)
-  sf$Stack(
-    plotlyOutput(ns("combinedPlot"), height = "600px"),
-    # Debug-only preview (remove later if not needed)
-    tableOutput(ns("data_preview"))
-  )
+    sf$Stack(
+      sf$Pivot(
+        sf$PivotItem(
+          headerText = "Plot", 
+          plotlyOutput(ns("combinedPlot"), height = "600px"),
+          ),
+        sf$PivotItem(
+          headerText = "Table", 
+          tableOutput(ns("data_preview")) # To be updated to full table
+          )
+      )
+    )
+
+
+
 }
 
 #' Main panel server: loads GDS-derived data and renders combined plot.
