@@ -42,13 +42,13 @@ ui <- function(id) {
               )
             ),
             sf$Label("Bravo Allele Frequency"),
-            sf$Slider(
+            sf$Slider.shinyInput(
               label = "Bravo AF",
               min = 0.001,
               max = 1,
               step = 0.001,
               value = 0.05,
-              id = ns("bravo_af_slider")
+              inputId = ns("bravo_af_slider")
             )
           )
         )
@@ -58,14 +58,13 @@ ui <- function(id) {
         children = sf$Stack(
           tokens = list(childrenGap = 10),
           children = list(
-            sf$Dropdown(
+            sf$Dropdown.shinyInput(
               label = "Select Filter Category",
               options = c(
                 "Tier", "VarInfo", "Genes", "ClinVar", "Genotype",
                 "Bravo AF", "ACMG Class", "Gene-Disease Association"
-              ) |>
-                lapply(function(c) list(key = c, text = c)),
-              id = ns("filter_category")
+              ) |> lapply(function(c) list(key = c, text = c)),
+              inputId = ns("filter_category")
             ),
             uiOutput(ns("filterUI")),
             sf$Stack(
@@ -78,8 +77,8 @@ ui <- function(id) {
             ),
             sf$Label("Active Filters"),
             uiOutput(ns("active_filters")),
-            sf$Checkbox(ns("show_failed_qc"), label = "Show variants failing QC"),
-            sf$Checkbox(ns("show_user_selected"), label = "Show user-selected variants")
+            sf$Checkbox.shinyInput(ns("show_failed_qc"), label = "Show variants failing QC"),
+            sf$Checkbox.shinyInput(ns("show_user_selected"), label = "Show user-selected variants")
           )
         )
       )

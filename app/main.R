@@ -85,10 +85,12 @@ ui <- function(id) {
 #' @export
 server <- function(id) {
   moduleServer(id, function(input, output, session) {
-    # Save output of sample_input module
-    sample_input_data <- sample_input$server("sample_input")
-    # Passing 'sample_input_data' to the main_panel sibling module
-    main_panel$server("main_panel", sample_input_data)
+  # Save output of sample_input module
+  sample_input_data <- sample_input$server("sample_input")
+  # Start plot settings server and capture its API (pass sample_input_data so slider max can reflect total variants)
+  plot_settings_data <- plot_settings$server("plot_settings", sample_input_data)
+  # Passing 'sample_input_data' and 'plot_settings_data' to the main_panel sibling module
+  main_panel$server("main_panel", sample_input_data, plot_settings_data)
     
   })
 }

@@ -4,11 +4,9 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 box::use(
-  SeqArray[seqOpen, seqClose, seqGetData, seqSetFilter, seqSummary],
   fs[file_exists],
-  dplyr[`%>%`, tibble],
-  readr[read_tsv, read_delim],
-  stringr[str_detect],
+  readr[read_delim, read_tsv],
+  SeqArray[seqClose, seqGetData, seqOpen, seqSetFilter],
 )
 
 #' Load GDS data for a sample
@@ -18,11 +16,10 @@ load_gds_data <- function(gds_path, num_variants = 1000) {
     warning("GDS file not found: ", gds_path)
     return(NULL)
   }
-  
+
   gds <- seqOpen(gds_path)
   on.exit(seqClose(gds), add = TRUE)
-  
-  
+
   # Get total number of variants
   variant_ids <- seqGetData(gds, "variant.id")
   n_var <- length(variant_ids)
@@ -30,69 +27,73 @@ load_gds_data <- function(gds_path, num_variants = 1000) {
     warning("No variants found in GDS: ", gds_path)
     return(NULL)
   }
-  
+
   # Limit number of variants to avoid hanging
   num_variants <- min(num_variants, n_var)
   idx <- seq_len(num_variants)
-  
-  # Get impact_score to rank
-  patho_score <- tryCatch(seqGetData(gds, "annotation/info/patho_score"),
-                          error = function(e) rep(NA_real_, n_var))
-  
+
+  # Get impact_score (full set) to rank
+  impact_score_all <- tryCatch(
+    seqGetData(gds, "annotation/info/impact_score"),
+    error = function(e) rep(NA_real_, n_var)
+  )
+
   # Rank by impact_score (descending) and pick top N
-  top_ids <- variant_ids[order(patho_score, decreasing = TRUE)[seq_len(num_variants)]]
-  
+  top_ids <- variant_ids[order(impact_score_all, decreasing = TRUE)[seq_len(num_variants)]]
+
   # Apply filter so all downstream seqGetData calls are restricted
   seqSetFilter(gds, variant.id = top_ids, verbose = FALSE)
-  
-  
-  # Helper to safely extract annotation fields
+
+  # Helper to safely extract annotation fields (returns vector length num_variants)
   safe_get <- function(node, default = NA) {
     out <- tryCatch(seqGetData(gds, node), error = function(e) NULL)
     if (is.null(out)) return(rep(default, num_variants))
-    # Defensive: pad/truncate to num_variants
-  #  length(out) <- num_variants  # pad if too short
+    length(out) <- num_variants
     return(out)
   }
-  
-  # Extract core fields
+
+  # Extract core fields (after filter so these are top N only)
   chromosome         <- safe_get("chromosome")
   position           <- as.numeric(safe_get("position"))
-  impact_score       <- safe_get("annotation/info/patho_score")
+  impact_score       <- safe_get("annotation/info/impact_score")
+  impact_score_calc  <- safe_get("annotation/info/impact_score_calc")
   varinfo            <- safe_get("annotation/info/FunctionalAnnotation/VarInfo")
-  impact_score_calc  <- safe_get("annotation/info/patho_score_calc")
   genes              <- safe_get("annotation/info/FunctionalAnnotation/genecode_comprehensive_info")
   clinvar            <- safe_get("annotation/info/FunctionalAnnotation/clnsig")
   clinvar[clinvar == ""] <- "No data available"
   bravo_af           <- safe_get("annotation/info/FunctionalAnnotation/bravo_af")
   aloft_prediction   <- safe_get("annotation/info/FunctionalAnnotation/aloft_description")
   aloft_score        <- safe_get("annotation/info/FunctionalAnnotation/aloft_value")
-  tier               <- safe_get("annotation/info/tier")
-  
+
+  # Fetch tier directly from the GDS (per requirement)
+  tier <- tryCatch(
+    seqGetData(gds, "annotation/info/tier"),
+    error = function(e) rep(NA, num_variants)
+  )
+
   # Dosage matrices (special handling for samples × variants)
   dosage      <- tryCatch(seqGetData(gds, "$dosage"), error = function(e) NULL)
   dosage_alt  <- tryCatch(seqGetData(gds, "$dosage_alt"), error = function(e) NULL)
-  
-  
+
   if (!is.null(dosage)) {
     dosage <- dosage[, idx, drop = FALSE]
   } else {
     dosage <- matrix(NA, nrow = 1, ncol = num_variants)
   }
-  
+
   if (!is.null(dosage_alt)) {
     dosage_alt <- dosage_alt[, idx, drop = FALSE]
   } else {
     dosage_alt <- matrix(NA, nrow = 1, ncol = num_variants)
   }
-  
+
   # Simplify to per-variant vectors (if multi-sample, take first sample for now)
   dosage_vec     <- as.vector(dosage[1, ])
   dosage_alt_vec <- as.vector(dosage_alt[1, ])
-  
+
   # Shapes for plotting
   shape <- ifelse(dosage_alt_vec == 2, "diamond", "circle")
-  
+
   # Assemble final data.frame
   df <- data.frame(
     Chromosome      = chromosome,
@@ -111,7 +112,7 @@ load_gds_data <- function(gds_path, num_variants = 1000) {
     ALoFT_Score     = aloft_score,
     stringsAsFactors = FALSE
   )
-  
+
   return(df)
 }
 

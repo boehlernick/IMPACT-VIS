@@ -19,12 +19,11 @@ ui <- function(id) {
     initiallyVisible = FALSE,
     sf$Stack(tokens = list(childrenGap = 10), children = list(
       sf$Label("Tooltip Variables"),
-      sf$ChoiceGroup(
-        id = ns("tooltip_vars"),
+      sf$ChoiceGroup.shinyInput(
+        inputId = ns("tooltip_vars"),
         label = "Select variables:",
         options = c("VarInfo", "Genes", "Chromosome", "Position", "IMPACT Score", "IMPACT Calculation",
-                    "ClinVar", "Genotype", "Bravo AF", "ALoFT Prediction", "ALoFT Score") |>
-          lapply(function(x) list(key = x, text = x)),
+                    "ClinVar", "Genotype", "Bravo AF", "ALoFT Prediction", "ALoFT Score") |> lapply(function(x) list(key = x, text = x)),
         selectedKeys = c("VarInfo", "Genes", "Chromosome", "Position", "IMPACT Score", "IMPACT Calculation",
                          "ClinVar", "Genotype", "Bravo AF", "ALoFT Prediction", "ALoFT Score")
       )

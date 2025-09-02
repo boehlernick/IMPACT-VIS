@@ -19,16 +19,16 @@ ui <- function(id) {
     initiallyVisible = FALSE,
     sf$Stack(tokens = list(childrenGap = 10), children = list(
       sf$Label("Export Options"),
-      sf$Dropdown(
+      sf$Dropdown.shinyInput(
         label = "Select file type",
         options = c("png", "jpeg", "svg", "pdf") |> lapply(function(x) list(key = x, text = toupper(x))),
         selectedKey = "png",
-        id = ns("file_type")
+        inputId = ns("file_type")
       ),
-      sf$Slider(
+      sf$Slider.shinyInput(
         label = "DPI (Resolution)",
         min = 72, max = 600, step = 50, value = 300,
-        id = ns("dpi")
+        inputId = ns("dpi")
       ),
       sf$Stack(horizontal = TRUE, tokens = list(childrenGap = 10), children = list(
         sf$PrimaryButton(ns("download_plot"), text = "Download Plot"),
