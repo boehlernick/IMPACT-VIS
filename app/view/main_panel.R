@@ -207,7 +207,7 @@ server <- function(id, sample_input_data, plot_settings_data = NULL, filters_dat
       df_plot2$Tier <- as.factor(df_plot2$Tier)
 
       # Build hover text based on tooltip selection API (if provided)
-      tooltip_fields <- if (!is.null(tooltip_data) && !is.null(tooltip_data$selected)) tooltip_data$selected() else c("VarInfo", "Genes", "Chromosome", "Position", "IMPACT Score", "ClinVar", "Genotype", "Bravo AF")
+  tooltip_fields <- if (!is.null(tooltip_data) && !is.null(tooltip_data$selected)) tooltip_data$selected() else c("VarInfo", "Genes", "Chromosome", "Position", "IMPACT Score", "ClinVar", "REF", "ALT", "Bravo AF")
 
       # Map friendly labels to dataframe column names
       label_map <- list(
@@ -216,9 +216,11 @@ server <- function(id, sample_input_data, plot_settings_data = NULL, filters_dat
         "Chromosome" = "Chromosome",
         "Position" = "Position",
         "IMPACT Score" = "IMPACT_Score",
-        "IMPACT Calculation" = "IMPACT_Calculation",
+        "IMPACT Calculation" = "IMPACT_Calc",
         "ClinVar" = "ClinVar",
-        "Genotype" = "Genotype",
+        # REF/ALT columns are provided by data_manager from dosage
+        "REF" = "REF",
+        "ALT" = "ALT",
         "Bravo AF" = "Bravo_AF",
         "ALoFT Prediction" = "ALoFT_Prediction",
         "ALoFT Score" = "ALoFT_Score"
