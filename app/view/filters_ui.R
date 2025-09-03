@@ -5,7 +5,7 @@ box::use(
 )
 
 box::use(
-  SeqArray[seqSetFilter, seqGetData, seqResetFilter],
+  app/view/react[ToggleSection],
 )
 box::use(
   app/view/react[ToggleSection],
@@ -35,13 +35,13 @@ ui <- function(id) {
                     sf$PrimaryButton.shinyInput(ns("pathogenic_only"), text = "Pathogenic Only")
               )
             ),
-            sf$Label("Genotype Settings"),
+            sf$Label("Alt Allele Dosage"),
             sf$Stack(
               horizontal = TRUE,
               tokens = list(childrenGap = 10),
               children = list(
-                sf$PrimaryButton.shinyInput(ns("heterozygous_only"), text = "Heterozygous Only"),
-                sf$PrimaryButton.shinyInput(ns("homozygous_only"), text = "Homozygous Only")
+                sf$PrimaryButton.shinyInput(ns("alt_1"), text = "1"),
+                sf$PrimaryButton.shinyInput(ns("alt_ge_2"), text = ">=2")
               )
             ),
             sf$Label("Bravo Allele Frequency"),
@@ -74,8 +74,8 @@ ui <- function(id) {
               horizontal = TRUE,
               tokens = list(childrenGap = 10),
               children = list(
-                sf$PrimaryButton(ns("submit_filter"), text = "Submit Filter"),
-                sf$DefaultButton(ns("clear_filter"), text = "Clear Filters")
+                sf$PrimaryButton.shinyInput(ns("submit_filter"), text = "Submit Filter"),
+                sf$DefaultButton.shinyInput(ns("clear_filter"), text = "Clear Filters")
               )
             ),
             sf$Label("Active Filters"),
@@ -109,18 +109,7 @@ server <- function(id, sample_input_data = NULL) {
       # If a GDS is currently open by the sample_input module, apply the filter immediately
       if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
         gds_h <- sample_input_data$gds_handle()
-        if (!is.null(gds_h)) {
-          # get all variant ids and clinvar annotations
-          vid_all <- tryCatch(seqGetData(gds_h, "variant.id"), error = function(e) integer(0))
-          clinvar_all <- tryCatch(seqGetData(gds_h, "annotation/info/FunctionalAnnotation/clnsig"), error = function(e) rep("", length(vid_all)))
-          clinvar_all[is.na(clinvar_all)] <- ""
-          keep_idx <- which(!grepl("\\bbenign\\b", clinvar_all, ignore.case = TRUE))
-          if (length(keep_idx) == 0) {
-            seqSetFilter(gds_h, variant.id = integer(0), verbose = FALSE)
-          } else {
-            seqSetFilter(gds_h, variant.id = vid_all[keep_idx], verbose = FALSE)
-          }
-        }
+        if (!is.null(gds_h)) data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider)
       }
     })
     observeEvent(input$pathogenic_only, {
@@ -132,30 +121,44 @@ server <- function(id, sample_input_data = NULL) {
       clinvar_filter("pathogenic_only")
       if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
         gds_h <- sample_input_data$gds_handle()
-        if (!is.null(gds_h)) {
-          vid_all <- tryCatch(seqGetData(gds_h, "variant.id"), error = function(e) integer(0))
-          clinvar_all <- tryCatch(seqGetData(gds_h, "annotation/info/FunctionalAnnotation/clnsig"), error = function(e) rep("", length(vid_all)))
-          clinvar_all[is.na(clinvar_all)] <- ""
-          pat_pattern <- "Pathogenic|Likely_pathogenic|Pathogenic/Likely_pathogenic"
-          keep_idx <- which(grepl(pat_pattern, clinvar_all, ignore.case = TRUE))
-          if (length(keep_idx) == 0) {
-            seqSetFilter(gds_h, variant.id = integer(0), verbose = FALSE)
-          } else {
-            seqSetFilter(gds_h, variant.id = vid_all[keep_idx], verbose = FALSE)
-          }
-        }
+        if (!is.null(gds_h)) data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider)
       }
     })
 
-    observeEvent(input$heterozygous_only, {
+  # filters UI only updates the active_filters store and exposes APIs; actual
+  # application of filters to loaded data is handled by `data_manager::load_gds_data`
+  # which main_panel calls reactively.
+
+    observeEvent(input$alt_1, {
       filters <- active_filters()
-      filters$genotype <- "het"
+      filters$genotype <- "alt1"
       active_filters(filters)
+      # apply to open GDS if present
+      if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
+        gds_h <- sample_input_data$gds_handle()
+  if (!is.null(gds_h)) data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider)
+      }
     })
-    observeEvent(input$homozygous_only, {
+    observeEvent(input$alt_ge_2, {
       filters <- active_filters()
-      filters$genotype <- "hom"
+      filters$genotype <- "alt_ge2"
       active_filters(filters)
+      if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
+        gds_h <- sample_input_data$gds_handle()
+  if (!is.null(gds_h)) data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider)
+      }
+    })
+
+    # Bravo AF slider: apply on change
+    observeEvent(input$bravo_af_slider, {
+      # store slider value in active filters listing (for UI)
+      filters <- active_filters()
+      filters$bravo <- input$bravo_af_slider
+      active_filters(filters)
+      if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
+        gds_h <- sample_input_data$gds_handle()
+  if (!is.null(gds_h)) data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider)
+      }
     })
 
     # Bravo AF slider reactive is directly available as input$bravo_af_slider
@@ -184,7 +187,7 @@ server <- function(id, sample_input_data = NULL) {
       clinvar_filter("none")
       if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
         gds_h <- sample_input_data$gds_handle()
-        if (!is.null(gds_h)) try(seqResetFilter(gds_h), silent = TRUE)
+        if (!is.null(gds_h)) data_manager$apply_gds_filters(gds_h, filters = list(), bravo_thresh = NULL)
       }
     })
 

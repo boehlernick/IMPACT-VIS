@@ -60,8 +60,10 @@ server <- function(id, sample_input_data, plot_settings_data = NULL, filters_dat
       
       withProgress(message = 'Loading data...', value = 0, {
         incProgress(0.2)
-        clinvar_f <- if (!is.null(filters_data) && !is.null(filters_data$clinvar_filter)) filters_data$clinvar_filter() else "none"
-        result <- data_manager$load_gds_data(gds_path, num_variants = numVariants, clinvar_filter = clinvar_f)
+        # Query filters list and bravo threshold from filters module API if present
+        fl_list <- if (!is.null(filters_data) && !is.null(filters_data$active_filters)) filters_data$active_filters() else list()
+        bravo_val <- if (!is.null(filters_data) && !is.null(filters_data$bravo_af)) filters_data$bravo_af() else NULL
+        result <- data_manager$load_gds_data(gds_path, num_variants = numVariants, filters = fl_list, bravo_thresh = bravo_val)
         incProgress(1)
         result
       })
