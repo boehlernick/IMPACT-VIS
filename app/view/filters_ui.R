@@ -5,6 +5,9 @@ box::use(
 )
 
 box::use(
+  SeqArray[seqSetFilter, seqGetData, seqResetFilter],
+)
+box::use(
   app/view/react[ToggleSection],
 )
 
@@ -28,8 +31,8 @@ ui <- function(id) {
               horizontal = TRUE,
               tokens = list(childrenGap = 10),
               children = list(
-                    sf$PrimaryButton(ns("exclude_benign"), text = "Exclude Benign"),
-                    sf$PrimaryButton(ns("pathogenic_only"), text = "Pathogenic Only")
+                    sf$PrimaryButton.shinyInput(ns("exclude_benign"), text = "Exclude Benign"),
+                    sf$PrimaryButton.shinyInput(ns("pathogenic_only"), text = "Pathogenic Only")
               )
             ),
             sf$Label("Genotype Settings"),
@@ -37,8 +40,8 @@ ui <- function(id) {
               horizontal = TRUE,
               tokens = list(childrenGap = 10),
               children = list(
-                sf$PrimaryButton(ns("heterozygous_only"), text = "Heterozygous Only"),
-                sf$PrimaryButton(ns("homozygous_only"), text = "Homozygous Only")
+                sf$PrimaryButton.shinyInput(ns("heterozygous_only"), text = "Heterozygous Only"),
+                sf$PrimaryButton.shinyInput(ns("homozygous_only"), text = "Homozygous Only")
               )
             ),
             sf$Label("Bravo Allele Frequency"),
@@ -87,12 +90,13 @@ ui <- function(id) {
 }
 
 
-#' Filter controls server stub
+#' Filter controls server
 #' @export
-server <- function(id) {
+server <- function(id, sample_input_data = NULL) {
   moduleServer(id, function(input, output, session) {
     # Reactive: store active filters as a named list
-  active_filters <- reactiveVal(list())
+    active_filters <- reactiveVal(list())
+    clinvar_filter <- reactiveVal("none")
 
     # Quick filter button observers
     observeEvent(input$exclude_benign, {
@@ -101,6 +105,23 @@ server <- function(id) {
       if (is.null(tmp)) tmp <- character(0)
       filters$clinvar <- c(tmp, "exclude_benign")
       active_filters(filters)
+      clinvar_filter("exclude_benign")
+      # If a GDS is currently open by the sample_input module, apply the filter immediately
+      if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
+        gds_h <- sample_input_data$gds_handle()
+        if (!is.null(gds_h)) {
+          # get all variant ids and clinvar annotations
+          vid_all <- tryCatch(seqGetData(gds_h, "variant.id"), error = function(e) integer(0))
+          clinvar_all <- tryCatch(seqGetData(gds_h, "annotation/info/FunctionalAnnotation/clnsig"), error = function(e) rep("", length(vid_all)))
+          clinvar_all[is.na(clinvar_all)] <- ""
+          keep_idx <- which(!grepl("\\bbenign\\b", clinvar_all, ignore.case = TRUE))
+          if (length(keep_idx) == 0) {
+            seqSetFilter(gds_h, variant.id = integer(0), verbose = FALSE)
+          } else {
+            seqSetFilter(gds_h, variant.id = vid_all[keep_idx], verbose = FALSE)
+          }
+        }
+      }
     })
     observeEvent(input$pathogenic_only, {
       filters <- active_filters()
@@ -108,6 +129,22 @@ server <- function(id) {
       if (is.null(tmp)) tmp <- character(0)
       filters$clinvar <- c(tmp, "pathogenic_only")
       active_filters(filters)
+      clinvar_filter("pathogenic_only")
+      if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
+        gds_h <- sample_input_data$gds_handle()
+        if (!is.null(gds_h)) {
+          vid_all <- tryCatch(seqGetData(gds_h, "variant.id"), error = function(e) integer(0))
+          clinvar_all <- tryCatch(seqGetData(gds_h, "annotation/info/FunctionalAnnotation/clnsig"), error = function(e) rep("", length(vid_all)))
+          clinvar_all[is.na(clinvar_all)] <- ""
+          pat_pattern <- "Pathogenic|Likely_pathogenic|Pathogenic/Likely_pathogenic"
+          keep_idx <- which(grepl(pat_pattern, clinvar_all, ignore.case = TRUE))
+          if (length(keep_idx) == 0) {
+            seqSetFilter(gds_h, variant.id = integer(0), verbose = FALSE)
+          } else {
+            seqSetFilter(gds_h, variant.id = vid_all[keep_idx], verbose = FALSE)
+          }
+        }
+      }
     })
 
     observeEvent(input$heterozygous_only, {
@@ -141,13 +178,24 @@ server <- function(id) {
       if (length(fl) == 0) return(htmltools::tags$div("No active filters"))
       htmltools::tags$ul(lapply(names(fl), function(n) htmltools::tags$li(paste0(n, ': ', paste(fl[[n]], collapse = ', ')))))
     })
+    # Clear filters / reset clinvar
+    observeEvent(input$clear_filter, {
+      active_filters(list())
+      clinvar_filter("none")
+      if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
+        gds_h <- sample_input_data$gds_handle()
+        if (!is.null(gds_h)) try(seqResetFilter(gds_h), silent = TRUE)
+      }
+    })
 
     # Expose API
     list(
       active_filters = function() active_filters(),
       bravo_af = function() input$bravo_af_slider,
+      clinvar_filter = function() clinvar_filter(),
       clear_filters = function() {
         active_filters(list())
+        clinvar_filter("none")
       }
     )
   })

@@ -38,7 +38,7 @@ ui <- function(id) {
 
 #' Main panel server: handles data loading and preview for selected sample.
 #' @export
-server <- function(id, sample_input_data, plot_settings_data = NULL) {
+server <- function(id, sample_input_data, plot_settings_data = NULL, filters_data = NULL) {
   moduleServer(id, function(input, output, session) {
     message("main_panel module called")
 
@@ -60,7 +60,8 @@ server <- function(id, sample_input_data, plot_settings_data = NULL) {
       
       withProgress(message = 'Loading data...', value = 0, {
         incProgress(0.2)
-        result <- data_manager$load_gds_data(gds_path, num_variants = numVariants)
+        clinvar_f <- if (!is.null(filters_data) && !is.null(filters_data$clinvar_filter)) filters_data$clinvar_filter() else "none"
+        result <- data_manager$load_gds_data(gds_path, num_variants = numVariants, clinvar_filter = clinvar_f)
         incProgress(1)
         result
       })
