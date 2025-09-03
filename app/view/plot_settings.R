@@ -52,6 +52,13 @@ server <- function(id, sample_input_data = NULL) {
       if (is.null(sel) || length(sel) == 0) return("All")
       sel
     })
+    # Keep the displayed Dropdown selection in sync (shiny.fluent updater)
+    observe({
+      # use module-scoped id (shiny.fluent expects control id within module)
+      try({
+        sf$updateDropdown.shinyInput(inputId = "chromosome", selectedKey = input$chromosome)
+      }, silent = TRUE)
+    })
     overrideMax <- reactive({ isTRUE(input$overrideMax) })
     dynamic_y_axis <- reactive({ isTRUE(input$dynamic_y_axis) })
     jitter_height <- reactive({ input$jitter_height })
