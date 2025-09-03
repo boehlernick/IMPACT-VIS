@@ -91,8 +91,10 @@ server <- function(id) {
   plot_settings_data <- plot_settings$server("plot_settings", sample_input_data)
   # Start filters server and capture its API so main panel can react to clinvar filters
   filters_data <- filters_ui$server("filters", sample_input_data)
+  # Start tooltip server and capture selected tooltip variables
+  tooltip_data <- tooltip_ui$server("tooltip")
   # Passing 'sample_input_data' and 'plot_settings_data' to the main_panel sibling module
-  main_panel$server("main_panel", sample_input_data, plot_settings_data, filters_data)
+  main_panel$server("main_panel", sample_input_data, plot_settings_data, filters_data, tooltip_data)
     
   })
 }

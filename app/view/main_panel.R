@@ -38,7 +38,7 @@ ui <- function(id) {
 
 #' Main panel server: handles data loading and preview for selected sample.
 #' @export
-server <- function(id, sample_input_data, plot_settings_data = NULL, filters_data = NULL) {
+server <- function(id, sample_input_data, plot_settings_data = NULL, filters_data = NULL, tooltip_data = NULL) {
   moduleServer(id, function(input, output, session) {
     message("main_panel module called")
 
@@ -206,7 +206,41 @@ server <- function(id, sample_input_data, plot_settings_data = NULL, filters_dat
       # Ensure Tier is a factor for coloring
       df_plot2$Tier <- as.factor(df_plot2$Tier)
 
-      p <- ggplot(df_plot2, aes(x = X, y = IMPACT_Score, color = Tier)) +
+      # Build hover text based on tooltip selection API (if provided)
+      tooltip_fields <- if (!is.null(tooltip_data) && !is.null(tooltip_data$selected)) tooltip_data$selected() else c("VarInfo", "Genes", "Chromosome", "Position", "IMPACT Score", "ClinVar", "Genotype", "Bravo AF")
+
+      # Map friendly labels to dataframe column names
+      label_map <- list(
+        "VarInfo" = "VarInfo",
+        "Genes" = "Genes",
+        "Chromosome" = "Chromosome",
+        "Position" = "Position",
+        "IMPACT Score" = "IMPACT_Score",
+        "IMPACT Calculation" = "IMPACT_Calculation",
+        "ClinVar" = "ClinVar",
+        "Genotype" = "Genotype",
+        "Bravo AF" = "Bravo_AF",
+        "ALoFT Prediction" = "ALoFT_Prediction",
+        "ALoFT Score" = "ALoFT_Score"
+      )
+
+      make_hover_text <- function(row) {
+        parts <- vapply(tooltip_fields, FUN.VALUE = "", FUN = function(lbl) {
+          col <- label_map[[lbl]]
+          if (is.null(col) || !(col %in% names(row))) return("")
+          val <- row[[col]]
+          if (is.null(val) || is.na(val) || identical(val, "")) val <- "NA"
+          paste0(lbl, ": ", as.character(val))
+        })
+        # remove empty parts and join with <br> for html tooltip
+        parts <- parts[parts != ""]
+        if (length(parts) == 0) return("")
+        paste(parts, collapse = "<br>")
+      }
+
+      df_plot2$hover_text <- apply(df_plot2, 1, make_hover_text)
+
+      p <- ggplot(df_plot2, aes(x = X, y = IMPACT_Score, color = Tier, text = hover_text)) +
         geom_jitter(height = jitter_h(), width = 0, size = 1, alpha = 0.9) +
         theme_minimal() +
         labs(x = if (identical(sel, "All")) "Chromosome" else "Position (Mb)",
@@ -236,7 +270,8 @@ server <- function(id, sample_input_data, plot_settings_data = NULL, filters_dat
         }
       }
 
-      pltly <- ggplotly(p)
+  # Convert to plotly and ensure tooltip uses our text field (hoverinfo)
+  pltly <- ggplotly(p, tooltip = "text")
 
   # Return the plotly trace; final layout (including chromosome boundary shapes)
   # will be applied to the combined subplot so shapes don't affect autoscaling
