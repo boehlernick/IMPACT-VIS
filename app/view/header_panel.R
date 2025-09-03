@@ -1,13 +1,13 @@
 # File: app/view/header_panel.R────────────────────────────────────────────
 # Import required functions
 box::use(
-  shiny[HTML, NS, div, img, moduleServer, tags, titlePanel],
-  sf = shiny.fluent[Text, fluentPage],
+  shiny[moduleServer],
+  sf = shiny.fluent,
 )
 
 #' @export
 ui <- function(id) {
-  ns <- NS(id)
+  # ns intentionally unused in this header
 
   sf$Stack(
     horizontal = TRUE,
