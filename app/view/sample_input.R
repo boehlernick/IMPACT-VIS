@@ -8,12 +8,8 @@
 
 box::use(
   config[get],
-  SeqArray[seqOpen, seqClose, seqSummary],
-  shiny[NS, moduleServer, reactive, reactiveVal, req, observe, observeEvent, showNotification, tags],
-  shinyFiles[parseDirPath, shinyDirChoose],
+  shiny[NS, moduleServer, reactive, reactiveVal, req, observe, observeEvent, showNotification],
   sf = shiny.fluent,
-  dplyr,
-  fs[path, file_exists],
 )
 
 box::use(
@@ -32,13 +28,18 @@ box::use(
 #' @export
 ui <- function(id) {
   ns <- NS(id)
+  # Prefill dropdown options synchronously to avoid empty dropdown at init
+  samples_init <- character(0)
+  try({ samples_init <- get_sample_names(get("default_sample_dir")) }, silent = TRUE)
+  opts <- if (length(samples_init) == 0) list() else lapply(samples_init, function(name) list(key = name, text = name))
+
   sf$Stack(
     tokens = list(childrenGap = 10),
     children = list(
       sf$Dropdown.shinyInput(
         inputId = ns("sample_dropdown"),
         label = "Current Sample",
-        options = list(),  # initially empty
+        options = opts,
         placeholder = "Select a sample",
         multiSelect = FALSE,
         styles = list(root = list(width = "100%"))
@@ -93,10 +94,12 @@ server <- function(id, default_dir = "app/data") {
           duration = NULL
         )
       }
-      # Populate Dropdown with sample names
+      # Populate Dropdown with sample names. Keep placeholder at startup; do not auto-select.
+      opts <- lapply(samples, function(name) list(key = name, text = name))
+
       sf$updateDropdown.shinyInput(
         inputId = "sample_dropdown",
-        options = lapply(sample_names(), function(name) list(key = name, text = name)),
+        options = opts,
         placeholder = "Select a sample"
       )
     })

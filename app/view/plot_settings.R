@@ -1,7 +1,7 @@
 # File: app/view/sidebar/plot_settings.R
 box::use(
-  SeqArray[seqGetData],
-  shiny[moduleServer, NS, observe, observeEvent, reactive, reactiveVal, showNotification, updateSliderInput],
+  SeqArray[seqClose, seqGetData, seqOpen],
+  shiny[moduleServer, NS, observe, observeEvent, reactive, reactiveVal, showNotification],
   sf = shiny.fluent,
 )
 
@@ -46,7 +46,12 @@ server <- function(id, sample_input_data = NULL) {
     ns <- session$ns
 
     # Reactive wrappers for UI inputs
-    chromosome <- reactive({ input$chromosome })
+    # Ensure default is "All" so main_panel treats unset input as whole-genome
+    chromosome <- reactive({
+      sel <- input$chromosome
+      if (is.null(sel) || length(sel) == 0) return("All")
+      sel
+    })
     overrideMax <- reactive({ isTRUE(input$overrideMax) })
     dynamic_y_axis <- reactive({ isTRUE(input$dynamic_y_axis) })
     jitter_height <- reactive({ input$jitter_height })
@@ -70,11 +75,16 @@ server <- function(id, sample_input_data = NULL) {
 
       if (overrideMax()) {
         total_variants <- NULL
+        # Prefer using the sample_input_data$gds_path() and open/read/close the GDS
         if (!is.null(sample_input_data)) {
-          # sample_input_data$gds_handle is a reactive returning the SeqArray handle or NULL
           try({
-            handle <- sample_input_data$gds_handle()
-            if (!is.null(handle)) total_variants <- length(seqGetData(handle, "variant.id"))
+            gds_path <- sample_input_data$gds_path()
+            if (!is.null(gds_path) && nzchar(gds_path) && file.exists(gds_path)) {
+              gds <- seqOpen(gds_path)
+              on.exit(seqClose(gds), add = TRUE)
+              ids <- tryCatch(seqGetData(gds, "variant.id"), error = function(e) NULL)
+              if (!is.null(ids)) total_variants <- length(ids)
+            }
           }, silent = TRUE)
         }
 
@@ -83,16 +93,23 @@ server <- function(id, sample_input_data = NULL) {
         }
       }
 
-      # Update slider UI max
+      # Update slider UI max using shiny.fluent helper
       tryCatch({
-        updateSliderInput(session, inputId = ns("numVariants"), max = new_max)
+        # use the shiny.fluent updater; inputId uses the control id (module-scoped)
+        sf$updateSlider.shinyInput(
+          inputId = "numVariants",
+          max = new_max
+        )
       }, error = function(e) {
         showNotification("Unable to update numVariants slider max.", type = "warning")
       })
 
-      # Ensure stored value is within bounds
+      # Ensure stored value is within bounds and update UI value if clipped
       if (!is.null(numVariantsVal()) && length(numVariantsVal()) > 0 && numVariantsVal() > new_max) {
         numVariantsVal(new_max)
+        try({
+          sf$updateSlider.shinyInput(inputId = "numVariants", value = numVariantsVal())
+        }, silent = TRUE)
       }
       
     })

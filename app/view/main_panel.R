@@ -4,7 +4,7 @@
 
 box::use(
   dplyr[`%>%`],
-  ggplot2[aes, element_blank, element_line, element_text, geom_blank, geom_jitter, ggplot, labs, theme, 
+  ggplot2[aes, element_blank, element_line, element_text, geom_blank, geom_jitter, geom_vline, ggplot, labs, theme, 
           theme_minimal, scale_x_continuous, scale_y_continuous, scale_color_manual],
   plotly[ggplotly, layout, plotlyOutput, renderPlotly, subplot],
   shiny[NS, moduleServer, reactive, req, renderText, renderTable, tableOutput, withProgress, incProgress],
@@ -46,8 +46,9 @@ server <- function(id, sample_input_data, plot_settings_data = NULL) {
     ### MOVE TO sample_input.R ?
     # Extract the entire GDS data frame with hard-coded annotations
     gds_data <- reactive({
+      # If no sample selected yet, return NULL so baseline placeholder is shown
       gds_path <- sample_input_data$gds_path()
-      req(is.character(gds_path), length(gds_path) == 1, nzchar(gds_path))
+      if (is.null(gds_path) || !is.character(gds_path) || !nzchar(gds_path)) return(NULL)
       
       # Determine requested number of variants from plot settings (default 1000)
       numVariants <- 1000L
@@ -103,16 +104,15 @@ server <- function(id, sample_input_data, plot_settings_data = NULL) {
 
     ### MOVE TO VIEW MODULE ###
 
-    # Create a baseline p_genome plot
+    # Create a baseline p_genome plot (no title)
     baseline_gds_plot <- function(chr_lengths, selected_chr) {
       ggplot(data.frame(cum_position = numeric(), IMPACT_Score = numeric())) +
         geom_blank(aes(x = 0, y = 0)) +
         theme_minimal() +
-        labs(x = "Chromosome", y = "IMPACT Score", title = "Whole-Genome IMPACT Plot") +
+        labs(x = "Chromosome", y = "IMPACT Score") +
         scale_y_continuous(limits = c(0, 100)) +
         theme(panel.grid = element_blank(), legend.position = "none",
-              axis.line = element_line(color = "black"),
-              plot.title = element_text(hjust = 0.5)) +
+              axis.line = element_line(color = "black")) +
         if (identical(selected_chr, "All")) {
           scale_x_continuous(breaks = chr_lengths$cum_start + chr_lengths$Length / 2,
                              labels = chr_lengths$Chromosome,
@@ -151,7 +151,7 @@ server <- function(id, sample_input_data, plot_settings_data = NULL) {
     dynamic_y <- reactive({ if (is.null(plot_settings_data)) FALSE else plot_settings_data$dynamic_y_axis() })
     jitter_h <- reactive({ if (is.null(plot_settings_data)) 0.5 else plot_settings_data$jitter_height() })
 
-    # Make gds_plot; will be updated reactively below
+  # Make gds_plot; will be updated reactively below
     gds_plot <- reactive({
       # Use placeholder baseline if no data loaded yet
       df <- gds_data()
@@ -193,7 +193,8 @@ server <- function(id, sample_input_data, plot_settings_data = NULL) {
 
       # Determine y-axis limits
       if (dynamic_y()) {
-        y_min <- min(0, floor(min(df_plot$IMPACT_Score, na.rm = TRUE)))
+        # use the data-driven min/max (do not force lower bound to 0)
+        y_min <- floor(min(df_plot$IMPACT_Score, na.rm = TRUE))
         y_max <- ceiling(max(df_plot$IMPACT_Score, na.rm = TRUE))
       } else {
         y_min <- 0; y_max <- 100
@@ -208,17 +209,37 @@ server <- function(id, sample_input_data, plot_settings_data = NULL) {
         geom_jitter(height = jitter_h(), width = 0, size = 1, alpha = 0.9) +
         theme_minimal() +
         labs(x = if (identical(sel, "All")) "Chromosome" else "Position (Mb)",
-             y = "IMPACT Score", title = "IMPACT plot") +
-        theme(panel.grid = element_blank(), legend.position = "right") +
+             y = "IMPACT Score") +
+        theme(panel.grid = element_blank(), legend.position = "right",
+              axis.line = element_line(color = "black")) +
         scale_y_continuous(limits = c(y_min, y_max)) +
         scale_color_manual(values = tier_colors)
 
-      # Format x-axis labels for single chromosome (Mb, no scientific notation)
-      if (!identical(sel, "All")) {
-        p <- p + scale_x_continuous(labels = function(x) paste0(round(x, 2), " Mb"))
+      # Add chromosome boundary lines only for 'All' view
+      if (identical(sel, "All")) {
+        vlines <- chr_lengths$cum_start[-1]
+        p <- p + geom_vline(xintercept = vlines, linetype = "dotted", color = "lightgray")
+        # set x axis breaks/labels to chromosome midpoints
+        p <- p + scale_x_continuous(breaks = chr_lengths$cum_start + chr_lengths$Length / 2,
+                                    labels = chr_lengths$Chromosome,
+                                    limits = c(0, max(chr_lengths$cum_length)))
+      } else {
+        # single chromosome: set limits to that chromosome length (in Mb) and label ticks
+        chr_len <- chr_lengths$Length[chr_lengths$Chromosome == as.character(sel)]
+        if (length(chr_len) == 1 && !is.na(chr_len)) {
+          p <- p + scale_x_continuous(limits = c(0, chr_len),
+                                      labels = function(x) paste0(round(x, 2), " Mb"))
+        } else {
+          # fallback: keep default continuous axis with Mb labels
+          p <- p + scale_x_continuous(labels = function(x) paste0(round(x, 2), " Mb"))
+        }
       }
 
-      ggplotly(p) %>% layout(yaxis = list(range = c(y_min, y_max)))
+      pltly <- ggplotly(p)
+
+  # Return the plotly trace; final layout (including chromosome boundary shapes)
+  # will be applied to the combined subplot so shapes don't affect autoscaling
+  pltly %>% layout(yaxis = list(range = c(y_min, y_max)))
     })
     
     # Make gds_plot with only the baseline placeholder plot
@@ -246,6 +267,21 @@ server <- function(id, sample_input_data, plot_settings_data = NULL) {
       sel_chr <- if (is.null(plot_settings_data)) "All" else plot_settings_data$chromosome()
       dyn_y <- if (is.null(plot_settings_data)) FALSE else plot_settings_data$dynamic_y_axis()
 
+      # Compute y-range from current gds_data so shapes can be drawn to span plotted range
+      df_current <- gds_data()
+      if (!is.null(df_current) && nrow(df_current) > 0) {
+        if (identical(sel_chr, "All")) df_plot_for_range <- df_current else df_plot_for_range <- df_current[df_current$Chromosome == sel_chr, , drop = FALSE]
+      } else {
+        df_plot_for_range <- NULL
+      }
+      if (!is.null(df_plot_for_range) && nrow(df_plot_for_range) > 0 && dyn_y) {
+        # data-driven dynamic range (do not force lower bound to 0)
+        y_min <- floor(min(df_plot_for_range$IMPACT_Score, na.rm = TRUE))
+        y_max <- ceiling(max(df_plot_for_range$IMPACT_Score, na.rm = TRUE))
+      } else {
+        y_min <- 0; y_max <- 100
+      }
+
       xaxis_list <- if (identical(sel_chr, "All")) {
         list(
           title = "Chromosome",
@@ -258,14 +294,31 @@ server <- function(id, sample_input_data, plot_settings_data = NULL) {
         list(title = "Position (Mb)")
       }
 
+      # Force explicit range for yaxis3 (bottom subplot) derived from computed y_min/y_max
       yaxis3_list <- list(
         title = "IMPACT Score",
-        autorange = dyn_y,
+        autorange = FALSE,
+        range = c(y_min, y_max),
         tickmode = "auto",
         nticks = 10
       )
 
-      pc %>% layout(xaxis = xaxis_list, yaxis3 = yaxis3_list)
+      pc <- pc %>% layout(xaxis = xaxis_list, yaxis3 = yaxis3_list)
+
+      # If viewing 'All', add 21 chromosome boundary vertical dashed line shapes to the
+      # combined subplot bottom panel. Shapes reference y3 and explicit y-range so they
+      # don't change autoscaling.
+      if (identical(sel_chr, "All")) {
+        vlines <- chr_lengths$cum_start[-1]
+        shapes <- lapply(vlines, function(xv) {
+          list(type = "line", x0 = xv, x1 = xv, xref = "x",
+               y0 = y_min, y1 = y_max, yref = "y3",
+               line = list(color = "grey50", dash = "dash", width = 0.7))
+        })
+        pc <- pc %>% layout(shapes = shapes)
+      }
+
+      pc
     })
 
     # Use combined_plot in renderPlotly
