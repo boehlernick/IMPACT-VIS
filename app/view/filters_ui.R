@@ -97,23 +97,27 @@ server <- function(id, sample_input_data = NULL) {
     clinvar_filter <- reactiveVal("none")
 
     # Quick filter button observers
-    # Render available ClinVar terms from the open GDS and populate TagPicker
+    # Standardized ClinVar labels (consistent across samples)
     term_options <- reactive({
-      # sample_input_data exposes reactive getters for gds_handle() and gds_path()
-      if (is.null(sample_input_data)) return(character(0))
-      # Prefer using an open handle if available
-      gds_h <- NULL
-      try({ gds_h <- sample_input_data$gds_handle() }, silent = TRUE)
-      if (!is.null(gds_h)) {
-        return(tryCatch(data_manager$get_clnsig_terms(gds_h), error = function(e) character(0)))
-      }
-      # Fallback to using the gds_path (may be NULL)
-      gds_path <- NULL
-      try({ gds_path <- sample_input_data$gds_path() }, silent = TRUE)
-      if (!is.null(gds_path) && nzchar(gds_path) && file.exists(gds_path)) {
-        return(tryCatch(data_manager$get_clnsig_terms(gds_path), error = function(e) character(0)))
-      }
-      character(0)
+      c(
+        "Pathogenic",
+        "Likely pathogenic",
+        "Uncertain significance",
+        "Likely benign",
+        "Benign",
+        "Pathogenic, low penetrance",
+        "Likely pathogenic, low penetrance",
+        "Established risk allele",
+        "Likely risk allele",
+        "Uncertain risk allele",
+        "affects",
+        "association",
+        "drug response",
+        "confers sensitivity",
+        "protective",
+        "other",
+        "not provided"
+      )
     })
 
     output$clnsig_picker_ui <- renderUI({

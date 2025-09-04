@@ -235,70 +235,148 @@ apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
 
   # ClinVar filtering
   if (!is.null(filters$clinvar) && length(filters$clinvar) > 0) {
-    # Prefer preprocessed clnsig_index/lookup nodes for efficient multi-term checks
-    lookup <- tryCatch(seqGetData(gds_h, "annotation/info/clnsig_lookup"), error = function(e) NULL)
-    clnsig_ids_all <- tryCatch(seqGetData(gds_h, "annotation/info/clnsig_index"), error = function(e) NULL)
-    clnsig_len_all <- tryCatch(seqGetData(gds_h, "annotation/info/clnsig_index_range"), error = function(e) NULL)
-  if (!is.null(lookup) && !is.null(clnsig_ids_all) && !is.null(clnsig_len_all)) {
-      # Reconstruct per-variant id lists without creating large character vectors
-      nlen <- length(clnsig_len_all)
-      ends <- cumsum(clnsig_len_all)
-      starts <- if (nlen > 0) c(1, head(ends, -1)) else integer(0)
-      split_ids_all <- vector("list", nlen)
-      for (i in seq_len(nlen)) {
-        if (is.na(clnsig_len_all[i]) || clnsig_len_all[i] <= 0) {
-          split_ids_all[[i]] <- integer(0)
+    # First attempt: exact flag nodes under annotation/info/clnsig_flags/<flag>
+    # Map canonical user-visible labels to expected flag node names
+    label_to_flag <- c(
+      "Pathogenic" = "pathogenic",
+      "Likely pathogenic" = "likely_pathogenic",
+      "Uncertain significance" = "uncertain_significance",
+      "Likely benign" = "likely_benign",
+      "Benign" = "benign",
+      "Pathogenic, low penetrance" = "pathogenic_low_penetrance",
+      "Likely pathogenic, low penetrance" = "likely_pathogenic_low_penetrance",
+      "Established risk allele" = "established_risk_allele",
+      "Likely risk allele" = "likely_risk_allele",
+      "Uncertain risk allele" = "uncertain_risk_allele",
+      "affects" = "affects",
+      "association" = "association",
+      "drug response" = "drug_response",
+      "confers sensitivity" = "confers_sensitivity",
+      "protective" = "protective",
+      "other" = "other",
+      "not provided" = "not_provided"
+    )
+
+    # Respect legacy tokens but treat selected explicit labels separately
+    selected_labels <- setdiff(filters$clinvar, c("exclude_benign", "pathogenic_only"))
+
+    # Try to fetch flag nodes for any selected label; if present use them (exact match, non-overlapping)
+    flag_vectors <- list()
+    any_flags_found <- FALSE
+    if (length(selected_labels) > 0) {
+      for (lab in selected_labels) {
+        mapped <- label_to_flag[lab]
+        if (is.na(mapped) || !nzchar(mapped)) next
+        node_path <- paste0("annotation/info/clnsig_flags/", mapped)
+        vec <- tryCatch(seqGetData(gds_h, node_path), error = function(e) NULL)
+        if (!is.null(vec) && length(vec) == n_all) {
+          any_flags_found <- TRUE
+          flag_vectors[[lab]] <- as.logical(vec)
+        }
+      }
+    }
+
+    if (any_flags_found) {
+      # Combine selected flags using OR (include variants matching any selected flag)
+      combined <- rep(FALSE, n_all)
+      for (v in flag_vectors) combined <- combined | v
+      keep_logical <- keep_logical & combined
+
+      # Still honor legacy tokens if provided
+      if ("exclude_benign" %in% filters$clinvar) {
+        # try to fetch benign flag explicitly; if not present, fall back to string matching later
+        node_benign <- tryCatch(seqGetData(gds_h, "annotation/info/clnsig_flags/benign"), error = function(e) NULL)
+        if (!is.null(node_benign) && length(node_benign) == n_all) {
+          keep_logical <- keep_logical & !as.logical(node_benign)
         } else {
-          idxs <- clnsig_ids_all[starts[i]:ends[i]]
-          split_ids_all[[i]] <- idxs[!is.na(idxs) & idxs > 0 & idxs <= length(lookup)]
+          # fallback: string check
+          clinvar_all <- tryCatch(seqGetData(gds_h, "annotation/info/FunctionalAnnotation/clnsig"), error = function(e) rep("", n_all))
+          clinvar_all[is.na(clinvar_all)] <- ""
+          keep_logical <- keep_logical & !grepl("\\bbenign\\b", clinvar_all, ignore.case = TRUE)
         }
       }
 
-      # Handle special tokens and arbitrary selected terms
-      selected_terms <- setdiff(filters$clinvar, c("exclude_benign", "pathogenic_only"))
-
-      # Exclude any variant that has ≥1 excluded term (legacy token)
-      if ("exclude_benign" %in% filters$clinvar) {
-        exclude_ids <- which(tolower(lookup) %in% tolower(c("Benign", "Likely_benign", "Benign/Likely_benign")))
-        has_excl <- vapply(split_ids_all, function(x) any(x %in% exclude_ids), logical(1))
-        keep_logical <- keep_logical & !has_excl
-      }
-
-      # Include only variants that have ≥1 included term (legacy pathogenic_only)
       if ("pathogenic_only" %in% filters$clinvar) {
-        include_ids <- which(tolower(lookup) %in% tolower(c("Pathogenic", "Likely_pathogenic", "Pathogenic/Likely_pathogenic")))
-        conflict_ids <- which(tolower(lookup) %in% tolower(c("Conflicting")))
-        has_path <- vapply(split_ids_all, function(x) any(x %in% include_ids), logical(1))
-        has_conf <- vapply(split_ids_all, function(x) any(x %in% conflict_ids), logical(1))
-        keep_logical <- keep_logical & has_path & !has_conf
-      }
-
-      # If user selected explicit terms via chips, treat them as include-any
-      if (length(selected_terms) > 0) {
-        # Map selected terms to lookup ids (case-insensitive match)
-        selected_ids <- which(tolower(lookup) %in% tolower(selected_terms))
-        if (length(selected_ids) > 0) {
-          has_sel <- vapply(split_ids_all, function(x) any(x %in% selected_ids), logical(1))
-          keep_logical <- keep_logical & has_sel
+        node_patho <- tryCatch(seqGetData(gds_h, "annotation/info/clnsig_flags/pathogenic"), error = function(e) NULL)
+        if (!is.null(node_patho) && length(node_patho) == n_all) {
+          conf_node <- tryCatch(seqGetData(gds_h, "annotation/info/clnsig_flags/conflicting"), error = function(e) NULL)
+          if (!is.null(conf_node) && length(conf_node) == n_all) {
+            keep_logical <- keep_logical & as.logical(node_patho) & !as.logical(conf_node)
+          } else {
+            keep_logical <- keep_logical & as.logical(node_patho)
+          }
         } else {
-          # No matching lookup IDs — conservatively filter out all
-          keep_logical <- rep(FALSE, length(keep_logical))
+          clinvar_all <- tryCatch(seqGetData(gds_h, "annotation/info/FunctionalAnnotation/clnsig"), error = function(e) rep("", n_all))
+          clinvar_all[is.na(clinvar_all)] <- ""
+          keep_logical <- keep_logical & grepl("Pathogenic", clinvar_all, ignore.case = TRUE) & !grepl("Conflicting", clinvar_all, ignore.case = TRUE)
         }
       }
     } else {
-      # Fallback: string-based checks (less efficient)
-      clinvar_all <- tryCatch(seqGetData(gds_h, "annotation/info/FunctionalAnnotation/clnsig"), error = function(e) rep("", n_all))
-      clinvar_all[is.na(clinvar_all)] <- ""
-      selected_terms <- setdiff(filters$clinvar, c("exclude_benign", "pathogenic_only"))
-      if ("exclude_benign" %in% filters$clinvar) {
-        keep_logical <- keep_logical & !grepl("\\bbenign\\b", clinvar_all, ignore.case = TRUE)
-      }
-      if ("pathogenic_only" %in% filters$clinvar) {
-        keep_logical <- keep_logical & grepl("Pathogenic", clinvar_all, ignore.case = TRUE) & !grepl("Conflicting", clinvar_all, ignore.case = TRUE)
-      }
-      if (length(selected_terms) > 0) {
-        patt <- paste0(selected_terms, collapse = "|")
-        keep_logical <- keep_logical & grepl(patt, clinvar_all, ignore.case = TRUE)
+      # No flag nodes detected for selected labels: fall back to index/lookup or string checks
+      lookup <- tryCatch(seqGetData(gds_h, "annotation/info/clnsig_lookup"), error = function(e) NULL)
+      clnsig_ids_all <- tryCatch(seqGetData(gds_h, "annotation/info/clnsig_index"), error = function(e) NULL)
+      clnsig_len_all <- tryCatch(seqGetData(gds_h, "annotation/info/clnsig_index_range"), error = function(e) NULL)
+      if (!is.null(lookup) && !is.null(clnsig_ids_all) && !is.null(clnsig_len_all)) {
+        # Reconstruct per-variant id lists without creating large character vectors
+        nlen <- length(clnsig_len_all)
+        ends <- cumsum(clnsig_len_all)
+        starts <- if (nlen > 0) c(1, head(ends, -1)) else integer(0)
+        split_ids_all <- vector("list", nlen)
+        for (i in seq_len(nlen)) {
+          if (is.na(clnsig_len_all[i]) || clnsig_len_all[i] <= 0) {
+            split_ids_all[[i]] <- integer(0)
+          } else {
+            idxs <- clnsig_ids_all[starts[i]:ends[i]]
+            split_ids_all[[i]] <- idxs[!is.na(idxs) & idxs > 0 & idxs <= length(lookup)]
+          }
+        }
+
+        # Handle special tokens and arbitrary selected terms
+        selected_terms <- setdiff(filters$clinvar, c("exclude_benign", "pathogenic_only"))
+
+        # Exclude any variant that has ≥1 excluded term (legacy token)
+        if ("exclude_benign" %in% filters$clinvar) {
+          exclude_ids <- which(tolower(lookup) %in% tolower(c("Benign", "Likely_benign", "Benign/Likely_benign")))
+          has_excl <- vapply(split_ids_all, function(x) any(x %in% exclude_ids), logical(1))
+          keep_logical <- keep_logical & !has_excl
+        }
+
+        # Include only variants that have ≥1 included term (legacy pathogenic_only)
+        if ("pathogenic_only" %in% filters$clinvar) {
+          include_ids <- which(tolower(lookup) %in% tolower(c("Pathogenic", "Likely_pathogenic", "Pathogenic/Likely_pathogenic")))
+          conflict_ids <- which(tolower(lookup) %in% tolower(c("Conflicting")))
+          has_path <- vapply(split_ids_all, function(x) any(x %in% include_ids), logical(1))
+          has_conf <- vapply(split_ids_all, function(x) any(x %in% conflict_ids), logical(1))
+          keep_logical <- keep_logical & has_path & !has_conf
+        }
+
+        # If user selected explicit terms via chips, treat them as include-any
+        if (length(selected_terms) > 0) {
+          # Map selected terms to lookup ids (case-insensitive match)
+          selected_ids <- which(tolower(lookup) %in% tolower(selected_terms))
+          if (length(selected_ids) > 0) {
+            has_sel <- vapply(split_ids_all, function(x) any(x %in% selected_ids), logical(1))
+            keep_logical <- keep_logical & has_sel
+          } else {
+            # No matching lookup IDs — conservatively filter out all
+            keep_logical <- rep(FALSE, length(keep_logical))
+          }
+        }
+      } else {
+        # Fallback: string-based checks (less efficient)
+        clinvar_all <- tryCatch(seqGetData(gds_h, "annotation/info/FunctionalAnnotation/clnsig"), error = function(e) rep("", n_all))
+        clinvar_all[is.na(clinvar_all)] <- ""
+        selected_terms <- setdiff(filters$clinvar, c("exclude_benign", "pathogenic_only"))
+        if ("exclude_benign" %in% filters$clinvar) {
+          keep_logical <- keep_logical & !grepl("\\bbenign\\b", clinvar_all, ignore.case = TRUE)
+        }
+        if ("pathogenic_only" %in% filters$clinvar) {
+          keep_logical <- keep_logical & grepl("Pathogenic", clinvar_all, ignore.case = TRUE) & !grepl("Conflicting", clinvar_all, ignore.case = TRUE)
+        }
+        if (length(selected_terms) > 0) {
+          patt <- paste0(selected_terms, collapse = "|")
+          keep_logical <- keep_logical & grepl(patt, clinvar_all, ignore.case = TRUE)
+        }
       }
     }
   }
