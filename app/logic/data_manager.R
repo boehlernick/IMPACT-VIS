@@ -254,6 +254,7 @@ apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
       "confers sensitivity" = "confers_sensitivity",
       "protective" = "protective",
       "other" = "other",
+      "Conflicting Interpretations" = "conflicting_interpretations_of_pathogenicity",
       "not provided" = "not_provided"
     )
 

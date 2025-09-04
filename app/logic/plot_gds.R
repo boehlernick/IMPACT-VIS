@@ -55,15 +55,26 @@ baseline_gds_plot <- function(chr_len_df, selected_chr = "All") {
     )
 
   if (identical(selected_chr, "All")) {
+    # add small buffer to left/right so points aren't clipped at edges
+    x_min <- 0
+    x_max <- max(chr_len_df$cum_length)
+    span <- x_max - x_min
+    pad <- span * 0.01
     p + scale_x_continuous(
       breaks = chr_len_df$cum_start + chr_len_df$Length / 2,
       labels = chr_len_df$Chromosome,
-      limits = c(0, max(chr_len_df$cum_length))
+      limits = c(max(0, x_min - pad), x_max + pad)
     )
   } else {
+    # single-chromosome view: add small padding to avoid clipping
+    chr_len <- chr_len_df$Length[chr_len_df$Chromosome == as.character(selected_chr)]
+    x_min <- 0
+    x_max <- if (length(chr_len) == 1L && !is.na(chr_len)) chr_len else max(chr_len_df$Length)
+    span <- x_max - x_min
+    pad <- span * 0.10
     p + scale_x_continuous(
       name = "Position (Mb)",
-      limits = c(0, max(chr_len_df$Length))
+      limits = c(max(0, x_min - pad), x_max + pad)
     )
   }
 }
@@ -167,8 +178,14 @@ build_gds_plotly <- function(df,
 
   # y-range
   if (isTRUE(dynamic_y)) {
-    y_min <- floor(min(df$IMPACT_Score, na.rm = TRUE))
-    y_max <- ceiling(max(df$IMPACT_Score, na.rm = TRUE))
+  y_min <- floor(min(df$IMPACT_Score, na.rm = TRUE))
+  y_max <- ceiling(max(df$IMPACT_Score, na.rm = TRUE))
+  # expand dynamic range by 20% to avoid clipping from jitter; clamp to [0,100]
+  yrange <- y_max - y_min
+  pad_y <- yrange * 0.20
+  if (is.na(pad_y) || !is.finite(pad_y)) pad_y <- 0
+  y_min <- max(0, y_min - pad_y)
+  y_max <- min(100, y_max + pad_y)
   } else {
     y_min <- 0; y_max <- 100
   }
@@ -200,25 +217,28 @@ build_gds_plotly <- function(df,
 
   if (identical(selected_chr, "All")) {
     vlines <- chr_len_df$cum_start[-1]
+    # add small buffer left/right to avoid clipping points at edges
+    x_min <- 0
+    x_max <- max(chr_len_df$cum_length)
+    span <- x_max - x_min
+    pad <- span * 0.01
     p <- p +
       geom_vline(xintercept = vlines, linetype = "dotted", color = "lightgray") +
       scale_x_continuous(
         breaks = chr_len_df$cum_start + chr_len_df$Length / 2,
         labels = chr_len_df$Chromosome,
-        limits = c(0, max(chr_len_df$cum_length))
+        limits = c(max(0, x_min - pad), x_max + pad)
       )
   } else {
     chr_len <- chr_len_df$Length[chr_len_df$Chromosome == as.character(selected_chr)]
-    if (length(chr_len) == 1L && !is.na(chr_len)) {
-      p <- p + scale_x_continuous(
-        limits = c(0, chr_len),
-        labels = function(x) paste0(round(x, 2), " Mb")
-      )
-    } else {
-      p <- p + scale_x_continuous(
-        labels = function(x) paste0(round(x, 2), " Mb")
-      )
-    }
+    x_min <- 0
+    x_max <- if (length(chr_len) == 1L && !is.na(chr_len)) chr_len else max(chr_len_df$Length)
+    span <- x_max - x_min
+    pad <- span * 0.01
+    p <- p + scale_x_continuous(
+      limits = c(max(0, x_min - pad), x_max + pad),
+      labels = function(x) paste0(round(x, 2), " Mb")
+    )
   }
 
   plt <- ggplotly(p, tooltip = "text")
