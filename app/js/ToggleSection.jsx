@@ -28,7 +28,11 @@ export default function ToggleSection({ id, label, children, initiallyVisible = 
       >
         {label}
       </div>
-      {visible && <div>{children}</div>}
+
+      {/* Always render children, just hide them visually */}
+      <div style={{ display: visible ? "block" : "none" }}>
+        {children}
+      </div>
     </div>
   );
 }

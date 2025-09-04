@@ -3,7 +3,6 @@
 # Main panel UI: shows combined plot and data preview table.
 # ─────────────────────────────────────────────────────────────────────────────
 box::use(
-  ggplot2[ggplot],                 # (kept minimal; ggplot used implicitly by logic)
   plotly[plotlyOutput, renderPlotly],
   shiny[NS, moduleServer, reactive, req, renderTable, tableOutput,
         withProgress, incProgress],
@@ -14,6 +13,8 @@ box::use(
 box::use(
   app/logic/data_manager,
   app/logic/plot_gds,
+  app/logic/plot_cnv[baseline_cnv_plotly],
+  app/logic/plot_sv[baseline_sv_plotly],
   app/logic/plot_combine[combine_plots],
 )
 
@@ -101,9 +102,9 @@ server <- function(
       }
     })
 
-    # Baseline upper panels (static for now)
-    cnv_plot <- plot_gds$baseline_cnv_plot() |> plotly::ggplotly()
-    sv_plot  <- plot_gds$baseline_sv_plot()  |> plotly::ggplotly()
+  # Baseline upper panels (static for now)
+  cnv_plot <- baseline_cnv_plotly()
+  sv_plot  <- baseline_sv_plotly()
 
     # Build GDS plot (and capture y-range) via logic module
     gds_plot_bundle <- reactive({

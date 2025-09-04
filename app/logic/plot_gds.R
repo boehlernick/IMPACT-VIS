@@ -4,7 +4,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 box::use(
   ggplot2[
-    aes, element_blank, element_line, element_text,
+    aes, element_blank, element_line,
     geom_blank, geom_jitter, geom_vline, ggplot, labs, theme,
     theme_minimal, scale_x_continuous, scale_y_continuous, scale_color_manual
   ],
@@ -19,19 +19,6 @@ tier_colors <- function() {
   c("1" = "blue", "2" = "orange", "3" = "purple", "4" = "brown")
 }
 
-#' @export
-cnv_colors <- function() {
-  c("Deletion" = "red", "Duplication" = "blue")
-}
-
-#' @export
-sv_colors <- function() {
-  c(
-    "Deletion" = "red", "Duplication" = "blue",
-    "Insertion" = "purple", "Inversion" = "orange",
-    "Translocation" = "gold", "Other" = "grey"
-  )
-}
 
 #' Chromosome lengths and derived positions (Mb) --------------------------------
 #' Returns a data.frame with Chromosome, Length, cum_length, cum_start, Midpoint
@@ -82,31 +69,7 @@ baseline_gds_plot <- function(chr_len_df, selected_chr = "All") {
 }
 
 #' @export
-baseline_sv_plot <- function() {
-  ggplot(data.frame(Y = factor(c("Deletion", "Duplication", "Insertion", "Inversion", "Translocation"))),
-        aes(x = 0, y = Y)) +
-    geom_blank() +
-    theme_minimal() +
-    labs(x = NULL, y = NULL) +
-    theme(
-      axis.title.y = element_blank(),
-      axis.text.y  = element_text(size = 12),
-      axis.ticks.y = element_blank()
-    )
-}
-
-#' @export
-baseline_cnv_plot <- function() {
-  ggplot(data.frame(Y = factor("CNVs")), aes(x = 0, y = Y)) +
-    geom_blank() +
-    theme_minimal() +
-    labs(x = NULL, y = NULL) +
-    theme(
-      axis.title.y = element_blank(),
-      axis.text.y  = element_text(size = 12),
-      axis.ticks.y = element_blank()
-    )
-}
+ 
 
 #' Tooltip mapping --------------------------------------------------------------
 #' Returns a default label -> column mapping used by hover text.
