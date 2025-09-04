@@ -6,12 +6,6 @@ box::use(
 
 box::use(
   app/view/react[ToggleSection],
-)
-box::use(
-  app/view/react[ToggleSection],
-)
-
-box::use(
   app/logic/data_manager,
 )
 
