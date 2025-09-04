@@ -1,6 +1,6 @@
 # File: app/view/sidebar/filters_ui.R
 box::use(
-  shiny[NS, moduleServer, observeEvent, reactiveVal, renderUI, uiOutput],
+  shiny[NS, moduleServer, observeEvent, reactive, reactiveVal, renderUI, uiOutput],
   sf = shiny.fluent,
 )
 
@@ -9,6 +9,10 @@ box::use(
 )
 box::use(
   app/view/react[ToggleSection],
+)
+
+box::use(
+  app/logic/data_manager,
 )
 
 
@@ -27,14 +31,8 @@ ui <- function(id) {
           tokens = list(childrenGap = 10),
           children = list(
             sf$Label("ClinVar/ACMG Settings"),
-            sf$Stack(
-              horizontal = TRUE,
-              tokens = list(childrenGap = 10),
-              children = list(
-                    sf$PrimaryButton.shinyInput(ns("exclude_benign"), text = "Exclude Benign"),
-                    sf$PrimaryButton.shinyInput(ns("pathogenic_only"), text = "Pathogenic Only")
-              )
-            ),
+            # ClinVar tag picker (chips). Rendered server-side so options come from open GDS.
+            uiOutput(ns("clnsig_picker_ui")),
             sf$Label("Alt Allele Dosage"),
             sf$Stack(
               horizontal = TRUE,
@@ -99,29 +97,62 @@ server <- function(id, sample_input_data = NULL) {
     clinvar_filter <- reactiveVal("none")
 
     # Quick filter button observers
-    observeEvent(input$exclude_benign, {
-      filters <- active_filters()
-      tmp <- filters$clinvar
-      if (is.null(tmp)) tmp <- character(0)
-      filters$clinvar <- c(tmp, "exclude_benign")
-      active_filters(filters)
-      clinvar_filter("exclude_benign")
-      # If a GDS is currently open by the sample_input module, apply the filter immediately
-      if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
-        gds_h <- sample_input_data$gds_handle()
-        if (!is.null(gds_h)) data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider)
-      }
+    # Standardized ClinVar labels (consistent across samples)
+    term_options <- reactive({
+      c(
+        "Pathogenic",
+        "Likely pathogenic",
+        "Uncertain significance",
+        "Likely benign",
+        "Benign",
+        "Pathogenic, low penetrance",
+        "Likely pathogenic, low penetrance",
+        "Established risk allele",
+        "Likely risk allele",
+        "Uncertain risk allele",
+        "affects",
+        "association",
+        "drug response",
+        "confers sensitivity",
+        "protective",
+        "other",
+        "not provided"
+      )
     })
-    observeEvent(input$pathogenic_only, {
+
+    output$clnsig_picker_ui <- renderUI({
+      ns <- session$ns
+      terms <- term_options()
+      if (length(terms) == 0) {
+        return(sf$Label("ClinVar: no terms available"))
+      }
+      # Dropdown options: shiny.fluent expects list(key=..., text=...)
+      opts <- lapply(terms, function(t) list(key = t, text = t))
+      # Use Dropdown with multiSelect = TRUE as a chips-like multi-select fallback
+      sf$Dropdown.shinyInput(inputId = ns("clnsig_tags"), label = "ClinVar significance", options = opts, multiSelect = TRUE)
+    })
+
+    # When tags change, update active_filters and apply to open GDS immediately (user expectation)
+    observeEvent(input$clnsig_tags, {
+      sel <- input$clnsig_tags
       filters <- active_filters()
-      tmp <- filters$clinvar
-      if (is.null(tmp)) tmp <- character(0)
-      filters$clinvar <- c(tmp, "pathogenic_only")
+      if (is.null(filters)) filters <- list()
+      # Replace clinvar selection with explicit selected terms
+      filters$clinvar <- if (is.null(sel)) character(0) else as.character(sel)
       active_filters(filters)
-      clinvar_filter("pathogenic_only")
+      clinvar_filter(if (length(filters$clinvar) == 0) "none" else paste(filters$clinvar, collapse = ","))
       if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
-        gds_h <- sample_input_data$gds_handle()
-        if (!is.null(gds_h)) data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider)
+        # Prefer an open handle if present
+        gds_h <- tryCatch(sample_input_data$gds_handle(), error = function(e) NULL)
+        if (!is.null(gds_h)) {
+          try(data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider), silent = TRUE)
+        } else {
+          # Fallback: use gds_path helper that opens/closes the file
+          gds_path <- tryCatch(sample_input_data$gds_path(), error = function(e) NULL)
+          if (!is.null(gds_path) && nzchar(gds_path) && file.exists(gds_path)) {
+            try(data_manager$apply_gds_filters_path(gds_path, filters = active_filters(), bravo_thresh = input$bravo_af_slider), silent = TRUE)
+          }
+        }
       }
     })
 
@@ -133,20 +164,11 @@ server <- function(id, sample_input_data = NULL) {
       filters <- active_filters()
       filters$genotype <- "alt1"
       active_filters(filters)
-      # apply to open GDS if present
-      if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
-        gds_h <- sample_input_data$gds_handle()
-  if (!is.null(gds_h)) data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider)
-      }
     })
     observeEvent(input$alt_ge_2, {
       filters <- active_filters()
       filters$genotype <- "alt_ge2"
       active_filters(filters)
-      if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
-        gds_h <- sample_input_data$gds_handle()
-  if (!is.null(gds_h)) data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider)
-      }
     })
 
     # Bravo AF slider: apply on change
@@ -155,10 +177,6 @@ server <- function(id, sample_input_data = NULL) {
       filters <- active_filters()
       filters$bravo <- input$bravo_af_slider
       active_filters(filters)
-      if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
-        gds_h <- sample_input_data$gds_handle()
-  if (!is.null(gds_h)) data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider)
-      }
     })
 
     # Bravo AF slider reactive is directly available as input$bravo_af_slider
@@ -185,9 +203,20 @@ server <- function(id, sample_input_data = NULL) {
     observeEvent(input$clear_filter, {
       active_filters(list())
       clinvar_filter("none")
+      # Reset filters in GDS if open
       if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
         gds_h <- sample_input_data$gds_handle()
         if (!is.null(gds_h)) data_manager$apply_gds_filters(gds_h, filters = list(), bravo_thresh = NULL)
+      }
+    })
+
+    # Apply filters only when the user clicks 'Submit Filter'
+    observeEvent(input$submit_filter, {
+      if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
+        gds_h <- sample_input_data$gds_handle()
+        if (!is.null(gds_h)) {
+          data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider)
+        }
       }
     })
 
