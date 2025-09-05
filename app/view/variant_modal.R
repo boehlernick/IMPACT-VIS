@@ -87,8 +87,7 @@ server <- function(id, sample_id, get_variant_info, data_dir = reactive(NULL)) {
                                                  list(key = "Unselected", text = "Unselected"),
                                                  list(key = "High Impact", text = "High Impact"),
                                                  list(key = "Potential Candidate", text = "Potential Candidate"),
-                                                 list(key = "Discard", text = "Discard"),
-                                                 list(key = "Reviewed", text = "Reviewed")
+                                                 list(key = "Discard", text = "Discard")
                                                ),
                                                selectedKey = selected
                         ),

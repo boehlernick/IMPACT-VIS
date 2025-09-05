@@ -6,8 +6,9 @@ box::use(
   ggplot2[
     aes, element_blank, element_line,
     geom_blank, geom_jitter, geom_vline, ggplot, labs, theme,
-  theme_minimal, scale_x_continuous, scale_y_continuous, scale_color_manual,
-  scale_shape_manual, scale_size_identity
+  theme_minimal, scale_alpha_identity, scale_x_continuous, scale_y_continuous,
+  scale_colour_identity, scale_color_manual, scale_shape_manual, 
+  scale_fill_manual, scale_size_identity
   ],
   plotly[ggplotly],
   stats[setNames],
@@ -205,13 +206,34 @@ build_gds_plotly <- function(df,
   df2$Tier <- as.factor(df2$Tier)
   df2$hover_text <- build_hover_text(df2, fields)
   # Variant key used to identify points across sessions: Chromosome_Position_REF_ALT
+  # Preserve numeric ALT dosage for visual decisions, but keep string version for VariantKey
+  df2$ALT_dosage <- as.numeric(df$ALT)
   df2$REF <- ifelse(is.null(df2$REF) | is.na(df2$REF), "", as.character(df2$REF))
   df2$ALT <- ifelse(is.null(df2$ALT) | is.na(df2$ALT), "", as.character(df2$ALT))
   df2$VariantKey <- paste0(df2$Chromosome, "_", df2$Position, "_", df2$REF, "_", df2$ALT)
 
+  # Remove variants with ALT dosage == 0 (do not plot)
+  if (!is.null(df2$ALT_dosage)) {
+    keep_idx <- which(is.na(df2$ALT_dosage) | df2$ALT_dosage != 0)
+    if (length(keep_idx) == 0L) {
+      p0 <- baseline_gds_plot(chr_len_df, selected_chr)
+      return(list(plot = ggplotly(p0), y_range = c(y_min, y_max)))
+    }
+    df2 <- df2[keep_idx, , drop = FALSE]
+  }
+
   # Default visual attributes
-  df2$Size <- 1
-  if (is.null(df2$Shape) || !length(df2$Shape)) df2$Shape <- "circle"
+  df2$Size <- 2
+  # Determine shape solely from ALT dosage: 1 -> circle, >=2 -> diamond
+  df2$Shape <- ifelse(!is.na(df2$ALT_dosage) & df2$ALT_dosage >= 2, "diamond", "circle")
+  # Use shapes that support fill and stroke (21=circle, 23=diamond)
+  shape_map <- c(circle = 21, diamond = 23, triangle = 24, square = 22)
+
+  # Visual controls for fill (Tier), border color and stroke, and alpha
+  df2$FillTier <- df2$Tier
+  df2$Border <- "transparent"
+  df2$Stroke <- 0.5
+  df2$Alpha <- 0.9
 
   # Apply any variant_states overrides (list keyed by VariantKey or data.frame with VariantKey, Class, Note)
   if (!is.null(variant_states)) {
@@ -227,28 +249,26 @@ build_gds_plotly <- function(df,
         if (length(idx) == 0) next
         vst <- variant_states[[k]]
         cls <- if (!is.null(vst$class)) vst$class else if (!is.null(vst$Class)) vst$Class else NULL
-        # Map classes to size/shape
+        # Map classes to size/stroke/alpha only (do NOT change shape)
         if (!is.null(cls)) {
           if (cls == "High Impact") {
             df2$Size[idx] <- 4
-            df2$Shape[idx] <- "diamond"
+            df2$Border[idx] <- "black"
+            df2$Stroke[idx] <- .75
+            df2$Alpha[idx] <- 0.95
           } else if (cls == "Potential Candidate") {
             df2$Size[idx] <- 3
-            df2$Shape[idx] <- "triangle"
+            df2$Stroke[idx] <- 0.8
           } else if (cls == "Discard") {
-            df2$Size[idx] <- 1
-            df2$Shape[idx] <- "circle"
-          } else if (cls == "Reviewed") {
-            df2$Size[idx] <- 2.5
-            df2$Shape[idx] <- "square"
+            df2$Alpha[idx] <- 30
           }
         }
       }
     }
   }
 
-  p <- ggplot(df2, aes(x = X, y = IMPACT_Score, color = Tier, text = hover_text, key = VariantKey, shape = Shape, size = Size)) +
-    geom_jitter(height = jitter_height, width = 0, alpha = 0.9) +
+  p <- ggplot(df2, aes(x = X, y = IMPACT_Score, fill = FillTier, text = hover_text, key = VariantKey, shape = Shape, size = Size, alpha = Alpha, colour = Border, stroke = Stroke)) +
+    geom_jitter(height = jitter_height, width = 0) +
     theme_minimal() +
     labs(
       x = if (identical(selected_chr, "All")) "Chromosome" else "Position (Mb)",
@@ -260,10 +280,12 @@ build_gds_plotly <- function(df,
       axis.line = element_line(color = "black")
     ) +
     scale_y_continuous(limits = c(y_min, y_max)) +
-  scale_color_manual(values = tier_colors()) +
+  scale_fill_manual(values = tier_colors()) +
   # map friendly shape names to ggplot shape codes and preserve sizes as raw values
-  scale_shape_manual(values = c(circle = 16, diamond = 18, triangle = 17, square = 15), guide = FALSE) +
-  scale_size_identity()
+  scale_shape_manual(values = shape_map, guide = FALSE) +
+  scale_size_identity() +
+  scale_colour_identity() +
+  scale_alpha_identity()
 
   if (identical(selected_chr, "All")) {
     vlines <- chr_len_df$cum_start[-1]
