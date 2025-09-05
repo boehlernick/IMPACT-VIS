@@ -6,7 +6,8 @@ box::use(
   ggplot2[
     aes, element_blank, element_line,
     geom_blank, geom_jitter, geom_vline, ggplot, labs, theme,
-    theme_minimal, scale_x_continuous, scale_y_continuous, scale_color_manual
+  theme_minimal, scale_x_continuous, scale_y_continuous, scale_color_manual,
+  scale_shape_manual, scale_size_identity
   ],
   plotly[ggplotly],
   stats[setNames],
@@ -135,18 +136,22 @@ build_hover_text <- function(df,
 }
 
 #' Build the GDS plotly object and y-range.
-#' @param df data.frame with at least Chromosome, Position, IMPACT_Score, Tier
+#' @param df data.frame with at least Chromosome, Position, IMPACT_Score, Tier, REF, ALT
 #' @param selected_chr "All" or a single chromosome as character
 #' @param dynamic_y logical; if TRUE, use data-driven y-range else [0,100]
 #' @param jitter_height numeric; vertical jitter height
 #' @param fields hover fields
+#' @param source optional string used to set plotly "source" so clicks can be captured via event_data(..., source=)
+#' @param variant_states optional named list or data.frame describing per-variant annotations keyed by VariantKey (chr_pos_ref_alt). Values should include $class and $note
 #' @return list(plot = plotly, y_range = c(y_min, y_max))
 #' @export
 build_gds_plotly <- function(df,
                              selected_chr = "All",
                              dynamic_y = FALSE,
                              jitter_height = 0.5,
-                             fields = NULL) {
+                             fields = NULL,
+                             source = NULL,
+                             variant_states = NULL) {
   chr_len_df <- chr_lengths()
 
   # Placeholder if no data
@@ -199,9 +204,51 @@ build_gds_plotly <- function(df,
   df2$X <- xvar
   df2$Tier <- as.factor(df2$Tier)
   df2$hover_text <- build_hover_text(df2, fields)
+  # Variant key used to identify points across sessions: Chromosome_Position_REF_ALT
+  df2$REF <- ifelse(is.null(df2$REF) | is.na(df2$REF), "", as.character(df2$REF))
+  df2$ALT <- ifelse(is.null(df2$ALT) | is.na(df2$ALT), "", as.character(df2$ALT))
+  df2$VariantKey <- paste0(df2$Chromosome, "_", df2$Position, "_", df2$REF, "_", df2$ALT)
 
-  p <- ggplot(df2, aes(x = X, y = IMPACT_Score, color = Tier, text = hover_text)) +
-    geom_jitter(height = jitter_height, width = 0, size = 1, alpha = 0.9) +
+  # Default visual attributes
+  df2$Size <- 1
+  if (is.null(df2$Shape) || !length(df2$Shape)) df2$Shape <- "circle"
+
+  # Apply any variant_states overrides (list keyed by VariantKey or data.frame with VariantKey, Class, Note)
+  if (!is.null(variant_states)) {
+    if (is.data.frame(variant_states) && "VariantKey" %in% names(variant_states)) {
+      vs_list <- split(variant_states, seq_len(nrow(variant_states)))
+      named_vs <- list()
+      for (r in vs_list) named_vs[[as.character(r$VariantKey)]] <- as.list(r)
+      variant_states <- named_vs
+    }
+    if (is.list(variant_states) && length(variant_states) > 0) {
+      for (k in names(variant_states)) {
+        idx <- which(df2$VariantKey == k)
+        if (length(idx) == 0) next
+        vst <- variant_states[[k]]
+        cls <- if (!is.null(vst$class)) vst$class else if (!is.null(vst$Class)) vst$Class else NULL
+        # Map classes to size/shape
+        if (!is.null(cls)) {
+          if (cls == "High Impact") {
+            df2$Size[idx] <- 4
+            df2$Shape[idx] <- "diamond"
+          } else if (cls == "Potential Candidate") {
+            df2$Size[idx] <- 3
+            df2$Shape[idx] <- "triangle"
+          } else if (cls == "Discard") {
+            df2$Size[idx] <- 1
+            df2$Shape[idx] <- "circle"
+          } else if (cls == "Reviewed") {
+            df2$Size[idx] <- 2.5
+            df2$Shape[idx] <- "square"
+          }
+        }
+      }
+    }
+  }
+
+  p <- ggplot(df2, aes(x = X, y = IMPACT_Score, color = Tier, text = hover_text, key = VariantKey, shape = Shape, size = Size)) +
+    geom_jitter(height = jitter_height, width = 0, alpha = 0.9) +
     theme_minimal() +
     labs(
       x = if (identical(selected_chr, "All")) "Chromosome" else "Position (Mb)",
@@ -213,7 +260,10 @@ build_gds_plotly <- function(df,
       axis.line = element_line(color = "black")
     ) +
     scale_y_continuous(limits = c(y_min, y_max)) +
-    scale_color_manual(values = tier_colors())
+  scale_color_manual(values = tier_colors()) +
+  # map friendly shape names to ggplot shape codes and preserve sizes as raw values
+  scale_shape_manual(values = c(circle = 16, diamond = 18, triangle = 17, square = 15), guide = FALSE) +
+  scale_size_identity()
 
   if (identical(selected_chr, "All")) {
     vlines <- chr_len_df$cum_start[-1]
@@ -241,6 +291,9 @@ build_gds_plotly <- function(df,
     )
   }
 
-  plt <- ggplotly(p, tooltip = "text")
+  plt <- ggplotly(p, tooltip = "text", source = source)
+  # Ensure the plot registers click events for the given source so
+  # plotly::event_data(..., source=) returns data as expected.
+  plt <- plotly::event_register(plt, 'plotly_click')
   list(plot = plt, y_range = c(y_min, y_max))
 }

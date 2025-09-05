@@ -5,7 +5,7 @@
 box::use(
   plotly[plotlyOutput, renderPlotly],
   shiny[NS, moduleServer, reactive, req, renderTable, tableOutput,
-        withProgress, incProgress],
+  tagList, withProgress, incProgress, observe],
   sf = shiny.fluent,
   utils[head]
 )
@@ -13,6 +13,7 @@ box::use(
 box::use(
   app/logic/data_manager,
   app/logic/plot_gds,
+  app/view/variant_modal,
   app/logic/plot_cnv[baseline_cnv_plotly],
   app/logic/plot_sv[baseline_sv_plotly],
   app/logic/plot_combine[combine_plots],
@@ -25,7 +26,11 @@ ui <- function(id) {
     sf$Pivot(
       sf$PivotItem(
         headerText = "Plot",
-        plotlyOutput(ns("combinedPlot"), height = "600px")
+        tagList(
+          plotlyOutput(ns("combinedPlot"), height = "600px"),
+          # variant modal UI reactOutput is rendered here
+          variant_modal$ui(ns("variant_modal"))
+        )
       ),
       sf$PivotItem(
         headerText = "Table",
@@ -107,6 +112,41 @@ server <- function(
   sv_plot  <- baseline_sv_plotly()
 
     # Build GDS plot (and capture y-range) via logic module
+    # initialize variant modal server; determine a stable sample id (prefer explicit sample_id if provided)
+    sample_id <- reactive({
+      sid <- NULL
+      if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_id)) {
+        sid <- tryCatch(sample_input_data$sample_id(), error = function(e) NULL)
+      }
+      if (is.null(sid) || !nzchar(sid)) {
+        # fallback to gds_path basename
+        gp <- tryCatch(sample_input_data$gds_path(), error = function(e) NULL)
+        if (!is.null(gp) && nzchar(gp)) sid <- basename(gp)
+      }
+      sid
+    })
+
+    # compute data_dir from gds_path directory (fallback to app/data)
+    data_dir_reactive <- reactive({
+      gp <- tryCatch(sample_input_data$gds_path(), error = function(e) NULL)
+      if (is.null(gp) || !nzchar(gp)) return(file.path(getwd(), "app", "data"))
+      d <- dirname(gp)
+      if (nzchar(d)) d else file.path(getwd(), "app", "data")
+    })
+
+    modal_api <- variant_modal$server("variant_modal", sample_id = sample_id, get_variant_info = reactive({
+      # ensure VariantKey exists in gds_data
+      df <- gds_data()
+      if (is.null(df) || nrow(df) == 0) return(data.frame())
+      if (!"VariantKey" %in% names(df)) {
+        df$REF <- ifelse(is.null(df$REF) | is.na(df$REF), "", as.character(df$REF))
+        df$ALT <- ifelse(is.null(df$ALT) | is.na(df$ALT), "", as.character(df$ALT))
+        df$VariantKey <- paste0(df$Chromosome, "_", df$Position, "_", df$REF, "_", df$ALT)
+      }
+      df
+    }), data_dir = data_dir_reactive)
+
+    # Build GDS plot (and capture y-range) via logic module
     gds_plot_bundle <- reactive({
       df <- gds_data()
       plot_gds$build_gds_plotly(
@@ -114,7 +154,9 @@ server <- function(
         selected_chr = selected_chr(),
         dynamic_y = dynamic_y(),
         jitter_height = jitter_h(),
-        fields = tooltip_fields()
+        fields = tooltip_fields(),
+        source = session$ns("gds_plot"),
+        variant_states = modal_api$states()
       )
     })
 
@@ -130,6 +172,28 @@ server <- function(
 
     output$combinedPlot <- renderPlotly({
       p_combined()
+    })
+
+    # observe plotly clicks and forward to modal
+    observe({
+      # use plotly event_data with the same source configured when building the plot
+      click <- plotly::event_data("plotly_click", source = session$ns("gds_plot"))
+      if (is.null(click) || length(click) == 0) return()
+      # when ggplotly is used with key aes, the clicked point's key is in click$key
+      vkey <- NULL
+      if (!is.null(click$key)) vkey <- click$key
+      if (is.null(vkey) && !is.null(click$pointNumber)) {
+        # best-effort: try to index into current gds data
+        df <- gds_data()
+        if (!is.null(df) && "VariantKey" %in% names(df)) {
+          idx <- as.integer(click$pointNumber) + 1L
+          if (idx >= 1 && idx <= nrow(df)) vkey <- df$VariantKey[idx]
+        }
+      }
+      if (!is.null(vkey)) {
+        # show modal via API
+        modal_api$show_variant_modal(vkey)
+      }
     })
   })
 }
