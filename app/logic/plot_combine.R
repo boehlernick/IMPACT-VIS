@@ -16,7 +16,7 @@ box::use(
 #' @param selected_chr "All" or single chromosome
 #' @return plotly object
 #' @export
-combine_plots <- function(sv_plot, cnv_plot, gds, selected_chr = "All") {
+combine_plots <- function(sv_plot, cnv_plot, gds, selected_chr = "All", source = NULL) {
   chr_len_df <- chr_lengths()
 
   p_base <- subplot(
@@ -64,6 +64,17 @@ combine_plots <- function(sv_plot, cnv_plot, gds, selected_chr = "All") {
       )
     })
     p <- p %>% layout(shapes = shapes)
+  }
+
+  # If a source is supplied, register the plotly_click event for the
+  # combined plot so that a single source ID is used site-wide.
+  if (!is.null(source) && nzchar(source)) {
+    # Attach the source id to the plotly object so event_data(..., source=)
+    # can reference it. Setting the internal x$source field is what
+    # plotly uses to associate events with a source id.
+    try({ p$x$source <- source }, silent = TRUE)
+    # Register the click event once on the combined plot
+    p <- plotly::event_register(p, 'plotly_click')
   }
 
   p

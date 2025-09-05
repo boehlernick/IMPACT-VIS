@@ -291,9 +291,9 @@ build_gds_plotly <- function(df,
     )
   }
 
-  plt <- ggplotly(p, tooltip = "text", source = source)
-  # Ensure the plot registers click events for the given source so
-  # plotly::event_data(..., source=) returns data as expected.
-  plt <- plotly::event_register(plt, 'plotly_click')
+  # Build the interactive plotly object without assigning a source here.
+  # The combined subplot will take responsibility for setting a single
+  # source and registering the click event to avoid duplicate sources.
+  plt <- ggplotly(p, tooltip = "text")
   list(plot = plt, y_range = c(y_min, y_max))
 }

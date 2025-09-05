@@ -166,7 +166,8 @@ server <- function(
         sv_plot = sv_plot,
         cnv_plot = cnv_plot,
         gds = gds_plot_bundle(),
-        selected_chr = selected_chr()
+        selected_chr = selected_chr,
+        source = session$ns("gds_plot")
       )
     })
 
@@ -176,22 +177,32 @@ server <- function(
 
     # observe plotly clicks and forward to modal
     observe({
-      # use plotly event_data with the same source configured when building the plot
+      # Wait until the combined plot has been built and registered before
+      # attempting to read event_data for its source; this avoids the
+      # startup warning about an unregistered source.
+      req(p_combined())
       click <- plotly::event_data("plotly_click", source = session$ns("gds_plot"))
       if (is.null(click) || length(click) == 0) return()
-      # when ggplotly is used with key aes, the clicked point's key is in click$key
+      
       vkey <- NULL
-      if (!is.null(click$key)) vkey <- click$key
+      if (!is.null(click$key)) {
+        # Ensure it's a character scalar
+        if (is.list(click$key)) {
+          vkey <- as.character(click$key[[1]])
+        } else {
+          vkey <- as.character(click$key)
+        }
+      }
+      
       if (is.null(vkey) && !is.null(click$pointNumber)) {
-        # best-effort: try to index into current gds data
         df <- gds_data()
         if (!is.null(df) && "VariantKey" %in% names(df)) {
           idx <- as.integer(click$pointNumber) + 1L
           if (idx >= 1 && idx <= nrow(df)) vkey <- df$VariantKey[idx]
         }
       }
-      if (!is.null(vkey)) {
-        # show modal via API
+      
+      if (!is.null(vkey) && is.character(vkey) && nzchar(vkey)) {
         modal_api$show_variant_modal(vkey)
       }
     })
