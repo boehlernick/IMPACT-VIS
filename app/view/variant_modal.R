@@ -1,7 +1,7 @@
 box::use(
   shiny[div, NS, tagList, observeEvent, reactiveVal, reactive, moduleServer],
   shiny.react[renderReact, reactOutput],
-  shiny.fluent
+  sf = shiny.fluent,
 )
 
 #' Variant modal UI/server module
@@ -15,9 +15,9 @@ ui <- function(id) {
 
 server <- function(id, sample_id, get_variant_info, data_dir = reactive(NULL)) {
   moduleServer(id, function(input, output, session) {
-    current <- reactiveVal(NULL)
-    modalVisible <- reactiveVal(FALSE)
-    states_reactive <- reactiveVal(list())
+  current <- reactiveVal(NULL)
+  modalVisible <- reactiveVal(FALSE)
+  states_reactive <- reactiveVal(list())
     
     rds_path <- reactive({
       sid <- sample_id()
@@ -41,7 +41,7 @@ server <- function(id, sample_id, get_variant_info, data_dir = reactive(NULL)) {
       tryCatch({ base::saveRDS(states, p); TRUE }, error = function(e) FALSE)
     }
     
-    show_variant_modal <- function(variant_key) {
+  show_variant_modal <- function(variant_key) {
       info <- get_variant_info()
       if (is.null(info) || nrow(info) == 0) return()
       row <- info[info$VariantKey == variant_key, , drop = FALSE]
@@ -64,7 +64,6 @@ server <- function(id, sample_id, get_variant_info, data_dir = reactive(NULL)) {
     
     output$modal <- renderReact({
       ns <- session$ns
-      sf <- shiny.fluent
       cur <- current()
       if (is.null(cur)) return(NULL)
       
@@ -131,7 +130,9 @@ server <- function(id, sample_id, get_variant_info, data_dir = reactive(NULL)) {
       states_reactive(load_states())
       modalVisible(FALSE)
     })
-    
+
+
+
     observeEvent(sample_id(), {
       states_reactive(load_states())
     }, ignoreInit = FALSE)

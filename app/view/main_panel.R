@@ -4,7 +4,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 box::use(
   plotly[plotlyOutput, renderPlotly],
-  shiny[NS, moduleServer, reactive, req, renderTable, tableOutput,
+  shiny[NS, moduleServer, reactive, reactiveVal, req, renderTable, tableOutput,
   tagList, withProgress, incProgress, observe],
   sf = shiny.fluent,
   utils[head]
@@ -155,7 +155,7 @@ server <- function(
         dynamic_y = dynamic_y(),
         jitter_height = jitter_h(),
         fields = tooltip_fields(),
-        source = session$ns("gds_plot"),
+    #    source = session$ns("gds_plot"),
         variant_states = modal_api$states()
       )
     })
@@ -167,7 +167,7 @@ server <- function(
         cnv_plot = cnv_plot,
         gds = gds_plot_bundle(),
         selected_chr = selected_chr,
-        source = session$ns("gds_plot")
+    #   source = session$ns("gds_plot")
       )
     })
 
@@ -175,26 +175,21 @@ server <- function(
       p_combined()
     })
 
+    
+    # Track last processed click to avoid re-triggering modal on redraw
+    last_click_key <- reactiveVal(NULL)
+                                  
     # observe plotly clicks and forward to modal
+    
     observe({
-      # Wait until the combined plot has been built and registered before
-      # attempting to read event_data for its source; this avoids the
-      # startup warning about an unregistered source.
       req(p_combined())
-      click <- plotly::event_data("plotly_click", source = session$ns("gds_plot"))
+      click <- plotly::event_data("plotly_click")
       if (is.null(click) || length(click) == 0) return()
       
       vkey <- NULL
       if (!is.null(click$key)) {
-        # Ensure it's a character scalar
-        if (is.list(click$key)) {
-          vkey <- as.character(click$key[[1]])
-        } else {
-          vkey <- as.character(click$key)
-        }
-      }
-      
-      if (is.null(vkey) && !is.null(click$pointNumber)) {
+        vkey <- as.character(if (is.list(click$key)) click$key[[1]] else click$key)
+      } else if (!is.null(click$pointNumber)) {
         df <- gds_data()
         if (!is.null(df) && "VariantKey" %in% names(df)) {
           idx <- as.integer(click$pointNumber) + 1L
@@ -202,9 +197,12 @@ server <- function(
         }
       }
       
-      if (!is.null(vkey) && is.character(vkey) && nzchar(vkey)) {
+      # Only trigger modal if this is a new click
+      if (!is.null(vkey) && nzchar(vkey) && !identical(vkey, last_click_key())) {
+        last_click_key(vkey)
         modal_api$show_variant_modal(vkey)
       }
     })
+    
   })
 }

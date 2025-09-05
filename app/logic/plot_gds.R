@@ -256,7 +256,7 @@ build_gds_plotly <- function(df,
     ) +
     theme(
       panel.grid = element_blank(),
-      legend.position = "right",
+      legend.position = "none",
       axis.line = element_line(color = "black")
     ) +
     scale_y_continuous(limits = c(y_min, y_max)) +
