@@ -64,17 +64,11 @@ server <- function(id, sample_id, get_variant_info, data_dir = reactive(NULL)) {
       cur <- current()
       if (is.null(cur)) return(NULL)
       
-      states <- load_states()
-      selected <- if (!is.null(cur$key) && !is.null(states[[cur$key]]$Class)) {
-        states[[cur$key]]$Class
-      } else {
-        cur$class_choice
-      }
-      
+      selected <- cur$class_choice
       # Tooltip labels to always display in the modal (matches tooltip_ui)
       tooltip_labels <- c(
         "VarInfo", "Genes", "Chromosome", "Position", "IMPACT Score",
-        "IMPACT Calculation", "ClinVar", "REF", "ALT", "Bravo AF",
+        "IMPACT Calc", "ClinVar", "REF", "ALT", "Bravo AF",
         "ALoFT Prediction", "ALoFT Score"
       )
       
@@ -162,13 +156,15 @@ server <- function(id, sample_id, get_variant_info, data_dir = reactive(NULL)) {
           # Classification dropdown
           sf$Dropdown.shinyInput(
             ns("class"),
+            label = "User variant interpretation",
             options = list(
               list(key = "Unselected", text = "Unselected"),
               list(key = "High Impact", text = "High Impact"),
               list(key = "Potential Candidate", text = "Potential Candidate"),
               list(key = "Discard", text = "Discard")
             ),
-            selectedKey = selected
+           # selectedKey = selected
+            placeHolder = selected
           ),
           
           # Notes

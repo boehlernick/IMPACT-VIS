@@ -22,8 +22,8 @@ ui <- function(id) {
       sf$Dropdown.shinyInput(
           label = "Select Chromosome",
           options = c("All", as.character(1:22)) |> lapply(function(c) list(key = c, text = c)),
-          selectedKey = "All",
-          inputId = ns("chromosome")
+          inputId = ns("chromosome"),
+          value = "All"
       ),
       sf$Slider.shinyInput(
         label = "Top IMPACT Score SNV/Indels", min = 0, max = 2000, step = 100,
