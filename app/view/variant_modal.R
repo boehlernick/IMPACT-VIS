@@ -4,6 +4,10 @@ box::use(
   sf = shiny.fluent,
 )
 
+box::use(
+  app/logic/variant_modal_helpers[get_field_value, tooltip_labels],
+)
+
 #' Variant modal UI/server module
 #' Provides a modal dialog to view and classify a variant and persist per-sample annotations
 ui <- function(id) {
@@ -65,34 +69,9 @@ server <- function(id, sample_id, get_variant_info, data_dir = reactive(NULL)) {
       if (is.null(cur)) return(NULL)
       
       selected <- cur$class_choice
-      # Tooltip labels to always display in the modal (matches tooltip_ui)
-      tooltip_labels <- c(
-        "VarInfo", "Genes", "Chromosome", "Position", "IMPACT Score",
-        "IMPACT Calc", "ClinVar", "REF", "ALT", "Bravo AF",
-        "ALoFT Prediction", "ALoFT Score"
-      )
+
       
-      # Helper: find a column in the row for a friendly label using common name forms
-      get_field_value <- function(lbl, row) {
-        if (is.null(row) || ncol(row) == 0) return("")
-        # candidate column names to try
-        candidates <- c(lbl, gsub(" ", "_", lbl), gsub(" ", ".", lbl), gsub(" ", "", lbl))
-        names_row <- names(row)
-        found <- intersect(candidates, names_row)
-        if (length(found) == 0L) {
-          # case-insensitive fallback
-          lower_names <- tolower(names_row)
-          i <- match(tolower(lbl), lower_names)
-          if (!is.na(i)) return(as.character(row[[i]]))
-          return("")
-        }
-        val <- row[[found[1]]]
-        if (is.factor(val)) val <- as.character(val)
-        if (is.null(val) || length(val) == 0) return("")
-        as.character(val)
-      }
-      
-      # --- Build label:value rows rendered as a two-column CSS grid -------------
+      #--- Build label:value rows rendered as a two-column CSS grid -------------
       sty <- htmltools::tags$style(htmltools::HTML("
         .vm-grid {
           display: grid;
@@ -105,6 +84,11 @@ server <- function(id, sample_id, get_variant_info, data_dir = reactive(NULL)) {
         .vm-value { overflow-wrap: anywhere; }
         .vm-value a { text-decoration: none; }
       "))
+      
+      
+      # # Info grid (styled via app/styles/_variant_modal.scss)
+      # sty <- htmltools::tags$style(class = "vm-grid")
+      
       
       mk_info_row <- function(lbl) {
         val <- get_field_value(lbl, cur$row)
@@ -168,7 +152,11 @@ server <- function(id, sample_id, get_variant_info, data_dir = reactive(NULL)) {
           ),
           
           # Notes
-          sf$TextField.shinyInput(ns("note"), value = cur$note_text, multiline = TRUE, rows = 6),
+          sf$TextField.shinyInput(
+            ns("note"), 
+            value = cur$note_text, 
+            multiline = TRUE, 
+            rows = 6),
           
           # Footer buttons
           div(
