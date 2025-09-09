@@ -14,6 +14,7 @@ box::use(
   app/logic/data_manager,
   app/logic/plot_gds,
   app/view/variant_modal,
+  app/view/cnv_variant_modal,
   app/logic/plot_cnv,
   app/logic/plot_sv[baseline_sv_plotly],
   app/logic/plot_combine[combine_plots],
@@ -29,7 +30,9 @@ ui <- function(id) {
         tagList(
           plotlyOutput(ns("combinedPlot"), height = "600px"),
           # variant modal UI reactOutput is rendered here
-          variant_modal$ui(ns("variant_modal"))
+          variant_modal$ui(ns("variant_modal")),
+          # CNV-specific modal
+          cnv_variant_modal$ui(ns("cnv_variant_modal"))
         )
       ),
       sf$PivotItem(
@@ -164,6 +167,23 @@ server <- function(
       df
     }), data_dir = data_dir_reactive)
 
+    # CNV modal server: provide sample_id and getter for CNV table (used to map click keys)
+    cnv_modal_api <- cnv_variant_modal$server(
+      "cnv_variant_modal",
+      sample_id = sample_id,
+      get_cnv_info = reactive({
+        # attempt to obtain cnv file path and load it
+        paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
+        cnv_fp <- NULL
+        if (!is.null(paths) && !is.null(paths$cnv)) cnv_fp <- paths$cnv
+        if (is.null(cnv_fp) || !nzchar(cnv_fp) || !file.exists(cnv_fp)) return(data.frame())
+        df <- tryCatch(plot_cnv$load_cnv_data(cnv_fp), error = function(e) data.frame())
+        if (is.null(df)) df <- data.frame()
+        df
+      }),
+      data_dir = data_dir_reactive
+    )
+
     
     # Build GDS plot (and capture y-range) via logic module
     gds_plot_bundle <- reactive({
@@ -179,12 +199,15 @@ server <- function(
     })
 
     # Combine 3 subplots and apply final layout via logic module
+    # Register a stable source id so plotly_click events are tied to this plot
+    source_id <- "combined_main"
     p_combined <- reactive({
       combine_plots(
         sv_plot = sv_plot,
         cnv_plot = cnv_plot(),
         gds = gds_plot_bundle(),
         selected_chr = selected_chr,
+        source = source_id
       )
     })
 
@@ -200,10 +223,13 @@ server <- function(
     # observe plotly clicks and forward to modal
     
     observe({
-      click <- event_data("plotly_click")
-      if (is.null(click) || length(click) == 0) return()
+      # Read events from the registered combined plot source
+      click <- event_data("plotly_click", source = source_id)
+  # Debug: show raw click payload
+      try({ print("DEBUG: plotly_click event:"); print(click) }, silent = TRUE)
+  if (is.null(click) || length(click) == 0) return()
       
-      vkey <- NULL
+  vkey <- NULL
       if (!is.null(click$key)) {
         vkey <- as.character(if (is.list(click$key)) click$key[[1]] else click$key)
       } else if (!is.null(click$pointNumber)) {
@@ -213,12 +239,80 @@ server <- function(
           if (idx >= 1 && idx <= nrow(df)) vkey <- df$VariantKey[idx]
         }
       }
+  try({ print(paste0("DEBUG: initial resolved vkey=", as.character(vkey))) }, silent = TRUE)
       
+      # If key is NA or empty, try to resolve from CNV data by matching point x/y
+      if ((is.null(vkey) || !nzchar(vkey)) && !is.null(click$key)) {
+        vkey <- as.character(click$key)
+      }
+
+      # Determine if click corresponds to a CNV row (match ID) or is on the CNV row by position
+  is_cnv_click <- FALSE
+      # Load CNV file (minimal, fail visibly) and try direct ID match first
+      paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
+      try({ print("DEBUG: sample_file_paths:"); print(paths) }, silent = TRUE)
+      cnv_fp <- NULL
+      if (!is.null(paths) && !is.null(paths$cnv)) cnv_fp <- paths$cnv
+      try({ print(paste0("DEBUG: candidate cnv_fp=", as.character(cnv_fp))) }, silent = TRUE)
+      if (!is.null(cnv_fp) && nzchar(cnv_fp) && file.exists(cnv_fp)) {
+        cnv_df <- tryCatch(plot_cnv$load_cnv_data(cnv_fp), error = function(e) { print(paste0("DEBUG: load_cnv_data error: ", as.character(e))); return(data.frame()) })
+        try({ print(paste0("DEBUG: loaded cnv df rows=", ifelse(is.null(cnv_df), 0, nrow(cnv_df)))) ; if (!is.null(cnv_df) && nrow(cnv_df)>0) print(head(cnv_df,1)) }, silent = TRUE)
+      } else {
+        try({ print(paste0("DEBUG: cnv_fp missing or not found: ", as.character(cnv_fp))) }, silent = TRUE)
+        cnv_df <- data.frame()
+      }
+
+      if (!is.null(cnv_df) && nrow(cnv_df) > 0) {
+        # direct key match (ID) — preferred
+        if (!is.null(vkey) && nzchar(vkey) && any(as.character(cnv_df$ID) == as.character(vkey))) {
+          is_cnv_click <- TRUE
+          try({ print(paste0("DEBUG: CNV matched by key=", vkey)) }, silent = TRUE)
+        } else {
+          # fallback: compute cum_position only when needed for nearest-x matching
+          click_y <- NULL
+          try({ if (!is.null(click$y)) click_y <- click$y }, silent = TRUE)
+          try({ print(paste0("DEBUG: click$y=", as.character(click_y))) }, silent = TRUE)
+          if (!is.null(click_y) && (identical(as.character(click_y), "CNVs") || grepl("CNV", as.character(click_y), ignore.case = TRUE))) {
+            # compute cum_position if absent
+            if (!"cum_position" %in% names(cnv_df)) {
+              chr_len_df <- tryCatch(plot_gds$chr_lengths(), error = function(e) NULL)
+              if (!is.null(chr_len_df) && "Chromosome" %in% names(chr_len_df) && "cum_start" %in% names(chr_len_df)) {
+                if (!"Chr" %in% names(cnv_df) && "Chromosome" %in% names(cnv_df)) cnv_df$Chr <- cnv_df$Chromosome
+                cnv_df <- merge(cnv_df, chr_len_df, by.x = "Chr", by.y = "Chromosome", all.x = TRUE)
+                cnv_df$cum_position <- (cnv_df$Midpoint / 1e6) + cnv_df$cum_start
+              } else {
+                cnv_df$cum_position <- cnv_df$Midpoint / 1e6
+                cnv_df$cum_start <- 0
+              }
+            }
+            click_x <- as.numeric(click$x)
+            try({ print(paste0("DEBUG: click$x=", as.character(click_x))) }, silent = TRUE)
+            if (!is.na(click_x)) {
+              dists <- abs(as.numeric(cnv_df$cum_position) - click_x)
+              i <- which.min(dists)
+              if (length(i) == 1 && !is.na(i)) {
+                vkey <- as.character(cnv_df$ID[i])
+                is_cnv_click <- TRUE
+                try({ print(paste0("DEBUG: CNV matched by nearest x -> ID=", vkey, " index=", i)) }, silent = TRUE)
+              }
+            }
+          }
+        }
+      } else {
+        try({ print("DEBUG: cnv_df is empty, skipping CNV matching") }, silent = TRUE)
+      }
+
       
       # Only trigger modal if this is a new click
-      if (!is.null(vkey) && nzchar(vkey) && !identical(vkey, last_click_key())) {
-        last_click_key(vkey)
-        modal_api$show_variant_modal(vkey)
+      if (is_cnv_click) {
+        # Use CNV modal; persist under CNV_<ID> key
+        cnv_modal_api$show_cnv_modal(vkey)
+        last_click_key(paste0("CNV_", vkey))
+      } else {
+        if (!is.null(vkey) && nzchar(vkey) && !identical(vkey, last_click_key())) {
+          last_click_key(vkey)
+          modal_api$show_variant_modal(vkey)
+        }
       }
     })
     
