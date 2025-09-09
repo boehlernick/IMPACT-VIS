@@ -14,7 +14,7 @@ box::use(
   app/logic/data_manager,
   app/logic/plot_gds,
   app/view/variant_modal,
-  app/logic/plot_cnv[baseline_cnv_plotly],
+  app/logic/plot_cnv,
   app/logic/plot_sv[baseline_sv_plotly],
   app/logic/plot_combine[combine_plots],
 )
@@ -108,7 +108,25 @@ server <- function(
     })
 
   # Baseline upper panels (static for now)
-  cnv_plot <- baseline_cnv_plotly()
+  # CNV plot reactive: use provided sample_input_data to find cnv file and plot it
+  cnv_plot <- reactive({
+    # determine cnv path from sample_input_data
+    cnv_fp <- NULL
+    if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_file_paths)) {
+      paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
+      if (!is.null(paths) && !is.null(paths$cnv)) cnv_fp <- paths$cnv
+    }
+
+    sel_chr <- tryCatch({ if (!is.null(plot_settings_data)) plot_settings_data$chromosome() else "All" }, error = function(e) "All")
+
+    tryCatch({
+      if (!is.null(cnv_fp) && nzchar(cnv_fp)) {
+        plot_cnv$cnv_plotly(cnv_fp, sel_chr)
+      } else {
+        plot_cnv$baseline_cnv_plotly()
+      }
+    }, error = function(e) plot_cnv$baseline_cnv_plotly())
+  })
   sv_plot  <- baseline_sv_plotly()
 
     # Build GDS plot (and capture y-range) via logic module
@@ -164,7 +182,7 @@ server <- function(
     p_combined <- reactive({
       combine_plots(
         sv_plot = sv_plot,
-        cnv_plot = cnv_plot,
+        cnv_plot = cnv_plot(),
         gds = gds_plot_bundle(),
         selected_chr = selected_chr,
       )
