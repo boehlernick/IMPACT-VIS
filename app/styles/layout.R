@@ -1,7 +1,4 @@
 
-box::use(
-  shiny[tags]
-)
 
 #' @export
 border_style <- "

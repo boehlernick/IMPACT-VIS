@@ -75,6 +75,21 @@ server <- function(id, default_dir = "app/data") {
       expected_sample_paths(selected_sample(), sample_dir())
     })
 
+      # Reactive status for CNV file presence/absence/malformed (present/missing/unknown)
+      cnv_status <- reactiveVal("unknown")
+
+      # Keep cnv_status in sync whenever available paths change
+      observe({
+        paths <- sample_file_paths()
+        if (is.null(paths) || is.null(paths$cnv)) {
+          cnv_status("missing")
+    } else if (fs::file_exists(paths$cnv)) {
+          cnv_status("present")
+        } else {
+          cnv_status("missing")
+        }
+      })
+
     # Reactive: currently selected sample from dropdown
     selected_sample <- reactive({
       req(input$sample_dropdown)
@@ -129,6 +144,13 @@ server <- function(id, default_dir = "app/data") {
       sample_file_paths = sample_file_paths,   # File paths for selected sample
       gds_handle = reactive(gds_handle()),     # Current GDS file handle
       gds_path   = reactive(gds_path()),       # Current GDS file path
+      cnv_status = reactive(cnv_status()),     # "present" | "missing" | "unknown"
+      # Setter so other modules can report parsing/format errors
+      set_cnv_status = function(val) {
+        if (is.null(val)) val <- "unknown"
+        if (!val %in% c("present", "missing", "malformed", "unknown")) val <- as.character(val)
+        cnv_status(as.character(val))
+      },
       close      = function() close_gds_handle(gds_handle, gds_path) # Close handle utility
     )
   })
