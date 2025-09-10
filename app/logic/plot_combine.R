@@ -74,7 +74,7 @@ combine_plots <- function(sv_plot, cnv_plot, gds, selected_chr = "All", source =
     # plotly uses to associate events with a source id.
     try({ p$x$source <- source }, silent = TRUE)
     # Register the click event once on the combined plot
-    p <- plotly::event_register(p, 'plotly_click')
+   # p <- plotly::event_register(p, 'plotly_click')
   }
 
   p
