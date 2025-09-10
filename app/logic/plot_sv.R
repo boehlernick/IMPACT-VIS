@@ -115,22 +115,29 @@ sv_plotly <- function(sv_path = NULL, selected_chr = "All") {
   } else {
     sv$Type <- factor(rep("Other", nrow(sv)))
   }
-
-  # Compute cumulative positions if possible
+  
+  # Compute x-positions in Mb
   chr_len_df <- tryCatch(chr_lengths(), error = function(e) NULL)
-  if (!is.null(chr_len_df) && "Chromosome" %in% names(chr_len_df) && "cum_start" %in% names(chr_len_df) && "Chr" %in% names(sv)) {
-    if (!"Chr" %in% names(sv) && "Chromosome" %in% names(sv)) sv$Chr <- sv$Chromosome
+
+  use_cumulative <- identical(as.character(selected_chr), "All") &&
+    !is.null(chr_len_df) &&
+    all(c("Chromosome", "cum_start") %in% names(chr_len_df)) &&
+    "Chr" %in% names(sv)
+  
+  if (use_cumulative) {
+    # Genome-wide view: add chromosome offsets so all chromosomes share one x-axis
     sv <- merge(sv, chr_len_df, by.x = "Chr", by.y = "Chromosome", all.x = TRUE)
-    sv$cum_start_position <- (sv$Start / 1e6) + sv$cum_start
-    sv$cum_end_position <- (sv$End / 1e6) + sv$cum_start
-    sv$cum_mid_position <- sv$cum_start_position + ((sv$cum_end_position - sv$cum_start_position) / 2)
+      sv$cum_start_position <- (sv$Start / 1e6) + sv$cum_start
+      sv$cum_end_position <- (sv$End / 1e6) + sv$cum_start
+      sv$cum_mid_position <- sv$cum_start_position + ((sv$cum_end_position - sv$cum_start_position) / 2)
   } else {
-    sv$cum_start_position <- (sv$Start / 1e6)
-    sv$cum_end_position <- (sv$End / 1e6)
-    sv$cum_mid_position <- (sv$Midpoint / 1e6)
-    sv$cum_start <- 0
+    # Single-chromosome view: positions are local to the chromosome (no offset)
+    sv$cum_start_position <- (sv$Start    / 1e6)
+    sv$cum_end_position   <- (sv$End      / 1e6)
+    sv$cum_mid_position   <- (sv$Midpoint / 1e6)
   }
   
+
   # Set status vector
   sv$Status <- if ("Status" %in% names(sv)) as.character(sv$Status) else rep(NA_character_, nrow(sv))
   
@@ -159,7 +166,7 @@ sv_plotly <- function(sv_path = NULL, selected_chr = "All") {
       "IMPACT QC: ", if (!is.null(row$READ_SUPPORT_FILTERING)) as.character(row$READ_SUPPORT_FILTERING) else "", "<br>",
       "AnnotSV_ID: ", if (!is.null(row$AnnotSV_ID)) as.character(row$AnnotSV_ID) else "", "<br>",
       "AnnotSV Score: ", if (!is.null(row$AnnotSV_ranking_score)) as.character(row$AnnotSV_ranking_score) else "", "<br>",
-      "ACMG Class: ", if (!is.null(row$ACMG_class)) as.character(row$ACMG_class) else "<br>",
+      "ACMG Class: ", if (!is.null(row$ACMG_class)) as.character(row$ACMG_class) else "", "<br>",
       gene_info
     )
   }
