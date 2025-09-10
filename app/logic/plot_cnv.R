@@ -7,7 +7,6 @@ box::use(
   magrittr[`%>%`],
   tidyr[separate],
   dplyr[mutate, filter],
-  utils[head],
 )
 
 box::use(
@@ -81,11 +80,7 @@ cnv_plotly <- function(cnv_path = NULL, selected_chr = "All") {
     chr_len_df <- chr_len_df[, setdiff(names(chr_len_df), "Midpoint")]
     cnv <- merge(cnv, chr_len_df, by.x = "Chr", by.y = "Chromosome", all.x = TRUE)
     
-    print("Checkpoint: cum_position calculated")
-    print(head(cnv))
-    print(names(cnv))
-    
-    cnv$cum_position <- (cnv$Midpoint / 1e6) + cnv$cum_start
+  cnv$cum_position <- (cnv$Midpoint / 1e6) + cnv$cum_start
   } else {
     # Fallback to raw Midpoint in Mb
     cnv$cum_position <- cnv$Midpoint / 1e6

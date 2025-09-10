@@ -45,18 +45,15 @@ server <- function(id, sample_id, get_cnv_info, data_dir = reactive(NULL)) {
     }
 
     show_cnv_modal <- function(cnv_id) {
-      df <- get_cnv_info()
-  try({ print(paste0("DEBUG: cnv_modal.get_cnv_info rows=", ifelse(is.null(df), 0, nrow(df)))) }, silent = TRUE)
+  df <- get_cnv_info()
       if (is.null(df) || nrow(df) == 0) return()
       row <- df[df$ID == cnv_id, , drop = FALSE]
-  try({ print(paste0("DEBUG: cnv_modal lookup id=", as.character(cnv_id), " found_rows=", nrow(row))) }, silent = TRUE)
       if (nrow(row) == 0) return()
 
       states <- load_states()
       key <- paste0("CNV_", as.character(cnv_id))
       existing <- states[[key]]
 
-  try({ print(paste0("DEBUG: show_cnv_modal id=", as.character(cnv_id))) }, silent = TRUE)
   current(list(
         key = key,
         id = cnv_id,
@@ -164,9 +161,7 @@ server <- function(id, sample_id, get_cnv_info, data_dir = reactive(NULL)) {
         saved_at = Sys.time()
       )
 
-  try({ print(paste0("DEBUG: saving CNV state for key=", key, " class=", as.character(chosen))) }, silent = TRUE)
   ok <- save_states(states)
-  try({ print(paste0("DEBUG: save_states returned=", as.character(ok))) }, silent = TRUE)
   states_reactive(load_states())
   modalVisible(FALSE)
     })
