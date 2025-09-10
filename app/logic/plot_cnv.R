@@ -54,8 +54,9 @@ load_cnv_data <- function(cnv_path) {
 #' Build CNV plotly from CNV file path
 #' @param cnv_path path to CNV tab-delimited file
 #' @param selected_chr "All" or single chromosome (character or numeric)
+#' @param variant_states optional named list or data.frame with per-variant annotations
 #' @export
-cnv_plotly <- function(cnv_path = NULL, selected_chr = "All") {
+cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = NULL) {
 
   # If no file, return baseline
   if (is.null(cnv_path) || !nzchar(cnv_path) || !fs::file_exists(cnv_path)) return(baseline_cnv_plotly())
@@ -127,10 +128,49 @@ cnv_plotly <- function(cnv_path = NULL, selected_chr = "All") {
   # Defensive status/qc handling
   status_vec <- if ("Status" %in% names(cnv)) as.character(cnv$Status) else rep(NA_character_, nrow(cnv))
   qc_vec <- if ("QC" %in% names(cnv)) as.character(cnv$QC) else rep(NA_character_, nrow(cnv))
+  # default per-row visual attributes
+  cnv$Size <- ifelse(is.na(status_vec), 2, ifelse(status_vec == "discard", 0.75, ifelse(status_vec %in% c("high_impact", "potential_candidate"), 4, 2)))
+  cnv$Alpha <- ifelse(qc_vec == "Passed", 1, 0.2)
+
+  # Apply persisted variant_states (accepts list keyed by "CNV_<ID>" or plain ID)
+  if (!is.null(variant_states)) {
+    if (is.data.frame(variant_states) && "VariantKey" %in% names(variant_states)) {
+      vs_list <- split(variant_states, seq_len(nrow(variant_states)))
+      named_vs <- list()
+      for (r in vs_list) named_vs[[as.character(r$VariantKey)]] <- as.list(r)
+      variant_states <- named_vs
+    }
+    if (is.list(variant_states) && length(variant_states) > 0) {
+      for (i in seq_len(nrow(cnv))) {
+        id <- as.character(cnv$ID[i])
+        k1 <- id
+        k2 <- paste0("CNV_", id)
+        vst <- NULL
+        if (!is.null(variant_states[[k2]])) vst <- variant_states[[k2]]
+        else if (!is.null(variant_states[[k1]])) vst <- variant_states[[k1]]
+        if (is.null(vst)) next
+        cls <- if (!is.null(vst$class)) vst$class else if (!is.null(vst$Class)) vst$Class else NULL
+        if (!is.null(cls)) {
+          if (cls == "High Impact") {
+            cnv$Size[i] <- 4
+            cnv$Alpha[i] <- 1
+            cnv$Status[i] <- "high_impact"
+          } else if (cls == "Potential Candidate") {
+            cnv$Size[i] <- 3
+            cnv$Status[i] <- "potential_candidate"
+          } else if (cls == "Discard") {
+            cnv$Size[i] <- 0.75
+            cnv$Alpha[i] <- 0.2
+            cnv$Status[i] <- "discard"
+          }
+        }
+      }
+    }
+  }
 
   p <- ggplot(cnv, aes(x = cum_position, y = Y, color = Type, fill = Type, text = tooltip, key = ID)) +
     geom_segment(aes(x = (Start / 1e6) + cum_start, xend = (End / 1e6) + cum_start, y = Y, yend = Y), linewidth = 0.5) +
-    geom_point(shape = 25, size = ifelse(is.na(status_vec), 2, ifelse(status_vec == "discard", 0.75, ifelse(status_vec %in% c("high_impact", "potential_candidate"), 4, 2))), aes(alpha = ifelse(qc_vec == "Passed", 1, 0.2))) +
+    geom_point(aes(size = Size, alpha = Alpha), shape = 25) +
     scale_color_manual(values = cnv_colors()) +
     scale_fill_manual(values = cnv_colors()) +
     theme_minimal() +

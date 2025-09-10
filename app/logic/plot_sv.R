@@ -3,8 +3,7 @@
 box::use(
   ggplot2[ggplot, aes, geom_blank, theme_minimal, labs, geom_segment, geom_point, scale_color_manual, scale_shape_manual, theme, element_text, element_blank, scale_y_discrete, scale_size_identity, scale_alpha_identity],
   plotly[ggplotly],
-  dplyr[`%>%`, mutate], 
-  rlang[.data],
+  magrittr[`%>%`],
   utils[read.delim],
 )
 
@@ -94,8 +93,9 @@ load_sv_data <- function(sv_path) {
 #' Build SV plotly from SV file path
 #' @param sv_path path to SV TSV file
 #' @param selected_chr "All" or single chromosome
+#' @param variant_states optional named list or data.frame with per-variant annotations
 #' @export
-sv_plotly <- function(sv_path = NULL, selected_chr = "All") {
+sv_plotly <- function(sv_path = NULL, selected_chr = "All", variant_states = NULL) {
   if (is.null(sv_path) || !nzchar(sv_path) || !file.exists(sv_path)) return(baseline_sv_plotly())
 
   sv <- tryCatch(load_sv_data(sv_path), error = function(e) NULL)
@@ -142,8 +142,45 @@ sv_plotly <- function(sv_path = NULL, selected_chr = "All") {
 
   # Set status vector
   sv$Status <- if ("Status" %in% names(sv)) as.character(sv$Status) else rep(NA_character_, nrow(sv))
-  # Sizing logic
-  # sv$Size <- ifelse("Status" %in% names(sv) & sv$Status == "discard", 0.75, ifelse("Status" %in% names(sv) & sv$Status %in% c("high_impact", "potential_candidate"), 4, 1.5))
+  # Default sizing and alpha
+  sv$Size <- ifelse(!is.na(sv$Status) & sv$Status == "discard", 0.75, ifelse(!is.na(sv$Status) & sv$Status %in% c("high_impact", "potential_candidate"), 4, 1.5))
+  
+  # Apply any persisted variant_states overrides (accepts list keyed by AnnotSV_ID or "SV_<AnnotSV_ID>")
+  if (!is.null(variant_states)) {
+    # Normalize data.frame -> named list
+    if (is.data.frame(variant_states) && "AnnotSV_ID" %in% names(variant_states)) {
+      vs_list <- split(variant_states, seq_len(nrow(variant_states)))
+      named_vs <- list()
+      for (r in vs_list) named_vs[[as.character(r$AnnotSV_ID)]] <- as.list(r)
+      variant_states <- named_vs
+    }
+    if (is.list(variant_states) && length(variant_states) > 0) {
+      for (i in seq_len(nrow(sv))) {
+        aid <- as.character(sv$AnnotSV_ID[i])
+        k1 <- aid
+        k2 <- paste0("SV_", aid)
+        vst <- NULL
+        if (!is.null(variant_states[[k1]])) vst <- variant_states[[k1]]
+        else if (!is.null(variant_states[[k2]])) vst <- variant_states[[k2]]
+        if (is.null(vst)) next
+        cls <- if (!is.null(vst$class)) vst$class else if (!is.null(vst$Class)) vst$Class else NULL
+        if (!is.null(cls)) {
+          if (cls == "High Impact") {
+            sv$Size[i] <- 4
+            sv$Status[i] <- "high_impact"
+            sv$Alpha[i] <- 1
+          } else if (cls == "Potential Candidate") {
+            sv$Size[i] <- 3
+            sv$Status[i] <- "potential_candidate"
+          } else if (cls == "Discard") {
+            sv$Size[i] <- 0.75
+            sv$Status[i] <- "discard"
+            sv$Alpha[i] <- 0.2
+          }
+        }
+      }
+    }
+  }
   # genotype-based shapes: use simple mapping if Genotype column present
   
   # Determine which column to use for genotype (first sample after FORMAT)
@@ -200,8 +237,8 @@ sv_plotly <- function(sv_path = NULL, selected_chr = "All") {
 
   p <- ggplot(sv, aes(x = cum_mid_position, y = Y, color = Type, text = tooltip, key = as.character(AnnotSV_ID))) +
     geom_segment(aes(x = cum_start_position, xend = cum_end_position, y = Y, yend = Y), linewidth = 0.5) +
-    geom_point(size = ifelse(sv$Status == "discard", 0.75, ifelse(sv$Status == "high_impact" | sv$Status == "potential_candidate", 4, 1.5)),
-              aes(shape = Shape, alpha = ifelse(READ_SUPPORT_FILTERING == "PASSED", 1, 0.2))) +
+    # Use per-row Size and Alpha so individual variant classifications only affect that variant
+    geom_point(aes(shape = Shape, size = Size, alpha = Alpha)) +
     scale_color_manual(values = sv_colors()) +
   scale_shape_manual(values = c(circle = 16, diamond = 18)) +
   scale_size_identity() +

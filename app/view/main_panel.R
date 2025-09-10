@@ -15,6 +15,7 @@ box::use(
   app/logic/plot_gds,
   app/view/variant_modal,
   app/view/cnv_variant_modal,
+  app/view/sv_variant_modal,
   app/logic/plot_cnv,
   app/logic/plot_sv,
   app/logic/plot_combine[combine_plots],
@@ -33,6 +34,9 @@ ui <- function(id) {
           variant_modal$ui(ns("variant_modal")),
           # CNV-specific modal
           cnv_variant_modal$ui(ns("cnv_variant_modal"))
+          ,
+          # SV-specific modal
+          sv_variant_modal$ui(ns("sv_variant_modal"))
         )
       ),
       sf$PivotItem(
@@ -111,48 +115,9 @@ server <- function(
     })
 
   # Baseline upper panels (static for now)
-  # CNV plot reactive: use provided sample_input_data to find cnv file and plot it
-  cnv_plot <- reactive({
-    # determine cnv path from sample_input_data
-    cnv_fp <- NULL
-    if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_file_paths)) {
-      paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
-      if (!is.null(paths) && !is.null(paths$cnv)) cnv_fp <- paths$cnv
-    }
-
-    sel_chr <- tryCatch({ if (!is.null(plot_settings_data)) plot_settings_data$chromosome() else "All" }, error = function(e) "All")
-
-    tryCatch({
-      if (!is.null(cnv_fp) && nzchar(cnv_fp)) {
-        plot_cnv$cnv_plotly(cnv_fp, sel_chr)
-      } else {
-        plot_cnv$baseline_cnv_plotly()
-      }
-    }, error = function(e) plot_cnv$baseline_cnv_plotly())
-  })
+  
   # SV plot reactive: produce SV subplot from sample's SV file when available
-  sv_plot <- reactive({
-    sv_fp <- NULL
-    if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_file_paths)) {
-      paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
-      if (!is.null(paths) && !is.null(paths$sv)) sv_fp <- paths$sv
-    }
-
-    sel_chr <- tryCatch({ if (!is.null(plot_settings_data)) plot_settings_data$chromosome() else "All" }, error = function(e) "All")
-
-    tryCatch({
-      if (!is.null(sv_fp) && nzchar(sv_fp)) {
-        sv_df <- tryCatch(plot_sv$load_sv_data(sv_fp), error = function(e) NULL)
-        if (!is.null(sv_df) && nrow(sv_df) > 0) {
-          plot_sv$sv_plotly(sv_fp, sel_chr)
-        } else {
-          plot_sv$baseline_sv_plotly()
-        }
-      } else {
-        plot_sv$baseline_sv_plotly()
-      }
-    }, error = function(e) plot_sv$baseline_sv_plotly())
-  })
+  
 
 
     # Notify user if CNV file missing or malformed. Only notify once per sample selection.
@@ -164,12 +129,13 @@ server <- function(
       status <- tryCatch(sample_input_data$cnv_status(), error = function(e) NULL)
       if (is.null(samp) || identical(samp, last_sample_notified())) return()
       if (!is.null(status) && nzchar(status) && !identical(status, "present")) {
-        msg <- switch(status,
-          missing = "No CNV file found for the selected sample; showing baseline CNV plot.",
-          malformed = "CNV file present but could not be parsed; showing baseline CNV plot.",
-          "CNV status: unknown"
-        )
-        try(shiny::showNotification(msg, type = "warning", duration = 10), silent = TRUE)
+        if (identical(status, "missing")) {
+          try(shiny::showNotification("No CNV file found for the selected sample; showing baseline CNV plot.", type = "warning", duration = 10), silent = TRUE)
+        } else if (identical(status, "malformed")) {
+          try(shiny::showNotification("CNV file present but could not be parsed; showing baseline CNV plot.", type = "warning", duration = 10), silent = TRUE)
+        } else {
+          try(shiny::showNotification("CNV status: unknown", type = "warning", duration = 10), silent = TRUE)
+        }
       }
       last_sample_notified(samp)
     }, ignoreNULL = FALSE)
@@ -225,6 +191,65 @@ server <- function(
       }),
       data_dir = data_dir_reactive
     )
+
+    # CNV plot reactive: produce CNV subplot from sample's CNV file when available
+    cnv_plot <- reactive({
+      cnv_fp <- NULL
+      if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_file_paths)) {
+        paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
+        if (!is.null(paths) && !is.null(paths$cnv)) cnv_fp <- paths$cnv
+      }
+
+      sel_chr <- tryCatch({ if (!is.null(plot_settings_data)) plot_settings_data$chromosome() else "All" }, error = function(e) "All")
+
+      tryCatch({
+        if (!is.null(cnv_fp) && nzchar(cnv_fp)) {
+          plot_cnv$cnv_plotly(cnv_fp, sel_chr, variant_states = cnv_modal_api$states())
+        } else {
+          plot_cnv$baseline_cnv_plotly()
+        }
+      }, error = function(e) plot_cnv$baseline_cnv_plotly())
+    })
+
+    # SV modal server: provide sample_id and getter for SV table
+    sv_modal_api <- sv_variant_modal$server(
+      "sv_variant_modal",
+      sample_id = sample_id,
+      get_sv_info = reactive({
+        paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
+        sv_fp <- NULL
+        if (!is.null(paths) && !is.null(paths$sv)) sv_fp <- paths$sv
+        if (is.null(sv_fp) || !nzchar(sv_fp) || !file.exists(sv_fp)) return(data.frame())
+        df <- tryCatch(plot_sv$load_sv_data(sv_fp), error = function(e) data.frame())
+        if (is.null(df)) df <- data.frame()
+        df
+      }),
+      data_dir = data_dir_reactive
+    )
+
+    # SV plot reactive: produce SV subplot from sample's SV file when available
+    sv_plot <- reactive({
+      sv_fp <- NULL
+      if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_file_paths)) {
+        paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
+        if (!is.null(paths) && !is.null(paths$sv)) sv_fp <- paths$sv
+      }
+
+      sel_chr <- tryCatch({ if (!is.null(plot_settings_data)) plot_settings_data$chromosome() else "All" }, error = function(e) "All")
+
+      tryCatch({
+        if (!is.null(sv_fp) && nzchar(sv_fp)) {
+          sv_df <- tryCatch(plot_sv$load_sv_data(sv_fp), error = function(e) NULL)
+          if (!is.null(sv_df) && nrow(sv_df) > 0) {
+            plot_sv$sv_plotly(sv_fp, sel_chr, variant_states = sv_modal_api$states())
+          } else {
+            plot_sv$baseline_sv_plotly()
+          }
+        } else {
+          plot_sv$baseline_sv_plotly()
+        }
+      }, error = function(e) plot_sv$baseline_sv_plotly())
+    })
 
     
     # Build GDS plot (and capture y-range) via logic module
@@ -344,9 +369,38 @@ server <- function(
         cnv_modal_api$show_cnv_modal(vkey)
         last_click_key(paste0("CNV_", vkey))
       } else {
-        if (!is.null(vkey) && nzchar(vkey) && !identical(vkey, last_click_key())) {
-          last_click_key(vkey)
-          modal_api$show_variant_modal(vkey)
+        # If click corresponds to an SV row (AnnotSV_ID or SV_<id>), prefer SV modal
+        is_sv_click <- FALSE
+        if (!is.null(vkey) && nzchar(vkey)) {
+          # attempt to match an SV id in sv data
+          paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
+          sv_fp <- NULL
+          if (!is.null(paths) && !is.null(paths$sv)) sv_fp <- paths$sv
+          if (!is.null(sv_fp) && nzchar(sv_fp) && file.exists(sv_fp)) {
+            sv_df <- tryCatch(plot_sv$load_sv_data(sv_fp), error = function(e) data.frame())
+            if (is.null(sv_df)) sv_df <- data.frame()
+            if (!is.null(sv_df) && nrow(sv_df) > 0 && "AnnotSV_ID" %in% names(sv_df)) {
+              if (any(as.character(sv_df$AnnotSV_ID) == as.character(vkey))) {
+                is_sv_click <- TRUE
+                sv_modal_api$show_sv_modal(vkey)
+                last_click_key(paste0("SV_", vkey))
+              } else if (any(paste0("SV_", as.character(sv_df$AnnotSV_ID)) == as.character(vkey))) {
+                is_sv_click <- TRUE
+                # strip SV_ prefix for lookup
+                raw <- sub("^SV_", "", vkey)
+                sv_modal_api$show_sv_modal(raw)
+                last_click_key(paste0("SV_", raw))
+              }
+            }
+          }
+
+        }
+
+        if (!is_sv_click) {
+          if (!is.null(vkey) && nzchar(vkey) && !identical(vkey, last_click_key())) {
+            last_click_key(vkey)
+            modal_api$show_variant_modal(vkey)
+          }
         }
       }
     })
