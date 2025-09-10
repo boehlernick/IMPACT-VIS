@@ -5,7 +5,7 @@
 box::use(
   plotly[event_data, plotlyOutput, renderPlotly],
   shiny[NS, moduleServer, reactive, reactiveVal, req, renderTable, tableOutput,
-  tagList, withProgress, incProgress, observe],
+  tagList, withProgress, incProgress, observe, observeEvent],
   sf = shiny.fluent,
   utils[head]
 )
@@ -154,6 +154,26 @@ server <- function(
     }, error = function(e) plot_sv$baseline_sv_plotly())
   })
 
+
+    # Notify user if CNV file missing or malformed. Only notify once per sample selection.
+    last_sample_notified <- reactiveVal(NULL)
+    observeEvent({ sample_input_data$sample_file_paths(); sample_input_data$cnv_status() }, {
+      paths <- sample_input_data$sample_file_paths()
+      samp <- NULL
+      if (!is.null(paths) && !is.null(paths$snv)) samp <- basename(paths$snv)
+      status <- tryCatch(sample_input_data$cnv_status(), error = function(e) NULL)
+      if (is.null(samp) || identical(samp, last_sample_notified())) return()
+      if (!is.null(status) && nzchar(status) && !identical(status, "present")) {
+        msg <- switch(status,
+          missing = "No CNV file found for the selected sample; showing baseline CNV plot.",
+          malformed = "CNV file present but could not be parsed; showing baseline CNV plot.",
+          "CNV status: unknown"
+        )
+        try(shiny::showNotification(msg, type = "warning", duration = 10), silent = TRUE)
+      }
+      last_sample_notified(samp)
+    }, ignoreNULL = FALSE)
+
     # Build GDS plot (and capture y-range) via logic module
     # initialize variant modal server; determine a stable sample id (prefer explicit sample_id if provided)
     sample_id <- reactive({
@@ -236,6 +256,7 @@ server <- function(
     output$combinedPlot <- renderPlotly({
       p_combined()
     })
+    
 
 
     # Track last processed click to avoid re-triggering modal on redraw
