@@ -95,7 +95,7 @@ load_sv_data <- function(sv_path) {
 #' @param selected_chr "All" or single chromosome
 #' @param variant_states optional named list or data.frame with per-variant annotations
 #' @export
-sv_plotly <- function(sv_path = NULL, selected_chr = "All", variant_states = NULL) {
+sv_plotly <- function(sv_path = NULL, selected_chr = "All", variant_states = NULL, show_failed_qc = FALSE) {
   if (is.null(sv_path) || !nzchar(sv_path) || !file.exists(sv_path)) return(baseline_sv_plotly())
 
   sv <- tryCatch(load_sv_data(sv_path), error = function(e) NULL)
@@ -104,6 +104,10 @@ sv_plotly <- function(sv_path = NULL, selected_chr = "All", variant_states = NUL
   # Filter by chr if requested
   if (!identical(as.character(selected_chr), "All") && "Chr" %in% names(sv)) {
     sv <- sv[as.character(sv$Chr) == as.character(selected_chr), , drop = FALSE]
+  }
+  # Optionally drop variants that failed IMPACT QC unless requested
+  if (!is.null(show_failed_qc) && identical(as.logical(show_failed_qc), FALSE)) {
+    if ("READ_SUPPORT_FILTERING" %in% names(sv)) sv <- sv[as.character(sv$READ_SUPPORT_FILTERING) == "PASSED", , drop = FALSE]
   }
   if (nrow(sv) == 0) return(baseline_sv_plotly())
   # Map types
