@@ -3,6 +3,8 @@
 box::use(
   ggplot2[ggplot, aes, geom_blank, theme_minimal, labs, geom_segment, geom_point, scale_color_manual, scale_shape_manual, theme, element_text, element_blank, scale_y_discrete, scale_size_identity, scale_alpha_identity],
   plotly[ggplotly],
+  dplyr[`%>%`, mutate], 
+  rlang[.data],
   utils[read.delim],
 )
 
@@ -140,15 +142,35 @@ sv_plotly <- function(sv_path = NULL, selected_chr = "All") {
 
   # Set status vector
   sv$Status <- if ("Status" %in% names(sv)) as.character(sv$Status) else rep(NA_character_, nrow(sv))
-  
-  # Set visuals
- # sv$Size <- ifelse("Status" %in% names(sv) & sv$Status == "discard", 0.75, ifelse("Status" %in% names(sv) & sv$Status %in% c("high_impact", "potential_candidate"), 4, 1.5))
+  # Sizing logic
+  # sv$Size <- ifelse("Status" %in% names(sv) & sv$Status == "discard", 0.75, ifelse("Status" %in% names(sv) & sv$Status %in% c("high_impact", "potential_candidate"), 4, 1.5))
   # genotype-based shapes: use simple mapping if Genotype column present
-  if ("Genotype" %in% names(sv)) {
-    sv$Shape <- ifelse(grepl("dup|multi|2", tolower(as.character(sv$Genotype))), "diamond", "circle")
+  
+  # Determine which column to use for genotype (first sample after FORMAT)
+  format_idx   <- match("FORMAT", names(sv))
+  gt_col_name  <- if (!is.na(format_idx) && format_idx < ncol(sv)) names(sv)[format_idx + 1L] else NULL
+  has_gt_col   <- !is.null(gt_col_name)
+  has_genotype <- "Genotype" %in% names(sv)
+  
+  if (has_gt_col) {
+    sv <- sv %>%
+      dplyr::mutate(
+        Genotype = sub(":.*", "", as.character(.data[[gt_col_name]])),
+        Genotype = gsub("\\|", "/", Genotype),
+        Shape    = dplyr::if_else(!is.na(Genotype) & Genotype == "1/1", "diamond", "circle")
+      )
+  } else if (has_genotype) {
+    sv <- sv %>%
+      dplyr::mutate(
+        Genotype = sub(":.*", "", as.character(.data[["Genotype"]])),
+        Genotype = gsub("\\|", "/", Genotype),
+        Shape    = dplyr::if_else(!is.na(Genotype) & Genotype == "1/1", "diamond", "circle")
+      )
   } else {
-    sv$Shape <- "circle"
+    sv$Genotype <- NA_character_
+    sv$Shape    <- "circle"
   }
+  
 
   # Tooltip
   make_txt <- function(row) {
