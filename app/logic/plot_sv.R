@@ -43,7 +43,6 @@ load_sv_data <- function(sv_path) {
   if (is.null(sv_path) || !file.exists(sv_path)) return(NULL)
   df <- tryCatch(read.delim(sv_path, stringsAsFactors = FALSE, check.names = FALSE), error = function(e) NULL)
   if (is.null(df) || nrow(df) == 0) return(NULL)
-browser()
   # Attempt to normalise column names we expect (AnnotSV headers)
   if ("SV_chrom" %in% names(df)) df$Chr <- as.character(df$SV_chrom) else if ("sv_chrom" %in% names(df)) df$Chr <- as.character(df$sv_chrom)
   if ("SV_start" %in% names(df)) df$Start <- suppressWarnings(as.numeric(df$SV_start)) else if ("sv_start" %in% names(df)) df$Start <- suppressWarnings(as.numeric(df$sv_start))
@@ -95,7 +94,6 @@ browser()
 #' @param selected_chr "All" or single chromosome
 #' @export
 sv_plotly <- function(sv_path = NULL, selected_chr = "All") {
-  browser()
   if (is.null(sv_path) || !nzchar(sv_path) || !file.exists(sv_path)) return(baseline_sv_plotly())
 
   sv <- tryCatch(load_sv_data(sv_path), error = function(e) NULL)
@@ -106,7 +104,6 @@ sv_plotly <- function(sv_path = NULL, selected_chr = "All") {
     sv <- sv[as.character(sv$Chr) == as.character(selected_chr), , drop = FALSE]
   }
   if (nrow(sv) == 0) return(baseline_sv_plotly())
-
   # Map types
   if ("Type" %in% names(sv)) {
     sv$Type[sv$Type == "DEL"] <- "Deletion"
@@ -133,9 +130,12 @@ sv_plotly <- function(sv_path = NULL, selected_chr = "All") {
     sv$cum_mid_position <- (sv$Midpoint / 1e6)
     sv$cum_start <- 0
   }
-
+  
+  # Set status vector
+  sv$Status <- if ("Status" %in% names(sv)) as.character(sv$Status) else rep(NA_character_, nrow(sv))
+  
   # Set visuals
-  sv$Size <- ifelse("Status" %in% names(sv) & sv$Status == "discard", 0.75, ifelse("Status" %in% names(sv) & sv$Status %in% c("high_impact", "potential_candidate"), 4, 1.5))
+ # sv$Size <- ifelse("Status" %in% names(sv) & sv$Status == "discard", 0.75, ifelse("Status" %in% names(sv) & sv$Status %in% c("high_impact", "potential_candidate"), 4, 1.5))
   # genotype-based shapes: use simple mapping if Genotype column present
   if ("Genotype" %in% names(sv)) {
     sv$Shape <- ifelse(grepl("dup|multi|2", tolower(as.character(sv$Genotype))), "diamond", "circle")
@@ -167,11 +167,12 @@ sv_plotly <- function(sv_path = NULL, selected_chr = "All") {
   sv$tooltip <- apply(sv, 1, function(r) make_txt(as.list(r)))
 
   # Y factor
-  sv$Y <- factor(sv$Type, levels = c("Deletion", "Duplication", "Insertion", "Inversion", "Translocation", "Other"))
+  sv$Y <- factor(sv$Type, levels = c("Deletion", "Duplication", "Insertion", "Inversion", "Translocation"))
 
-  p <- ggplot(sv, aes(x = cum_mid_position, y = Y, color = Type, text = tooltip, key = as.character(AnnotSV_ID), shape = Shape, size = Size, alpha = Alpha)) +
+  p <- ggplot(sv, aes(x = cum_mid_position, y = Y, color = Type, text = tooltip, key = as.character(AnnotSV_ID))) +
     geom_segment(aes(x = cum_start_position, xend = cum_end_position, y = Y, yend = Y), linewidth = 0.5) +
-    geom_point() +
+    geom_point(size = ifelse(sv$Status == "discard", 0.75, ifelse(sv$Status == "high_impact" | sv$Status == "potential_candidate", 4, 1.5)),
+              aes(shape = Shape, alpha = ifelse(READ_SUPPORT_FILTERING == "PASSED", 1, 0.2))) +
     scale_color_manual(values = sv_colors()) +
   scale_shape_manual(values = c(circle = 16, diamond = 18)) +
   scale_size_identity() +
