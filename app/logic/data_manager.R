@@ -1,18 +1,16 @@
-# ─────────────────────────────────────────────────────────────────────────────
 # File: app/logic/data_manager.R
-# Purpose: Data loading, preprocessing, and filtering for IMPACT app
-# ─────────────────────────────────────────────────────────────────────────────
-
 box::use(
+  SeqArray[seqClose, seqGetData, seqOpen, seqResetFilter, seqSetFilter],
   fs[file_exists],
   readr[read_delim, read_tsv],
-  SeqArray[seqClose, seqGetData, seqOpen, seqSetFilter, seqResetFilter],
 )
 
 #' Load GDS data for a sample
 #' @export
 load_gds_data <- function(gds_path, num_variants = 1000, filters = list(), bravo_thresh = NULL) {
-  if (!file_exists(gds_path)) return(NULL)
+  if (!file_exists(gds_path)) {
+    return(NULL)
+  }
 
   gds <- seqOpen(gds_path)
   on.exit(seqClose(gds), add = TRUE)
@@ -20,17 +18,23 @@ load_gds_data <- function(gds_path, num_variants = 1000, filters = list(), bravo
   # If filters are supplied, apply them to the open GDS handle so subsequent
   # seqGetData calls reflect the filtered set.
   if (!is.null(filters) && length(filters) > 0) {
-    tryCatch({
-      apply_gds_filters(gds, filters = filters, bravo_thresh = bravo_thresh)
-    }, error = function(e) {
-      # If filtering fails, reset filters and proceed
-      try(seqResetFilter(gds), silent = TRUE)
-    })
+    tryCatch(
+      {
+        apply_gds_filters(gds, filters = filters, bravo_thresh = bravo_thresh)
+      },
+      error = function(e) {
+        # If filtering fails, reset filters and proceed
+        try(seqResetFilter(gds), silent = TRUE)
+      }
+    )
   } else if (!is.null(bravo_thresh)) {
     # No other filters but a bravo threshold requested
-    tryCatch({
-      apply_gds_filters(gds, filters = list(), bravo_thresh = bravo_thresh)
-    }, error = function(e) try(seqResetFilter(gds), silent = TRUE))
+    tryCatch(
+      {
+        apply_gds_filters(gds, filters = list(), bravo_thresh = bravo_thresh)
+      },
+      error = function(e) try(seqResetFilter(gds), silent = TRUE)
+    )
   } else {
     try(seqResetFilter(gds), silent = TRUE)
   }
@@ -38,18 +42,27 @@ load_gds_data <- function(gds_path, num_variants = 1000, filters = list(), bravo
   # Full list of variant ids (possibly filtered)
   variant_ids_all <- seqGetData(gds, "variant.id")
   n_var_all <- length(variant_ids_all)
-  if (n_var_all == 0) return(data.frame())
+  if (n_var_all == 0) {
+    return(data.frame())
+  }
 
   # Now consider only the (possibly filtered) variants for ranking and plotting
   variant_ids <- seqGetData(gds, "variant.id")
   n_var <- length(variant_ids)
-  if (n_var == 0) return(data.frame())
+  if (n_var == 0) {
+    return(data.frame())
+  }
 
   # Limit number of variants
   num_variants <- min(num_variants, n_var)
 
   # Get impact_score for ranking
-  impact_score_all <- tryCatch(seqGetData(gds, "annotation/info/impact_score"), error = function(e) rep(NA_real_, n_var))
+  impact_score_all <- tryCatch(
+    seqGetData(
+      gds, "annotation/info/impact_score"
+    ),
+    error = function(e) rep(NA_real_, n_var)
+  )
   impact_score_all <- as.numeric(impact_score_all)
   order_idx <- order(impact_score_all, decreasing = TRUE, na.last = TRUE)
   top_idx <- order_idx[seq_len(num_variants)]
@@ -61,59 +74,67 @@ load_gds_data <- function(gds_path, num_variants = 1000, filters = list(), bravo
   # Helper to safely extract annotation fields (returns vector length num_variants)
   safe_get <- function(node, default = NA) {
     out <- tryCatch(seqGetData(gds, node), error = function(e) NULL)
-    if (is.null(out)) return(rep(default, num_variants))
+    if (is.null(out)) {
+      return(rep(default, num_variants))
+    }
     length(out) <- num_variants
     out
   }
 
   # Extract core fields
-  chromosome         <- safe_get("chromosome")
-  position           <- as.numeric(safe_get("position"))
-  impact_score       <- safe_get("annotation/info/impact_score")
-  impact_score_calc  <- safe_get("annotation/info/impact_score_calc")
-  varinfo            <- safe_get("annotation/info/FunctionalAnnotation/VarInfo")
-  genes              <- safe_get("annotation/info/FunctionalAnnotation/genecode_comprehensive_info")
+  chromosome <- safe_get("chromosome")
+  position <- as.numeric(safe_get("position"))
+  impact_score <- safe_get("annotation/info/impact_score")
+  impact_score_calc <- safe_get("annotation/info/impact_score_calc")
+  varinfo <- safe_get("annotation/info/FunctionalAnnotation/VarInfo")
+  genes <- safe_get("annotation/info/FunctionalAnnotation/genecode_comprehensive_info")
   # Prefer preprocessed clnsig_index/lookup nodes (more efficient for filtered sets)
-  clinvar <- tryCatch({
-    # After seqSetFilter to top_ids above, seqGetData will return only the filtered variants.
-    lookup <- seqGetData(gds, "annotation/info/clnsig_lookup")
-    clnsig_ids <- seqGetData(gds, "annotation/info/clnsig_index")
-    clnsig_len <- seqGetData(gds, "annotation/info/clnsig_index_range")
-    if (is.null(clnsig_ids) || length(clnsig_len) == 0 || is.null(lookup)) stop("no_index")
-    # Reconstruct human-readable comma-separated clinvar string per variant
-    ends <- cumsum(clnsig_len)
-    starts <- if (length(ends) > 0) c(1, head(ends, -1)) else integer(0)
-    n <- length(clnsig_len)
-    out <- character(n)
-    for (i in seq_len(n)) {
-      if (is.na(clnsig_len[i]) || clnsig_len[i] <= 0) {
-        out[i] <- "No data available"
-      } else {
-        ids <- clnsig_ids[starts[i]:ends[i]]
-        # guard against NA ids
-        ids <- ids[!is.na(ids) & ids > 0 & ids <= length(lookup)]
-        if (length(ids) == 0) {
+  clinvar <- tryCatch(
+    {
+      # After seqSetFilter to top_ids above, seqGetData will return only the filtered variants.
+      lookup <- seqGetData(gds, "annotation/info/clnsig_lookup")
+      clnsig_ids <- seqGetData(gds, "annotation/info/clnsig_index")
+      clnsig_len <- seqGetData(gds, "annotation/info/clnsig_index_range")
+      if (is.null(clnsig_ids) || length(clnsig_len) == 0 || is.null(lookup)) stop("no_index")
+      # Reconstruct human-readable comma-separated clinvar string per variant
+      ends <- cumsum(clnsig_len)
+      starts <- if (length(ends) > 0) c(1, head(ends, -1)) else integer(0)
+      n <- length(clnsig_len)
+      out <- character(n)
+      for (i in seq_len(n)) {
+        if (is.na(clnsig_len[i]) || clnsig_len[i] <= 0) {
           out[i] <- "No data available"
         } else {
-          out[i] <- paste(lookup[ids], collapse = ", ")
+          ids <- clnsig_ids[starts[i]:ends[i]]
+          # guard against NA ids
+          ids <- ids[!is.na(ids) & ids > 0 & ids <= length(lookup)]
+          if (length(ids) == 0) {
+            out[i] <- "No data available"
+          } else {
+            out[i] <- paste(lookup[ids], collapse = ", ")
+          }
         }
       }
+      out
+    },
+    error = function(e) {
+      # fallback to raw clinvar string node
+      cv <- tryCatch(
+        seqGetData(gds, "annotation/info/FunctionalAnnotation/clnsig"),
+        error = function(e) rep("", num_variants)
+      )
+      cv[cv == ""] <- "No data available"
+      cv
     }
-    out
-  }, error = function(e) {
-    # fallback to raw clinvar string node
-    cv <- tryCatch(seqGetData(gds, "annotation/info/FunctionalAnnotation/clnsig"), error = function(e) rep("", num_variants))
-    cv[cv == ""] <- "No data available"
-    cv
-  })
-  bravo_af           <- safe_get("annotation/info/FunctionalAnnotation/bravo_af")
-  aloft_prediction   <- safe_get("annotation/info/FunctionalAnnotation/aloft_description")
-  aloft_score        <- safe_get("annotation/info/FunctionalAnnotation/aloft_value")
+  )
+  bravo_af <- safe_get("annotation/info/FunctionalAnnotation/bravo_af")
+  aloft_prediction <- safe_get("annotation/info/FunctionalAnnotation/aloft_description")
+  aloft_score <- safe_get("annotation/info/FunctionalAnnotation/aloft_value")
 
   tier <- tryCatch(seqGetData(gds, "annotation/info/tier"), error = function(e) rep(NA, num_variants))
 
-  dosage      <- tryCatch(seqGetData(gds, "$dosage"), error = function(e) NULL)
-  dosage_alt  <- tryCatch(seqGetData(gds, "$dosage_alt"), error = function(e) NULL)
+  dosage <- tryCatch(seqGetData(gds, "$dosage"), error = function(e) NULL)
+  dosage_alt <- tryCatch(seqGetData(gds, "$dosage_alt"), error = function(e) NULL)
 
   if (!is.null(dosage) && ncol(dosage) >= num_variants) {
     dosage <- dosage[, seq_len(num_variants), drop = FALSE]
@@ -127,26 +148,26 @@ load_gds_data <- function(gds_path, num_variants = 1000, filters = list(), bravo
     dosage_alt <- matrix(NA, nrow = 1, ncol = num_variants)
   }
 
-  dosage_vec     <- as.vector(dosage[1, ])
+  dosage_vec <- as.vector(dosage[1, ])
   dosage_alt_vec <- as.vector(dosage_alt[1, ])
 
   shape <- ifelse(!is.na(dosage_alt_vec) & dosage_alt_vec == 2, "diamond", "circle")
 
   df <- data.frame(
-    Chromosome      = chromosome,
-    Position        = position,
-    IMPACT_Score    = impact_score,
-    VarInfo         = varinfo,
-    Genes           = genes,
-    Tier            = tier,
-    IMPACT_Calc     = impact_score_calc,
-    ClinVar         = clinvar,
-    REF             = dosage_vec,
-    ALT             = dosage_alt_vec,
-    Shape           = shape,
-    Bravo_AF        = format(bravo_af, scientific = FALSE),
-    ALoFT_Prediction= aloft_prediction,
-    ALoFT_Score     = aloft_score,
+    Chromosome = chromosome,
+    Position = position,
+    IMPACT_Score = impact_score,
+    VarInfo = varinfo,
+    Genes = genes,
+    Tier = tier,
+    IMPACT_Calc = impact_score_calc,
+    ClinVar = clinvar,
+    REF = dosage_vec,
+    ALT = dosage_alt_vec,
+    Shape = shape,
+    Bravo_AF = format(bravo_af, scientific = FALSE),
+    ALoFT_Prediction = aloft_prediction,
+    ALoFT_Score = aloft_score,
     stringsAsFactors = FALSE
   )
 
@@ -156,21 +177,27 @@ load_gds_data <- function(gds_path, num_variants = 1000, filters = list(), bravo
 #' Load CNV data for a sample (optional)
 #' @export
 load_cnv_data <- function(cnv_path) {
-  if (!file_exists(cnv_path)) return(NULL)
+  if (!file_exists(cnv_path)) {
+    return(NULL)
+  }
   read_delim(cnv_path, delim = "\t", show_col_types = FALSE)
 }
 
 #' Load SV data for a sample (optional)
 #' @export
 load_sv_data <- function(sv_path) {
-  if (!file_exists(sv_path)) return(NULL)
+  if (!file_exists(sv_path)) {
+    return(NULL)
+  }
   read_tsv(sv_path, show_col_types = FALSE)
 }
 
 #' Load gene list if present (optional)
 #' @export
 load_gene_list <- function(gene_list_path) {
-  if (!file_exists(gene_list_path)) return(NULL)
+  if (!file_exists(gene_list_path)) {
+    return(NULL)
+  }
   readLines(gene_list_path)
 }
 
@@ -186,26 +213,41 @@ filter_variants <- function(variants, filters) {
 #' Returns a character vector of unique terms (or NULL on error)
 #' @export
 get_clnsig_terms <- function(gds_h) {
-  if (is.null(gds_h)) return(NULL)
+  if (is.null(gds_h)) {
+    return(NULL)
+  }
   close_after <- FALSE
   # If a path string is provided, open the GDS temporarily
   if (is.character(gds_h) && length(gds_h) == 1 && nzchar(gds_h)) {
-    if (!file.exists(gds_h)) return(NULL)
+    if (!file.exists(gds_h)) {
+      return(NULL)
+    }
     gds_h <- seqOpen(gds_h)
     close_after <- TRUE
   }
-  on.exit({ if (close_after && !is.null(gds_h)) try(seqClose(gds_h), silent = TRUE) }, add = TRUE)
+  on.exit(
+    {
+      if (close_after && !is.null(gds_h)) try(seqClose(gds_h), silent = TRUE)
+    },
+    add = TRUE
+  )
 
   # Prefer preprocessed lookup
   lookup <- tryCatch(seqGetData(gds_h, "annotation/info/clnsig_lookup"), error = function(e) NULL)
-  if (!is.null(lookup) && length(lookup) > 0) return(as.character(lookup))
+  if (!is.null(lookup) && length(lookup) > 0) {
+    return(as.character(lookup))
+  }
 
   # Fallback: read raw clinvar strings and split
   clnsig_raw <- tryCatch(seqGetData(gds_h, "annotation/info/FunctionalAnnotation/clnsig"), error = function(e) NULL)
-  if (is.null(clnsig_raw)) return(NULL)
+  if (is.null(clnsig_raw)) {
+    return(NULL)
+  }
   # Split by comma and trim
   terms <- unique(unlist(lapply(clnsig_raw, function(x) {
-    if (is.na(x) || identical(x, "")) return(character(0))
+    if (is.na(x) || identical(x, "")) {
+      return(character(0))
+    }
     parts <- strsplit(x, ",")[[1]]
     trimws(parts)
   })))
@@ -223,7 +265,9 @@ get_clnsig_terms <- function(gds_h) {
 #' @param bravo_thresh Numeric maximum allowed Bravo AF; NULL to skip
 #' @export
 apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
-  if (is.null(gds_h)) return(invisible(NULL))
+  if (is.null(gds_h)) {
+    return(invisible(NULL))
+  }
   vid_all <- tryCatch(seqGetData(gds_h, "variant.id"), error = function(e) integer(0))
   n_all <- length(vid_all)
   if (n_all == 0) {
@@ -425,7 +469,9 @@ apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
 #' Apply filters by GDS path (open -> apply -> close)
 #' @export
 apply_gds_filters_path <- function(gds_path, filters = list(), bravo_thresh = NULL) {
-  if (is.null(gds_path) || !nzchar(gds_path) || !file_exists(gds_path)) return(invisible(NULL))
+  if (is.null(gds_path) || !nzchar(gds_path) || !file_exists(gds_path)) {
+    return(invisible(NULL))
+  }
   gds <- seqOpen(gds_path)
   on.exit(seqClose(gds), add = TRUE)
   apply_gds_filters(gds, filters = filters, bravo_thresh = bravo_thresh)
