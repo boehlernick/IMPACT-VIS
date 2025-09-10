@@ -2,6 +2,7 @@
 # CNV plot helpers
 box::use(
   ggplot2[ggplot, aes, geom_blank, theme_minimal, labs, geom_segment, geom_point, scale_color_manual, scale_fill_manual, theme, element_text, element_blank],
+  ggplot2[scale_size_identity, scale_alpha_identity],
   plotly[ggplotly],
   utils[read.table],
   magrittr[`%>%`],
@@ -56,7 +57,7 @@ load_cnv_data <- function(cnv_path) {
 #' @param selected_chr "All" or single chromosome (character or numeric)
 #' @param variant_states optional named list or data.frame with per-variant annotations
 #' @export
-cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = NULL) {
+cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = NULL, show_failed_qc = FALSE) {
 
   # If no file, return baseline
   if (is.null(cnv_path) || !nzchar(cnv_path) || !fs::file_exists(cnv_path)) return(baseline_cnv_plotly())
@@ -69,6 +70,11 @@ cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = N
     # Allow numeric or character matching
     chr_sel <- as.character(selected_chr)
     if ("Chr" %in% names(cnv)) cnv <- cnv[as.character(cnv$Chr) == chr_sel, , drop = FALSE]
+  }
+
+  # Optionally drop variants that failed QC unless requested
+  if (!is.null(show_failed_qc) && identical(as.logical(show_failed_qc), FALSE)) {
+    if ("QC" %in% names(cnv)) cnv <- cnv[as.character(cnv$QC) == "Passed", , drop = FALSE]
   }
 
   if (nrow(cnv) == 0) return(baseline_cnv_plotly())
@@ -170,9 +176,11 @@ cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = N
 
   p <- ggplot(cnv, aes(x = cum_position, y = Y, color = Type, fill = Type, text = tooltip, key = ID)) +
     geom_segment(aes(x = (Start / 1e6) + cum_start, xend = (End / 1e6) + cum_start, y = Y, yend = Y), linewidth = 0.5) +
-    geom_point(aes(size = Size, alpha = Alpha), shape = 25) +
-    scale_color_manual(values = cnv_colors()) +
-    scale_fill_manual(values = cnv_colors()) +
+  geom_point(aes(size = Size, alpha = Alpha), shape = 25) +
+  scale_color_manual(values = cnv_colors()) +
+  scale_fill_manual(values = cnv_colors()) +
+  scale_size_identity() +
+  scale_alpha_identity() +
     theme_minimal() +
     labs(x = NULL, y = NULL) +
     theme(

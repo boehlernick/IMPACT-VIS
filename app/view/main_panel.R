@@ -204,7 +204,8 @@ server <- function(
 
       tryCatch({
         if (!is.null(cnv_fp) && nzchar(cnv_fp)) {
-          plot_cnv$cnv_plotly(cnv_fp, sel_chr, variant_states = cnv_modal_api$states())
+          show_qc <- if (!is.null(filters_data) && !is.null(filters_data$show_failed_qc)) tryCatch(filters_data$show_failed_qc(), error = function(e) FALSE) else FALSE
+          plot_cnv$cnv_plotly(cnv_fp, sel_chr, variant_states = cnv_modal_api$states(), show_failed_qc = show_qc)
         } else {
           plot_cnv$baseline_cnv_plotly()
         }
@@ -241,7 +242,8 @@ server <- function(
         if (!is.null(sv_fp) && nzchar(sv_fp)) {
           sv_df <- tryCatch(plot_sv$load_sv_data(sv_fp), error = function(e) NULL)
           if (!is.null(sv_df) && nrow(sv_df) > 0) {
-            plot_sv$sv_plotly(sv_fp, sel_chr, variant_states = sv_modal_api$states())
+            show_qc <- if (!is.null(filters_data) && !is.null(filters_data$show_failed_qc)) tryCatch(filters_data$show_failed_qc(), error = function(e) FALSE) else FALSE
+            plot_sv$sv_plotly(sv_fp, sel_chr, variant_states = sv_modal_api$states(), show_failed_qc = show_qc)
           } else {
             plot_sv$baseline_sv_plotly()
           }

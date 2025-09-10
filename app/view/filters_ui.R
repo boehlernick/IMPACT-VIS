@@ -218,6 +218,7 @@ server <- function(id, sample_input_data = NULL) {
     list(
       active_filters = function() active_filters(),
       bravo_af = function() input$bravo_af_slider,
+  show_failed_qc = function() if (!is.null(input$show_failed_qc)) input$show_failed_qc else FALSE,
       clinvar_filter = function() clinvar_filter(),
       clear_filters = function() {
         active_filters(list())
