@@ -95,7 +95,15 @@ load_sv_data <- function(sv_path) {
 #' @param selected_chr "All" or single chromosome
 #' @param variant_states optional named list or data.frame with per-variant annotations
 #' @export
-sv_plotly <- function(sv_path = NULL, selected_chr = "All", variant_states = NULL, show_failed_qc = FALSE) {
+
+sv_plotly <- function(
+    sv_path = NULL, 
+    selected_chr = "All", 
+    variant_states = NULL, 
+    show_failed_qc = FALSE,
+    acmg_filter = NULL
+) {
+  
   if (is.null(sv_path) || !nzchar(sv_path) || !file.exists(sv_path)) return(baseline_sv_plotly())
 
   sv <- tryCatch(load_sv_data(sv_path), error = function(e) NULL)
@@ -105,11 +113,20 @@ sv_plotly <- function(sv_path = NULL, selected_chr = "All", variant_states = NUL
   if (!identical(as.character(selected_chr), "All") && "Chr" %in% names(sv)) {
     sv <- sv[as.character(sv$Chr) == as.character(selected_chr), , drop = FALSE]
   }
-  # Optionally drop variants that failed IMPACT QC unless requested
+  # Drop variants that failed IMPACT QC unless requested
   if (!is.null(show_failed_qc) && identical(as.logical(show_failed_qc), FALSE)) {
     if ("READ_SUPPORT_FILTERING" %in% names(sv)) sv <- sv[as.character(sv$READ_SUPPORT_FILTERING) == "PASSED", , drop = FALSE]
   }
+  
+  # --- ACMG FILTER (SV-ONLY) ----------------------------------------------- #
+  # Accepts values in {"5","4","3","2","1","NA"}; robust to numeric/char in file
+  if (!is.null(acmg_filter) && length(acmg_filter) > 0 && "ACMG_class" %in% names(sv)) {
+    acmg_filter <- as.character(acmg_filter)
+    acmg_in_row <- ifelse(is.na(sv$ACMG_class), "NA", as.character(sv$ACMG_class))
+    sv <- sv[acmg_in_row %in% acmg_filter, , drop = FALSE]
+  }
   if (nrow(sv) == 0) return(baseline_sv_plotly())
+  
   # Map types
   if ("Type" %in% names(sv)) {
     sv$Type[sv$Type == "DEL"] <- "Deletion"

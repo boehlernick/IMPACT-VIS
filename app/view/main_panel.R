@@ -243,7 +243,14 @@ server <- function(
           sv_df <- tryCatch(plot_sv$load_sv_data(sv_fp), error = function(e) NULL)
           if (!is.null(sv_df) && nrow(sv_df) > 0) {
             show_qc <- if (!is.null(filters_data) && !is.null(filters_data$show_failed_qc)) tryCatch(filters_data$show_failed_qc(), error = function(e) FALSE) else FALSE
-            plot_sv$sv_plotly(sv_fp, sel_chr, variant_states = sv_modal_api$states(), show_failed_qc = show_qc)
+            # Obtain ACMG class selection from filters (create reactive dependency)
+            acmg_sel <- NULL
+            if (!is.null(filters_data) && !is.null(filters_data$active_filters)) {
+              fl <- tryCatch(filters_data$active_filters(), error = function(e) list())
+              if (!is.null(fl) && length(fl) > 0 && !is.null(fl$acmg_class)) acmg_sel <- fl$acmg_class
+            }
+
+            plot_sv$sv_plotly(sv_fp, sel_chr, variant_states = sv_modal_api$states(), show_failed_qc = show_qc, acmg_filter = acmg_sel)
           } else {
             plot_sv$baseline_sv_plotly()
           }

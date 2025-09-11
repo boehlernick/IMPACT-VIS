@@ -2,11 +2,13 @@
 box::use(
   shiny[NS, moduleServer, observeEvent, reactive, reactiveVal, renderUI, uiOutput],
   sf = shiny.fluent,
+  utils[read.delim],
 )
 
 box::use(
   app/view/react[ToggleSection],
   app/logic/data_manager,
+  app/logic/sample_loader[expected_sample_paths],
 )
 
 
@@ -34,7 +36,7 @@ ui <- function(id) {
         children = sf$Stack(
           tokens = list(childrenGap = 10),
           children = list(
-            sf$PrimaryButton.shinyInput(ns("no_filters"), text = "No Filters"),
+            sf$PrimaryButton.shinyInput(ns("no_filters"), text = "Remove All Filters"),
             sf$PrimaryButton.shinyInput(ns("impact_step_1"), text = "IMPACT Step 1"),
             sf$PrimaryButton.shinyInput(ns("impact_step_2"), text = "IMPACT Step 2"),
             sf$PrimaryButton.shinyInput(ns("impact_step_3"), text = "IMPACT Step 3"),
@@ -83,139 +85,235 @@ ui <- function(id) {
 #' @export
 server <- function(id, sample_input_data = NULL) {
   moduleServer(id, function(input, output, session) {
-    # Reactive: store active filters as a named list
+    ns <- session$ns
+    
+    # Reactive store for active filters
     active_filters <- reactiveVal(list())
     clinvar_filter <- reactiveVal("none")
-
-    # Quick filter button observers
-    # Standardized ClinVar labels (consistent across samples)
-    term_options <- reactive({
-      c(
-        "Pathogenic",
-        "Likely pathogenic",
-        "Uncertain significance",
-        "Likely benign",
-        "Benign",
-        "Pathogenic, low penetrance",
-        "Likely pathogenic, low penetrance",
-        "Established risk allele",
-        "Likely risk allele",
-        "Uncertain risk allele",
-        "affects",
-        "association",
-        "drug response",
-        "confers sensitivity",
-        "protective",
-        "other",
-        "not provided"
+    
+    paths <- expected_sample_paths(NULL, "app/data")
+    gda_path <- paths$gda
+    
+    gene_list <- NULL
+    if (!is.null(gda_path) && file.exists(gda_path)) {
+      df <- tryCatch(read.delim(gda_path, stringsAsFactors = FALSE), error = function(e) NULL)
+      if (!is.null(df) && all(c("symbol", "globalScore") %in% names(df))) {
+        df <- df[order(-df$globalScore), ]
+        gene_list <- df
+      }
+    }
+    
+    
+    
+    
+    # --- Quick Filters ---
+    observeEvent(input$no_filters, {
+      active_filters(list())
+    })
+    
+    lapply(1:4, function(i) {
+      observeEvent(input[[paste0("impact_step_", i)]], {
+        active_filters(list(impact_step = paste0("step_", i)))
+      })
+    })
+    
+    # --- Advanced Filters: Dynamic UI ---
+    output$dynamic_filter_ui <- renderUI({
+      sel <- input$filter_category
+      if (is.null(sel) || sel == "") return(NULL)
+      
+      switch(sel,
+             "ClinVar" = sf$Stack(children = list(
+               sf$Label("ClinVar/ACMG Settings"),
+               uiOutput(ns("clnsig_picker_ui"))
+             )),
+             "Bravo AF" = sf$Stack(children = list(
+               sf$Label("Bravo Allele Frequency"),
+               sf$Slider.shinyInput(
+                 inputId = ns("bravo_af_slider"),
+                 label = "Bravo AF",
+                 min = 0.001,
+                 max = 1,
+                 step = 0.001,
+                 value = 0.05
+               )
+             )),
+             "Genotype" = sf$Stack(children = list(
+               sf$Label("Alt Allele Dosage"),
+               sf$Stack(
+                 horizontal = TRUE,
+                 tokens = list(childrenGap = 10),
+                 children = list(
+                   sf$PrimaryButton.shinyInput(ns("alt_1"), text = "1"),
+                   sf$PrimaryButton.shinyInput(ns("alt_ge_2"), text = ">=2")
+                 )
+               )
+             )),
+             
+             "Tier" = sf$Stack(children = list(
+               sf$Label("Tier Selection"),
+               sf$Dropdown.shinyInput(
+                 inputId = ns("tier_picker"),
+                 label = "Select Tier(s)",
+                 options = lapply(c("1", "2", "3", "4"), function(t) list(key = t, text = t)),
+                 multiSelect = TRUE
+               )
+             )),
+             
+             "Genes" = sf$Stack(children = list(
+               sf$Label("Gene Selection"),
+               uiOutput(ns("gene_picker_ui"))
+             )),
+             
+             "ACMG Class" = sf$Stack(children = list(
+               sf$Label("ACMG Class Selection"),
+               sf$Dropdown.shinyInput(
+                 inputId = ns("acmg_class"),
+                 options    = lapply(c("5","4","3","2","1","NA"), function(x) list(key = x, text = x)),
+                 multiSelect = TRUE,
+                 placeholder = "Any"
+               )
+             ))
       )
     })
-
-    output$clnsig_picker_ui <- renderUI({
-      ns <- session$ns
-      terms <- term_options()
-      if (length(terms) == 0) {
-        return(sf$Label("ClinVar: no terms available"))
-      }
-      # Dropdown options: shiny.fluent expects list(key=..., text=...)
-      opts <- lapply(terms, function(t) list(key = t, text = t))
-      # Use Dropdown with multiSelect = TRUE as a chips-like multi-select fallback
-      sf$Dropdown.shinyInput(inputId = ns("clnsig_tags"), label = "ClinVar significance", options = opts, multiSelect = TRUE)
+    
+    # --- ClinVar Picker ---
+    term_options <- reactive({
+      c(
+        "Pathogenic", "Likely pathogenic", "Uncertain significance",
+        "Likely benign", "Benign", "Pathogenic, low penetrance",
+        "Likely pathogenic, low penetrance", "Established risk allele",
+        "Likely risk allele", "Uncertain risk allele", "affects",
+        "association", "drug response", "confers sensitivity",
+        "protective", "other", "not provided"
+      )
     })
+    
+    output$clnsig_picker_ui <- renderUI({
+      terms <- term_options()
+      if (length(terms) == 0) return(sf$Label("ClinVar: no terms available"))
+      
+      opts <- lapply(terms, function(t) list(key = t, text = t))
+      sf$Dropdown.shinyInput(
+        inputId = ns("clnsig_tags"),
+        label = "ClinVar significance",
+        options = opts,
+        multiSelect = TRUE
+      )
+    })
+    
+    output$gene_picker_ui <- renderUI({
+      if (is.null(gene_list)) return(sf$Label("Gene list not available"))
+      
+      opts <- lapply(seq_len(nrow(gene_list)), function(i) {
+        symbol <- gene_list$symbol[i]
+        score <- gene_list$globalScore[i]
+        list(key = symbol, text = sprintf("%s (%.2f)", symbol, score))
+      })
+      sf$Dropdown.shinyInput(
+        inputId = ns("gene_picker"),
+        label = "Select Genes",
+        options = opts,
+        multiSelect = TRUE
+      )
+      
+    })
+    
+    
 
-    # When tags change, update active_filters and apply to open GDS immediately (user expectation)
+    
+    
+    
+    
     observeEvent(input$clnsig_tags, {
       sel <- input$clnsig_tags
       filters <- active_filters()
-      if (is.null(filters)) filters <- list()
-      # Replace clinvar selection with explicit selected terms
       filters$clinvar <- if (is.null(sel)) character(0) else as.character(sel)
       active_filters(filters)
       clinvar_filter(if (length(filters$clinvar) == 0) "none" else paste(filters$clinvar, collapse = ","))
-      if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
-        # Prefer an open handle if present
-        gds_h <- tryCatch(sample_input_data$gds_handle(), error = function(e) NULL)
-        if (!is.null(gds_h)) {
-          try(data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider), silent = TRUE)
-        } else {
-          # Fallback: use gds_path helper that opens/closes the file
-          gds_path <- tryCatch(sample_input_data$gds_path(), error = function(e) NULL)
-          if (!is.null(gds_path) && nzchar(gds_path) && file.exists(gds_path)) {
-            try(data_manager$apply_gds_filters_path(gds_path, filters = active_filters(), bravo_thresh = input$bravo_af_slider), silent = TRUE)
-          }
-        }
-      }
     })
-
-  # filters UI only updates the active_filters store and exposes APIs; actual
-  # application of filters to loaded data is handled by `data_manager::load_gds_data`
-  # which main_panel calls reactively.
-
+    
+    # --- Genotype Buttons ---
     observeEvent(input$alt_1, {
       filters <- active_filters()
       filters$genotype <- "alt1"
       active_filters(filters)
     })
+    
     observeEvent(input$alt_ge_2, {
       filters <- active_filters()
       filters$genotype <- "alt_ge2"
       active_filters(filters)
     })
-
-    # Bravo AF slider: apply on change
+    
+    # --- Bravo AF Slider ---
     observeEvent(input$bravo_af_slider, {
-      # store slider value in active filters listing (for UI)
       filters <- active_filters()
       filters$bravo <- input$bravo_af_slider
       active_filters(filters)
     })
-
-    # Bravo AF slider reactive is directly available as input$bravo_af_slider
-
-    # Advanced filter category placeholder: render specific UI based on selection
-  output$filterUI <- renderUI({
-      sel <- input$filter_category
-      ns <- session$ns
-      if (is.null(sel) || sel == "") return(NULL)
-      switch(sel,
-             "Bravo AF" = sf$Slider.shinyInput(inputId = ns("adv_bravo_af"), label = "Bravo AF (advanced)", min = 0, max = 1, step = 0.001, value = 0.05),
-             "Tier" = htmltools::tags$div("Tier filter UI placeholder"),
-             htmltools::tags$div("Filter UI not implemented yet")
-      )
+    
+    # --- Tier Picker ---
+    observeEvent(input$tier_picker, {
+      filters <- active_filters()
+      filters$tier <- input$tier_picker
+      active_filters(filters)
     })
-
-    # Active filters UI
-  output$active_filters <- renderUI({
+    
+    # --- Gene Picker ---
+    observeEvent(input$gene_picker, {
+      sel <- input$gene_picker
+      filters <- active_filters()
+      filters$genes <- if (is.null(sel)) character(0) else as.character(sel)
+      active_filters(filters)
+    })
+    
+    # --- ACMG Class Picker ---
+    observeEvent(input$acmg_class, {
+      sel <- input$acmg_class
+      filters <- active_filters()
+      filters$acmg_class <- input$acmg_class
+      active_filters(filters)
+    })
+    
+    
+ 
+    # --- Active Filters Display ---
+    output$active_filters <- renderUI({
       fl <- active_filters()
       if (length(fl) == 0) return(htmltools::tags$div("No active filters"))
-      htmltools::tags$ul(lapply(names(fl), function(n) htmltools::tags$li(paste0(n, ': ', paste(fl[[n]], collapse = ', ')))))
+      htmltools::tags$ul(
+        lapply(names(fl), function(n) {
+          htmltools::tags$li(paste0(n, ": ", paste(fl[[n]], collapse = ", ")))
+        })
+      )
     })
-    # Clear filters / reset clinvar
+    
+    # --- Clear Filters ---
     observeEvent(input$clear_filter, {
       active_filters(list())
       clinvar_filter("none")
-      # Reset filters in GDS if open
-      if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
-        gds_h <- sample_input_data$gds_handle()
-        if (!is.null(gds_h)) data_manager$apply_gds_filters(gds_h, filters = list(), bravo_thresh = NULL)
-      }
     })
-
-    # Apply filters only when the user clicks 'Submit Filter'
+    
+    # --- Submit Filters ---
     observeEvent(input$submit_filter, {
       if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
         gds_h <- sample_input_data$gds_handle()
         if (!is.null(gds_h)) {
-          data_manager$apply_gds_filters(gds_h, filters = active_filters(), bravo_thresh = input$bravo_af_slider)
+          data_manager$apply_gds_filters(
+            gds_h,
+            filters = active_filters(),
+            bravo_thresh = input$bravo_af_slider
+          )
         }
       }
     })
-
-    # Expose API
+    
+    # --- Expose API ---
     list(
       active_filters = function() active_filters(),
       bravo_af = function() input$bravo_af_slider,
-  show_failed_qc = function() if (!is.null(input$show_failed_qc)) input$show_failed_qc else FALSE,
+      show_failed_qc = function() input$show_failed_qc %||% FALSE,
       clinvar_filter = function() clinvar_filter(),
       clear_filters = function() {
         active_filters(list())
