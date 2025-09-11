@@ -428,6 +428,24 @@ apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
       }
     }
   }
+  
+  # Tier filtering
+  if (!is.null(filters$tier) && length(filters$tier) > 0) {
+    tier_vec <- tryCatch(seqGetData(gds_h, "annotation/info/tier"), error = function(e) rep(NA, n_all))
+    tier_vec <- as.character(tier_vec)
+    keep_logical <- keep_logical & tier_vec %in% filters$tier
+  }
+  
+  
+  # Gene filtering
+  if (!is.null(filters$genes) && length(filters$genes) > 0) {
+    gene_vec <- tryCatch(seqGetData(gds_h, "annotation/info/FunctionalAnnotation/genecode_comprehensive_info"), error = function(e) rep("", n_all))
+    keep_logical <- keep_logical & sapply(gene_vec, function(g) any(filters$genes %in% strsplit(g, ",")[[1]]))
+  }
+  
+  
+  
+  
 
   # Alt-allele dosage genotype filters
   if (!is.null(filters$genotype)) {

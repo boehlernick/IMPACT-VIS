@@ -32,7 +32,8 @@ expected_sample_paths <- function(sample, dir) {
   files <- list(
     snv = path(dir, paste0(sample, "_SNV_IMPACT.gds")),
     sv  = path(dir, paste0(sample, "_SV_IMPACT.tsv")),
-    cnv = path(dir, paste0(sample, "_CNV_IMPACT.txt"))
+    cnv = path(dir, paste0(sample, "_CNV_IMPACT.txt")),
+    gda = path(dir, "GeneList.txt")
   )
   map(files, function(fp) {
     if (file_exists(fp)) fp else NULL
