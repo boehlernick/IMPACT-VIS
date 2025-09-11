@@ -10,44 +10,40 @@ box::use(
 )
 
 
+# File: app/view/sidebar/filters_ui.R
+box::use(
+  shiny[NS, moduleServer, uiOutput, renderUI],
+  sf = shiny.fluent,
+)
+box::use(
+  app/view/react[ToggleSection],
+)
+
 #' @description Filter controls UI
 #' @export
 ui <- function(id) {
   ns <- NS(id)
-
+  
   ToggleSection(
     id = ns(id),
     label = "Variant Filtering",
     sf$Pivot(children = list(
+      # Quick Filters Tab
       sf$PivotItem(
         headerText = "Quick Filters",
         children = sf$Stack(
           tokens = list(childrenGap = 10),
           children = list(
-            sf$Label("ClinVar/ACMG Settings"),
-            # ClinVar tag picker (chips). Rendered server-side so options come from open GDS.
-            uiOutput(ns("clnsig_picker_ui")),
-            sf$Label("Alt Allele Dosage"),
-            sf$Stack(
-              horizontal = TRUE,
-              tokens = list(childrenGap = 10),
-              children = list(
-                sf$PrimaryButton.shinyInput(ns("alt_1"), text = "1"),
-                sf$PrimaryButton.shinyInput(ns("alt_ge_2"), text = ">=2")
-              )
-            ),
-            sf$Label("Bravo Allele Frequency"),
-            sf$Slider.shinyInput(
-              inputId = ns("bravo_af_slider"),
-              label = "Bravo AF",
-              min = 0.001,
-              max = 1,
-              step = 0.001,
-              value = 0.05
-            )
+            sf$PrimaryButton.shinyInput(ns("no_filters"), text = "No Filters"),
+            sf$PrimaryButton.shinyInput(ns("impact_step_1"), text = "IMPACT Step 1"),
+            sf$PrimaryButton.shinyInput(ns("impact_step_2"), text = "IMPACT Step 2"),
+            sf$PrimaryButton.shinyInput(ns("impact_step_3"), text = "IMPACT Step 3"),
+            sf$PrimaryButton.shinyInput(ns("impact_step_4"), text = "IMPACT Step 4")
           )
         )
       ),
+      
+      # Advanced Filters Tab
       sf$PivotItem(
         headerText = "Advanced Filters",
         children = sf$Stack(
@@ -57,11 +53,11 @@ ui <- function(id) {
               inputId = ns("filter_category"),
               label = "Select Filter Category",
               options = c(
-                "Tier", "VarInfo", "Genes", "ClinVar", "Genotype",
-                "Bravo AF", "ACMG Class", "Gene-Disease Association"
+                "ClinVar", "Bravo AF", "Genotype", "Tier", "VarInfo", "Genes",
+                "ACMG Class", "Gene-Disease Association"
               ) |> lapply(function(c) list(key = c, text = c))
             ),
-            uiOutput(ns("filterUI")),
+            uiOutput(ns("dynamic_filter_ui")),
             sf$Stack(
               horizontal = TRUE,
               tokens = list(childrenGap = 10),
@@ -72,14 +68,15 @@ ui <- function(id) {
             ),
             sf$Label("Active Filters"),
             uiOutput(ns("active_filters")),
-            sf$Checkbox.shinyInput(inputId = ns("show_failed_qc"), label = "Show variants failing QC"),
-            sf$Checkbox.shinyInput(inputId = ns("show_user_selected"), label = "Show user-selected variants")
+            sf$Checkbox.shinyInput(ns("show_failed_qc"), label = "Show variants failing QC"),
+            sf$Checkbox.shinyInput(ns("show_user_selected"), label = "Show user-selected variants")
           )
         )
       )
     ))
   )
 }
+
 
 
 #' Filter controls server
