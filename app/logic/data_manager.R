@@ -127,6 +127,8 @@ load_gds_data <- function(gds_path, num_variants = 1000, filters = list(), bravo
       cv
     }
   )
+  # ClinVar disease annotations (may be empty/missing)
+  clinvar_disease <- safe_get("annotation/info/FunctionalAnnotation/clndn")
   bravo_af <- safe_get("annotation/info/FunctionalAnnotation/bravo_af")
   aloft_prediction <- safe_get("annotation/info/FunctionalAnnotation/aloft_description")
   aloft_score <- safe_get("annotation/info/FunctionalAnnotation/aloft_value")
@@ -162,6 +164,7 @@ load_gds_data <- function(gds_path, num_variants = 1000, filters = list(), bravo
     Tier = tier,
     IMPACT_Calc = impact_score_calc,
     ClinVar = clinvar,
+    ClinVar_Disease = clinvar_disease,
     REF = dosage_vec,
     ALT = dosage_alt_vec,
     Shape = shape,

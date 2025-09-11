@@ -6,7 +6,7 @@
 tooltip_labels <-  {
   c(
     "VarInfo", "Genes", "Chromosome", "Position", "IMPACT Score",
-    "IMPACT Calc", "ClinVar", "REF", "ALT", "Bravo AF",
+    "IMPACT Calc", "ClinVar", "ClinVar Disease", "REF", "ALT", "Bravo AF",
     "ALoFT Prediction", "ALoFT Score"
   )
 }

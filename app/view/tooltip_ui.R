@@ -29,6 +29,8 @@ ui <- function(id) {
   # Note: inputId uses the label-based id (IMPACT_Calculation) so make_id() matches
   sf$Checkbox.shinyInput(inputId = ns("tooltip_IMPACT_Calculation"), label = "IMPACT Calculation", value = FALSE),
       sf$Checkbox.shinyInput(inputId = ns("tooltip_ClinVar"), label = "ClinVar", value = TRUE),
+  # ClinVar disease annotations (default shown)
+  sf$Checkbox.shinyInput(inputId = ns("tooltip_ClinVar_Disease"), label = "ClinVar Disease", value = TRUE),
   # Replace Genotype with per-allele dosage displays REF/ALT (both shown by default)
   sf$Checkbox.shinyInput(inputId = ns("tooltip_REF"), label = "REF", value = TRUE),
   sf$Checkbox.shinyInput(inputId = ns("tooltip_ALT"), label = "ALT", value = TRUE),
@@ -45,12 +47,12 @@ server <- function(id) {
   moduleServer(id, function(input, output, session) {
   # Define the list of friendly labels and corresponding input ids
   labels <- c("VarInfo", "Genes", "Chromosome", "Position", "IMPACT Score",
-        "IMPACT Calculation", "ClinVar", "REF", "ALT", "Bravo AF",
+  "IMPACT Calculation", "ClinVar", "ClinVar Disease", "REF", "ALT", "Bravo AF",
         "ALoFT Prediction", "ALoFT Score")
 
   # Default checked set (used when inputs not yet rendered)
   defaults <- c("VarInfo", "Genes", "Chromosome", "Position", "IMPACT Score",
-          "ClinVar", "REF", "ALT", "Bravo AF")
+          "ClinVar", "ClinVar Disease", "REF", "ALT", "Bravo AF")
 
     # helper to convert label to input id used above
     make_id <- function(lbl) {
