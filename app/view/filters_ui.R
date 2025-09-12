@@ -1,6 +1,7 @@
 # File: app/view/sidebar/filters_ui.R
 box::use(
-  shiny[NS, moduleServer, observeEvent, reactive, reactiveVal, renderUI, uiOutput, debounce, updateSliderInput],
+  magrittr[`%>%`],
+  shiny[NS, moduleServer, observeEvent, reactive, reactiveVal, renderUI, uiOutput, debounce],
   sf = shiny.fluent,
   utils[read.delim],
 )
@@ -12,14 +13,6 @@ box::use(
 )
 
 
-# File: app/view/sidebar/filters_ui.R
-box::use(
-  shiny[NS, moduleServer, uiOutput, renderUI, observeEvent, reactive, debounce, updateSliderInput],
-  sf = shiny.fluent,
-)
-box::use(
-  app/view/react[ToggleSection],
-)
 
 #' @description Filter controls UI
 #' @export
@@ -96,18 +89,15 @@ ui <- function(id) {
 server <- function(id, sample_input_data = NULL) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
-    
     # Reactive store for active filters
     active_filters <- reactiveVal(list())
     clinvar_filter <- reactiveVal("none")
 
     set_bravo_af <- function(value) {
-      try(updateSliderInput(session, "bravo_af_slider", value = value), silent = TRUE)
-      filters <- active_filters()
-      filters$bravo <- value
-      active_filters(filters)
+      try(sf$updateSlider.shinyInput(session, "bravo_af_slider", value = value), silent = TRUE)
     }
     
+
     paths <- expected_sample_paths(NULL, "app/data")
     gda_path <- paths$gda
     
@@ -119,8 +109,6 @@ server <- function(id, sample_input_data = NULL) {
         gene_list <- df
       }
     }
-    
-    
     
     
     # --- Quick Filters ---
@@ -146,6 +134,7 @@ server <- function(id, sample_input_data = NULL) {
         acmg_class = c("5", "4"),
         impact_step = "step_1"
       )
+      set_bravo_af(1)
 
       # Single assignment updates the reactive store once.
       active_filters(new_filters)
@@ -168,7 +157,7 @@ server <- function(id, sample_input_data = NULL) {
       clinvar_filter(paste(cv_terms, collapse = ","))
       # Update slider visually (does not affect loading because consumers
       # prefer debounced filters' bravo value).
-set_bravo_af(0.10)
+      set_bravo_af(0.10)
     })
 
     # IMPACT Step 3: same as step 2 but genotype == 1
@@ -183,7 +172,7 @@ set_bravo_af(0.10)
       )
       active_filters(new_filters)
       clinvar_filter(paste(cv_terms, collapse = ","))
-set_bravo_af(0.10)
+      set_bravo_af(0.10)
     })
 
     # IMPACT Step 4: only Bravo AF = 0.01 (preserve other filters cleared)
@@ -193,7 +182,7 @@ set_bravo_af(0.10)
         impact_step = "step_4"
       )
       active_filters(new_filters)
-set_bravo_af(0.01)
+      set_bravo_af(0.01)
     })
     
     # --- Advanced Filters: Dynamic UI ---
@@ -230,7 +219,11 @@ set_bravo_af(0.01)
              )),
              
              "Genes" = sf$Stack(children = list(
-               sf$Label("Gene Selection"),
+               sf$TextField.shinyInput(
+                 inputId = ns("gene_query"),
+                 label = "Filter gene symbols",
+                 placeholder = "e.g. BRCA"
+               ),
                uiOutput(ns("gene_picker_ui"))
              )),
              
@@ -271,29 +264,51 @@ set_bravo_af(0.01)
       )
     })
     
-    output$gene_picker_ui <- renderUI({
-      if (is.null(gene_list)) return(sf$Label("Gene list not available"))
-      
-      opts <- lapply(seq_len(nrow(gene_list)), function(i) {
-        symbol <- gene_list$symbol[i]
-        score <- gene_list$globalScore[i]
-        list(key = symbol, text = sprintf("%s (%.2f)", symbol, score))
+    
+    gene_query <- reactive(tolower(input$gene_query %||% "")) %>% debounce(250)
+    
+    gene_opts <- reactive({
+      gl <- gene_list
+      q <- gene_query()
+      if (nzchar(q)) gl <- gl[grepl(q, tolower(gl$symbol), fixed = TRUE), , drop = FALSE]
+      lapply(seq_len(nrow(gl)), function(i) {
+        list(key = gl$symbol[i], text = sprintf("%s (%.2f)", gl$symbol[i], gl$globalScore[i]))
       })
-      sf$Dropdown.shinyInput(
-        inputId = ns("gene_picker"),
-        label = "Select Genes",
-        options = opts,
-        multiSelect = TRUE
-      )
-      
     })
     
+    output$gene_picker_ui <- renderUI({
+      sf$Dropdown.shinyInput(
+        inputId = ns("gene_picker"),
+        label   = "Select Genes",
+        options = gene_opts(),
+        multiSelect = TRUE
+      )
+    })
     
+    observeEvent(gene_opts(), {
+      sf$updateDropdown.shinyInput(session, ns("gene_picker"), options = gene_opts())
+    }, ignoreInit = TRUE)
+    
+    
+    # 
+    # output$gene_picker_ui <- renderUI({
+    #   if (is.null(gene_list)) return(sf$Label("Gene list not available"))
+    #   
+    #   opts <- lapply(seq_len(nrow(gene_list)), function(i) {
+    #     symbol <- gene_list$symbol[i]
+    #     score <- gene_list$globalScore[i]
+    #     list(key = symbol, text = sprintf("%s (%.2f)", symbol, score))
+    #   })
+    #   sf$Dropdown.shinyInput(
+    #     inputId = ns("gene_picker"),
+    #     label = "Select Genes",
+    #     options = opts,
+    #     multiSelect = TRUE
+    #   )
+    #   
+    # })
+    # 
 
-    
-    
-    
-    
     observeEvent(input$clnsig_tags, {
       sel <- input$clnsig_tags
       filters <- active_filters()

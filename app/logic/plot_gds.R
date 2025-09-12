@@ -302,6 +302,7 @@ build_gds_plotly <- function(df,
             df2$Size[idx] <- 3
             df2$Stroke[idx] <- 0.8
           } else if (cls == "Discard") {
+            df2$Size[idx] <- 0.75
             df2$Alpha[idx] <- 30
           }
         }
