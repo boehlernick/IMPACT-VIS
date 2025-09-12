@@ -14,7 +14,7 @@ box::use(
 
 # File: app/view/sidebar/filters_ui.R
 box::use(
-  shiny[NS, moduleServer, uiOutput, renderUI],
+  shiny[NS, moduleServer, uiOutput, renderUI, observeEvent, reactive, debounce, updateSliderInput],
   sf = shiny.fluent,
 )
 box::use(
@@ -39,8 +39,19 @@ ui <- function(id) {
             sf$PrimaryButton.shinyInput(ns("no_filters"), text = "Remove All Filters"),
             sf$PrimaryButton.shinyInput(ns("impact_step_1"), text = "IMPACT Step 1"),
             sf$PrimaryButton.shinyInput(ns("impact_step_2"), text = "IMPACT Step 2"),
-            sf$PrimaryButton.shinyInput(ns("impact_step_3"), text = "IMPACT Step 3"),
-            sf$PrimaryButton.shinyInput(ns("impact_step_4"), text = "IMPACT Step 4")
+                sf$PrimaryButton.shinyInput(ns("impact_step_3"), text = "IMPACT Step 3"),
+                sf$PrimaryButton.shinyInput(ns("impact_step_4"), text = "IMPACT Step 4"),
+                sf$Stack(children = list(
+                  sf$Label("Bravo Allele Frequency"),
+                  sf$Slider.shinyInput(
+                    inputId = ns("bravo_af_slider"),
+                    label = "Bravo AF",
+                    min = 0.001,
+                    max = 1,
+                    step = 0.001,
+                    value = 0.05
+                  )
+                ))
           )
         )
       ),
@@ -89,6 +100,13 @@ server <- function(id, sample_input_data = NULL) {
     # Reactive store for active filters
     active_filters <- reactiveVal(list())
     clinvar_filter <- reactiveVal("none")
+
+    set_bravo_af <- function(value) {
+      try(updateSliderInput(session, "bravo_af_slider", value = value), silent = TRUE)
+      filters <- active_filters()
+      filters$bravo <- value
+      active_filters(filters)
+    }
     
     paths <- expected_sample_paths(NULL, "app/data")
     gda_path <- paths$gda
@@ -150,7 +168,7 @@ server <- function(id, sample_input_data = NULL) {
       clinvar_filter(paste(cv_terms, collapse = ","))
       # Update slider visually (does not affect loading because consumers
       # prefer debounced filters' bravo value).
-      try(updateSliderInput(session, "bravo_af_slider", value = 0.10), silent = TRUE)
+set_bravo_af(0.10)
     })
 
     # IMPACT Step 3: same as step 2 but genotype == 1
@@ -165,7 +183,7 @@ server <- function(id, sample_input_data = NULL) {
       )
       active_filters(new_filters)
       clinvar_filter(paste(cv_terms, collapse = ","))
-      try(updateSliderInput(session, "bravo_af_slider", value = 0.10), silent = TRUE)
+set_bravo_af(0.10)
     })
 
     # IMPACT Step 4: only Bravo AF = 0.01 (preserve other filters cleared)
@@ -175,7 +193,7 @@ server <- function(id, sample_input_data = NULL) {
         impact_step = "step_4"
       )
       active_filters(new_filters)
-      try(updateSliderInput(session, "bravo_af_slider", value = 0.01), silent = TRUE)
+set_bravo_af(0.01)
     })
     
     # --- Advanced Filters: Dynamic UI ---
@@ -188,17 +206,7 @@ server <- function(id, sample_input_data = NULL) {
                sf$Label("ClinVar/ACMG Settings"),
                uiOutput(ns("clnsig_picker_ui"))
              )),
-             "Bravo AF" = sf$Stack(children = list(
-               sf$Label("Bravo Allele Frequency"),
-               sf$Slider.shinyInput(
-                 inputId = ns("bravo_af_slider"),
-                 label = "Bravo AF",
-                 min = 0.001,
-                 max = 1,
-                 step = 0.001,
-                 value = 0.05
-               )
-             )),
+             # Bravo AF moved to Quick Filters so omit here to avoid duplicate input
              "Genotype" = sf$Stack(children = list(
                sf$Label("Alt Allele Dosage"),
                sf$Stack(
@@ -307,10 +315,15 @@ server <- function(id, sample_input_data = NULL) {
       active_filters(filters)
     })
     
-    # --- Bravo AF Slider ---
-    observeEvent(input$bravo_af_slider, {
+    # --- Bravo AF Slider (debounced) ---
+    # Create a reactive for the slider and debounce it so downstream
+    # consumers don't react to every small change.
+    bravo_reactive <- reactive({ input$bravo_af_slider })
+    bravo_debounced <- debounce(bravo_reactive, 300)
+
+    observeEvent(bravo_debounced(), {
       filters <- active_filters()
-      filters$bravo <- input$bravo_af_slider
+      filters$bravo <- bravo_debounced()
       active_filters(filters)
     })
     
