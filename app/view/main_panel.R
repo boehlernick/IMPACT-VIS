@@ -70,9 +70,17 @@ server <- function(
 
       withProgress(message = "Loading data...", value = 0, {
         incProgress(0.2)
-        fl_list <- if (!is.null(filters_data) && !is.null(filters_data$active_filters)) {
-          filters_data$active_filters()
-        } else list()
+        # Prefer a debounced filters reactive exposed by the filters module
+        # to avoid multiple immediate reloads. Fall back to the plain
+        # active_filters() if debounced version not provided.
+        fl_list <- list()
+        if (!is.null(filters_data)) {
+          if (!is.null(filters_data$active_filters_debounced)) {
+            fl_list <- tryCatch(filters_data$active_filters_debounced(), error = function(e) filters_data$active_filters())
+          } else if (!is.null(filters_data$active_filters)) {
+            fl_list <- tryCatch(filters_data$active_filters(), error = function(e) list())
+          }
+        }
 
         bravo_val <- if (!is.null(filters_data) && !is.null(filters_data$bravo_af)) {
           filters_data$bravo_af()

@@ -1,6 +1,6 @@
 # File: app/view/sidebar/filters_ui.R
 box::use(
-  shiny[NS, moduleServer, observeEvent, reactive, reactiveVal, renderUI, uiOutput],
+  shiny[NS, moduleServer, observeEvent, reactive, reactiveVal, renderUI, uiOutput, debounce, updateSliderInput],
   sf = shiny.fluent,
   utils[read.delim],
 )
@@ -64,7 +64,6 @@ ui <- function(id) {
               horizontal = TRUE,
               tokens = list(childrenGap = 10),
               children = list(
-                sf$PrimaryButton.shinyInput(ns("submit_filter"), text = "Submit Filter"),
                 sf$DefaultButton.shinyInput(ns("clear_filter"), text = "Clear Filters")
               )
             ),
@@ -111,10 +110,72 @@ server <- function(id, sample_input_data = NULL) {
       active_filters(list())
     })
     
-    lapply(1:4, function(i) {
-      observeEvent(input[[paste0("impact_step_", i)]], {
-        active_filters(list(impact_step = paste0("step_", i)))
-      })
+    # Special handling for IMPACT Step 1: clear existing filters and apply
+    # the defined ClinVar terms + ACMG classes in a single update so that
+    # downstream reactives are triggered only once.
+    observeEvent(input$impact_step_1, {
+      cv_terms <- c(
+        "Pathogenic",
+        "Likely pathogenic",
+        "Pathogenic, low penetrance",
+        "Likely pathogenic, low penetrance",
+        "Established risk allele",
+        "Likely risk allele"
+      )
+
+      new_filters <- list(
+        clinvar = cv_terms,
+        acmg_class = c("5", "4"),
+        impact_step = "step_1"
+      )
+
+      # Single assignment updates the reactive store once.
+      active_filters(new_filters)
+      # Keep the clinvar_filter helper in sync for display/exports
+      clinvar_filter(paste(cv_terms, collapse = ","))
+    })
+
+    # IMPACT Step 2: clinvar = all except not provided/likely benign/benign,
+    # acmg_class = 5,4,3, bravo = 0.10, genotype >=2
+    observeEvent(input$impact_step_2, {
+      cv_terms <- setdiff(term_options(), c("not provided", "Likely benign", "Benign"))
+      new_filters <- list(
+        clinvar = cv_terms,
+        acmg_class = c("5", "4", "3"),
+        bravo = 0.10,
+        genotype = "alt_ge2",
+        impact_step = "step_2"
+      )
+      active_filters(new_filters)
+      clinvar_filter(paste(cv_terms, collapse = ","))
+      # Update slider visually (does not affect loading because consumers
+      # prefer debounced filters' bravo value).
+      try(updateSliderInput(session, "bravo_af_slider", value = 0.10), silent = TRUE)
+    })
+
+    # IMPACT Step 3: same as step 2 but genotype == 1
+    observeEvent(input$impact_step_3, {
+      cv_terms <- setdiff(term_options(), c("not provided", "Likely benign", "Benign"))
+      new_filters <- list(
+        clinvar = cv_terms,
+        acmg_class = c("5", "4", "3"),
+        bravo = 0.10,
+        genotype = "alt1",
+        impact_step = "step_3"
+      )
+      active_filters(new_filters)
+      clinvar_filter(paste(cv_terms, collapse = ","))
+      try(updateSliderInput(session, "bravo_af_slider", value = 0.10), silent = TRUE)
+    })
+
+    # IMPACT Step 4: only Bravo AF = 0.01 (preserve other filters cleared)
+    observeEvent(input$impact_step_4, {
+      new_filters <- list(
+        bravo = 0.01,
+        impact_step = "step_4"
+      )
+      active_filters(new_filters)
+      try(updateSliderInput(session, "bravo_af_slider", value = 0.01), silent = TRUE)
     })
     
     # --- Advanced Filters: Dynamic UI ---
@@ -309,9 +370,16 @@ server <- function(id, sample_input_data = NULL) {
       }
     })
     
+    # Provide a debounced reactive for consumers that want to avoid multiple
+    # immediate rerenders when filters are changed programmatically. The
+    # debounce delay is conservative (300 ms) and can be tuned.
+    filters_reactive <- reactive({ active_filters() })
+    filters_reactive_debounced <- debounce(filters_reactive, 300)
+
     # --- Expose API ---
     list(
       active_filters = function() active_filters(),
+      active_filters_debounced = function() filters_reactive_debounced(),
       bravo_af = function() input$bravo_af_slider,
       show_failed_qc = function() input$show_failed_qc %||% FALSE,
       clinvar_filter = function() clinvar_filter(),
