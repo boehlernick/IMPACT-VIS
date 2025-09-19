@@ -97,6 +97,11 @@ server <- function(id, sample_input_data = NULL) {
       try(sf$updateSlider.shinyInput(session, "bravo_af_slider", value = value), silent = TRUE)
     }
     
+    # SV genotype constants
+    single_alt_gts <- c("0/1","1/0","0|1","1|0")
+    double_alt_gts <- c("1/1","1|1")
+    
+    
 
     paths <- expected_sample_paths(NULL, "app/data")
     gda_path <- paths$gda
@@ -151,6 +156,7 @@ server <- function(id, sample_input_data = NULL) {
         acmg_class = c("5", "4", "3"),
         bravo = 0.10,
         genotype = "alt_ge2",
+        sv_genotype = double_alt_gts,
         impact_step = "step_2"
       )
       active_filters(new_filters)
@@ -168,6 +174,7 @@ server <- function(id, sample_input_data = NULL) {
         acmg_class = c("5", "4", "3"),
         bravo = 0.10,
         genotype = "alt1",
+        sv_genotype = single_alt_gts,
         impact_step = "step_3"
       )
       active_filters(new_filters)
@@ -290,24 +297,6 @@ server <- function(id, sample_input_data = NULL) {
     }, ignoreInit = TRUE)
     
     
-    # 
-    # output$gene_picker_ui <- renderUI({
-    #   if (is.null(gene_list)) return(sf$Label("Gene list not available"))
-    #   
-    #   opts <- lapply(seq_len(nrow(gene_list)), function(i) {
-    #     symbol <- gene_list$symbol[i]
-    #     score <- gene_list$globalScore[i]
-    #     list(key = symbol, text = sprintf("%s (%.2f)", symbol, score))
-    #   })
-    #   sf$Dropdown.shinyInput(
-    #     inputId = ns("gene_picker"),
-    #     label = "Select Genes",
-    #     options = opts,
-    #     multiSelect = TRUE
-    #   )
-    #   
-    # })
-    # 
 
     observeEvent(input$clnsig_tags, {
       sel <- input$clnsig_tags
@@ -321,12 +310,14 @@ server <- function(id, sample_input_data = NULL) {
     observeEvent(input$alt_1, {
       filters <- active_filters()
       filters$genotype <- "alt1"
+      filters$sv_genotype <- single_alt_gts
       active_filters(filters)
     })
     
     observeEvent(input$alt_ge_2, {
       filters <- active_filters()
       filters$genotype <- "alt_ge2"
+      filters$sv_genotype <- double_alt_gts
       active_filters(filters)
     })
     
@@ -383,7 +374,7 @@ server <- function(id, sample_input_data = NULL) {
       active_filters(list())
       clinvar_filter("none")
     })
-    
+     
     # --- Submit Filters ---
     observeEvent(input$submit_filter, {
       if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
@@ -413,6 +404,7 @@ server <- function(id, sample_input_data = NULL) {
       clinvar_filter = function() clinvar_filter(),
       clear_filters = function() {
         active_filters(list())
+        set_bravo_af(1) 
         clinvar_filter("none")
       }
     )

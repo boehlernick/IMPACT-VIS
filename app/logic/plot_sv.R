@@ -94,6 +94,7 @@ load_sv_data <- function(sv_path) {
 #' @param sv_path path to SV TSV file
 #' @param selected_chr "All" or single chromosome
 #' @param variant_states optional named list or data.frame with per-variant annotations
+#' @param sv_genotype optional character vector of allowed genotypes (e.g., c("0/1","1/0","0|1","1|0") or c("1/1","1|1"))
 #' @export
 
 sv_plotly <- function(
@@ -101,7 +102,8 @@ sv_plotly <- function(
     selected_chr = "All", 
     variant_states = NULL, 
     show_failed_qc = FALSE,
-    acmg_filter = NULL
+    acmg_filter = NULL,
+    sv_genotype = NULL
 ) {
   
   if (is.null(sv_path) || !nzchar(sv_path) || !file.exists(sv_path)) return(baseline_sv_plotly())
@@ -229,6 +231,13 @@ sv_plotly <- function(
     sv$Shape    <- "circle"
   }
   
+  # SV Genotype Filter
+  # When user provides filter, normalize phased/unphased and filter rows
+  if (!is.null(sv_genotype) && length(sv_genotype) > 0L && "Genotype" %in% names(sv)) {
+    allowed <- gsub("\\|", "/", as.character(sv_genotype))
+    sv <- sv[!is.na(sv$Genotype) & gsub("\\|", "/", sv$Genotype) %in% allowed, , drop = FALSE]
+  }
+  if (nrow(sv) == 0) return(baseline_sv_plotly())
 
   # Tooltip
   make_txt <- function(row) {

@@ -10,6 +10,7 @@ box::use(
   SeqArray[...],
   shiny[...],
   sf = shiny.fluent,
+  shinyjs[useShinyjs],
 )
 
 box::use(
@@ -95,7 +96,13 @@ server <- function(id) {
   tooltip_data <- tooltip_ui$server("tooltip")
   # Passing 'sample_input_data' and 'plot_settings_data' to the main_panel sibling module
   main_panel$server("main_panel", sample_input_data, plot_settings_data, filters_data, tooltip_data)
-    
+  
+  
+  export_ui$server(
+    "export",
+    selected_sample_id = function() sample_input_data$sample_id()  # <-- adjust to your accessor
+  )
+  
   })
 }
 
