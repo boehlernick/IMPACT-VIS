@@ -1,5 +1,3 @@
-
-
 #' @export
 border_style <- "
   margin: 10px;

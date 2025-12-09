@@ -1,11 +1,9 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # File: main.R
 # ─────────────────────────────────────────────────────────────────────────────
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Imports
 # ─────────────────────────────────────────────────────────────────────────────
-
 box::use(
   SeqArray[...],
   shiny[...],
@@ -15,12 +13,15 @@ box::use(
 
 box::use(
   app/styles/layout[
-    border_style, sidebar_style, main_container_style, main_panel_style
-    ],
-  app/view/header_panel,
-  app/view/main_panel,
+    border_style,
+    main_container_style,
+    main_panel_style,
+    sidebar_style
+  ],
   app/view/export_ui,
   app/view/filters_ui,
+  app/view/header_panel,
+  app/view/main_panel,
   app/view/plot_settings,
   app/view/sample_input,
   app/view/tooltip_ui,
@@ -39,16 +40,19 @@ ui <- function(id) {
   sf$fluentPage(
 
     # Outer container UI margins
-    tags$div(style = border_style,
+    tags$div(
+      style = border_style,
 
       # Call header panel module
       header_panel$ui(ns("header_panel")),
 
       # Flexible vertical height container for sidebar and main panel UI
-      tags$div(style = "display: flex; height: calc(100% - 60px);",
+      tags$div(
+        style = "display: flex; height: calc(100% - 60px);",
 
         # Side panel UI container definition
-        tags$div(style = sidebar_style,
+        tags$div(
+          style = sidebar_style,
           # Sidebar control modules
           sf$Stack(
             tokens = list(childrenGap = 10),
@@ -70,7 +74,7 @@ ui <- function(id) {
         ),
         # Main panel container definition
         tags$div(
-          style = main_panel_style, 
+          style = main_panel_style,
           main_panel$ui(ns("main_panel"))
         )
       )
@@ -86,24 +90,23 @@ ui <- function(id) {
 #' @export
 server <- function(id) {
   moduleServer(id, function(input, output, session) {
-  # Save output of sample_input module
-  sample_input_data <- sample_input$server("sample_input")
-  # Start plot settings server and capture its API (pass sample_input_data so slider max can reflect total variants)
-  plot_settings_data <- plot_settings$server("plot_settings", sample_input_data)
-  # Start filters server and capture its API so main panel can react to clinvar filters
-  filters_data <- filters_ui$server("filters", sample_input_data)
-  # Start tooltip server and capture selected tooltip variables
-  tooltip_data <- tooltip_ui$server("tooltip")
-  # Passing 'sample_input_data' and 'plot_settings_data' to the main_panel sibling module
-  main_panel$server("main_panel", sample_input_data, plot_settings_data, filters_data, tooltip_data)
-  
-  
-  export_ui$server(
-    "export",
-    selected_sample_id = function() sample_input_data$sample_id()  # <-- adjust to your accessor
-  )
-  
+    # Save output of sample_input module
+    sample_input_data <- sample_input$server("sample_input")
+    # Start plot settings server and capture its API (pass sample_input_data so slider max can reflect total variants)
+    plot_settings_data <- plot_settings$server("plot_settings", sample_input_data)
+    # Start filters server and capture its API so main panel can react to clinvar filters
+    filters_data <- filters_ui$server("filters", sample_input_data)
+    # Start tooltip server and capture selected tooltip variables
+    tooltip_data <- tooltip_ui$server("tooltip")
+    # Passing 'sample_input_data' and 'plot_settings_data' to the main_panel sibling module
+    main_panel$server("main_panel", sample_input_data, plot_settings_data, filters_data, tooltip_data)
+
+
+    export_ui$server(
+      "export",
+      selected_sample_id = function() sample_input_data$sample_id() # <-- adjust to your accessor
+    )
   })
 }
 
-options(shiny.maxRequestSize = 100*1024^2) # Increase file size limit to 100 MB
+options(shiny.maxRequestSize = 100 * 1024 ^ 2) # Increase file size limit to 100 MB
