@@ -1,7 +1,7 @@
 box::use(
-  shiny[div, NS, tagList, observeEvent, reactiveVal, reactive, moduleServer],
-  shiny.react[renderReact, reactOutput],
+  shiny[NS, div, moduleServer, observeEvent, reactive, reactiveVal, tagList],
   sf = shiny.fluent,
+  shiny.react[reactOutput, renderReact],
 )
 
 box::use(
@@ -24,7 +24,9 @@ server <- function(id, sample_id, get_cnv_info, data_dir = reactive(NULL)) {
 
     rds_path <- reactive({
       sid <- sample_id()
-      if (is.null(sid) || !nzchar(sid)) return(NULL)
+      if (is.null(sid) || !nzchar(sid)) {
+        return(NULL)
+      }
       dir <- NULL
       if (!is.null(data_dir) && !is.null(data_dir())) dir <- data_dir()
       if (is.null(dir) || !nzchar(dir)) dir <- file.path(getwd(), "app", "data")
@@ -34,32 +36,46 @@ server <- function(id, sample_id, get_cnv_info, data_dir = reactive(NULL)) {
 
     load_states <- function() {
       p <- rds_path()
-      if (is.null(p) || !base::file.exists(p)) return(list())
+      if (is.null(p) || !base::file.exists(p)) {
+        return(list())
+      }
       tryCatch(base::readRDS(p), error = function(e) list())
     }
 
     save_states <- function(states) {
       p <- rds_path()
-      if (is.null(p)) return(FALSE)
-      tryCatch({ base::saveRDS(states, p); TRUE }, error = function(e) FALSE)
+      if (is.null(p)) {
+        return(FALSE)
+      }
+      tryCatch(
+        {
+          base::saveRDS(states, p)
+          TRUE
+        },
+        error = function(e) FALSE
+      )
     }
 
     show_cnv_modal <- function(cnv_id) {
-  df <- get_cnv_info()
-      if (is.null(df) || nrow(df) == 0) return()
+      df <- get_cnv_info()
+      if (is.null(df) || nrow(df) == 0) {
+        return()
+      }
       row <- df[df$ID == cnv_id, , drop = FALSE]
-      if (nrow(row) == 0) return()
+      if (nrow(row) == 0) {
+        return()
+      }
 
       states <- load_states()
       key <- paste0("CNV_", as.character(cnv_id))
       existing <- states[[key]]
 
-  current(list(
+      current(list(
         key = key,
         id = cnv_id,
         row = row,
         class_choice = if (!is.null(existing$Class)) existing$Class else "Unselected",
-        note_text   = if (!is.null(existing$Note))  existing$Note  else ""
+        note_text = if (!is.null(existing$Note)) existing$Note else ""
       ))
       modalVisible(TRUE)
     }
@@ -69,7 +85,9 @@ server <- function(id, sample_id, get_cnv_info, data_dir = reactive(NULL)) {
     output$modal <- renderReact({
       ns <- session$ns
       cur <- current()
-      if (is.null(cur)) return(NULL)
+      if (is.null(cur)) {
+        return(NULL)
+      }
 
       r <- cur$row
 
@@ -128,20 +146,27 @@ server <- function(id, sample_id, get_cnv_info, data_dir = reactive(NULL)) {
             placeHolder = cur$class_choice
           ),
           sf$TextField.shinyInput(ns("note"), value = cur$note_text, multiline = TRUE, rows = 6),
-          div(style = list(display = "flex", justifyContent = "flex-end"),
-              sf$PrimaryButton.shinyInput(ns("save"), text = "Save"),
-              sf$DefaultButton.shinyInput(ns("cancel"), text = "Cancel", style = list(marginLeft = "8px"))
+          div(
+            style = list(display = "flex", justifyContent = "flex-end"),
+            sf$PrimaryButton.shinyInput(ns("save"), text = "Save"),
+            sf$DefaultButton.shinyInput(ns("cancel"), text = "Cancel", style = list(marginLeft = "8px"))
           )
         )
       )
     })
 
-    observeEvent(input$hide_modal, { modalVisible(FALSE) })
-    observeEvent(input$cancel, { modalVisible(FALSE) })
+    observeEvent(input$hide_modal, {
+      modalVisible(FALSE)
+    })
+    observeEvent(input$cancel, {
+      modalVisible(FALSE)
+    })
 
     observeEvent(input$save, {
       cur <- current()
-      if (is.null(cur)) return()
+      if (is.null(cur)) {
+        return()
+      }
       key <- cur$key
       states <- load_states()
 
@@ -161,14 +186,17 @@ server <- function(id, sample_id, get_cnv_info, data_dir = reactive(NULL)) {
         saved_at = Sys.time()
       )
 
-  ok <- save_states(states)
-  states_reactive(load_states())
-  modalVisible(FALSE)
+      ok <- save_states(states)
+      states_reactive(load_states())
+      modalVisible(FALSE)
     })
 
-    observeEvent(sample_id(), {
-      states_reactive(load_states())
-    }, ignoreInit = FALSE)
+    observeEvent(sample_id(),
+      {
+        states_reactive(load_states())
+      },
+      ignoreInit = FALSE
+    )
 
     list(
       show_cnv_modal = show_cnv_modal,

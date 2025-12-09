@@ -1,15 +1,15 @@
 # File: app/view/sidebar/filters_ui.R
 box::use(
   magrittr[`%>%`],
-  shiny[NS, moduleServer, observeEvent, reactive, reactiveVal, renderUI, uiOutput, debounce],
+  shiny[NS, debounce, moduleServer, observeEvent, reactive, reactiveVal, renderUI, uiOutput],
   sf = shiny.fluent,
   utils[read.delim],
 )
 
 box::use(
-  app/view/react[ToggleSection],
   app/logic/data_manager,
   app/logic/sample_loader[expected_sample_paths],
+  app/view/react[ToggleSection],
 )
 
 
@@ -18,7 +18,7 @@ box::use(
 #' @export
 ui <- function(id) {
   ns <- NS(id)
-  
+
   ToggleSection(
     id = ns(id),
     label = "Variant Filtering",
@@ -32,23 +32,23 @@ ui <- function(id) {
             sf$PrimaryButton.shinyInput(ns("no_filters"), text = "Remove All Filters"),
             sf$PrimaryButton.shinyInput(ns("impact_step_1"), text = "IMPACT Step 1"),
             sf$PrimaryButton.shinyInput(ns("impact_step_2"), text = "IMPACT Step 2"),
-                sf$PrimaryButton.shinyInput(ns("impact_step_3"), text = "IMPACT Step 3"),
-                sf$PrimaryButton.shinyInput(ns("impact_step_4"), text = "IMPACT Step 4"),
-                sf$Stack(children = list(
-                  sf$Label("Bravo Allele Frequency"),
-                  sf$Slider.shinyInput(
-                    inputId = ns("bravo_af_slider"),
-                    label = "Bravo AF",
-                    min = 0.001,
-                    max = 1,
-                    step = 0.001,
-                    value = 0.05
-                  )
-                ))
+            sf$PrimaryButton.shinyInput(ns("impact_step_3"), text = "IMPACT Step 3"),
+            sf$PrimaryButton.shinyInput(ns("impact_step_4"), text = "IMPACT Step 4"),
+            sf$Stack(children = list(
+              sf$Label("Bravo Allele Frequency"),
+              sf$Slider.shinyInput(
+                inputId = ns("bravo_af_slider"),
+                label = "Bravo AF",
+                min = 0.001,
+                max = 1,
+                step = 0.001,
+                value = 0.05
+              )
+            ))
           )
         )
       ),
-      
+
       # Advanced Filters Tab
       sf$PivotItem(
         headerText = "Advanced Filters",
@@ -96,16 +96,16 @@ server <- function(id, sample_input_data = NULL) {
     set_bravo_af <- function(value) {
       try(sf$updateSlider.shinyInput(session, "bravo_af_slider", value = value), silent = TRUE)
     }
-    
+
     # SV genotype constants
-    single_alt_gts <- c("0/1","1/0","0|1","1|0")
-    double_alt_gts <- c("1/1","1|1")
-    
-    
+    single_alt_gts <- c("0/1", "1/0", "0|1", "1|0")
+    double_alt_gts <- c("1/1", "1|1")
+
+
 
     paths <- expected_sample_paths(NULL, "app/data")
     gda_path <- paths$gda
-    
+
     gene_list <- NULL
     if (!is.null(gda_path) && file.exists(gda_path)) {
       df <- tryCatch(read.delim(gda_path, stringsAsFactors = FALSE), error = function(e) NULL)
@@ -114,13 +114,13 @@ server <- function(id, sample_input_data = NULL) {
         gene_list <- df
       }
     }
-    
-    
+
+
     # --- Quick Filters ---
     observeEvent(input$no_filters, {
       active_filters(list())
     })
-    
+
     # Special handling for IMPACT Step 1: clear existing filters and apply
     # the defined ClinVar terms + ACMG classes in a single update so that
     # downstream reactives are triggered only once.
@@ -191,61 +191,74 @@ server <- function(id, sample_input_data = NULL) {
       active_filters(new_filters)
       set_bravo_af(0.01)
     })
-    
+
     # --- Advanced Filters: Dynamic UI ---
     output$dynamic_filter_ui <- renderUI({
       sel <- input$filter_category
-      if (is.null(sel) || sel == "") return(NULL)
-      
+      if (is.null(sel) || sel == "") {
+        return(NULL)
+      }
+
       switch(sel,
-             "ClinVar" = sf$Stack(children = list(
-               sf$Label("ClinVar/ACMG Settings"),
-               uiOutput(ns("clnsig_picker_ui"))
-             )),
-             # Bravo AF moved to Quick Filters so omit here to avoid duplicate input
-             "Genotype" = sf$Stack(children = list(
-               sf$Label("Alt Allele Dosage"),
-               sf$Stack(
-                 horizontal = TRUE,
-                 tokens = list(childrenGap = 10),
-                 children = list(
-                   sf$PrimaryButton.shinyInput(ns("alt_1"), text = "1"),
-                   sf$PrimaryButton.shinyInput(ns("alt_ge_2"), text = ">=2")
-                 )
-               )
-             )),
-             
-             "Tier" = sf$Stack(children = list(
-               sf$Label("Tier Selection"),
-               sf$Dropdown.shinyInput(
-                 inputId = ns("tier_picker"),
-                 label = "Select Tier(s)",
-                 options = lapply(c("1", "2", "3", "4"), function(t) list(key = t, text = t)),
-                 multiSelect = TRUE
-               )
-             )),
-             
-             "Genes" = sf$Stack(children = list(
-               sf$TextField.shinyInput(
-                 inputId = ns("gene_query"),
-                 label = "Filter gene symbols",
-                 placeholder = "e.g. BRCA"
-               ),
-               uiOutput(ns("gene_picker_ui"))
-             )),
-             
-             "ACMG Class" = sf$Stack(children = list(
-               sf$Label("ACMG Class Selection"),
-               sf$Dropdown.shinyInput(
-                 inputId = ns("acmg_class"),
-                 options    = lapply(c("5","4","3","2","1","NA"), function(x) list(key = x, text = x)),
-                 multiSelect = TRUE,
-                 placeholder = "Any"
-               )
-             ))
+        "ClinVar" = sf$Stack(children = list(
+          sf$Label("ClinVar/ACMG Settings"),
+          uiOutput(ns("clnsig_picker_ui"))
+        )),
+        # Bravo AF moved to Quick Filters so omit here to avoid duplicate input
+        "Genotype" = sf$Stack(children = list(
+          sf$Label("Alt Allele Dosage"),
+          sf$Stack(
+            horizontal = TRUE,
+            tokens = list(childrenGap = 10),
+            children = list(
+              sf$PrimaryButton.shinyInput(ns("alt_1"), text = "1"),
+              sf$PrimaryButton.shinyInput(ns("alt_ge_2"), text = ">=2")
+            )
+          )
+        )),
+        "Tier" = sf$Stack(children = list(
+          sf$Label("Tier Selection"),
+          sf$Dropdown.shinyInput(
+            inputId = ns("tier_picker"),
+            label = "Select Tier(s)",
+            options = lapply(c("1", "2", "3", "4"), function(t) list(key = t, text = t)),
+            multiSelect = TRUE
+          )
+        )),
+        "Genes" = sf$Stack(children = list(
+          sf$TextField.shinyInput(
+            inputId = ns("gene_query"),
+            label = "Filter gene symbols",
+            placeholder = "e.g. BRCA"
+          ),
+          uiOutput(ns("gene_picker_ui"))
+        )),
+        "ACMG Class" = sf$Stack(children = list(
+          sf$Label("ACMG Class Selection"),
+          sf$Dropdown.shinyInput(
+            inputId = ns("acmg_class"),
+            options = lapply(c("5", "4", "3", "2", "1", "NA"), function(x) list(key = x, text = x)),
+            multiSelect = TRUE,
+            placeholder = "Any"
+          )
+        )),
+        "VarInfo" = sf$Stack(children = list(
+          sf$TextField.shinyInput(
+            inputId = ns("varinfo_txt"),
+            label = "VarInfo (Advanced)",
+            placeholder = paste(
+              "Paste IDs separated by comma/space/newlines.",
+              "Examples: 6-32028988-T-G, 16-125003-AGAGGT-A,",
+              "6_56893548_56896165_DEL_1, 10_133291288_133292503_DUP_1,",
+              "1752061876.87515"
+            ),
+            multiline = TRUE, rows = 3
+          ),
+          uiOutput(ns("varinfo_status"))
+        ))
       )
     })
-    
+
     # --- ClinVar Picker ---
     term_options <- reactive({
       c(
@@ -257,11 +270,13 @@ server <- function(id, sample_input_data = NULL) {
         "protective", "other", "not provided"
       )
     })
-    
+
     output$clnsig_picker_ui <- renderUI({
       terms <- term_options()
-      if (length(terms) == 0) return(sf$Label("ClinVar: no terms available"))
-      
+      if (length(terms) == 0) {
+        return(sf$Label("ClinVar: no terms available"))
+      }
+
       opts <- lapply(terms, function(t) list(key = t, text = t))
       sf$Dropdown.shinyInput(
         inputId = ns("clnsig_tags"),
@@ -270,10 +285,10 @@ server <- function(id, sample_input_data = NULL) {
         multiSelect = TRUE
       )
     })
-    
-    
+
+
     gene_query <- reactive(tolower(input$gene_query %||% "")) %>% debounce(250)
-    
+
     gene_opts <- reactive({
       gl <- gene_list
       q <- gene_query()
@@ -282,21 +297,24 @@ server <- function(id, sample_input_data = NULL) {
         list(key = gl$symbol[i], text = sprintf("%s (%.2f)", gl$symbol[i], gl$globalScore[i]))
       })
     })
-    
+
     output$gene_picker_ui <- renderUI({
       sf$Dropdown.shinyInput(
         inputId = ns("gene_picker"),
-        label   = "Select Genes",
+        label = "Select Genes",
         options = gene_opts(),
         multiSelect = TRUE
       )
     })
-    
-    observeEvent(gene_opts(), {
-      sf$updateDropdown.shinyInput(session, ns("gene_picker"), options = gene_opts())
-    }, ignoreInit = TRUE)
-    
-    
+
+    observeEvent(gene_opts(),
+      {
+        sf$updateDropdown.shinyInput(session, ns("gene_picker"), options = gene_opts())
+      },
+      ignoreInit = TRUE
+    )
+
+
 
     observeEvent(input$clnsig_tags, {
       sel <- input$clnsig_tags
@@ -305,7 +323,7 @@ server <- function(id, sample_input_data = NULL) {
       active_filters(filters)
       clinvar_filter(if (length(filters$clinvar) == 0) "none" else paste(filters$clinvar, collapse = ","))
     })
-    
+
     # --- Genotype Buttons ---
     observeEvent(input$alt_1, {
       filters <- active_filters()
@@ -313,18 +331,20 @@ server <- function(id, sample_input_data = NULL) {
       filters$sv_genotype <- single_alt_gts
       active_filters(filters)
     })
-    
+
     observeEvent(input$alt_ge_2, {
       filters <- active_filters()
       filters$genotype <- "alt_ge2"
       filters$sv_genotype <- double_alt_gts
       active_filters(filters)
     })
-    
+
     # --- Bravo AF Slider (debounced) ---
     # Create a reactive for the slider and debounce it so downstream
     # consumers don't react to every small change.
-    bravo_reactive <- reactive({ input$bravo_af_slider })
+    bravo_reactive <- reactive({
+      input$bravo_af_slider
+    })
     bravo_debounced <- debounce(bravo_reactive, 300)
 
     observeEvent(bravo_debounced(), {
@@ -332,14 +352,14 @@ server <- function(id, sample_input_data = NULL) {
       filters$bravo <- bravo_debounced()
       active_filters(filters)
     })
-    
+
     # --- Tier Picker ---
     observeEvent(input$tier_picker, {
       filters <- active_filters()
       filters$tier <- input$tier_picker
       active_filters(filters)
     })
-    
+
     # --- Gene Picker ---
     observeEvent(input$gene_picker, {
       sel <- input$gene_picker
@@ -347,7 +367,7 @@ server <- function(id, sample_input_data = NULL) {
       filters$genes <- if (is.null(sel)) character(0) else as.character(sel)
       active_filters(filters)
     })
-    
+
     # --- ACMG Class Picker ---
     observeEvent(input$acmg_class, {
       sel <- input$acmg_class
@@ -355,26 +375,63 @@ server <- function(id, sample_input_data = NULL) {
       filters$acmg_class <- input$acmg_class
       active_filters(filters)
     })
-    
-    
- 
+
+
+    # ---- VarInfo (Advanced) ----
+
+    # Debounced parsing of the free-form text field; avoids recomputes while typing
+    varinfo_tokens <- reactive({
+      txt <- input$varinfo_txt
+      if (is.null(txt) || !nzchar(txt)) {
+        return(character())
+      }
+      # split on commas / semicolons / whitespace / newlines, trim, dedupe
+      toks <- unique(trimws(unlist(strsplit(txt, "[,;\\r\\n\\t ]+"))))
+      toks[nzchar(toks)]
+    }) %>% debounce(400)
+
+    # Update active_filters$varinfo whenever tokens change
+    observeEvent(varinfo_tokens(),
+      {
+        filters <- active_filters()
+        filters$varinfo <- varinfo_tokens()
+        active_filters(filters)
+      },
+      ignoreInit = TRUE
+    )
+
+    # Small status preview to reassure users & keep UI snappy
+    output$varinfo_status <- renderUI({
+      toks <- varinfo_tokens()
+      n <- length(toks)
+      if (n == 0) {
+        return(sf$Label("No VarInfo filter applied."))
+      }
+      preview <- paste(utils::head(toks, 3), collapse = ", ")
+      if (n > 3) preview <- paste0(preview, ", +", n - 3, " more")
+      sf$Label(paste0("VarInfo tokens: ", n, " (", preview, ")"))
+    })
+
+
     # --- Active Filters Display ---
     output$active_filters <- renderUI({
       fl <- active_filters()
-      if (length(fl) == 0) return(htmltools::tags$div("No active filters"))
+      if (length(fl) == 0) {
+        return(htmltools::tags$div("No active filters"))
+      }
       htmltools::tags$ul(
         lapply(names(fl), function(n) {
           htmltools::tags$li(paste0(n, ": ", paste(fl[[n]], collapse = ", ")))
         })
       )
     })
-    
+
     # --- Clear Filters ---
     observeEvent(input$clear_filter, {
       active_filters(list())
       clinvar_filter("none")
     })
-     
+
     # --- Submit Filters ---
     observeEvent(input$submit_filter, {
       if (!is.null(sample_input_data) && !is.null(sample_input_data$gds_handle)) {
@@ -388,11 +445,13 @@ server <- function(id, sample_input_data = NULL) {
         }
       }
     })
-    
+
     # Provide a debounced reactive for consumers that want to avoid multiple
     # immediate rerenders when filters are changed programmatically. The
     # debounce delay is conservative (300 ms) and can be tuned.
-    filters_reactive <- reactive({ active_filters() })
+    filters_reactive <- reactive({
+      active_filters()
+    })
     filters_reactive_debounced <- debounce(filters_reactive, 300)
 
     # --- Expose API ---
@@ -404,7 +463,7 @@ server <- function(id, sample_input_data = NULL) {
       clinvar_filter = function() clinvar_filter(),
       clear_filters = function() {
         active_filters(list())
-        set_bravo_af(1) 
+        set_bravo_af(1)
         clinvar_filter("none")
       }
     )

@@ -1,17 +1,17 @@
 #!/usr/bin/env Rscript
 # CNV plot helpers
 box::use(
-  ggplot2[ggplot, aes, geom_blank, theme_minimal, labs, geom_segment, geom_point, scale_color_manual, scale_fill_manual, theme, element_text, element_blank],
-  ggplot2[scale_size_identity, scale_alpha_identity],
-  plotly[ggplotly],
-  utils[read.table],
+  dplyr[filter, mutate],
+  ggplot2[aes, element_blank, element_text, geom_blank, geom_point, geom_segment, ggplot, labs, scale_color_manual, scale_fill_manual, theme, theme_minimal],
+  ggplot2[scale_alpha_identity, scale_size_identity],
   magrittr[`%>%`],
+  plotly[ggplotly],
   tidyr[separate],
-  dplyr[mutate, filter],
+  utils[read.table],
 )
 
 box::use(
-  app/logic/plot_gds[chr_lengths]
+  app/logic/plot_gds[chr_lengths],
 )
 
 #' CNV colors
@@ -39,14 +39,15 @@ baseline_cnv_plotly <- function() {
 #' Load CNV tab-delimited file
 #' @export
 load_cnv_data <- function(cnv_path) {
-  if (is.null(cnv_path) || !fs::file_exists(cnv_path)) 
+  if (is.null(cnv_path) || !fs::file_exists(cnv_path)) {
     warning("No CNV file found for the selected sample.") & return(NULL)
+  }
   # Open file
   cnv <- read.table(cnv_path, header = FALSE, sep = "\t", stringsAsFactors = FALSE)
   colnames(cnv) <- c("ID", "Sample.Chr.Start.End.Type", "QC", "Rationale", "Notes", "Time", "User")
   cnv <- cnv %>%
     separate(Sample.Chr.Start.End.Type, into = c("Sample", "Chr", "Start", "End", "Type"), sep = "\\.", extra = "merge") %>%
-    mutate(Start = as.numeric(Start), End = as.numeric(End), Midpoint = (Start + End) / 2, Size = End - Start) %>%
+    mutate(Start = as.numeric(Start), End = as.numeric(End), Midpoint = (Start + End)/2, Size = End - Start) %>%
     filter(!is.na(Start) & !is.na(End))
   return(cnv)
 }
@@ -58,12 +59,15 @@ load_cnv_data <- function(cnv_path) {
 #' @param variant_states optional named list or data.frame with per-variant annotations
 #' @export
 cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = NULL, show_failed_qc = FALSE) {
-
   # If no file, return baseline
-  if (is.null(cnv_path) || !nzchar(cnv_path) || !fs::file_exists(cnv_path)) return(baseline_cnv_plotly())
+  if (is.null(cnv_path) || !nzchar(cnv_path) || !fs::file_exists(cnv_path)) {
+    return(baseline_cnv_plotly())
+  }
 
   cnv <- tryCatch(load_cnv_data(cnv_path), error = function(e) NULL)
-  if (is.null(cnv) || nrow(cnv) == 0) return(baseline_cnv_plotly())
+  if (is.null(cnv) || nrow(cnv) == 0) {
+    return(baseline_cnv_plotly())
+  }
 
   # If a chromosome selection is provided, filter
   if (!identical(as.character(selected_chr), "All")) {
@@ -77,10 +81,17 @@ cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = N
     if ("QC" %in% names(cnv)) cnv <- cnv[as.character(cnv$QC) == "Passed", , drop = FALSE]
   }
 
-  if (nrow(cnv) == 0) return(baseline_cnv_plotly())
+  if (nrow(cnv) == 0) {
+    return(baseline_cnv_plotly())
+  }
   # Merge chromosome lengths to compute cumulative positions if available
   chr_len_df <- NULL
-  try({ chr_len_df <- chr_lengths() }, silent = TRUE)
+  try(
+    {
+      chr_len_df <- chr_lengths()
+    },
+    silent = TRUE
+  )
   if (!is.null(chr_len_df) && "Chromosome" %in% names(chr_len_df) && "cum_start" %in% names(chr_len_df)) {
     # normalize Chr column for merge
     if (!"Chr" %in% names(cnv) && "Chromosome" %in% names(cnv)) cnv$Chr <- cnv$Chromosome
@@ -91,14 +102,14 @@ cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = N
     # For a single-chromosome selection, reset cum_start so plotted coordinates are per-chromosome Mb.
     if (identical(as.character(selected_chr), "All")) {
       cnv$cum_start[is.na(cnv$cum_start)] <- 0
-      cnv$cum_position <- (cnv$Midpoint / 1e6) + cnv$cum_start
+      cnv$cum_position <- (cnv$Midpoint/1e6) + cnv$cum_start
     } else {
       cnv$cum_start <- 0
-      cnv$cum_position <- cnv$Midpoint / 1e6
+      cnv$cum_position <- cnv$Midpoint/1e6
     }
   } else {
     # Fallback to raw Midpoint in Mb
-    cnv$cum_position <- cnv$Midpoint / 1e6
+    cnv$cum_position <- cnv$Midpoint/1e6
     cnv$cum_start <- 0
   }
 
@@ -152,8 +163,9 @@ cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = N
         k1 <- id
         k2 <- paste0("CNV_", id)
         vst <- NULL
-        if (!is.null(variant_states[[k2]])) vst <- variant_states[[k2]]
-        else if (!is.null(variant_states[[k1]])) vst <- variant_states[[k1]]
+        if (!is.null(variant_states[[k2]])) {
+          vst <- variant_states[[k2]]
+        } else if (!is.null(variant_states[[k1]])) vst <- variant_states[[k1]]
         if (is.null(vst)) next
         cls <- if (!is.null(vst$class)) vst$class else if (!is.null(vst$Class)) vst$Class else NULL
         if (!is.null(cls)) {
@@ -175,12 +187,12 @@ cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = N
   }
 
   p <- ggplot(cnv, aes(x = cum_position, y = Y, color = Type, fill = Type, text = tooltip, key = ID)) +
-    geom_segment(aes(x = (Start / 1e6) + cum_start, xend = (End / 1e6) + cum_start, y = Y, yend = Y), linewidth = 0.5) +
-  geom_point(aes(size = Size, alpha = Alpha), shape = 25) +
-  scale_color_manual(values = cnv_colors()) +
-  scale_fill_manual(values = cnv_colors()) +
-  scale_size_identity() +
-  scale_alpha_identity() +
+    geom_segment(aes(x = (Start/1e6) + cum_start, xend = (End/1e6) + cum_start, y = Y, yend = Y), linewidth = 0.5) +
+    geom_point(aes(size = Size, alpha = Alpha), shape = 25) +
+    scale_color_manual(values = cnv_colors()) +
+    scale_fill_manual(values = cnv_colors()) +
+    scale_size_identity() +
+    scale_alpha_identity() +
     theme_minimal() +
     labs(x = NULL, y = NULL) +
     theme(
