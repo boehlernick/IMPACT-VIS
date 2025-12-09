@@ -1,0 +1,163 @@
+--- a/.github/workflows/rhino-test.yml
++++ b/.github/workflows/rhino-test.yml
+@@ -1,49 +1,82 @@
+-name: Rhino Test
+-on:
+-  # Run on pushes to 'main' branch
+-  push:
+-    branches:
+-      - main
+-  # Run on any opened pull request
+-  pull_request:
+-  # Run manually via GitHub Actions website
+-  workflow_dispatch:
+-permissions:
+-  contents: read
+-jobs:
+-  main:
+-    name: Run linters and tests
+-    runs-on: ubuntu-22.04
+-    steps:
+-      - name: Checkout repo
+-        uses: actions/checkout@v4
+-      - name: Setup system dependencies
+-        run: |
+-          
+-          packages=(
+-            # List each package on a separate line.
+-          )
+-          sudo apt-get update
+-          sudo apt-get install ----yes "${packages[@]}"
+-      - name: Setup R
+-        uses: r-lib/actions/setup-r@v2
+-        with:
+-          r-version: renv
+-      - name: Setup R dependencies
+-        uses: r-lib/actions/setup-renv@v2
+-      - name: Setup Node
+-        uses: actions/setup-node@v3
+-        with:
+-          node-version: 20
+-      - name: Lint R
+-        if: always()
+-        shell: Rscript {0}
+-        run: rhino::lint_r()
+-      - name: Lint JavaScript
+-        if: always()
+-        shell: Rscript {0}
+-        run: rhino::lint_js()
+-      - name: Lint Sass
+-        if: always()
+-        shell: Rscript {0}
+-        run: rhino::lint_sass()
+-      - name: Build JavaScript
+-        if: always()
+-        shell: Rscript {0}
+-        run: rhino::build_js()
+-      - name: Build Sass
+-        if: always()
+-        shell: Rscript {0}
+-        run: rhino::build_sass()
+-      - name: Run R unit tests
+-        if: always()
+-        shell: Rscript {0}
+-        run: rhino::test_r()
+-      - name: Run Cypress end-to-end tests
+-        if: always()
+-        uses: cypress-io/github-action@v6
+-        with:
+-          working-directory: .rhino # Created by earlier commands which use Node.js
+-          start: npm run run-app
+-          project: ../tests
+-          wait-on: 'http://localhost:3333/'
+-          wait-on-timeout: 60
++name: Rhino CI
++
++on:
++  push:
++    branches: [ main ]
++  pull_request:
++  workflow_dispatch:
++
++permissions:
++  contents: read
++
++concurrency:
++  group: ci-${{ github.ref }}
++  cancel-in-progress: true
++
++jobs:
++  main:
++    name: Lint, build, unit + e2e tests
++    runs-on: ubuntu-22.04
++    steps:
++      - name: Checkout
++        uses: actions/checkout@v4
++
++      - name: Setup system dependencies
++        run: |
++          set -eux
++          sudo apt-get update
++          sudo apt-get install --yes \
++            build-essential \
++            libcurl4-openssl-dev libssl-dev libxml2-dev \
++            libfontconfig1-dev libharfbuzz-dev libfribidi-dev \
++            libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
++
++      - name: Setup R
++        uses: r-lib/actions/setup-r@v2
++        with:
++          r-version: '4.4.3'
++          use-public-rspm: true
++
++      - name: Setup renv
++        uses: r-lib/actions/setup-renv@v2
++        with:
++          cache-version: 1
++
++      - name: Setup Node
++        uses: actions/setup-node@v4
++        with:
++          node-version: '20'
++          cache: 'npm'
++          cache-dependency-path: '.rhino/package-lock.json'
++
++      - name: Install JS deps
++        working-directory: .rhino
++        run: npm ci
++
++      - name: Lint R
++        if: always()
++        run: Rscript -e "rhino::lint_r()"
++
++      - name: Lint JS
++        if: always()
++        run: Rscript -e "rhino::lint_js()"
++
++      - name: Lint Sass
++        if: always()
++        run: Rscript -e "rhino::lint_sass()"
++
++      - name: Build JS
++        if: always()
++        run: Rscript -e "rhino::build_js()"
++
++      - name: Build Sass
++        if: always()
++        run: Rscript -e "rhino::build_sass()"
++
++      - name: Unit tests (R)
++        if: always()
++        run: Rscript -e "rhino::test_r()"
++
++      - name: E2E tests (Cypress)
++        if: always()
++        uses: cypress-io/github-action@v6
++        with:
++          working-directory: .rhino
++          start: npm run run-app
++          wait-on: 'http://localhost:3333/'
++          wait-on-timeout: 180
++          browser: chrome
++        env:
++          CYPRESS_CACHE_FOLDER: ~/.cache/Cypress
