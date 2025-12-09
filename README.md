@@ -51,10 +51,19 @@ See the [vignette](vignettes/quick-start.Rmd) for detailed workflow examples and
 
 ## Documentation
 
-- **[Quick Start Vignette](vignettes/quick-start.Rmd)**: Canonical workflow with data preparation, filtering, and visualization
+**📖 Full Documentation**: Visit the [IMPACT-VIS Documentation Site](https://boehlernick.github.io/impact-dev) for comprehensive guides, schema references, and release information.
+
+Quick links:
+- **[Quick Start Guide](docs/guides/01-quick-start.md)**: Installation and first steps
+- **[Methods Documentation](docs/guides/03-methods.md)**: Publication-ready methods section (~3,000 words)
+- **[Input Specifications](docs/schemas/01-input-specifications.md)**: Complete IMPACT data format guide (1,400+ lines)
+- **[GDS Schema Reference](docs/schemas/02-gds-schema.md)**: GDS structure with 190+ field details
+- **[AnnotSV Schema Reference](docs/schemas/03-annotsv-schema.md)**: AnnotSV format with 150+ columns
 - **[Contributing Guidelines](CONTRIBUTING.md)**: Developer setup, code style, and pull request process
 - **[Changelog](CHANGELOG.md)**: Version history and release notes
 - **[Release Roadmap](RELEASE_ROADMAP.md)**: Planned work and milestones for v1.0.0
+
+Also see the [Quick Start Vignette](vignettes/quick-start.Rmd) for canonical workflow examples.
 
 ## License
 This project is released under the MIT License. See `LICENSE`.
