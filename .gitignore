@@ -40,6 +40,7 @@ IMPACT-VIS.log
 # Test artifacts
 /tests/testthat/_snaps/
 tests/testthat.Rout
+/archive/
 
 # Temporary and compiled files
 *.o
