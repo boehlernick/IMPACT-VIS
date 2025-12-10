@@ -39,6 +39,5 @@ include:
 # Plugins
 plugins:
   - jekyll-seo-tag
-- jekyll-remote-theme # add this line to the plugins list if you already have one
-  - jekyll-feed
+  - jekyll-remote-theme
 

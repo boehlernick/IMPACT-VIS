@@ -28,12 +28,17 @@ ui <- function(id) {
   ns <- NS(id)
   # Prefill dropdown options synchronously to avoid empty dropdown at init
   samples_init <- character(0)
+  default_sample <- NULL
   try(
     {
       samples_init <- get_sample_names(get("default_sample_dir"))
+      default_sample <- get("default_sample_id")
     },
     silent = TRUE
   )
+  if (!is.null(default_sample) && !default_sample %in% samples_init) {
+    default_sample <- NULL
+  }
   opts <- if (length(samples_init) == 0) list() else lapply(samples_init, function(name) list(key = name, text = name))
 
   sf$Stack(
@@ -45,7 +50,8 @@ ui <- function(id) {
         options = opts,
         placeholder = "Select a sample",
         multiSelect = FALSE,
-        styles = list(root = list(width = "100%"))
+        styles = list(root = list(width = "100%")),
+        selectedKey = default_sample
       )
     )
   )
@@ -63,6 +69,7 @@ server <- function(id, default_dir = "app/data") {
 
     # Reactive state for sample directory and GDS file
     sample_dir <- reactiveVal(get("default_sample_dir"))
+    default_sample <- tryCatch(get("default_sample_id"), error = function(e) NULL)
     gds_handle <- reactiveVal(NULL)
     gds_path <- reactiveVal(NULL)
 
@@ -112,13 +119,21 @@ server <- function(id, default_dir = "app/data") {
           duration = NULL
         )
       }
-      # Populate Dropdown with sample names. Keep placeholder at startup; do not auto-select.
+      # Populate Dropdown with sample names and prefer the configured default when present.
       opts <- lapply(samples, function(name) list(key = name, text = name))
+
+      selected_key <- NULL
+      if (!is.null(input$sample_dropdown) && input$sample_dropdown %in% samples) {
+        selected_key <- input$sample_dropdown
+      } else if (!is.null(default_sample) && default_sample %in% samples) {
+        selected_key <- default_sample
+      }
 
       sf$updateDropdown.shinyInput(
         inputId = "sample_dropdown",
         options = opts,
-        placeholder = "Select a sample"
+        placeholder = "Select a sample",
+        selectedKey = selected_key
       )
     })
 
@@ -151,6 +166,7 @@ server <- function(id, default_dir = "app/data") {
       gds_handle = reactive(gds_handle()), # Current GDS file handle
       gds_path = reactive(gds_path()), # Current GDS file path
       cnv_status = reactive(cnv_status()), # "present" | "missing" | "unknown"
+      sample_id = selected_sample, # Selected sample id
       # Setter so other modules can report parsing/format errors
       set_cnv_status = function(val) {
         if (is.null(val)) val <- "unknown"
