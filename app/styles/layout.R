@@ -29,5 +29,5 @@ main_panel_style <- "
 #' @export
 main_container_style <- "
   display: flex;
-  height: calc(100% - 60px;
+  height: calc(100% - 60px);
 "
