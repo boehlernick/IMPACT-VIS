@@ -3,3 +3,70 @@
 .RData
 .Ruserdata
 *.rds
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+*.swp
+*~
+/.vscode/
+.idea/
+
+# R / RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.Rprofile
+.Renviron
+
+# renv (do NOT commit the user library; keep renv.lock only)
+/renv/library/
+/renv/staging/
+/renv/cache/
+/renv/python/
+
+# Packrat (if present)
+/packrat/
+
+# R build / check
+.Rcheck/
+*.tar.gz
+
+# Logs and runtime files
+*.log
+IMPACT-VIS.log
+
+# Test artifacts
+/tests/testthat/_snaps/
+tests/testthat.Rout
+/archive/
+
+# Temporary and compiled files
+*.o
+*.so
+*.dll
+
+# Node modules (if JS assets are present)
+node_modules/
+
+# Docker
+.dockerignore
+
+# Large data files (do not keep raw sample files in repo)
+# Keep a small `app/data/fixtures/` directory for minimal example data (use ! to whitelist)
+/app/data/*
+!/app/data/fixtures/
+!/app/data/fixtures/*
+
+# Ignore large binary bioinformatics files; use Git LFS instead
+*.gds
+*.gds_variant_states.rds
+*.gds_index
+*.bam
+*.cram
+*.bcf
+*.vcf.gz
+
+# Persisted annotation caches (local-only)
+*_IMPACT_VIS_annotations.rds

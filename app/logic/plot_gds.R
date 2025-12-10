@@ -4,11 +4,24 @@
 # ─────────────────────────────────────────────────────────────────────────────
 box::use(
   ggplot2[
-    aes, element_blank, element_line,
-    geom_blank, geom_jitter, geom_vline, ggplot, labs, theme,
-  theme_minimal, scale_alpha_identity, scale_x_continuous, scale_y_continuous,
-  scale_colour_identity, scale_color_manual, scale_shape_manual, 
-  scale_fill_manual, scale_size_identity
+    aes,
+    element_blank,
+    element_line,
+    geom_blank,
+    geom_jitter,
+    geom_vline,
+    ggplot,
+    labs,
+    scale_alpha_identity,
+    scale_color_manual,
+    scale_colour_identity,
+    scale_fill_manual,
+    scale_shape_manual,
+    scale_size_identity,
+    scale_x_continuous,
+    scale_y_continuous,
+    theme,
+    theme_minimal
   ],
   plotly[ggplotly],
   stats[setNames],
@@ -36,8 +49,8 @@ chr_lengths <- function() {
     stringsAsFactors = FALSE
   )
   df$cum_length <- cumsum(df$Length)
-  df$cum_start  <- c(0, head(df$cum_length, -1))
-  df$Midpoint   <- df$cum_start + (df$Length / 2)
+  df$cum_start <- c(0, head(df$cum_length, -1))
+  df$Midpoint <- df$cum_start + (df$Length/2)
   df
 }
 
@@ -63,7 +76,7 @@ baseline_gds_plot <- function(chr_len_df, selected_chr = "All") {
     span <- x_max - x_min
     pad <- span * 0.01
     p + scale_x_continuous(
-      breaks = chr_len_df$cum_start + chr_len_df$Length / 2,
+      breaks = chr_len_df$cum_start + chr_len_df$Length/2,
       labels = chr_len_df$Chromosome,
       limits = c(max(0, x_min - pad), x_max + pad)
     )
@@ -81,9 +94,6 @@ baseline_gds_plot <- function(chr_len_df, selected_chr = "All") {
   }
 }
 
-#' @export
- 
-
 #' Tooltip mapping --------------------------------------------------------------
 #' Returns a default label -> column mapping used by hover text.
 #' @export
@@ -96,6 +106,7 @@ default_label_map <- function() {
     "IMPACT Score"       = "IMPACT_Score",
     "IMPACT Calculation" = "IMPACT_Calc",
     "ClinVar"            = "ClinVar",
+    "ClinVar Disease"    = "ClinVar_Disease",
     "REF"                = "REF",
     "ALT"                = "ALT",
     "Bravo AF"           = "Bravo_AF",
@@ -104,37 +115,85 @@ default_label_map <- function() {
   )
 }
 
+#' Truncate long strings at word/item boundaries and add an ellipsis.
+#' @param x character scalar (or NA)
+#' @param max_chars integer maximum display width
+#' @param suffix string appended when truncated (default: "…")
+#' @export
+truncate_smart <- function(x, max_chars = 120L, suffix = "\u2026") {
+  if (is.null(x) || is.na(x) || !nzchar(x)) {
+    return(x)
+  }
+  x <- as.character(x)
+
+  # Already short enough?
+  if (nchar(x, type = "width") <= max_chars) {
+    return(x)
+  }
+
+  # Hard cut, then try to back up to a "nice" break character
+  cut <- substr(x, 1, max_chars)
+  brks <- gregexpr("[,;|/\\s]", cut, perl = TRUE)[[1]]
+  if (!is.null(brks) && length(brks) > 0L && brks[1] != -1L) {
+    idx <- max(brks)
+    if (idx > 1L) cut <- substr(cut, 1, idx - 1L)
+  }
+  paste0(cut, suffix)
+}
+
+
 #' Build hover text vector from a data.frame and selected fields.
 #' @param df data.frame containing columns referenced by label_map
 #' @param fields character vector of labels to include
 #' @param label_map named list label -> column name
+#' @param truncate_map optional named list label -> max_chars for truncation
+#' @param trunc_suffix string appended when truncated ("…")
 #' @return character vector length nrow(df)
 #' @export
-build_hover_text <- function(df,
-                             fields = c("VarInfo", "Genes", "Chromosome", "Position",
-                                        "IMPACT Score", "ClinVar", "REF", "ALT", "Bravo AF"),
-                             label_map = default_label_map()) {
-  if (is.null(df) || nrow(df) == 0L) return(character(0))
+build_hover_text <- function(
+    df,
+    fields = c(
+      "VarInfo", "Genes", "Chromosome", "Position",
+      "IMPACT Score", "ClinVar", "ClinVar Disease", "REF", "ALT", "Bravo AF"
+    ),
+    label_map = default_label_map(),
+    truncate_map = NULL,
+    trunc_suffix = "\u2026") {
+  if (is.null(df) || nrow(df) == 0L) {
+    return(character(0))
+  }
+
   # Pre-validate column existence
   cols <- unname(unlist(label_map[fields], use.names = FALSE))
   cols <- cols[!is.na(cols) & nzchar(cols)]
   cols <- cols[cols %in% names(df)]
-
-  if (length(cols) == 0L) return(rep("", nrow(df)))
+  if (length(cols) == 0L) {
+    return(rep("", nrow(df)))
+  }
 
   # Construct text row-wise
   apply(df, 1, function(row) {
     parts <- vapply(fields, FUN.VALUE = "", FUN = function(lbl) {
       col <- label_map[[lbl]]
-      if (is.null(col) || !(col %in% names(df))) return("")
+      if (is.null(col) || !(col %in% names(df))) {
+        return("")
+      }
       val <- row[[col]]
       if (is.null(val) || is.na(val) || identical(val, "")) val <- "NA"
-      paste0(lbl, ": ", as.character(val))
+      val <- as.character(val)
+
+      # Truncate only for selected labels
+      if (!is.null(truncate_map) && lbl %in% names(truncate_map)) {
+        val <- truncate_smart(val, max_chars = as.integer(truncate_map[[lbl]]), suffix = trunc_suffix)
+      }
+
+      paste0(lbl, ": ", val)
     })
     parts <- parts[parts != ""]
     if (!length(parts)) "" else paste(parts, collapse = "<br>")
   })
 }
+
 
 #' Build the GDS plotly object and y-range.
 #' @param df data.frame with at least Chromosome, Position, IMPACT_Score, Tier, REF, ALT
@@ -171,7 +230,7 @@ build_gds_plotly <- function(df,
   }
 
   # X variable: Mb, optionally cumulative across chromosomes
-  pos_mb <- suppressWarnings(as.numeric(df$Position) / 1e6)
+  pos_mb <- suppressWarnings(as.numeric(df$Position)/1e6)
   if (all(is.na(pos_mb))) pos_mb <- rep(NA_real_, nrow(df))
 
   if (is.null(selected_chr) || identical(selected_chr, "All")) {
@@ -184,27 +243,37 @@ build_gds_plotly <- function(df,
 
   # y-range
   if (isTRUE(dynamic_y)) {
-  y_min <- floor(min(df$IMPACT_Score, na.rm = TRUE))
-  y_max <- ceiling(max(df$IMPACT_Score, na.rm = TRUE))
-  # expand dynamic range by 20% to avoid clipping from jitter; clamp to [0,100]
-  yrange <- y_max - y_min
-  pad_y <- yrange * 0.20
-  if (is.na(pad_y) || !is.finite(pad_y)) pad_y <- 0
-  y_min <- max(0, y_min - pad_y)
-  y_max <- min(100, y_max + pad_y)
+    y_min <- floor(min(df$IMPACT_Score, na.rm = TRUE))
+    y_max <- ceiling(max(df$IMPACT_Score, na.rm = TRUE))
+    # expand dynamic range by 20% to avoid clipping from jitter; clamp to [0,100]
+    yrange <- y_max - y_min
+    pad_y <- yrange * 0.20
+    if (is.na(pad_y) || !is.finite(pad_y)) pad_y <- 0
+    y_min <- max(0, y_min - pad_y)
+    y_max <- min(100, y_max + pad_y)
   } else {
-    y_min <- 0; y_max <- 100
+    y_min <- 0
+    y_max <- 100
   }
 
   # Hover text
   if (is.null(fields) || !length(fields)) {
-    fields <- c("VarInfo", "Genes", "Chromosome", "Position",
-                "IMPACT Score", "ClinVar", "REF", "ALT", "Bravo AF")
+    fields <- c(
+      "VarInfo", "Genes", "Chromosome", "Position",
+      "IMPACT Score", "ClinVar", "ClinVar Disease", "REF", "ALT", "Bravo AF"
+    )
   }
   df2 <- df
   df2$X <- xvar
   df2$Tier <- as.factor(df2$Tier)
-  df2$hover_text <- build_hover_text(df2, fields)
+
+  # Cap ClinVar Disease to 140 chars with an ellipsis
+  df2$hover_text <- build_hover_text(
+    df2,
+    fields = fields,
+    truncate_map = list("ClinVar Disease" = 140)
+  )
+
   # Variant key used to identify points across sessions: Chromosome_Position_REF_ALT
   # Preserve numeric ALT dosage for visual decisions, but keep string version for VariantKey
   df2$ALT_dosage <- as.numeric(df$ALT)
@@ -260,6 +329,7 @@ build_gds_plotly <- function(df,
             df2$Size[idx] <- 3
             df2$Stroke[idx] <- 0.8
           } else if (cls == "Discard") {
+            df2$Size[idx] <- 0.75
             df2$Alpha[idx] <- 30
           }
         }
@@ -280,12 +350,12 @@ build_gds_plotly <- function(df,
       axis.line = element_line(color = "black")
     ) +
     scale_y_continuous(limits = c(y_min, y_max)) +
-  scale_fill_manual(values = tier_colors()) +
-  # map friendly shape names to ggplot shape codes and preserve sizes as raw values
-  scale_shape_manual(values = shape_map, guide = FALSE) +
-  scale_size_identity() +
-  scale_colour_identity() +
-  scale_alpha_identity()
+    scale_fill_manual(values = tier_colors()) +
+    # map friendly shape names to ggplot shape codes and preserve sizes as raw values
+    scale_shape_manual(values = shape_map, guide = FALSE) +
+    scale_size_identity() +
+    scale_colour_identity() +
+    scale_alpha_identity()
 
   if (identical(selected_chr, "All")) {
     vlines <- chr_len_df$cum_start[-1]
@@ -297,7 +367,7 @@ build_gds_plotly <- function(df,
     p <- p +
       geom_vline(xintercept = vlines, linetype = "dotted", color = "lightgray") +
       scale_x_continuous(
-        breaks = chr_len_df$cum_start + chr_len_df$Length / 2,
+        breaks = chr_len_df$cum_start + chr_len_df$Length/2,
         labels = chr_len_df$Chromosome,
         limits = c(max(0, x_min - pad), x_max + pad)
       )
