@@ -1,0 +1,31 @@
+
+name: Test in Docker
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      DOCKER_BUILDKIT: 1
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          set -eux
+          docker build --pull -t impact-dev:ci .
+
+      - name: Run tests inside Docker with renv
+        run: |
+          set -eux
+          docker run --rm impact-dev:ci \
+            Rscript -e "if (!requireNamespace('renv', quietly=TRUE)) install.packages('renv', repos='https://cloud.r-project.org'); \
+                        renv::restore(); \
+                        if (!requireNamespace('testthat', quietly=TRUE)) install.packages('testthat', repos='https://cloud.r-project.org'); \
+                        testthat::test_dir('tests/testthat', reporter='summary')"

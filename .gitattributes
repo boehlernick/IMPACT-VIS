@@ -1,0 +1,10 @@
+# Git LFS recommendations for large binary files used in bioinformatics
+# Run:
+#   git lfs install
+#   git lfs track "*.gds" "*.bam" "*.cram" "*.vcf.gz" "*.gds_variant_states.rds"
+
+*.gds filter=lfs diff=lfs merge=lfs -text
+*.gds_variant_states.rds filter=lfs diff=lfs merge=lfs -text
+*.bam filter=lfs diff=lfs merge=lfs -text
+*.cram filter=lfs diff=lfs merge=lfs -text
+*.vcf.gz filter=lfs diff=lfs merge=lfs -text

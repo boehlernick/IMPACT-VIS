@@ -1,7 +1,7 @@
 # File: app/view/sidebar/plot_settings.R
 box::use(
   SeqArray[seqClose, seqGetData, seqOpen],
-  shiny[moduleServer, NS, observe, observeEvent, reactive, reactiveVal, showNotification],
+  shiny[NS, moduleServer, observe, observeEvent, reactive, reactiveVal, showNotification],
   sf = shiny.fluent,
 )
 
@@ -13,17 +13,17 @@ box::use(
 #' @export
 ui <- function(id) {
   ns <- NS(id)
-  
+
   ToggleSection(
     id = ns(id),
     label = "Plot Display",
     sf$Stack(
-      tokens = list(childrenGap = 10), 
+      tokens = list(childrenGap = 10),
       sf$Dropdown.shinyInput(
-          label = "Select Chromosome",
-          options = c("All", as.character(1:22)) |> lapply(function(c) list(key = c, text = c)),
-          inputId = ns("chromosome"),
-          value = "All"
+        label = "Select Chromosome",
+        options = c("All", as.character(1:22)) |> lapply(function(c) list(key = c, text = c)),
+        inputId = ns("chromosome"),
+        value = "All"
       ),
       sf$Slider.shinyInput(
         label = "Top IMPACT Score SNV/Indels", min = 0, max = 2000, step = 100,
@@ -49,27 +49,41 @@ server <- function(id, sample_input_data = NULL) {
     # Ensure default is "All" so main_panel treats unset input as whole-genome
     chromosome <- reactive({
       sel <- input$chromosome
-      if (is.null(sel) || length(sel) == 0) return("All")
+      if (is.null(sel) || length(sel) == 0) {
+        return("All")
+      }
       sel
     })
     # Keep the displayed Dropdown selection in sync (shiny.fluent updater)
     observe({
       # use module-scoped id (shiny.fluent expects control id within module)
-      try({
-        sf$updateDropdown.shinyInput(inputId = "chromosome", selectedKey = input$chromosome)
-      }, silent = TRUE)
+      try(
+        {
+          sf$updateDropdown.shinyInput(inputId = "chromosome", selectedKey = input$chromosome)
+        },
+        silent = TRUE
+      )
     })
-    overrideMax <- reactive({ isTRUE(input$overrideMax) })
-    dynamic_y_axis <- reactive({ isTRUE(input$dynamic_y_axis) })
-    jitter_height <- reactive({ input$jitter_height })
-    
+    overrideMax <- reactive({
+      isTRUE(input$overrideMax)
+    })
+    dynamic_y_axis <- reactive({
+      isTRUE(input$dynamic_y_axis)
+    })
+    jitter_height <- reactive({
+      input$jitter_height
+    })
+
     # Initialize number of variants reactive with reasonable default
     numVariantsVal <- reactiveVal(1000)
 
     # Keep reactiveVal in sync with slider input
-    observeEvent(input$numVariants, {
-      numVariantsVal(as.integer(input$numVariants))
-    }, ignoreNULL = FALSE)
+    observeEvent(input$numVariants,
+      {
+        numVariantsVal(as.integer(input$numVariants))
+      },
+      ignoreNULL = FALSE
+    )
 
     # When overrideMax toggles or sample changes, update the slider max.
     # We expect the consumer to pass a `sample_input_data` object and call this module
@@ -84,15 +98,18 @@ server <- function(id, sample_input_data = NULL) {
         total_variants <- NULL
         # Prefer using the sample_input_data$gds_path() and open/read/close the GDS
         if (!is.null(sample_input_data)) {
-          try({
-            gds_path <- sample_input_data$gds_path()
-            if (!is.null(gds_path) && nzchar(gds_path) && file.exists(gds_path)) {
-              gds <- seqOpen(gds_path)
-              on.exit(seqClose(gds), add = TRUE)
-              ids <- tryCatch(seqGetData(gds, "variant.id"), error = function(e) NULL)
-              if (!is.null(ids)) total_variants <- length(ids)
-            }
-          }, silent = TRUE)
+          try(
+            {
+              gds_path <- sample_input_data$gds_path()
+              if (!is.null(gds_path) && nzchar(gds_path) && file.exists(gds_path)) {
+                gds <- seqOpen(gds_path)
+                on.exit(seqClose(gds), add = TRUE)
+                ids <- tryCatch(seqGetData(gds, "variant.id"), error = function(e) NULL)
+                if (!is.null(ids)) total_variants <- length(ids)
+              }
+            },
+            silent = TRUE
+          )
         }
 
         if (!is.null(total_variants) && is.finite(total_variants)) {
@@ -101,24 +118,29 @@ server <- function(id, sample_input_data = NULL) {
       }
 
       # Update slider UI max using shiny.fluent helper
-      tryCatch({
-        # use the shiny.fluent updater; inputId uses the control id (module-scoped)
-        sf$updateSlider.shinyInput(
-          inputId = "numVariants",
-          max = new_max
-        )
-      }, error = function(e) {
-        showNotification("Unable to update numVariants slider max.", type = "warning")
-      })
+      tryCatch(
+        {
+          # use the shiny.fluent updater; inputId uses the control id (module-scoped)
+          sf$updateSlider.shinyInput(
+            inputId = "numVariants",
+            max = new_max
+          )
+        },
+        error = function(e) {
+          showNotification("Unable to update numVariants slider max.", type = "warning")
+        }
+      )
 
       # Ensure stored value is within bounds and update UI value if clipped
       if (!is.null(numVariantsVal()) && length(numVariantsVal()) > 0 && numVariantsVal() > new_max) {
         numVariantsVal(new_max)
-        try({
-          sf$updateSlider.shinyInput(inputId = "numVariants", value = numVariantsVal())
-        }, silent = TRUE)
+        try(
+          {
+            sf$updateSlider.shinyInput(inputId = "numVariants", value = numVariantsVal())
+          },
+          silent = TRUE
+        )
       }
-      
     })
 
     # Public API: return reactive getters so other modules can consume settings

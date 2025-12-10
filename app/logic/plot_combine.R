@@ -3,12 +3,12 @@
 # Purpose: Combine subplots and apply final layout/shapes.
 # ─────────────────────────────────────────────────────────────────────────────
 box::use(
-  plotly[subplot, layout],
   magrittr[`%>%`],
+  plotly[layout, subplot],
 )
 
 box::use(
-  app/logic/plot_gds[chr_lengths]
+  app/logic/plot_gds[chr_lengths],
 )
 
 #' Compose the 3-row subplot and apply layout
@@ -23,7 +23,7 @@ combine_plots <- function(sv_plot, cnv_plot, gds, selected_chr = "All", source =
     sv_plot,
     cnv_plot,
     gds$plot,
-    nrows  = 3,
+    nrows = 3,
     shareX = TRUE,
     titleY = TRUE,
     heights = c(0.2, 0.1, 0.7)
@@ -32,11 +32,11 @@ combine_plots <- function(sv_plot, cnv_plot, gds, selected_chr = "All", source =
   # X axis layout
   xaxis_list <- if (identical(selected_chr, "All")) {
     list(
-      title   = "Chromosome",
-      tickvals = chr_len_df$cum_start + chr_len_df$Length / 2,
+      title = "Chromosome",
+      tickvals = chr_len_df$cum_start + chr_len_df$Length/2,
       ticktext = chr_len_df$Chromosome,
       tickmode = "array",
-      range    = c(0, max(chr_len_df$cum_length))
+      range = c(0, max(chr_len_df$cum_length))
     )
   } else {
     list(title = "Position (Mb)")
@@ -44,11 +44,11 @@ combine_plots <- function(sv_plot, cnv_plot, gds, selected_chr = "All", source =
 
   # y3 range from gds$y_range
   yaxis3_list <- list(
-    title    = "IMPACT Score",
+    title = "IMPACT Score",
     autorange = FALSE,
-    range     = gds$y_range,
-    tickmode  = "auto",
-    nticks    = 10
+    range = gds$y_range,
+    tickmode = "auto",
+    nticks = 10
   )
 
   p <- p_base %>% layout(xaxis = xaxis_list, yaxis3 = yaxis3_list)
@@ -72,9 +72,14 @@ combine_plots <- function(sv_plot, cnv_plot, gds, selected_chr = "All", source =
     # Attach the source id to the plotly object so event_data(..., source=)
     # can reference it. Setting the internal x$source field is what
     # plotly uses to associate events with a source id.
-    try({ p$x$source <- source }, silent = TRUE)
+    try(
+      {
+        p$x$source <- source
+      },
+      silent = TRUE
+    )
     # Register the click event once on the combined plot
-   # p <- plotly::event_register(p, 'plotly_click')
+    # p <- plotly::event_register(p, 'plotly_click')
   }
 
   p

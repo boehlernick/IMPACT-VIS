@@ -1,80 +1,96 @@
-name: Rhino Test
+name: Rhino CI
+
 on:
-  # Run on pushes to 'main' branch
   push:
-    branches:
-      - main
-  # Run on any opened pull request
+    branches: [ main ]
   pull_request:
-  # Run manually via GitHub Actions website
   workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   main:
-    name: Run linters and tests
+    name: Lint, build, unit + e2e tests
     runs-on: ubuntu-22.04
     steps:
-      - name: Checkout repo
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup system dependencies
         run: |
-          packages=(
-            # List each package on a separate line.
-          )
+          set -eux
           sudo apt-get update
-          sudo apt-get install --yes "${packages[@]}"
+          sudo apt-get install --yes \
+            build-essential \
+            libcurl4-openssl-dev libssl-dev libxml2-dev \
+            libfontconfig1-dev libharfbuzz-dev libfribidi-dev \
+            libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
 
       - name: Setup R
         uses: r-lib/actions/setup-r@v2
         with:
-          r-version: renv
+          r-version: '4.4.3'
+          use-public-rspm: true
 
-      - name: Setup R dependencies
-        uses: r-lib/actions/setup-renv@v2
+      - name: Restore renv packages
+        shell: bash
+        run: |
+          R -e "install.packages('renv', repos='https://cloud.r-project.org')"
+          R -e "renv::restore(prompt = FALSE)"
+
+      - name: Verify renv status
+        shell: bash
+        run: R -e "renv::status()"
 
       - name: Setup Node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: '.rhino/package-lock.json'
+
+      - name: Install JS deps
+        working-directory: .rhino
+        run: npm ci
 
       - name: Lint R
         if: always()
-        shell: Rscript {0}
-        run: rhino::lint_r()
+        run: Rscript -e "rhino::lint_r()"
 
-      - name: Lint JavaScript
+      - name: Lint JS
         if: always()
-        shell: Rscript {0}
-        run: rhino::lint_js()
+        run: Rscript -e "rhino::lint_js()"
 
       - name: Lint Sass
         if: always()
-        shell: Rscript {0}
-        run: rhino::lint_sass()
+        run: Rscript -e "rhino::lint_sass()"
 
-      - name: Build JavaScript
+      - name: Build JS
         if: always()
-        shell: Rscript {0}
-        run: rhino::build_js()
+        run: Rscript -e "rhino::build_js()"
 
       - name: Build Sass
         if: always()
-        shell: Rscript {0}
-        run: rhino::build_sass()
+        run: Rscript -e "rhino::build_sass()"
 
-      - name: Run R unit tests
+      - name: Unit tests (R)
         if: always()
-        shell: Rscript {0}
-        run: rhino::test_r()
+        run: Rscript -e "rhino::test_r()"
 
-      - name: Run Cypress end-to-end tests
+      - name: E2E tests (Cypress)
         if: always()
         uses: cypress-io/github-action@v6
         with:
-          working-directory: .rhino # Created by earlier commands which use Node.js
+          working-directory: .rhino
           start: npm run run-app
           project: ../tests
           wait-on: 'http://localhost:3333/'
-          wait-on-timeout: 60
+          wait-on-timeout: 180
+          browser: chrome
+        env:
+          CYPRESS_CACHE_FOLDER: ~/.cache/Cypress
