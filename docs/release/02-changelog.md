@@ -114,7 +114,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Optimized GDS validation for 10+ GB files
 
 ### Reproducibility
-- renv.lock pinned to R 4.5.1, Bioconductor 3.21
+- renv.lock pinned to R 4.5.1, Bioconductor 3.22
 - Dockerfile ensures identical environment across local R, Docker, cloud deployments
 - All dependencies versioned and tested
 

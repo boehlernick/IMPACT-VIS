@@ -5,7 +5,6 @@
 # Imports
 # ─────────────────────────────────────────────────────────────────────────────
 box::use(
-  SeqArray[...],
   shiny[...],
   sf = shiny.fluent,
   shinyjs[useShinyjs],

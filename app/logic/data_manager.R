@@ -184,7 +184,21 @@ apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
 
   # --- 1. ClinVar Filter ---
   if (!is.null(filters$clinvar) && length(filters$clinvar) > 0) {
-    # (Existing ClinVar logic for updating keep_logical)
+    clnsig_vec <- tryCatch(
+      seqGetData(gds_h, "annotation/info/FunctionalAnnotation/clnsig"),
+      error = function(e) rep("", n_all)
+    )
+    clnsig_vec <- as.character(clnsig_vec)
+    
+    # clnsig may contain pipe-separated values (e.g., "Pathogenic|Likely_pathogenic")
+    # A variant matches if any of its ClinVar terms match any selected filter term
+    match_logical <- sapply(clnsig_vec, function(cv_str) {
+      if (is.na(cv_str) || !nzchar(cv_str)) return(FALSE)
+      # Split pipe-separated terms and check if any match the filter
+      cv_terms <- trimws(strsplit(cv_str, "\\|")[[1]])
+      any(cv_terms %in% filters$clinvar)
+    })
+    keep_logical <- keep_logical & match_logical
   }
 
   # --- 2. Tier Filter ---

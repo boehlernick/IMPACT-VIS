@@ -114,7 +114,7 @@ server <- function(id, sample_id, get_variant_info, data_dir = reactive(NULL)) {
           url <- paste0(
             "https://favor.genohub.org/hg38/variant/",
             utils::URLencode(val, reserved = TRUE),
-            "/summary/basic"
+            "/global-annotation/basic"
           )
           htmltools::tags$a(href = url, target = "_blank", rel = "noopener noreferrer", val)
         } else {
