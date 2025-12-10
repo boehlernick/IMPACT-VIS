@@ -19,7 +19,7 @@
 
 box::use(
   SeqArray[seqClose, seqExport, seqGetData, seqMerge, seqOpen, seqSetFilter],
-  gdsfmt[closefn.gds, index.gdsn, objdesp.gdsn, openfn.gds, write.gdsn],
+  gdsfmt[add.gdsn, closefn.gds, delete.gdsn, index.gdsn, objdesp.gdsn, openfn.gds, read.gdsn, sync.gds, write.gdsn],
   fs[dir_create, dir_exists, dir_ls, file_copy, path, path_ext_remove, path_file],
   purrr[compact],
   readr[read_delim, read_tsv, write_delim, write_tsv],
@@ -59,6 +59,75 @@ list_inputs <- function() {
 }
 
 # GDS helpers ----------------------------------------------------------------
+sample_variant_ids_stratified <- function(gds_path, tier3 = 10L, tier2 = 5L, 
+                                           pathogenic = 2L, tier4 = 12L, 
+                                           min_spacing_bp = 5e5) {
+  g <- seqOpen(gds_path, allow.duplicate = TRUE)
+  on.exit(seqClose(g), add = TRUE)
+  
+  vids <- seqGetData(g, "variant.id")
+  chr <- seqGetData(g, "chromosome")
+  pos <- as.numeric(seqGetData(g, "position"))
+  
+  # Get tier info
+  tier <- seqGetData(g, "annotation/info/tier")
+  
+  # Get clnsig pathogenic flag
+  path_node <- index.gdsn(g, "annotation/info/clnsig_flags/pathogenic", silent = TRUE)
+  is_path <- if (!is.null(path_node)) {
+    seqGetData(g, "annotation/info/clnsig_flags/pathogenic")
+  } else {
+    rep(FALSE, length(vids))
+  }
+  
+  # Helper to sample from pool with spacing
+  sample_with_spacing <- function(pool_idx, n) {
+    if (length(pool_idx) == 0 || n <= 0) return(integer())
+    # Shuffle pool
+    pool_idx <- sample(pool_idx)
+    picked <- integer()
+    for (idx in pool_idx) {
+      c_chr <- as.character(chr[idx])
+      c_pos <- pos[idx]
+      prev <- last_pos[[c_chr]]
+      if (!is.null(prev) && abs(c_pos - prev) < min_spacing_bp) next
+      picked <- c(picked, vids[idx])
+      last_pos[[c_chr]] <<- c_pos
+      if (length(picked) >= n) break
+    }
+    picked
+  }
+  
+  last_pos <- list()
+  picked <- integer()
+  
+  # Sample pathogenic first (highest priority)
+  path_pool <- which(is_path == TRUE)
+  if (length(path_pool) > 0) {
+    picked <- c(picked, sample_with_spacing(path_pool, pathogenic))
+  }
+  
+  # Then tier 2
+  t2_pool <- which(!is.na(tier) & tier == 2 & !is_path)
+  if (length(t2_pool) > 0) {
+    picked <- c(picked, sample_with_spacing(t2_pool, tier2))
+  }
+  
+  # Then tier 3
+  t3_pool <- which(!is.na(tier) & tier == 3 & !is_path)
+  if (length(t3_pool) > 0) {
+    picked <- c(picked, sample_with_spacing(t3_pool, tier3))
+  }
+  
+  # Finally tier 4
+  t4_pool <- which(!is.na(tier) & tier == 4 & !is_path)
+  if (length(t4_pool) > 0) {
+    picked <- c(picked, sample_with_spacing(t4_pool, tier4))
+  }
+  
+  unique(picked)
+}
+
 sample_variant_ids <- function(gds_path, max_variants = 12L, min_spacing_bp = 5e5) {
   g <- seqOpen(gds_path, allow.duplicate = TRUE)
   on.exit(seqClose(g), add = TRUE)
@@ -87,7 +156,36 @@ subset_gds <- function(gds_path, variant_ids, out_path) {
   g <- seqOpen(gds_path, allow.duplicate = TRUE)
   on.exit(seqClose(g), add = TRUE)
   if (length(variant_ids) == 0) return(NULL)
-  seqSetFilter(g, variant.id = variant_ids, verbose = FALSE)
+  
+  # Get chr/pos for sorting
+  all_vids <- seqGetData(g, "variant.id")
+  all_chr <- seqGetData(g, "chromosome")
+  all_pos <- seqGetData(g, "position")
+  
+  # Match requested IDs and sort
+  idx <- match(variant_ids, all_vids)
+  idx <- idx[!is.na(idx)]
+  
+  chr_subset <- all_chr[idx]
+  pos_subset <- all_pos[idx]
+  vids_subset <- all_vids[idx]
+  
+  # Sort by chromosome (as factor) then position
+  # Chromosomes can be character ("1", "2", ..., "X") or numeric
+  chr_levels <- c(as.character(1:22), "X", "Y", "MT", "M")
+  chr_factor <- factor(chr_subset, levels = chr_levels)
+  ord <- order(chr_factor, pos_subset)
+  sorted_vids <- vids_subset[ord]
+  
+  # Verify sorting
+  sorted_chr <- chr_subset[ord]
+  sorted_pos <- pos_subset[ord]
+  cat(sprintf("    Sorted %d variants: chr %s:%d to %s:%d\n", 
+              length(sorted_vids), sorted_chr[1], sorted_pos[1], 
+              sorted_chr[length(sorted_chr)], sorted_pos[length(sorted_pos)]))
+  
+  # Filter and export with sorted IDs
+  seqSetFilter(g, variant.id = sorted_vids, verbose = FALSE)
   seqExport(g, out.fn = out_path, verbose = FALSE)
   out_path
 }
@@ -97,15 +195,32 @@ rename_sample_ids <- function(gds_path) {
   on.exit(closefn.gds(h), add = TRUE)
   node <- index.gdsn(h, "sample.id", silent = TRUE)
   if (is.null(node)) {
+    cat("  Warning: sample.id not found\n")
     return(invisible(NULL))
   }
   dims <- objdesp.gdsn(node)$dim
   n <- if (length(dims) == 0) 0 else dims[1]
   if (n <= 0) {
+    cat("  Warning: sample.id has no dimensions\n")
     return(invisible(NULL))
   }
-  new_ids <- sprintf("test_sample_%02d", seq_len(n))
-  write.gdsn(node, new_ids)
+  # Use simple "test_sample" for single sample, numbered for multiple
+  if (n == 1) {
+    new_ids <- "test_sample"
+  } else {
+    new_ids <- sprintf("test_sample_%02d", seq_len(n))
+  }
+  cat(sprintf("  Renaming %d sample(s) to: %s\n", n, paste(new_ids, collapse=", ")))
+  
+  # Delete old node (to bypass compression issues) and create new one
+  delete.gdsn(node)
+  add.gdsn(h, "sample.id", new_ids)
+  sync.gds(h)
+  
+  # Verify the change
+  verify_node <- index.gdsn(h, "sample.id", silent = TRUE)
+  verify_ids <- read.gdsn(verify_node)
+  cat(sprintf("  Verified: %s\n", paste(verify_ids, collapse=", ")))
   invisible(NULL)
 }
 
@@ -120,23 +235,46 @@ merge_subsets <- function(subset_paths, out_path) {
   out_path
 }
 
-build_test_gds <- function(gds_files, max_files = 6L, per_file = 10L) {
+build_test_gds <- function(gds_files, max_files = 1L) {
   if (length(gds_files) == 0) stop("No GDS files found in ", source_dir)
+  # Use just one file with more variants to avoid seqMerge issues
   gds_sel <- head(gds_files, max_files)
 
   tmp_dir <- path(tempdir(), "test_sample_gds")
   dir_create(tmp_dir, recurse = TRUE)
 
   subset_paths <- c()
-  for (fp in gds_sel) {
-    vids <- sample_variant_ids(fp, max_variants = per_file)
+  for (i in seq_along(gds_sel)) {
+    fp <- gds_sel[i]
+    cat(sprintf("Processing GDS %d/%d: %s\n", i, length(gds_sel), path_file(fp)))
+    flush.console()
+    # Sample more variants from single file: tier3=10, tier2=5, pathogenic=2, tier4=43
+    # Total target ~60 variants
+    vids <- sample_variant_ids_stratified(fp, tier3 = 10L, tier2 = 5L, 
+                                           pathogenic = 2L, tier4 = 43L)
+    cat(sprintf("  Sampled %d variants\n", length(vids)))
+    flush.console()
     if (length(vids) == 0) next
+    cat("  Exporting subset...\n")
+    flush.console()
     out_fp <- path(tmp_dir, paste0(path_file(path_ext_remove(fp)), "_subset.gds"))
     subset_paths <- c(subset_paths, subset_gds(fp, vids, out_fp))
+    cat("  Done\n")
+    flush.console()
   }
 
   subset_paths <- compact(subset_paths)
-  merge_subsets(subset_paths, test_paths$gds)
+  cat(sprintf("Using %d subset file(s)\n", length(subset_paths)))
+  flush.console()
+  
+  if (length(subset_paths) == 1) {
+    # Single file - just copy and rename samples
+    file_copy(subset_paths[[1]], test_paths$gds, overwrite = TRUE)
+    rename_sample_ids(test_paths$gds)
+  } else {
+    # Multiple files - merge (may fail if sorting issues persist)
+    merge_subsets(subset_paths, test_paths$gds)
+  }
 
   # placeholder RDS so variant modal has a writable target
   saveRDS(list(), test_paths$states)

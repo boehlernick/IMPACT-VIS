@@ -101,7 +101,15 @@ server <- function(id, default_dir = "app/data") {
     })
 
     # Reactive: currently selected sample from dropdown
+    # Returns default_sample on initial load if input not yet initialized
     selected_sample <- reactive({
+      # If input is not yet set and default sample is configured, return default
+      if (is.null(input$sample_dropdown) && !is.null(default_sample)) {
+        samples <- sample_names()
+        if (default_sample %in% samples) {
+          return(default_sample)
+        }
+      }
       req(input$sample_dropdown)
       input$sample_dropdown
     })
