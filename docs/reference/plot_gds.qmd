@@ -1,0 +1,65 @@
+---
+title: "GDS Plotting Functions"
+description: "API reference for SNV/Indel visualization"
+---
+
+# GDS Plotting Functions
+
+::: {.callout-note}
+This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
+:::
+
+## Overview
+
+The `plot_gds.R` module provides ggplot2-based visualization for SNV/Indel data.
+
+**Location**: `app/logic/plot_gds.R`
+
+## Key Functions
+
+### `create_scatter_plot()`
+
+Creates interactive scatter plot of variants.
+
+**Parameters**:
+- `data` (data.frame): Filtered variant data
+- `x_var` (character): X-axis variable
+- `y_var` (character): Y-axis variable
+- `color_by` (character): Coloring variable
+
+**Returns**: `plotly` object
+
+### `create_manhattan_plot()`
+
+Creates Manhattan plot showing variants across chromosomes.
+
+**Parameters**:
+- `data` (data.frame): Variant data with chromosomal coordinates
+
+**Returns**: `plotly` object
+
+## Usage
+
+```r
+box::use(
+  app/logic/plot_gds[create_scatter_plot, create_manhattan_plot]
+)
+
+# Create scatter plot
+p <- create_scatter_plot(
+  data = snv_data,
+  x_var = "AF",
+  y_var = "IMPACT_score",
+  color_by = "ClinVar_Class"
+)
+```
+
+## Interactivity
+
+All plots return `plotly` objects with hover tooltips, zoom, and pan capabilities.
+
+## See Also
+
+- [SV Plotting](plot_sv.qmd)
+- [CNV Plotting](plot_cnv.qmd)
+- [Methods: SNV Processing](../methods/02-snv-processing.qmd)

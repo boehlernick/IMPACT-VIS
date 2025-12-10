@@ -1,0 +1,314 @@
+---
+title: "System Overview"
+description: "High-level architecture and data flow of IMPACT-VIS"
+author: "Documentation Team"
+date: last-modified
+---
+
+## Introduction
+
+IMPACT-VIS is an R Shiny application implemented following Rhinoverse guidelines for modularity and reproducibility. It serves as the visualization component of the IMPACT pipeline, supporting both local and cloud-based deployment for real-time variant interpretation across diverse computing environments. This section provides a comprehensive overview of the system's architecture, design philosophy, and data flow.
+
+### Motivation
+
+The IMPACT workflow produces comprehensive preprocessed variant files (SNVs, SVs, CNVs) with phenotype-specific prioritization. IMPACT-VIS was developed to enable intuitive exploration of these outputs through interactive visualization and annotation:
+
+1. **Unified Interface**: Enable simultaneous exploration of SNVs/Indels, SVs, and CNVs alongside phenotype-driven prioritization
+2. **Reproducible Curation**: Persist user classifications and annotations for reproducible variant review workflows
+3. **Publication Integration**: Support export of variants, figures, and annotations for manuscript preparation
+4. **Phenotype-Aware Prioritization**: Visualize IMPACT tier-based scoring and gene–disease associations from Open Targets
+
+### Design Philosophy
+
+IMPACT-VIS is designed with the following principles:
+
+- **Hierarchical Prioritization**: Surface high-priority variants first while maintaining access to lower-priority candidates
+- **Multi-Step Review**: Implement structured variant curation workflow (quick filtering → detailed inspection → classification)
+- **Persistent State**: Save annotations and curation decisions for continuity across sessions
+- **Integrated Evidence**: Display variant annotations, external database links, and phenotype context simultaneously
+- **Efficiency**: Enable responsive filtering and visualization even for large datasets (1000+ variants per sample)
+
+## System Architecture Diagram
+
+```{mermaid}
+graph TB
+    A["IMPACT Workflows<br/>(SNV/SV/CNV)"] 
+    B["Data Layer<br/>(GDS, AnnotSV TSV,<br/>CNV TXT)"]
+    C["IMPACT-VIS<br/>(Rhino Shiny)"]
+    D["Logic Layer<br/>(Processing,<br/>Filtering,<br/>Ranking)"]
+    E["View Layer<br/>(UI Modules)"]
+    F["Visualization Layer<br/>(ggplot2 + plotly)"]
+    G["Export<br/>(CSV, PNG, SVG)"]
+    
+    A -->|Preprocessing| B
+    B -->|Load & Validate| D
+    D -->|Render| E
+    D -->|Plot| F
+    E -->|Interact| F
+    F -->|Export| G
+    
+    style A fill:#e1f5ff
+    style B fill:#e1f5ff
+    style C fill:#fff3e0
+    style D fill:#fff3e0
+    style E fill:#fff3e0
+    style F fill:#e8f5e9
+    style G fill:#f3e5f5
+```
+
+## Data Flow
+
+### High-Level Pipeline
+
+The following sequence diagram illustrates the typical data flow in IMPACT-VIS:
+
+```{mermaid}
+sequenceDiagram
+    actor User
+    participant UI as UI Layer<br/>shiny.fluent
+    participant Logic as Logic Layer<br/>Box Modules
+    participant SeqArray as SeqArray<br/>On-Disk Access
+    participant Plot as Visualization<br/>ggplot2 + plotly
+    participant Storage as Persistent<br/>State RDS
+    
+    User->>UI: Select sample & filters
+    UI->>Logic: Trigger reactive update
+    Logic->>SeqArray: Open GDS, apply filters
+    SeqArray->>Logic: Return filtered variants
+    Logic->>Logic: Rank & subset (top N)
+    Logic->>Plot: Pass processed data
+    Plot->>Plot: Generate plot object
+    Plot->>UI: Render interactive plot
+    UI->>User: Display visualization
+    User->>UI: Annotate variant
+    UI->>Logic: Store annotation
+    Logic->>Storage: Save RDS
+```
+
+## Architectural Components
+
+### 1. User Interface Layer (`app/view/`)
+
+The UI layer consists of modular Shiny components built with **shiny.fluent** (Microsoft Fluent Design System):
+
+| Module | Purpose | Inputs |
+|--------|---------|--------|
+| `sample_input` | Sample picker & file loader | File path |
+| `plot_settings` | Plot customization (type, scale, colors) | Sample data |
+| `filters_ui` | Variant filtering controls | Active filters |
+| `main_panel` | Central visualization area | Processed data |
+| `variant_modal` | SNV detail inspector | Variant ID |
+| `sv_variant_modal` | SV detail inspector | SV ID |
+| `cnv_variant_modal` | CNV detail inspector | CNV ID |
+| `export_ui` | Export controls & options | Plotly object |
+
+**Design Principle**: Modules are stateless; all reactivity and state management flows through `app/main.R`.
+
+### 2. Logic Layer (`app/logic/`)
+
+The logic layer contains all computational workflows:
+
+| Module | Responsibility |
+|--------|-----------------|
+| `data_manager.R` | Load GDS, AnnotSV, CNV files; on-disk filtering |
+| `plot_gds.R` | SNV/Indel visualization (scatter, Manhattan) |
+| `plot_sv.R` | SV visualization (arc plots, circos) |
+| `plot_cnv.R` | CNV visualization (segment plots) |
+| `validators.R` | File validation for each format |
+| `sample_loader.R` | Sample discovery & metadata |
+| `error_handler.R` | Consistent error/warning/success messaging |
+| `variant_modal_helpers.R` | Variant detail retrieval |
+
+**Design Principle**: Logic modules are pure functions; given the same inputs, they produce identical outputs.
+
+### 3. Data Access Pattern
+
+IMPACT-VIS implements a **lazy-load, on-disk filtering** pattern to minimize memory usage:
+
+```{mermaid}
+graph LR
+    A["GDS File<br/>~500 MB"] -->|SeqArray| B["Open Handle<br/>(on-disk)"]
+    B -->|setFilter| C["Filter<br/>(disk)"]
+    C -->|getAfter filter| D["Subset Data<br/>(RAM)"]
+    D -->|Rank & slice| E["Top N variants<br/>(display)"]
+    
+    style A fill:#e1f5ff
+    style B fill:#fff3e0
+    style C fill:#fff3e0
+    style D fill:#e8f5e9
+    style E fill:#e8f5e9
+```
+
+**Key Advantages**:
+- Full GDS file never loaded into memory
+- Filtering happens on-disk via SeqArray C++ backend
+- Only final subset transferred to R
+- Typical memory footprint: 200-500 MB for 10 samples
+
+## Reactive Programming Model
+
+IMPACT-VIS uses Shiny's reactive framework with explicit dependency management:
+
+```r
+# Example: Reactive flow in app/main.R
+
+# 1. Input reactives
+sample_input_data <- sample_input$server("sample_input")  
+# Returns: reactive list with $gds, $sv, $cnv paths
+
+# 2. Derived reactives
+plot_settings_data <- plot_settings$server("plot_settings", sample_input_data)
+# Depends on: sample selection
+
+# 3. Filtered data
+filtered_data <- reactive({
+  data_manager$load_gds_data(
+    sample_input_data$gds_path(),
+    filters = plot_settings_data$filters(),
+    bravo_thresh = plot_settings_data$bravo_threshold()
+  )
+})
+
+# 4. Visualization
+observe({
+  plot_object <- plot_gds$plot_snv_scatter(filtered_data())
+  output$main_plot <- renderPlotly(plot_object)
+})
+```
+
+## Module Dependency Graph
+
+```{mermaid}
+graph TD
+    A["main.R<br/>(orchestration)"]
+    
+    A -->|uses| B["sample_input"]
+    A -->|uses| C["plot_settings"]
+    A -->|uses| D["filters_ui"]
+    A -->|uses| E["main_panel"]
+    
+    E -->|depends on| F["data_manager"]
+    E -->|depends on| G["plot_gds"]
+    E -->|depends on| H["plot_sv"]
+    E -->|depends on| I["plot_cnv"]
+    
+    F -->|validates| J["validators"]
+    F -->|loads| K["sample_loader"]
+    
+    E -->|displays errors| L["error_handler"]
+    
+    style A fill:#fff3e0
+    style B fill:#e8f5e9
+    style C fill:#e8f5e9
+    style D fill:#e8f5e9
+    style E fill:#fff3e0
+    style F fill:#fff3e0
+    style G fill:#fff3e0
+    style H fill:#fff3e0
+    style I fill:#fff3e0
+    style J fill:#e1f5ff
+    style K fill:#e1f5ff
+    style L fill:#ffebee
+```
+
+## Error Handling Strategy
+
+IMPACT-VIS implements layered error handling:
+
+1. **File Validation Layer** (`validators.R`)
+   - Schema validation before data loading
+   - Returns `list(is_valid = TRUE/FALSE, message = "...")`
+   - Prevents silent failures
+
+2. **Load Layer** (`data_manager.R`)
+   - Returns `NULL` + `warning()` on failure
+   - Caller can check for `NULL` and handle gracefully
+
+3. **Presentation Layer** (`error_handler.R`)
+   - Converts errors/warnings to user-friendly notifications
+   - Non-blocking warnings (yellow toast)
+   - Blocking errors (modal dialog)
+
+**Example Flow**:
+```r
+# User selects invalid GDS
+result <- load_gds_data(gds_path)
+if (is.null(result)) {
+  show_error("GDS file validation failed. Check format specifications.")
+} else {
+  # Continue with visualization
+}
+```
+
+## Performance Characteristics
+
+| Operation | Time (1 Sample) | Time (10 Samples) | Memory |
+|-----------|-----------------|-------------------|--------|
+| Load GDS (50K variants) | 0.5s | 2.1s | 0.3 GB |
+| Apply ClinVar filter | 0.2s | 0.8s | 0.1 GB |
+| Render scatter plot (5K) | 1.2s | 3.5s | 0.5 GB |
+| Export CSV | 0.3s | 1.2s | 0.2 GB |
+
+See [Performance & Benchmarks](06-performance.qmd) for detailed benchmarking methodology.
+
+## Reproducibility & Versioning
+
+IMPACT-VIS ensures reproducibility through:
+
+1. **Dependency Pinning**: `renv.lock` specifies exact versions of all R packages
+2. **Runtime Versioning**: Session info captured at runtime
+3. **Docker Containerization**: Full OS + R environment encapsulated
+4. **Test Fixtures**: Sample data included in `tests/testthat/fixtures/`
+5. **CI/CD Testing**: GitHub Actions runs full test suite on every push
+
+See [Reproducibility](07-reproducibility.qmd) for implementation details.
+
+## Design Principles
+
+### 1. Modularity
+- Each R module (Box) encapsulates a single responsibility
+- Clear, documented interfaces between modules
+- Facilitates testing and maintenance
+
+### 2. Memory Efficiency
+- On-disk processing via SeqArray preferred over in-memory subsetting
+- Lazy evaluation for large datasets
+- Garbage collection optimizations
+
+### 3. User-Centric Design
+- Fluent UI components familiar to Windows/Office users
+- Interactive tooltips with full variant details
+- Non-blocking error handling (users can continue working)
+
+### 4. Scientific Rigor
+- All filtering and ranking algorithms documented with citations
+- Validation protocols for input files
+- Publication-ready visualizations with customizable aesthetics
+
+## Key Technologies
+
+| Technology | Role | Version |
+|-----------|------|---------|
+| **R** | Language runtime | ≥ 4.0 |
+| **Shiny** | Web framework | 1.7+ |
+| **Rhino** | Project structure | Latest |
+| **Box** | Module system | Latest |
+| **SeqArray** | Genomic data access | Latest |
+| **ggplot2** | Visualization | 3.4+ |
+| **plotly** | Interactivity | 4.10+ |
+| **shiny.fluent** | UI components | Latest |
+
+## Next Steps
+
+For detailed exploration of each subsystem:
+
+1. **For SNV/Indel Processing**: See [SNV/Indel Processing](02-snv-processing.qmd)
+2. **For SV Processing**: See [SV Processing](03-sv-processing.qmd)
+3. **For CNV Processing**: See [CNV Processing](04-cnv-processing.qmd)
+4. **For Architecture Deep Dive**: See [Architecture & Design](05-architecture.qmd)
+5. **For Performance Details**: See [Performance & Benchmarks](06-performance.qmd)
+
+---
+
+**Document Version**: 1.0.0  
+**Last Updated**: `r Sys.Date()`

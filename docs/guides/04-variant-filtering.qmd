@@ -1,0 +1,333 @@
+---
+title: "Variant Filtering"
+description: "Master filtering syntax and advanced filtering techniques"
+author: "Documentation Team"
+date: last-modified
+---
+
+## Quick Reference
+
+| Filter Type | Default | Range | Effect |
+|-------------|---------|-------|--------|
+| IMPACT Severity | HIGH, MODERATE | HIGH, MODERATE, LOW, MODIFIER | Consequence severity |
+| ClinVar Status | Pathogenic | Any clinical significance | Disease association |
+| Allele Frequency | 0.01 | 0-1 | Population rarity |
+| Genotype | Any | 0/0, 0/1, 1/1 | Sample zygosity |
+| Tier | All | 1, 2, 3, 4 | Actionability rank |
+
+## Basic Filtering
+
+### IMPACT Severity Filter
+
+Filters variants by functional consequence prediction (VEP):
+
+- **HIGH**: Frameshift, stop codon, splice site (loss of function)
+- **MODERATE**: Missense, inframe indel (possible functional impact)
+- **LOW**: Synonymous, intronic (minimal impact)
+- **MODIFIER**: Intergenic, deep intronic (unknown/no impact)
+
+**Use Case**: Focus on high-impact variants
+
+```
+Select: ☑ HIGH  ☑ MODERATE  ☐ LOW  ☐ MODIFIER
+Result: ~500 variants (from 5,000)
+```
+
+### ClinVar Status Filter
+
+Filters by clinical significance assertion:
+
+- **Pathogenic**: Confirmed disease-causing
+- **Likely Pathogenic**: Strong evidence of pathogenicity
+- **VUS** (Variant of Uncertain Significance): Unclear significance
+- **Likely Benign**: Probably not disease-causing
+- **Benign**: Confirmed benign
+
+**Use Case**: Prioritize known pathogenic variants
+
+```
+Select: ☑ Pathogenic  ☑ Likely Pathogenic  ☐ VUS
+Result: ~50 variants (most clinically relevant)
+```
+
+## Advanced Filtering
+
+### Allele Frequency Threshold
+
+Removes common variants using population data (BRAVO, gnomAD):
+
+$$\text{Keep if } \min(\text{BRAVO\_AF}, \text{gnomAD\_AF}) \leq \theta$$
+
+**Recommended Thresholds**:
+
+| Threshold | Use Case |
+|-----------|----------|
+| 0.05 (5%) | Rare disease, population screening |
+| 0.01 (1%) | Mendelian disease |
+| 0.001 (0.1%) | Ultra-rare/novel variants |
+| 0.0001 (0.01%) | Research/discovery |
+
+**Example**:
+```
+Threshold: 0.01
+Rationale: Variants >1% in population unlikely disease-causing
+Result: Filters out common SNPs
+```
+
+### Genotype Filter
+
+Selects variants by sample zygosity:
+
+| Genotype | Interpretation | Use Case |
+|----------|---|---|
+| 0/1 | Heterozygous (1 alt allele) | Dominant or compound het |
+| 1/1 | Homozygous alt (2 alt alleles) | Recessive |
+| 0/0 | Homozygous ref (normal) | Usually not shown |
+| Any | Include all | Discovery mode |
+
+**Example - Recessive Disease**:
+```
+Select: Homozygous Alt (1/1)
+Rationale: Homozygous mutations suggest recessive inheritance
+Result: Only variants with 2 copies of alt allele
+```
+
+### Tier Filter
+
+IMPACT-specific actionability ranking:
+
+| Tier | Description |
+|------|-------------|
+| 1 | Potentially clinically significant |
+| 2 | Interesting/secondary findings |
+| 3 | Potentially relevant |
+| 4 | Uncertain significance |
+
+**Example**:
+```
+Select: Tier 1 + Tier 2
+Rationale: Focus on most actionable variants
+Result: Highly filtered set for clinical review
+```
+
+## Combined Filtering Strategies
+
+### Strategy 1: Monogenic Disease Discovery
+
+Goal: Find single gene mutation causing disease
+
+```
+1. IMPACT: HIGH only
+   (Focus on likely loss-of-function)
+
+2. ClinVar: Pathogenic + Likely Pathogenic
+   (Prioritize known disease variants)
+
+3. Allele Frequency: 0.001
+   (Ultra-rare variants more likely disease-causing)
+
+4. Genotype: Homozygous Alt (if recessive) or Heterozygous (if dominant)
+
+5. Tier: 1 + 2
+   (Actionable variants)
+
+Result: Few variants to review manually
+```
+
+### Strategy 2: Somatic Cancer Variants
+
+Goal: Identify tumor-driving mutations
+
+```
+1. IMPACT: HIGH + MODERATE
+   (Include functional changes)
+
+2. ClinVar: Any (cancer variants often not in ClinVar)
+   (Uncheck ClinVar filter)
+
+3. Allele Frequency: No restriction
+   (Somatic variants can be common in tumor)
+
+4. Genotype: Heterozygous
+   (Somatic mutations typically heterozygous)
+
+5. Tier: 1 + 2
+   (Tier 1 often cancer genes like TP53, BRCA1)
+
+Result: Focus on known driver genes
+```
+
+### Strategy 3: Population Genetics
+
+Goal: Identify rare population-specific variants
+
+```
+1. IMPACT: All
+   (Include all consequence types)
+
+2. ClinVar: None (check "Unknown" if available)
+   (Rare variants often uncharacterized)
+
+3. Allele Frequency: 0.0001-0.001
+   (Rare but not ultra-rare)
+
+4. Genotype: Any
+   (Include all zygosities)
+
+5. Tier: All
+   (No actionability constraint)
+
+Result: Set for population analysis
+```
+
+## Filter Application
+
+### Order of Application
+
+Filters are applied in this sequence (matters for performance):
+
+1. **IMPACT** (on-disk, fastest)
+2. **Allele Frequency** (on-disk)
+3. **ClinVar** (in-memory sort)
+4. **Genotype** (in-memory filter)
+5. **Tier** (final subsetting)
+
+### Preview Before Applying
+
+Most filters show expected result count:
+
+```
+Current Filters:
+  IMPACT: HIGH, MODERATE
+  ClinVar: Pathogenic
+  AF Threshold: 0.01
+
+Estimated Result: 250 variants
+                ↓
+[Apply Filters]
+```
+
+### Clearing Filters
+
+**Reset All**: Restore defaults
+
+```
+Default State:
+  IMPACT: HIGH, MODERATE
+  ClinVar: Pathogenic, Likely Pathogenic
+  AF: 0.01
+  Genotype: Any
+  Tier: All
+```
+
+**Custom Reset**: Save filter presets
+
+```
+[Save as Preset] → "My Analysis Filters"
+[Load Preset] → Quick recall
+```
+
+## Filter Best Practices
+
+::: {.callout-tip}
+**Pro Tip**: Start broad, then narrow down. Not the other way around.
+
+Example:
+1. Load sample (all variants)
+2. Apply IMPACT filter (remove junk)
+3. Apply ClinVar (focus on known)
+4. Lower AF threshold (increase rarity)
+5. Check specific genes
+:::
+
+### Common Mistakes
+
+❌ **Mistake 1**: Filtering too aggressively
+
+```
+Result: 0 variants displayed
+Solution: Relax AF threshold or ClinVar filter
+```
+
+❌ **Mistake 2**: Not considering sample type
+
+```
+Problem: Looking for pathogenic rare variants in cancer panel
+Solution: Use population-specific controls, adjust AF accordingly
+```
+
+❌ **Mistake 3**: Ignoring functional consequence
+
+```
+Problem: All variants missing IMPACT annotation
+Solution: Check if VCF was annotated with VEP
+```
+
+## Performance Impact
+
+Filter complexity affects rendering speed:
+
+| Filter Complexity | Speed | Notes |
+|---|---|---|
+| Minimal (just IMPACT) | Very Fast (<1s) | All variants scored |
+| Moderate (IMPACT + AF + ClinVar) | Fast (1-3s) | Reasonable subset |
+| Complex (all filters + low AF) | Slow (5-10s) | Detailed analysis |
+
+**Optimization**: Use fewer, more selective filters.
+
+## Advanced Topics
+
+### Custom Filter Combinations
+
+Chain filters for specific searches:
+
+```
+Example: Find compound heterozygous mutations in TP53
+
+1. Filter to TP53 gene (in Tooltip/Custom)
+2. Filter to HIGH impact only
+3. Look for 2+ different heterozygous variants
+4. Manually verify they're on different chromosomes
+```
+
+### Combining with Export
+
+```
+1. Apply filters (e.g., pathogenic HIGH variants)
+2. [Export Data (CSV)]
+3. Import CSV to downstream analysis (R, Python, Excel)
+4. Further filtering or visualization
+```
+
+## Troubleshooting
+
+### "No variants match current filters"
+
+**Cause**: Filters too restrictive
+
+**Solutions**:
+- Increase AF threshold (e.g., 0.01 → 0.05)
+- Include LOW/MODIFIER impacts
+- Include VUS/Benign from ClinVar
+- Lower Tier threshold (include Tier 3-4)
+
+### "Filtering too slow"
+
+**Cause**: Large dataset with complex filters
+
+**Solutions**:
+- Reduce sample count
+- Increase AF threshold
+- Reduce IMPACT categories
+- Use pre-filtered subset
+
+### "Filter not working"
+
+**Cause**: Missing annotation in data
+
+**Solution**: Check [Data Preparation](02-data-preparation.qmd) for required fields
+
+---
+
+**Document Version**: 1.0.0  
+**Last Updated**: `r Sys.Date()`

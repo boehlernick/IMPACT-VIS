@@ -1,0 +1,305 @@
+---
+title: "API Reference"
+description: "Complete API documentation for IMPACT-VIS Box modules"
+author: "Documentation Team"
+date: last-modified
+---
+
+## Overview
+
+This section documents all public functions and modules in IMPACT-VIS. The API follows the **Box module system**, where each R file is a self-contained module with explicit imports and exports.
+
+### Import Syntax
+
+**Direct import** (for ≤8 functions):
+```r
+box::use(
+  app/logic/data_manager[load_gds_data, load_sv_data],
+)
+
+# Use as
+data <- load_gds_data(path)
+```
+
+**Module-qualified import** (for >8 functions):
+```r
+box::use(
+  app/logic/data_manager,
+)
+
+# Use as
+data <- data_manager$load_gds_data(path)
+```
+
+## Modules Overview
+
+### Core Data Loading (`app/logic/data_manager`)
+
+**Responsibility**: Load GDS, AnnotSV, and CNV files with on-disk filtering
+
+**Key Functions**:
+- `load_gds_data()` — Load SNV/Indel data from GDS
+- `load_sv_data()` — Load structural variants from AnnotSV TSV
+- `load_cnv_data()` — Load copy number variants from TXT
+
+See: [data_manager Reference](data_manager.qmd)
+
+### Validation (`app/logic/validators`)
+
+**Responsibility**: Validate file formats and data integrity
+
+**Key Functions**:
+- `validate_gds_file()` — Check GDS schema and integrity
+- `validate_sv_tsv()` — Check AnnotSV TSV structure
+- `validate_cnv_txt()` — Check CNV TXT format
+
+See: [validators Reference](validators.qmd)
+
+### Plotting - SNV (`app/logic/plot_gds`)
+
+**Responsibility**: Generate SNV/Indel visualizations
+
+**Key Functions**:
+- `plot_snv_scatter()` — Scatter plot of SNVs
+- `plot_snv_manhattan()` — Manhattan plot across genome
+
+See: [plot_gds Reference](plot_gds.qmd)
+
+### Plotting - SV (`app/logic/plot_sv`)
+
+**Responsibility**: Generate structural variant visualizations
+
+**Key Functions**:
+- `plot_sv_arc()` — Arc plot connecting SV breakpoints
+- `plot_sv_circos()` — Circos plot of all SVs
+
+See: [plot_sv Reference](plot_sv.qmd)
+
+### Plotting - CNV (`app/logic/plot_cnv`)
+
+**Responsibility**: Generate copy number visualizations
+
+**Key Functions**:
+- `plot_cnv_segments()` — Segment plot of CNVs
+- `plot_cnv_genome()` — Genome-wide CNV view
+
+See: [plot_cnv Reference](plot_cnv.qmd)
+
+### Error Handling (`app/logic/error_handler`)
+
+**Responsibility**: Display user-friendly errors and notifications
+
+**Key Functions**:
+- `show_error()` — Display error modal
+- `show_warning()` — Display warning toast
+- `show_success()` — Display success notification
+
+See: [error_handler Reference](error_handler.qmd)
+
+### Sample Management (`app/logic/sample_loader`)
+
+**Responsibility**: Discover samples and extract metadata
+
+**Key Functions**:
+- `get_sample_names()` — List available samples
+- `expected_sample_paths()` — Check expected file locations
+
+See: [sample_loader Reference](sample_loader.qmd)
+
+### Variant Details (`app/logic/variant_modal_helpers`)
+
+**Responsibility**: Fetch detailed annotations for modals
+
+**Key Functions**:
+- `get_snv_details()` — Retrieve SNV full annotation
+- `get_sv_details()` — Retrieve SV details
+- `get_cnv_details()` — Retrieve CNV details
+
+See: [variant_modal_helpers Reference](variant_modal_helpers.qmd)
+
+## Common Workflows
+
+### Workflow 1: Load and Display SNVs
+
+```r
+box::use(
+  app/logic/data_manager[load_gds_data],
+  app/logic/plot_gds[plot_snv_scatter],
+)
+
+# Load data
+snv_data <- load_gds_data(
+  gds_path = "app/data/sample_1/sample_1_SNV_IMPACT.gds",
+  num_variants = 500,
+  filters = list(
+    clinvar = "Pathogenic",
+    af_threshold = 0.01
+  )
+)
+
+# Plot
+if (!is.null(snv_data)) {
+  plot_obj <- plot_snv_scatter(snv_data)
+  print(plot_obj)
+}
+```
+
+### Workflow 2: Validate Data Before Loading
+
+```r
+box::use(
+  app/logic/validators[validate_gds_file],
+)
+
+# Check file validity
+validation <- validate_gds_file("sample.gds")
+
+if (validation$is_valid) {
+  print("GDS file is valid, proceeding with analysis")
+} else {
+  print(paste("Validation failed:", validation$message))
+}
+```
+
+### Workflow 3: Error Handling Pattern
+
+```r
+box::use(
+  app/logic/data_manager[load_gds_data],
+  app/logic/error_handler[show_error, show_success],
+)
+
+# Load with error handling
+data <- load_gds_data(gds_path)
+
+if (is.null(data)) {
+  show_error("Failed to load GDS file. Check file format.")
+} else {
+  show_success(paste("Loaded", nrow(data), "variants"))
+}
+```
+
+## Function Signature Reference
+
+### Standard Parameter Types
+
+| Type | Example | Description |
+|------|---------|-------------|
+| `character` | `"sample_1"` | String path or identifier |
+| `numeric` | `0.01` | Floating-point number |
+| `integer` | `500` | Whole number |
+| `list` | `list(a = 1, b = 2)` | Named list |
+| `data.frame` | `tibble(...)` | Tabular data |
+| `logical` | `TRUE` | Boolean |
+
+### Return Value Conventions
+
+- **Success**: Returns data object (data.frame, list, plot)
+- **Failure**: Returns `NULL` with `warning()` message
+- **No data**: Returns empty data.frame with same structure
+
+## Testing
+
+### Unit Test Pattern
+
+```r
+box::use(app/logic/data_manager)
+
+test_that("load_gds_data returns data.frame", {
+  path <- "tests/testthat/fixtures/sample.gds"
+  result <- data_manager$load_gds_data(path, num_variants = 100)
+  
+  expect_s3_class(result, "data.frame")
+  expect_true(nrow(result) <= 100)
+})
+```
+
+See `tests/testthat/` for all test files.
+
+## Performance Characteristics
+
+| Operation | Time (1 Sample) | Memory |
+|-----------|-----------------|--------|
+| Load GDS (50K vars) | 0.5s | 150 MB |
+| Validate GDS | 0.1s | 10 MB |
+| Plot (ggplot2 → plotly) | 1.2s | 80 MB |
+| Export CSV | 0.3s | 20 MB |
+
+For detailed benchmarks, see [Performance](../methods/06-performance.qmd).
+
+## Module Dependencies
+
+```{mermaid}
+graph TD
+    A["data_manager"]
+    B["plot_gds"]
+    C["plot_sv"]
+    D["plot_cnv"]
+    E["validators"]
+    F["error_handler"]
+    G["sample_loader"]
+    
+    A -->|uses| E
+    A -->|uses| G
+    B -->|uses| F
+    C -->|uses| F
+    D -->|uses| F
+    
+    style A fill:#fff3e0
+    style B fill:#e8f5e9
+    style C fill:#e8f5e9
+    style D fill:#e8f5e9
+    style E fill:#e1f5ff
+    style F fill:#ffebee
+    style G fill:#e1f5ff
+```
+
+## API Stability
+
+**Semantic Versioning**:
+- **v1.x**: Stable API (no breaking changes within major version)
+- Functions marked `#' @export` are part of public API
+- Private functions (no @export) may change without notice
+
+**Deprecation Policy**:
+Functions deprecated in v1.2 will be removed in v2.0.
+
+Example:
+```r
+#' @export
+#' @note Deprecated: Use load_gds_data() instead
+load_gds <- function() {
+  warning("load_gds() is deprecated; use load_gds_data()")
+  # ... implementation ...
+}
+```
+
+## Extending IMPACT-VIS
+
+### Adding a New Export Format
+
+1. Create function in appropriate module (e.g., `plot_gds.R`)
+2. Export via `#' @export`
+3. Call from UI module via `box::use()`
+4. Add tests in `tests/testthat/`
+
+Example:
+```r
+# In app/logic/plot_gds.R
+#' @export
+export_plot_ggsave <- function(plot_obj, filename) {
+  ggplot2::ggsave(filename, plot_obj, ...)
+}
+```
+
+### Adding a New Variant Type
+
+1. Create logic module: `app/logic/plot_new_type.R`
+2. Create UI module: `app/view/new_type_modal.R`
+3. Wire in `app/main.R` orchestration
+4. Add tests and documentation
+
+---
+
+**Document Version**: 1.0.0  
+**Last Updated**: `r Sys.Date()`

@@ -1,0 +1,265 @@
+---
+title: "Data Preparation"
+description: "Format, validate, and organize input data for IMPACT-VIS"
+author: "Documentation Team"
+date: last-modified
+---
+
+## Overview
+
+This guide walks you through preparing genomic variant data for use with IMPACT-VIS. IMPACT-VIS accepts three data types:
+
+1. **SNV/Indel Data**: Genomic Data Structure (GDS) files
+2. **Structural Variants**: AnnotSV-annotated TSV files
+3. **Copy Number Variants**: Tab-separated text files
+
+All data should be organized in a standardized directory structure.
+
+## File Organization
+
+### Directory Structure
+
+IMPACT-VIS expects the following file organization:
+
+```
+app/data/
+├── sample_1/
+│   ├── sample_1_SNV_IMPACT.gds
+│   ├── sample_1_SNV_IMPACT.gds_variant_states.rds
+│   ├── sample_1_SV_IMPACT.tsv
+│   └── sample_1_CNV_IMPACT.txt
+├── sample_2/
+│   └── ... (same structure)
+└── sample_3/
+    └── ... (same structure)
+```
+
+**Key Rules**:
+- One sample per folder
+- Folder name can be any string
+- Files must follow naming convention: `{sample_id}_{TYPE}_IMPACT.{ext}`
+
+### File Naming Convention
+
+| Data Type | File Pattern | Required? |
+|-----------|-------------|-----------|
+| SNV/Indel | `{sample_id}_SNV_IMPACT.gds` | Yes (or data won't load) |
+| Annotations State | `{sample_id}_SNV_IMPACT.gds_variant_states.rds` | No (created automatically) |
+| Structural Variants | `{sample_id}_SV_IMPACT.tsv` | No (SV tab will be empty) |
+| Copy Number Variants | `{sample_id}_CNV_IMPACT.txt` | No (CNV tab will be empty) |
+
+## GDS File Format (SNV/Indel)
+
+### Overview
+
+**GDS** (Genomic Data Structure) is an optimized binary format for genomic data, accessed via the **SeqArray** package.
+
+::: {.callout-note}
+GDS files are created from VCF files using the SeqArray `vcf2gds()` function. If you don't have GDS files yet, see [Creating GDS from VCF](#creating-gds-from-vcf) below.
+:::
+
+### Required GDS Fields
+
+| Field | Type | Example | Description |
+|-------|------|---------|-------------|
+| `variant.id` | integer | 1, 2, 3... | Unique variant identifier |
+| `position` | integer | 1000000 | Genomic position (1-based) |
+| `chromosome` | character | "1", "2", ..., "X" | Chromosome ID |
+| `ref` | character | "A" | Reference allele |
+| `alt` | character | "T" | Alternate allele |
+
+### Required Annotations
+
+IMPACT-VIS requires these annotation fields to be present in GDS:
+
+| Field | Type | Range | Description |
+|-------|------|-------|-------------|
+| `annotation/IMPACT` | character | HIGH, MODERATE, LOW, MODIFIER | VEP consequence |
+| `annotation/ClinVar_significance` | character | Pathogenic, VUS, Benign... | ClinVar assertion |
+| `annotation/BRAVO_AF` | numeric | 0-1 | BRAVO allele frequency |
+| `annotation/Tier` | integer | 1-4 | IMPACT tier |
+
+### Optional Annotations
+
+These fields enhance visualizations but are not required:
+
+- `annotation/gnomAD_AF` — gnomAD allele frequency
+- `annotation/CONSEQUENCE` — Detailed consequence
+- `annotation/GENE_NAME` — Affected gene symbol
+- `annotation/POLYPHEN_PRED` — PolyPhen prediction
+
+### GDS File Validation
+
+Before loading, IMPACT-VIS validates:
+
+```r
+# Run this check manually:
+library(SeqArray)
+gds <- seqOpen("sample_1_SNV_IMPACT.gds")
+
+# Check field availability
+seqGetData(gds, "$colnames")  # Should show all fields
+
+# Check data integrity
+n_variants <- length(seqGetData(gds, "variant.id"))
+print(paste("Variants:", n_variants))
+
+seqClose(gds)
+```
+
+### Creating GDS from VCF
+
+If you have VCF files, convert to GDS using SeqArray:
+
+```r
+library(SeqArray)
+
+# Convert VCF to GDS
+vcf_file <- "sample_1.vcf.gz"
+gds_file <- "sample_1_SNV_IMPACT.gds"
+
+seqVCF2GDS(vcf_file, gds_file, verbose = TRUE)
+
+# Verify
+gds <- seqOpen(gds_file)
+print(seqSummary(gds))
+seqClose(gds)
+```
+
+**Important**: Ensure VCF is annotated with IMPACT, ClinVar, and AF fields before conversion.
+
+## SV Format (AnnotSV TSV)
+
+### Overview
+
+Structural variant data in **AnnotSV** tab-separated format.
+
+### Required Columns
+
+| Column | Type | Example | Description |
+|--------|------|---------|-------------|
+| `SV_ID` | character | DEL_1 | Unique SV identifier |
+| `CHR` | character | 1 | Chromosome (1-22, X, Y, M) |
+| `START` | integer | 1000000 | Start position (0-based) |
+| `END` | integer | 2000000 | End position (0-based) |
+| `SVTYPE` | character | DEL, DUP, INV, TRA | SV type |
+| `SVLEN` | integer | 1000000 | SV length (bp) |
+| `GENOTYPE` | character | 0/1, 1/1 | Zygosity |
+| `AnnotSV_ranking` | numeric | 0.8 | Pathogenicity score (0-1) |
+
+### Optional Columns
+
+- `GENES` — Affected genes (semicolon-separated)
+- `ClinVar_annotation` — ClinVar assertion
+- `Effect` — Functional consequence
+
+### SV File Example
+
+```
+SV_ID   CHR START       END         SVTYPE  SVLEN       GENOTYPE    GENES           AnnotSV_ranking
+DEL_1   1   1000000     2000000     DEL     1000000     0/1         TP53;BRCA1      0.85
+DUP_2   2   50000000    51000000    DUP     1000000     1/1         EGFR            0.72
+INV_3   3   100000000   101500000   INV     1500000     0/1         MYC;PVT1        0.65
+```
+
+### Creating AnnotSV Format
+
+Use AnnotSV tool to generate annotated SVs:
+
+```bash
+# From AnnotSV documentation
+AnnotSV -SV_file sample_1.vcf -outputfile sample_1_SV_IMPACT
+
+# Output: sample_1_SV_IMPACT.tsv (for use with IMPACT-VIS)
+```
+
+## CNV Format (TXT)
+
+### Overview
+
+Copy number variant data as tab-separated text.
+
+### Required Columns
+
+| Column | Type | Example | Description |
+|--------|------|---------|-------------|
+| `chr` | character | 1 | Chromosome (1-22, X, Y, M) |
+| `start` | integer | 1000000 | Start position (1-based) |
+| `end` | integer | 2000000 | End position (1-based) |
+| `cn` | integer | 1, 2, 3... | Copy number |
+
+### Optional Columns
+
+- `gene` — Gene symbol(s)
+- `cnv_impact` — Functional impact classification
+- `cnv_type` — DEL, DUP, or NORMAL
+
+### CNV File Example
+
+```
+chr start      end        cn  gene             cnv_impact
+1   1000000    2000000    0   TP53;BRCA1       Exonic
+2   50000000   51000000   3   EGFR             Intronic
+3   100000000  101500000  2   MYC;PVT1         Intergenic
+```
+
+## Validation Checklist
+
+Before loading data, verify:
+
+- [ ] **File Existence**: All files present in `app/data/sample_id/`?
+- [ ] **Naming Convention**: Files match `{sample_id}_{TYPE}_IMPACT.{ext}`?
+- [ ] **Required Fields**: GDS has IMPACT, ClinVar, BRAVO_AF?
+- [ ] **Data Types**: Numeric columns are numeric, character are text?
+- [ ] **Coordinate Validity**: START < END for all records?
+- [ ] **No Duplicates**: Variant IDs are unique?
+- [ ] **Completeness**: < 50% missing values?
+
+## Common Formatting Issues
+
+### Issue 1: Missing Required Field
+
+**Error**: "GDS validation failed: Missing field annotation/IMPACT"
+
+**Cause**: IMPACT annotation not present in GDS
+
+**Solution**:
+1. Re-annotate VCF with VEP including IMPACT
+2. Regenerate GDS from annotated VCF
+
+### Issue 2: Wrong Chromosome Format
+
+**Error**: Filtering fails or no variants displayed
+
+**Cause**: Chromosomes labeled "chr1" instead of "1"
+
+**Solution**:
+```r
+# Fix in R before saving
+chr_fixed <- gsub("^chr", "", chr_values)
+```
+
+### Issue 3: Coordinate Mismatch
+
+**Error**: Plotting displays incorrect positions
+
+**Cause**: Mix of 0-based and 1-based coordinates
+
+**Standard in IMPACT-VIS**: 1-based (VCF-style)
+
+**Conversion**:
+```r
+# Convert 0-based to 1-based
+positions_1based <- positions_0based + 1
+```
+
+## Next Steps
+
+- **Ready to load?** Start IMPACT-VIS and follow [Quick Start](01-quick-start.qmd)
+- **Need help formatting?** Contact support (see [Troubleshooting](06-troubleshooting.qmd))
+- **Curious about algorithms?** See [Methods](../methods/02-snv-processing.qmd)
+
+---
+
+**Document Version**: 1.0.0  
+**Last Updated**: `r Sys.Date()`

@@ -1,0 +1,116 @@
+---
+title: "GDS File Format Specification"
+description: "Detailed specification for SNV/Indel GDS files"
+---
+
+# GDS File Format Specification
+
+::: {.callout-note}
+This page provides detailed field-level documentation for GDS format. For quick reference, see [Overview](01-overview.qmd).
+:::
+
+## Overview
+
+GDS (Genomic Data Structure) files store SNV and Indel data in a hierarchical, compressed format based on SeqArray.
+
+**Format**: HDF5-based binary
+**Extension**: `.gds`
+**Library**: `SeqArray` (Bioconductor)
+
+## Required Structure
+
+### Variant-Level Annotations
+
+| Field | Type | Description | Example |
+|-------|------|-------------|---------|
+| `variant.id` | integer | Unique variant identifier | `1, 2, 3, ...` |
+| `position` | integer | Chromosomal position (1-based) | `12345678` |
+| `chromosome` | character | Chromosome name | `chr1`, `chr2`, ..., `chrX` |
+| `allele` | character | Reference/Alt alleles (REF,ALT) | `A,G` |
+| `annotation/id` | character | dbSNP rsID | `rs123456` |
+
+### Genotype Data
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `genotype/data` | integer matrix | Genotype calls (0/1/2) |
+| `sample.id` | character | Sample identifiers |
+
+### Quality Metrics
+
+| Field | Type | Description | Required |
+|-------|------|-------------|----------|
+| `annotation/format/DP` | integer | Read depth | Yes |
+| `annotation/format/GQ` | integer | Genotype quality | Yes |
+| `annotation/info/QUAL` | numeric | Variant quality | Yes |
+
+### Functional Annotations
+
+| Field | Type | Description | Source |
+|-------|------|-------------|--------|
+| `annotation/info/IMPACT_score` | numeric | IMPACT pathogenicity score | IMPACT |
+| `annotation/info/ClinVar_Class` | character | ClinVar classification | ClinVar |
+| `annotation/info/BRAVO_AF` | numeric | Allele frequency | BRAVO |
+| `annotation/info/gnomAD_AF` | numeric | Allele frequency | gnomAD |
+| `annotation/info/Consequence` | character | VEP consequence | Ensembl VEP |
+
+## Optional Annotations
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `annotation/info/CADD_score` | numeric | CADD deleteriousness |
+| `annotation/info/REVEL_score` | numeric | REVEL pathogenicity |
+| `annotation/info/SIFT_pred` | character | SIFT prediction |
+| `annotation/info/PolyPhen_pred` | character | PolyPhen prediction |
+
+## Validation Rules
+
+::: {.callout-important}
+GDS files must pass validation before loading:
+:::
+
+1. **File Structure**: Must be valid SeqArray GDS format
+2. **Required Fields**: All required annotations present
+3. **Data Types**: Correct types for each field
+4. **Coordinate Validity**: Positions within chromosome bounds
+5. **Allele Format**: REF,ALT comma-separated
+
+## Creating GDS from VCF
+
+```r
+library(SeqArray)
+
+# Convert VCF to GDS
+seqVCF2GDS(
+  vcf.fn = "input.vcf.gz",
+  out.fn = "output.gds",
+  storage.option = "LZMA_RA",
+  verbose = TRUE
+)
+
+# Verify structure
+gds <- seqOpen("output.gds")
+seqSummary(gds)
+seqClose(gds)
+```
+
+## File Size Considerations
+
+| Variants | Samples | Uncompressed | GDS (LZMA) |
+|----------|---------|--------------|------------|
+| 10,000 | 1 | ~50 MB | ~5 MB |
+| 100,000 | 1 | ~500 MB | ~40 MB |
+| 1,000,000 | 1 | ~5 GB | ~350 MB |
+
+## Performance Tips
+
+1. **Storage Option**: Use `LZMA_RA` compression for best size/speed balance
+2. **Indexing**: GDS automatically indexes for fast random access
+3. **Filtering**: Use `seqSetFilter()` for on-disk filtering (no memory load)
+4. **Chunking**: Process large files in chunks via `seqGetData()`
+
+## See Also
+
+- [SNV Processing Methods](../methods/02-snv-processing.qmd)
+- [Data Preparation Guide](../guides/02-data-preparation.qmd)
+- [Data Manager API](../reference/data_manager.qmd)

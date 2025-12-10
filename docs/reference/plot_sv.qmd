@@ -1,0 +1,56 @@
+---
+title: "SV Plotting Functions"
+description: "API reference for structural variant visualization"
+---
+
+# SV Plotting Functions
+
+::: {.callout-note}
+This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
+:::
+
+## Overview
+
+The `plot_sv.R` module provides arc and circos plot visualization for structural variants.
+
+**Location**: `app/logic/plot_sv.R`
+
+## Key Functions
+
+### `create_sv_arc_plot()`
+
+Creates arc plot showing structural variant breakpoints.
+
+**Parameters**:
+- `data` (data.frame): SV data with coordinates
+- `highlight` (character): Optional variant IDs to highlight
+
+**Returns**: `plotly` object
+
+### `create_sv_circos_plot()`
+
+Creates circular genome view of structural variants.
+
+**Parameters**:
+- `data` (data.frame): SV data
+
+**Returns**: `plotly` object
+
+## Usage
+
+```r
+box::use(
+  app/logic/plot_sv[create_sv_arc_plot]
+)
+
+# Create arc plot
+p <- create_sv_arc_plot(
+  data = sv_data,
+  highlight = c("SV_001", "SV_042")
+)
+```
+
+## See Also
+
+- [GDS Plotting](plot_gds.qmd)
+- [Methods: SV Processing](../methods/03-sv-processing.qmd)

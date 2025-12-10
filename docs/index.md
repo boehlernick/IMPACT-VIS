@@ -7,7 +7,6 @@ Welcome to the **IMPACT-VIS** documentation site. IMPACT-VIS is a publication-re
 ### 🚀 Getting Started
 - **[Quick Start Guide](guides/01-quick-start.md)** — Installation and first steps
 - **[Docker Deployment](guides/02-docker-deployment.md)** — Run IMPACT-VIS in a container
-- **[Methods Documentation](guides/03-methods.md)** — Publication-ready methods section for supplementary materials
 
 ### 📋 Schema & Input Format Reference
 - **[Input Specifications](schemas/01-input-specifications.md)** — Complete guide to IMPACT data formats (GDS, AnnotSV TSV, IMPACT-CNV TXT)
@@ -18,7 +17,7 @@ Welcome to the **IMPACT-VIS** documentation site. IMPACT-VIS is a publication-re
 - **[Contributing Guidelines](development/01-contributing.md)** — Code style, PR workflow, and development setup
 
 ### 📦 Release Information
-- **[Release Roadmap](release/01-roadmap.md)** — Sprints 1-3 status, v1.1.0 planned features
+- **[Release Roadmap](release/01-roadmap.md)** —  v1.1.0 planned features
 - **[Changelog](release/02-changelog.md)** — Complete version history
 - **[v1.0.0 Release Summary](release/03-v1-0-0-summary.md)** — Comprehensive overview of v1.0.0 release
 - **[v1.0.0 Delivery Summary](release/04-v1-0-0-delivery.md)** — What was delivered in v1.0.0
@@ -72,7 +71,6 @@ See **[Docker Deployment Guide](guides/02-docker-deployment.md)** for detailed i
 If you use IMPACT-VIS in your research, please cite:
 
 - Repository: https://github.com/boehlernick/impact-dev
-- Methods documentation: See [METHODS.md](guides/03-methods.md)
 - License: MIT (see LICENSE file)
 
 ---
@@ -80,7 +78,6 @@ If you use IMPACT-VIS in your research, please cite:
 ## Support & Feedback
 
 - **Issues & Bug Reports**: [GitHub Issues](https://github.com/boehlernick/impact-dev/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/boehlernick/impact-dev/discussions)
 - **Documentation**: Explore the guides and schemas above
 
 ---
@@ -100,6 +97,6 @@ IMPACT-VIS is released under the **MIT License**. See [LICENSE](../LICENSE) for 
 
 ---
 
-**Last Updated**: December 8, 2025  
-**Version**: 1.0.0 — Publication Ready  
-**Status**: ✅ Production Ready
+**Last Updated**: December 10, 2025  
+**Version**: 1.0.0
+**Status**: ✅ Functional

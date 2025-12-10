@@ -1,0 +1,72 @@
+---
+title: "Input Specifications Overview"
+description: "Introduction to IMPACT-VIS input data formats and validation"
+author: "Documentation Team"
+date: last-modified
+---
+
+## File Formats Supported
+
+IMPACT-VIS accepts three types of genomic variant data:
+
+| Data Type | Format | File Suffix | Size | Required? |
+|-----------|--------|------------|------|-----------|
+| **SNV/Indel** | GDS (Binary) | `.gds` | 500 MB typical | Yes |
+| **Structural Variants** | AnnotSV TSV | `.tsv` | 2-5 MB typical | No |
+| **Copy Number Variants** | Tab-separated TXT | `.txt` | 5-10 MB typical | No |
+
+## Organization
+
+All data must be placed in `app/data/` with this structure:
+
+```
+app/data/
+├── sample_1/
+│   ├── sample_1_SNV_IMPACT.gds
+│   ├── sample_1_SNV_IMPACT.gds_variant_states.rds
+│   ├── sample_1_SV_IMPACT.tsv
+│   └── sample_1_CNV_IMPACT.txt
+├── sample_2/
+│   └── (same structure)
+└── sample_3/
+    └── (same structure)
+```
+
+## Quick Validation
+
+Before loading data, verify:
+
+```bash
+# Check files exist and are readable
+ls -lh app/data/sample_1/
+
+# Verify GDS is valid (in R)
+library(SeqArray)
+gds <- seqOpen("app/data/sample_1/sample_1_SNV_IMPACT.gds")
+seqClose(gds)  # Should complete without error
+
+# Verify TSV/TXT format
+head -5 app/data/sample_1/sample_1_SV_IMPACT.tsv
+head -5 app/data/sample_1/sample_1_CNV_IMPACT.txt
+```
+
+## Detailed Format Documentation
+
+For complete format specifications, see:
+
+- **[GDS Format](02-gds-format.qmd)** — Genomic Data Structure schema
+- **[SV Format](03-sv-format.qmd)** — AnnotSV TSV structure
+- **[CNV Format](04-cnv-format.qmd)** — Copy number variant format
+- **[Test Fixtures](05-test-fixtures.qmd)** — Example files
+
+## Next Steps
+
+1. **Preparing data?** → See [Data Preparation Guide](../guides/02-data-preparation.qmd)
+2. **Need GDS format?** → See [GDS Format](02-gds-format.qmd)
+3. **Creating from VCF?** → See [Data Preparation](../guides/02-data-preparation.qmd#creating-gds-from-vcf)
+4. **Ready to load?** → See [Quick Start](../guides/01-quick-start.qmd)
+
+---
+
+**Document Version**: 1.0.0  
+**Last Updated**: `r Sys.Date()`

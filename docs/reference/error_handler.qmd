@@ -1,0 +1,73 @@
+---
+title: "Error Handler"
+description: "API reference for error reporting and user notifications"
+---
+
+# Error Handler
+
+::: {.callout-note}
+This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
+:::
+
+## Overview
+
+The `error_handler.R` module provides consistent error, warning, and success notifications.
+
+**Location**: `app/logic/error_handler.R`
+
+## Key Functions
+
+### `show_error()`
+
+Displays error notification to user.
+
+**Parameters**:
+- `message` (character): Error message
+- `session` (shiny session): Shiny session object
+
+**Returns**: None (side effect: shows notification)
+
+### `show_warning()`
+
+Displays warning notification to user.
+
+**Parameters**:
+- `message` (character): Warning message
+- `session` (shiny session): Shiny session object
+
+**Returns**: None
+
+### `show_success()`
+
+Displays success notification to user.
+
+**Parameters**:
+- `message` (character): Success message
+- `session` (shiny session): Shiny session object
+
+**Returns**: None
+
+## Usage
+
+```r
+box::use(
+  app/logic/error_handler[show_error, show_warning, show_success]
+)
+
+# In module server function
+if (!validate_gds_file(path)) {
+  show_error("Invalid GDS file format", session)
+  return(NULL)
+}
+
+show_success("Data loaded successfully", session)
+```
+
+## Notification Styling
+
+All notifications use `shiny.fluent` styling for consistency with the UI.
+
+## See Also
+
+- [Validators](validators.qmd)
+- [Architecture: Error Handling](../methods/05-architecture.qmd#error-handling)

@@ -1,0 +1,141 @@
+---
+title: "IMPACT-VIS"
+subtitle: "Interactive Multi-Platform Analysis for Cancer Genomics Variant Visualization"
+author: "Nicholas Boehlern & Contributors"
+date: last-modified
+---
+
+## Welcome
+
+**IMPACT-VIS** is a publication-ready Shiny application for interactive visualization and annotation of genomic variants produced by the IMPACT preprocessing workflows. Built on the modern Rhino framework, IMPACT-VIS provides researchers with an integrated platform for exploring structural variants (SVs), copy number variants (CNVs), and small nucleotide variants (SNVs) across multiple samples.
+
+::: {.callout-note}
+This documentation is designed for researchers in cancer genomics and computational biologists seeking to analyze IMPACT workflow outputs. For developers and software engineers, see the [Architecture & Design](methods/05-architecture.qmd) and [API Reference](reference/index.qmd) sections.
+:::
+
+## Key Features
+
+- **Integrated Multi-Variant Analysis**: Simultaneous exploration of SNVs/Indels, SVs, and CNVs
+- **Interactive Visualizations**: Publication-ready plots with Plotly interactivity
+- **On-Disk Processing**: Memory-efficient filtering of large datasets via SeqArray
+- **Persistent Annotations**: Per-sample annotation states saved across sessions
+- **Reproducible Workflows**: Full dependency versioning via renv, Docker reproducibility
+- **Genome Biology Publication Standards**: Designed for peer-reviewed journal submission
+
+## Quick Navigation
+
+### For First-Time Users
+Start with the **[Quick Start Guide](guides/01-quick-start.qmd)** (5 minutes) to install IMPACT-VIS and run your first analysis.
+
+### For Data Preparation
+Review **[Data Preparation](guides/02-data-preparation.qmd)** to learn how to format and validate your IMPACT workflow outputs.
+
+### For Interface Guidance
+Explore the **[Interface Overview](guides/03-interface-overview.qmd)** for a comprehensive tour of the user interface and controls.
+
+### For Advanced Usage
+- **[Variant Filtering](guides/04-variant-filtering.qmd)**: Master filtering syntax and best practices
+- **[Export & Annotations](guides/05-export-annotations.qmd)**: Export results and manage persistent annotations
+- **[Troubleshooting](guides/06-troubleshooting.qmd)**: Common issues and solutions
+
+## Scientific Background
+
+IMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) is an open-source, modular framework for phenotype-configurable interpretation of whole-genome sequencing (WGS) data across all major variant classes. IMPACT-VIS was developed as an interactive visualization module to enable intuitive exploration of IMPACT-preprocessed variants. Key motivations include:
+
+1. **Unified Interface**: Single application for exploring SNVs/Indels, SVs, and CNVs alongside phenotype-relevant prioritization
+2. **Reproducibility**: Computational workflows with versioned dependencies and containerization support
+3. **Publication Integration**: Interactive supplementary materials aligned with Genome Biology journal standards
+4. **Phenotype-Aware Prioritization**: Variant filtering and ranking reflect disease relevance via Open Targets gene associations
+
+## About This Documentation
+
+This site serves as the primary reference for IMPACT-VIS users, developers, and publication reviewers. It is structured in five main sections:
+
+### 📖 User Guide
+Practical tutorials and walkthroughs for researchers using IMPACT-VIS.
+
+### 🔬 Methods & Architecture
+Technical documentation of algorithms, system design, performance characteristics, and reproducibility protocols.
+
+### 🔧 API Reference
+Auto-generated documentation of all public functions and modules in the IMPACT-VIS codebase.
+
+### 📋 Input Specifications
+Detailed schemas and validation rules for input file formats (GDS, AnnotSV, CNV).
+
+## Getting Started: Three Paths
+
+### Path 1: The 5-Minute Demo (Recommended First-Time)
+```bash
+# Install and run IMPACT-VIS with demo data
+R -e "renv::restore(); shiny::runApp('app')"
+```
+Then follow the [Quick Start Guide](guides/01-quick-start.qmd) to load sample data and create your first plot.
+
+### Path 2: Prepare Your Own Data
+1. Read [Data Preparation](guides/02-data-preparation.qmd) to understand file requirements
+2. Validate your files using the checklist provided
+3. Launch IMPACT-VIS and load your samples
+4. Follow the [Interface Overview](guides/03-interface-overview.qmd) to explore results
+
+### Path 3: Deep Dive into Methods
+Jump directly to the [Methods](methods/01-overview.qmd) section to understand the computational approaches, algorithms, and validation protocols.
+
+## Citation
+
+If you use IMPACT-VIS in your research, please cite:
+
+> [Citation format TBD - update upon journal acceptance]
+
+```bibtex
+@article{impact-vis-2025,
+  title={IMPACT-VIS: Interactive visualization of cancer genomic variants},
+  author={Boehlern, N. and others},
+  journal={Genome Biology},
+  year={2025},
+  volume={XX},
+  pages={XX}
+}
+```
+
+## System Requirements
+
+- **R** ≥ 4.0
+- **Operating System**: Linux, macOS, or Windows (with WSL)
+- **Memory**: 4 GB minimum (8+ GB recommended for large datasets)
+- **Browser**: Modern browser with JavaScript enabled (Chrome, Firefox, Safari, Edge)
+
+For containerized deployment, see [Docker Setup](methods/06-performance.qmd#docker-reproducibility).
+
+## License
+
+IMPACT-VIS is released under the **MIT License**. See the [LICENSE file](https://github.com/boehlernick/impact-dev/blob/master/LICENSE) for details.
+
+## Contributing
+
+We welcome contributions, bug reports, and feature requests. Please see [CONTRIBUTING.md](https://github.com/boehlernick/impact-dev/blob/master/CONTRIBUTING.md) for guidelines on:
+
+- Setting up a development environment
+- Code style and conventions
+- Pull request process
+- Running tests
+
+## Support & Issues
+
+- **GitHub Issues**: Report bugs or request features on the [issue tracker](https://github.com/boehlernick/impact-dev/issues)
+- **Documentation Issues**: Found a typo or unclear explanation? [Open an issue](https://github.com/boehlernick/impact-dev/issues/new)
+
+## Acknowledgments
+
+IMPACT-VIS is built on the Rhino framework (Appsilon) and leverages powerful R packages including:
+
+- **SeqArray**: High-throughput sequencing data access
+- **ggplot2** & **plotly**: Interactive visualization
+- **shiny.fluent**: Microsoft Fluent UI for Shiny
+- **box**: Modular R package management
+
+---
+
+**Last Updated**: `r Sys.Date()`  
+**Version**: 1.0.0  
+**Repository**: [github.com/boehlernick/impact-dev](https://github.com/boehlernick/impact-dev)
