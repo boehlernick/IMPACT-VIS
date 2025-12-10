@@ -15,7 +15,7 @@ This guide covers how to build the `IMPACT-VIS` Docker image and run tests insid
 From the repository root:
 
 ```bash
-docker build -t impact-vis:local .
+docker build -t impact-vis:latest .
 ```
 
 This will:
@@ -30,7 +30,7 @@ Build times:
 ### Run the Shiny App
 
 ```bash
-docker run --rm -p 3838:3838 impact-vis:local
+docker run --rm -p 3838:3838 impact-vis:latest
 ```
 
 Then open your browser to `http://localhost:3838`.
