@@ -1,9 +1,16 @@
-#' @export
-# Import validation and error handling functions
+# ─────────────────────────────────────────────────────────────────────────────
+# File: app/logic/data_manager.R
+# Purpose: Data loading functions for GDS, SV, and CNV files with validation
+# and on-disk filtering.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Imports
+# ─────────────────────────────────────────────────────────────────────────────
 box::use(
-  SeqArray[seqClose, seqGetData, seqOpen, seqResetFilter, seqSetFilter],
   fs[file_exists],
   readr[read_delim, read_tsv],
+  SeqArray[seqClose, seqGetData, seqOpen, seqResetFilter, seqSetFilter],
   utils[head],
 )
 
@@ -12,23 +19,34 @@ box::use(
   app/logic/validators[validate_cnv_txt, validate_gds_file, validate_sv_tsv],
 )
 
+# ─────────────────────────────────────────────────────────────────────────────
+# Data loading functions
+# ─────────────────────────────────────────────────────────────────────────────
+
 #' Load GDS Data with Filtering and Ranking
 #'
 #' Opens a GDS file, applies optional filters (ClinVar, Genotype, Tier),
 #' ranks variants by IMPACT score, and retrieves the top N variants.
-#' This function prioritizes on-disk processing via SeqArray filters to minimize
-#' memory usage and prevent UI blocking.
+#' This function prioritizes on-disk processing via SeqArray filters to
+#' minimize memory usage and prevent UI blocking.
 #'
-#' Includes validation before loading; returns NULL with warning if validation fails.
+#' Includes validation before loading; returns NULL with warning if validation
+#' fails.
 #'
 #' @param gds_path Character string. Path to the .gds file.
-#' @param num_variants Integer. Maximum number of variants to return (default 1000).
-#' @param filters Named list. Active filters (e.g., \code{list(clinvar = "Pathogenic", genotype = "alt1")}).
-#' @param bravo_thresh Numeric. Threshold for Bravo Allele Frequency (variants <= thresh are kept).
-#' @return A data.frame containing variant annotations, or an empty data.frame if no variants match.
-#'   Returns NULL with warning if file validation fails.
+#' @param num_variants Integer. Maximum number of variants to return
+#'   (default 1000).
+#' @param filters Named list. Active filters (e.g.,
+#'   \code{list(clinvar = "Pathogenic", genotype = "alt1")}).
+#' @param bravo_thresh Numeric. Threshold for Bravo Allele Frequency
+#'   (variants <= thresh are kept).
+#' @return A data.frame containing variant annotations, or an empty data.frame
+#'   if no variants match. Returns NULL with warning if file validation fails.
 #' @export
-load_gds_data <- function(gds_path, num_variants = 1000, filters = list(), bravo_thresh = NULL) {
+load_gds_data <- function(gds_path,
+                          num_variants = 1000,
+                          filters = list(),
+                          bravo_thresh = NULL) {
   if (!file_exists(gds_path)) {
     warning("GDS file not found: ", gds_path)
     return(NULL)
@@ -49,7 +67,11 @@ load_gds_data <- function(gds_path, num_variants = 1000, filters = list(), bravo
   if ((!is.null(filters) && length(filters) > 0) || !is.null(bravo_thresh)) {
     tryCatch(
       {
-        apply_gds_filters(gds, filters = filters, bravo_thresh = bravo_thresh)
+        apply_gds_filters(
+          gds,
+          filters = filters,
+          bravo_thresh = bravo_thresh
+        )
       },
       error = function(e) {
         warning("Filter application failed: ", e$message)
@@ -109,34 +131,71 @@ load_gds_data <- function(gds_path, num_variants = 1000, filters = list(), bravo
   # ClinVar Logic (Handles lookup nodes vs raw strings - placeholder structure)
   clinvar <- tryCatch(
     {
-      # (Complex ClinVar lookup logic from original codebase, simplified for clarity)
-      # ...
-      cv <- safe_get("annotation/info/FunctionalAnnotation/clnsig", default = "")
+      # (Complex ClinVar lookup logic from original codebase, simplified for
+      # clarity)
+      cv <- safe_get(
+        "annotation/info/FunctionalAnnotation/clnsig",
+        default = ""
+      )
       cv[cv == ""] <- "No data available"
       cv
     },
     error = function(e) {
-      cv <- safe_get("annotation/info/FunctionalAnnotation/clnsig", default = "")
+      cv <- safe_get(
+        "annotation/info/FunctionalAnnotation/clnsig",
+        default = ""
+      )
       cv[cv == ""] <- "No data available"
       cv
     }
   )
 
-  clinvar_disease <- safe_get("annotation/info/FunctionalAnnotation/clndn", default = "")
-  bravo_af <- safe_get("annotation/info/FunctionalAnnotation/bravo_af", default = NA_real_)
-  aloft_prediction <- safe_get("annotation/info/FunctionalAnnotation/aloft_description", default = "")
-  aloft_score <- safe_get("annotation/info/FunctionalAnnotation/aloft_value", default = NA_real_)
+  clinvar_disease <- safe_get(
+    "annotation/info/FunctionalAnnotation/clndn",
+    default = ""
+  )
+  bravo_af <- safe_get(
+    "annotation/info/FunctionalAnnotation/bravo_af",
+    default = NA_real_
+  )
+  aloft_prediction <- safe_get(
+    "annotation/info/FunctionalAnnotation/aloft_description",
+    default = ""
+  )
+  aloft_score <- safe_get(
+    "annotation/info/FunctionalAnnotation/aloft_value",
+    default = NA_real_
+  )
   tier <- safe_get("annotation/info/tier", default = NA)
 
   # Genotype extraction (Assumes single sample or takes first sample)
-  dosage_mat <- tryCatch(seqGetData(gds, "$dosage"), error = function(e) NULL)
-  dosage_alt_mat <- tryCatch(seqGetData(gds, "$dosage_alt"), error = function(e) NULL)
+  dosage_mat <- tryCatch(
+    seqGetData(gds, "$dosage"),
+    error = function(e) NULL
+  )
+  dosage_alt_mat <- tryCatch(
+    seqGetData(gds, "$dosage_alt"),
+    error = function(e) NULL
+  )
 
-  if (is.matrix(dosage_mat)) dosage_vec <- dosage_mat[1, ] else dosage_vec <- rep(NA, num_variants)
-  if (is.matrix(dosage_alt_mat)) dosage_alt_vec <- dosage_alt_mat[1, ] else dosage_alt_vec <- rep(NA, num_variants)
+  if (is.matrix(dosage_mat)) {
+    dosage_vec <- dosage_mat[1, ]
+  } else {
+    dosage_vec <- rep(NA, num_variants)
+  }
+
+  if (is.matrix(dosage_alt_mat)) {
+    dosage_alt_vec <- dosage_alt_mat[1, ]
+  } else {
+    dosage_alt_vec <- rep(NA, num_variants)
+  }
 
   # Determine shape for plotting
-  shape <- ifelse(!is.na(dosage_alt_vec) & dosage_alt_vec >= 2, "diamond", "circle")
+  shape <- ifelse(
+    !is.na(dosage_alt_vec) & dosage_alt_vec >= 2,
+    "diamond",
+    "circle"
+  )
 
   df <- data.frame(
     Chromosome = chromosome,
@@ -165,7 +224,8 @@ load_gds_data <- function(gds_path, num_variants = 1000, filters = list(), bravo
 #' Modifies the GDS filter mask in-place based on provided criteria.
 #'
 #' @param gds_h Open SeqArray GDS file object.
-#' @param filters Named list of filters (\code{$clinvar, $tier, $genes, $genotype}).
+#' @param filters Named list of filters
+#'   (\code{$clinvar, $tier, $genes, $genotype}).
 #' @param bravo_thresh Numeric upper limit for Bravo AF.
 #' @return \code{NULL} (Invisibly)
 #' @export
@@ -194,7 +254,9 @@ apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
     # contain commas/spaces while the GDS stores pipe/underscore-separated
     # values (e.g. "Pathogenic_low_penetrance").
     norm_terms <- function(x) {
-      if (is.null(x)) return(character(0))
+      if (is.null(x)) {
+        return(character(0))
+      }
       x <- tolower(trimws(x))
       # replace non-alphanumerics with space, collapse runs, trim
       x <- gsub("[^a-z0-9]+", " ", x)
@@ -202,12 +264,15 @@ apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
       trimws(x)
     }
     filters_norm <- norm_terms(filters$clinvar)
-    
+
     # clnsig may contain pipe/underscore/comma separated values (e.g.,
     # "Pathogenic|Likely_pathogenic" or "Pathogenic, low penetrance")
-    # A variant matches if any of its ClinVar terms match any selected filter term
+    # A variant matches if any of its ClinVar terms match any selected filter
+    # term
     match_logical <- sapply(clnsig_vec, function(cv_str) {
-      if (is.na(cv_str) || !nzchar(cv_str)) return(FALSE)
+      if (is.na(cv_str) || !nzchar(cv_str)) {
+        return(FALSE)
+      }
       # Split on common separators, normalise, then match
       cv_terms_raw <- strsplit(cv_str, "[|,;/\\s]+", perl = TRUE)[[1]]
       cv_terms <- norm_terms(cv_terms_raw)
@@ -218,7 +283,10 @@ apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
 
   # --- 2. Tier Filter ---
   if (!is.null(filters$tier) && length(filters$tier) > 0) {
-    tier_vec <- tryCatch(seqGetData(gds_h, "annotation/info/tier"), error = function(e) rep(NA, n_all))
+    tier_vec <- tryCatch(
+      seqGetData(gds_h, "annotation/info/tier"),
+      error = function(e) rep(NA, n_all)
+    )
     keep_logical <- keep_logical & (as.character(tier_vec) %in% filters$tier)
   }
 
@@ -236,9 +304,16 @@ apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
   if (!is.null(filters$genotype)) {
     current_keep_idx <- which(keep_logical)
     if (length(current_keep_idx) > 0) {
-      seqSetFilter(gds_h, variant.id = vid_all[current_keep_idx], verbose = FALSE)
+      seqSetFilter(
+        gds_h,
+        variant.id = vid_all[current_keep_idx],
+        verbose = FALSE
+      )
 
-      dosage_alt_sub <- tryCatch(seqGetData(gds_h, "$dosage_alt"), error = function(e) NULL)
+      dosage_alt_sub <- tryCatch(
+        seqGetData(gds_h, "$dosage_alt"),
+        error = function(e) NULL
+      )
       seqResetFilter(gds_h, verbose = FALSE)
 
       if (!is.null(dosage_alt_sub) && is.matrix(dosage_alt_sub)) {
@@ -250,7 +325,8 @@ apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
           subset_keep <- !is.na(dos_vec) & dos_vec >= 2
         }
 
-        keep_logical[current_keep_idx] <- keep_logical[current_keep_idx] & subset_keep
+        keep_logical[current_keep_idx] <- keep_logical[current_keep_idx] &
+          subset_keep
       }
     } else {
       keep_logical <- FALSE
@@ -264,7 +340,8 @@ apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
       error = function(e) rep(NA_real_, n_all)
     )
     bravo_all <- as.numeric(bravo_all)
-    keep_logical <- keep_logical & (is.na(bravo_all) | bravo_all <= as.numeric(bravo_thresh))
+    keep_logical <- keep_logical &
+      (is.na(bravo_all) | bravo_all <= as.numeric(bravo_thresh))
   }
 
   # Apply Final Filter
@@ -277,10 +354,11 @@ apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
 #'
 #' Reads an AnnotSV-format TSV file with pre-load validation.
 #' On validation failure, returns NULL with warning.
-#' @export
+#'
 #' @param sv_path Character string. Path to the SV TSV file.
 #' @return A data.frame containing SV annotations, or NULL if validation fails.
 #' @keywords internal
+#' @export
 load_sv_data <- function(sv_path) {
   if (!file_exists(sv_path)) {
     warning("SV file not found: ", sv_path)
@@ -318,11 +396,14 @@ load_sv_data <- function(sv_path) {
 #' 4. user_note
 #' 5. date_and_time
 #' 6. username
-#' @export
+#'
 #' @param cnv_path Character string. Path to the CNV TXT file.
-#' @param include_failed Logical. Include CNVs with "Failed" interpretation (default: FALSE).
-#' @return A data.frame containing CNV annotations, or NULL if validation fails.
+#' @param include_failed Logical. Include CNVs with "Failed" interpretation
+#'   (default: FALSE).
+#' @return A data.frame containing CNV annotations, or NULL if validation
+#'   fails.
 #' @keywords internal
+#' @export
 load_cnv_data <- function(cnv_path, include_failed = FALSE) {
   if (!file_exists(cnv_path)) {
     warning("CNV file not found: ", cnv_path)
@@ -344,9 +425,13 @@ load_cnv_data <- function(cnv_path, include_failed = FALSE) {
 
   tryCatch(
     {
-      df <- read_delim(cnv_path,
-        delim = "\t", col_names = col_names,
-        col_types = readr::cols(), show_col_types = FALSE, na = c(".", "")
+      df <- read_delim(
+        cnv_path,
+        delim = "\t",
+        col_names = col_names,
+        col_types = readr::cols(),
+        show_col_types = FALSE,
+        na = c(".", "")
       )
 
       # Filter by interpretation if requested
