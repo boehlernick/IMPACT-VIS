@@ -34,6 +34,9 @@ Or run the app via RStudio by opening `app/main.R`.
   - GDS variant states: `<sample>_SNV_IMPACT.gds_variant_states.rds`
   - SV: `<sample>_SV_IMPACT.tsv` (AnnotSV-annotated TSV)
   - CNV: `<sample>_CNV_IMPACT.txt` (SCIP/other TSV-like)
+- To build the bundled `test_sample` fixture from the provided source data, run
+  `Rscript scripts/build_test_sample_fixture.R` (details in
+  `docs/guides/test-sample-fixture.md`).
 
 ## Tests
 
