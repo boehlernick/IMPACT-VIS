@@ -1,5 +1,6 @@
 # File: app/view/sidebar/filters_ui.R
 box::use(
+  later[later],
   magrittr[`%>%`],
   shiny[NS, debounce, moduleServer, observeEvent, reactive, reactiveVal, renderUI, uiOutput],
   sf = shiny.fluent,
@@ -92,9 +93,14 @@ server <- function(id, sample_input_data = NULL) {
     # Reactive store for active filters
     active_filters <- reactiveVal(list())
     clinvar_filter <- reactiveVal("none")
+    # Flag to suppress slider observer during programmatic updates
+    programmatic_bravo_update <- reactiveVal(FALSE)
 
     set_bravo_af <- function(value) {
+      programmatic_bravo_update(TRUE)
       try(sf$updateSlider.shinyInput(session, "bravo_af_slider", value = value), silent = TRUE)
+      # Reset flag after a short delay to allow UI update to complete
+      later::later(function() programmatic_bravo_update(FALSE), delay = 0.1)
     }
 
     # SV genotype constants
@@ -137,14 +143,15 @@ server <- function(id, sample_input_data = NULL) {
       new_filters <- list(
         clinvar = cv_terms,
         acmg_class = c("5", "4"),
+        bravo = 1,
         impact_step = "step_1"
       )
-      set_bravo_af(1)
-
       # Single assignment updates the reactive store once.
       active_filters(new_filters)
       # Keep the clinvar_filter helper in sync for display/exports
       clinvar_filter(paste(cv_terms, collapse = ","))
+      # Update slider UI without triggering observer
+      set_bravo_af(1)
     })
 
     # IMPACT Step 2: clinvar = all except not provided/likely benign/benign,
@@ -319,25 +326,30 @@ server <- function(id, sample_input_data = NULL) {
     observeEvent(input$clnsig_tags, {
       sel <- input$clnsig_tags
       filters <- active_filters()
-      filters$clinvar <- if (is.null(sel)) character(0) else as.character(sel)
+      new_val <- if (is.null(sel)) character(0) else as.character(sel)
+      # Skip if value hasn't changed
+      if (identical(filters$clinvar, new_val)) return()
+      filters$clinvar <- new_val
       active_filters(filters)
       clinvar_filter(if (length(filters$clinvar) == 0) "none" else paste(filters$clinvar, collapse = ","))
-    })
+    }, ignoreInit = TRUE)
 
     # --- Genotype Buttons ---
     observeEvent(input$alt_1, {
       filters <- active_filters()
+      if (identical(filters$genotype, "alt1") && identical(filters$sv_genotype, single_alt_gts)) return()
       filters$genotype <- "alt1"
       filters$sv_genotype <- single_alt_gts
       active_filters(filters)
-    })
+    }, ignoreInit = TRUE)
 
     observeEvent(input$alt_ge_2, {
       filters <- active_filters()
+      if (identical(filters$genotype, "alt_ge2") && identical(filters$sv_genotype, double_alt_gts)) return()
       filters$genotype <- "alt_ge2"
       filters$sv_genotype <- double_alt_gts
       active_filters(filters)
-    })
+    }, ignoreInit = TRUE)
 
     # --- Bravo AF Slider (debounced) ---
     # Create a reactive for the slider and debounce it so downstream
@@ -349,32 +361,51 @@ server <- function(id, sample_input_data = NULL) {
 
     observeEvent(bravo_debounced(), {
       filters <- active_filters()
-      filters$bravo <- bravo_debounced()
+      new_bravo <- bravo_debounced()
+      
+      # Skip if bravo value hasn't actually changed (avoids redundant invalidation)
+      # Check both NULL case and value equality with tolerance for floating point
+      if (!is.null(filters$bravo) && !is.null(new_bravo)) {
+        if (isTRUE(all.equal(filters$bravo, new_bravo, tolerance = 0.001))) {
+          return()
+        }
+      }
+      
+      # Skip if this is a programmatic update from a quick filter button
+      if (isTRUE(programmatic_bravo_update())) return()
+      
+      filters$bravo <- new_bravo
       active_filters(filters)
-    })
+    }, ignoreInit = TRUE)
 
     # --- Tier Picker ---
     observeEvent(input$tier_picker, {
       filters <- active_filters()
-      filters$tier <- input$tier_picker
+      new_val <- input$tier_picker
+      if (identical(filters$tier, new_val)) return()
+      filters$tier <- new_val
       active_filters(filters)
-    })
+    }, ignoreInit = TRUE)
 
     # --- Gene Picker ---
     observeEvent(input$gene_picker, {
       sel <- input$gene_picker
       filters <- active_filters()
-      filters$genes <- if (is.null(sel)) character(0) else as.character(sel)
+      new_val <- if (is.null(sel)) character(0) else as.character(sel)
+      if (identical(filters$genes, new_val)) return()
+      filters$genes <- new_val
       active_filters(filters)
-    })
+    }, ignoreInit = TRUE)
 
     # --- ACMG Class Picker ---
     observeEvent(input$acmg_class, {
       sel <- input$acmg_class
       filters <- active_filters()
-      filters$acmg_class <- input$acmg_class
+      new_val <- input$acmg_class
+      if (identical(filters$acmg_class, new_val)) return()
+      filters$acmg_class <- new_val
       active_filters(filters)
-    })
+    }, ignoreInit = TRUE)
 
 
     # ---- VarInfo (Advanced) ----
