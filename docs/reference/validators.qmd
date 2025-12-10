@@ -1,0 +1,66 @@
+---
+title: "Data Validators"
+description: "API reference for input data validation functions"
+---
+
+# Data Validators
+
+::: {.callout-note}
+This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
+:::
+
+## Overview
+
+The validators module provides input file validation for GDS, SV, and CNV files.
+
+**Location**: `app/logic/validators.R`
+
+## Key Functions
+
+### `validate_gds_file()`
+
+Validates GDS file structure and required annotations.
+
+**Parameters**:
+- `gds_path` (character): Path to GDS file
+
+**Returns**: `logical` indicating validity
+
+### `validate_sv_tsv()`
+
+Validates AnnotSV TSV file structure and required columns.
+
+**Parameters**:
+- `sv_path` (character): Path to SV TSV file
+
+**Returns**: `logical` indicating validity
+
+### `validate_cnv_file()`
+
+Validates CNV TXT file structure.
+
+**Parameters**:
+- `cnv_path` (character): Path to CNV TXT file
+
+**Returns**: `logical` indicating validity
+
+## Usage
+
+```r
+box::use(
+  app/logic/validators[validate_gds_file, validate_sv_tsv]
+)
+
+if (validate_gds_file("sample_SNV_IMPACT.gds")) {
+  # Proceed with loading
+}
+```
+
+## Validation Rules
+
+See [Input Specifications](../schemas/01-overview.qmd) for detailed format requirements.
+
+## See Also
+
+- [Data Manager](data_manager.qmd) for loading functions
+- [GDS Format](../schemas/02-gds-format.qmd)

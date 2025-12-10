@@ -1,0 +1,73 @@
+---
+title: "Data Manager Module"
+description: "API reference for data loading and management functions"
+---
+
+# Data Manager Module
+
+::: {.callout-note}
+This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
+:::
+
+## Overview
+
+The `data_manager.R` module provides core data loading functionality for GDS, SV, and CNV files.
+
+**Location**: `app/logic/data_manager.R`
+
+## Key Functions
+
+### `load_gds_data()`
+
+Loads SNV/Indel data from GDS files with on-disk filtering.
+
+**Parameters**:
+- `gds_path` (character): Path to GDS file
+- `num_variants` (numeric): Maximum variants to load
+- `filters` (list): Filter criteria
+- `bravo_thresh` (numeric): BRAVO AF threshold
+
+**Returns**: `data.frame` or `NULL`
+
+### `load_sv_data()`
+
+Loads structural variant data from AnnotSV TSV files.
+
+**Parameters**:
+- `sv_path` (character): Path to AnnotSV TSV file
+
+**Returns**: `data.frame` or `NULL`
+
+### `load_cnv_data()`
+
+Loads copy number variant data from SCIP format TXT files.
+
+**Parameters**:
+- `cnv_path` (character): Path to CNV TXT file
+
+**Returns**: `data.frame` or `NULL`
+
+## Usage
+
+```r
+box::use(
+  app/logic/data_manager[load_gds_data, load_sv_data, load_cnv_data]
+)
+
+# Load GDS data
+snv_data <- load_gds_data(
+  gds_path = "path/to/sample_SNV_IMPACT.gds",
+  num_variants = 1000,
+  filters = list(),
+  bravo_thresh = 0.01
+)
+```
+
+## Error Handling
+
+All loader functions return `NULL` on failure and emit warnings via `warning()`.
+
+## See Also
+
+- [Validators](validators.qmd) for data validation functions
+- [Error Handler](error_handler.qmd) for error reporting

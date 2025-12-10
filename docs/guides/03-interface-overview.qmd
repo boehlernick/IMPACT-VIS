@@ -1,0 +1,344 @@
+---
+title: "Interface Overview"
+description: "Tour of the IMPACT-VIS user interface and controls"
+author: "Documentation Team"
+date: last-modified
+---
+
+## Main Interface Layout
+
+```
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           HEADER: IMPACT-VIS v1.0.0               ┃
+┣━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫
+┃                 ┃                                 ┃
+┃  LEFT SIDEBAR   ┃                                 ┃
+┃  ├─ Sample      ┃      MAIN PLOT AREA            ┃
+┃  ├─ Settings    ┃      (Interactive Plot)        ┃
+┃  ├─ Filters     ┃                                 ┃
+┃  ├─ Tooltip     ┃                                 ┃
+┃  └─ Export      ┃                                 ┃
+┃                 ┃                                 ┃
+┗━━━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+```
+
+## Header Panel
+
+Located at the top of the page.
+
+### Elements
+
+- **App Title**: "IMPACT-VIS"
+- **App Version**: v1.0.0
+- **Help Button**: Opens documentation
+- **Settings Button**: Theme, preferences
+
+## Left Sidebar Panels
+
+### Panel 1: Sample Input
+
+**Purpose**: Select which sample to analyze
+
+```
+┌─────────────────────────────────┐
+│ Sample Input                    │
+├─────────────────────────────────┤
+│ Select Sample:                  │
+│ ▼ [sample_1              ]      │
+│                                 │
+│ [Refresh Data] [Load New...]    │
+│                                 │
+│ Status: ✓ Loaded (1,523 vars)  │
+└─────────────────────────────────┘
+```
+
+### Panel 2: Plot Settings
+
+**Purpose**: Choose visualization type and customize appearance
+
+```
+┌─────────────────────────────────┐
+│ Plot Settings                   │
+├─────────────────────────────────┤
+│ Plot Type:                      │
+│ ▼ [SNV Scatter            ]     │
+│                                 │
+│ Color Scheme:                   │
+│ ▼ [Default (by ClinVar)  ]      │
+│                                 │
+│ Axis Scale:                     │
+│ ◉ Linear  ○ Log10              │
+│                                 │
+│ Point Size:                     │
+│ [========] (AF inverse)         │
+│                                 │
+│ [Update Plot]                   │
+└─────────────────────────────────┘
+```
+
+### Panel 3: Variant Filters
+
+**Purpose**: Filter displayed variants by criteria
+
+```
+┌─────────────────────────────────┐
+│ Variant Filters                 │
+├─────────────────────────────────┤
+│ IMPACT Severity:                │
+│ ☑ HIGH  ☑ MODERATE             │
+│ ☐ LOW   ☐ MODIFIER              │
+│                                 │
+│ ClinVar Status:                 │
+│ ☑ Pathogenic                    │
+│ ☑ Likely Pathogenic             │
+│ ☐ VUS  ☐ Benign                │
+│                                 │
+│ Allele Frequency:               │
+│ Max: [0.01                 ]    │
+│                                 │
+│ Genotype:                       │
+│ ◉ Any  ○ Het  ○ Hom Alt        │
+│                                 │
+│ [Apply Filters]                 │
+└─────────────────────────────────┘
+```
+
+### Panel 4: Tooltip
+
+**Purpose**: Control variant detail display
+
+```
+┌─────────────────────────────────┐
+│ Tooltip Configuration           │
+├─────────────────────────────────┤
+│ Show on Hover:                  │
+│ ☑ Gene Name                     │
+│ ☑ Position                      │
+│ ☑ ClinVar Status                │
+│ ☑ AF                            │
+│ ☑ Consequence                   │
+│                                 │
+│ [Apply]                         │
+└─────────────────────────────────┘
+```
+
+### Panel 5: Export
+
+**Purpose**: Download plots and data
+
+```
+┌─────────────────────────────────┐
+│ Export Results                  │
+├─────────────────────────────────┤
+│ Plot Format:                    │
+│ ▼ [PNG                  ]       │
+│   • PNG (raster)                │
+│   • SVG (vector)                │
+│   • PDF (document)              │
+│                                 │
+│ Resolution (PNG):               │
+│ [300     ] dpi                  │
+│                                 │
+│ [Download Plot]                 │
+│ [Download Data (CSV)]           │
+│ [Download Annotations]          │
+│                                 │
+│ Status: Ready                   │
+└─────────────────────────────────┘
+```
+
+## Main Plot Area
+
+### Interactive Plot Features
+
+**Hover**: Move mouse over plot points
+
+```
+Point Details (Tooltip):
+├─ Variant ID: rs12345678
+├─ Position: chr1:1,234,567
+├─ Ref/Alt: A/T
+├─ Gene: TP53
+├─ IMPACT: HIGH
+├─ ClinVar: Pathogenic
+└─ AF: 0.001
+```
+
+**Click**: Open detailed variant modal
+
+```
+┌──────────────────────────────────────┐
+│ Variant Details: rs12345678          │
+├──────────────────────────────────────┤
+│ Position: chr1:1,234,567             │
+│ Ref: A  |  Alt: T                    │
+│ Zygosity: 0/1 (Heterozygous)        │
+│                                      │
+│ ANNOTATION TABLE:                    │
+│ Gene        | TP53                   │
+│ Consequence | Frameshift             │
+│ IMPACT      | HIGH                   │
+│ ClinVar     | Pathogenic             │
+│ Bravo AF    | 0.00023                │
+│                                      │
+│ [Close]  [Add Note]  [Flag]         │
+└──────────────────────────────────────┘
+```
+
+**Zoom**: Click + drag to select region
+
+**Pan**: Shift + drag to move around
+
+**Reset**: Double-click to return to full view
+
+### Plot Type Examples
+
+#### SNV Scatter Plot
+- X-axis: Genomic position
+- Y-axis: -log10(p-value) or IMPACT score
+- Color: ClinVar status
+- Size: AF (inverse)
+
+#### SNV Manhattan Plot
+- X-axis: Genome position (all chromosomes)
+- Y-axis: -log10(p-value)
+- Color: Chromosome alternating
+
+#### SV Arc Plot
+- Horizontal axis: Genome coordinates
+- Arcs: Connect SV breakpoints
+- Color: SV type (DEL, DUP, INV, TRA)
+- Thickness: AnnotSV ranking
+
+#### CNV Segment Plot
+- Vertical segments: CNV regions
+- X-axis: Genome position
+- Y-axis: Copy number
+- Color: CN state (0=red, 2=gray, 3+=blue)
+
+## Variant Modal Dialogs
+
+### SNV Variant Details
+
+Opened when clicking a SNV point in the plot.
+
+```
+┌──────────────────────────────────────────┐
+│ SNV Variant Details                      │
+├──────────────────────────────────────────┤
+│ BASIC INFO                               │
+│ • ID: rs12345678                         │
+│ • Position: chr1:1,234,567               │
+│ • Ref/Alt: A/T                           │
+│ • Type: SNV                              │
+│                                          │
+│ ANNOTATION                               │
+│ • Gene: TP53                             │
+│ • Transcript: ENST00000269305            │
+│ • Consequence: Frameshift Variant        │
+│ • IMPACT: HIGH                           │
+│                                          │
+│ CLINICAL SIGNIFICANCE                    │
+│ • ClinVar: Pathogenic                    │
+│ • Disease: Li-Fraumeni Syndrome          │
+│ • Assertion: Multiple Submissions        │
+│                                          │
+│ POPULATION FREQUENCY                     │
+│ • Bravo AF: 0.00023                      │
+│ • gnomAD AF: 0.00031                     │
+│ • Interpretation: Rare                   │
+│                                          │
+│ SAMPLE-SPECIFIC                          │
+│ • Genotype: 0/1 (Heterozygous)          │
+│ • Tier: 1 (Actionable)                   │
+│ • Quality: PASS                          │
+│                                          │
+│ [Add Annotation] [Flag] [Export] [Close]│
+└──────────────────────────────────────────┘
+```
+
+### SV Variant Details
+
+Similar layout for structural variants.
+
+### CNV Details
+
+Similar layout for copy number variants.
+
+## Accessibility Features
+
+### Keyboard Navigation
+
+| Key | Action |
+|-----|--------|
+| `Tab` | Navigate between controls |
+| `Enter` | Activate button |
+| `Space` | Toggle checkbox |
+| `?` | Open help |
+| `Esc` | Close modal |
+
+### Screen Reader Support
+
+- All buttons labeled with `aria-label`
+- Form inputs have associated `<label>` elements
+- Charts use SVG with text descriptions
+
+### High Contrast Mode
+
+::: {.callout-note}
+IMPACT-VIS supports high contrast mode for accessibility. Activate via:
+1. Operating system accessibility settings
+2. Browser developer tools → accessibility tab
+:::
+
+## Customization
+
+### Theme Options
+
+**Light Theme** (default)
+- White background
+- Dark text
+- Blue accent colors
+
+**Dark Theme**
+- Dark background
+- Light text
+- Soft accent colors
+
+Switch via Settings → Theme
+
+### Plot Customization
+
+- Color schemes (default, colorblind-friendly, custom)
+- Point sizes and opacity
+- Axis labels and titles
+- Legend position
+
+## Status Indicators
+
+### Plot Status
+- 🟢 **Green**: Plot loaded successfully
+- 🟡 **Yellow**: Plot updating or loading
+- 🔴 **Red**: Error loading plot
+
+### Data Status
+- ✓ **Loaded**: Data ready for display
+- ⏳ **Loading**: Data being processed
+- ✗ **Error**: Failed to load data
+
+## Help & Support
+
+### Built-In Help
+- Click "?" button in header
+- Hover over control labels for tooltips
+- See [Quick Start](01-quick-start.qmd) for tutorials
+
+### External Resources
+- **Documentation**: https://boehlernick.github.io/impact-dev
+- **GitHub Issues**: Report bugs
+- **Email**: Contact maintainer
+
+---
+
+**Document Version**: 1.0.0  
+**Last Updated**: `r Sys.Date()`

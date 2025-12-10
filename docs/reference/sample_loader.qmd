@@ -1,0 +1,78 @@
+---
+title: "Sample Loader"
+description: "API reference for sample discovery and file path resolution"
+---
+
+# Sample Loader
+
+::: {.callout-note}
+This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
+:::
+
+## Overview
+
+The `sample_loader.R` module provides sample discovery and file path utilities.
+
+**Location**: `app/logic/sample_loader.R`
+
+## Key Functions
+
+### `get_sample_names()`
+
+Discovers available sample directories.
+
+**Parameters**:
+- `data_dir` (character): Path to data directory
+
+**Returns**: `character` vector of sample IDs
+
+### `expected_sample_paths()`
+
+Constructs expected file paths for a sample.
+
+**Parameters**:
+- `sample_id` (character): Sample identifier
+- `data_dir` (character): Data directory path
+
+**Returns**: Named list with `gds`, `sv`, `cnv` paths
+
+### `validate_sample_files()`
+
+Checks if expected sample files exist.
+
+**Parameters**:
+- `sample_id` (character): Sample identifier
+- `data_dir` (character): Data directory path
+
+**Returns**: Named logical vector indicating file presence
+
+## Usage
+
+```r
+box::use(
+  app/logic/sample_loader[get_sample_names, expected_sample_paths]
+)
+
+# Discover samples
+samples <- get_sample_names("/path/to/data")
+
+# Get file paths
+paths <- expected_sample_paths("test_sample", "/path/to/data")
+# Returns: list(
+#   gds = "/path/to/data/test_sample_SNV_IMPACT.gds",
+#   sv = "/path/to/data/test_sample_SV_IMPACT.tsv",
+#   cnv = "/path/to/data/test_sample_CNV_IMPACT.txt"
+# )
+```
+
+## File Naming Convention
+
+Expected files for sample `<ID>`:
+- SNV: `<ID>_SNV_IMPACT.gds`
+- SV: `<ID>_SV_IMPACT.tsv`
+- CNV: `<ID>_CNV_IMPACT.txt`
+
+## See Also
+
+- [Data Preparation Guide](../guides/02-data-preparation.qmd)
+- [Data Manager](data_manager.qmd)

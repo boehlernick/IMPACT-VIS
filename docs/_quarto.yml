@@ -1,0 +1,124 @@
+project:
+  type: website
+  title: "IMPACT-VIS: Interactive Multi-Platform Analysis for Cancer Genomics"
+  output-dir: _site
+  execute-dir: project
+  render:
+    - "*.qmd"
+    - "!*.md"
+
+website:
+  title: "IMPACT-VIS Documentation"
+  favicon: ../app/static/IMPACT_LOGO.png
+  
+  navbar:
+    logo: ../app/static/IMPACT_LOGO.png
+    logo-alt: "IMPACT-VIS Logo"
+    title: "IMPACT-VIS"
+    search: true
+    left:
+      - text: "Home"
+        file: index.qmd
+      - text: "User Guide"
+        href: "guides/01-quick-start.qmd"
+      - text: "Methods"
+        href: "methods/01-overview.qmd"
+      - text: "API Reference"
+        href: "reference/index.qmd"
+    right:
+      - icon: github
+        href: "https://github.com/boehlernick/impact-dev"
+        aria-label: "GitHub Repository"
+  
+  sidebar:
+    - id: user_guide
+      title: "User Guide"
+      contents:
+        - file: guides/01-quick-start.qmd
+          title: "Quick Start"
+        - file: guides/02-data-preparation.qmd
+          title: "Data Preparation"
+        - file: guides/03-interface-overview.qmd
+          title: "Interface Overview"
+        - file: guides/04-variant-filtering.qmd
+          title: "Variant Filtering"
+        - file: guides/05-export-annotations.qmd
+          title: "Export & Annotations"
+        - file: guides/06-troubleshooting.qmd
+          title: "Troubleshooting"
+    
+    - id: methods
+      title: "Methods & Architecture"
+      contents:
+        - file: methods/01-overview.qmd
+          title: "System Overview"
+        - file: methods/02-snv-processing.qmd
+          title: "SNV/Indel Processing"
+        - file: methods/03-sv-processing.qmd
+          title: "SV Processing"
+        - file: methods/04-cnv-processing.qmd
+          title: "CNV Processing"
+        - file: methods/05-architecture.qmd
+          title: "Architecture & Design"
+        - file: methods/06-performance.qmd
+          title: "Performance & Benchmarks"
+        - file: methods/07-reproducibility.qmd
+          title: "Reproducibility"
+    
+    - id: reference
+      title: "API Reference"
+      contents:
+        - file: reference/index.qmd
+          title: "Overview"
+        - file: reference/data_manager.qmd
+          title: "Data Manager"
+        - file: reference/plot_gds.qmd
+          title: "GDS Plotting"
+        - file: reference/plot_sv.qmd
+          title: "SV Plotting"
+        - file: reference/plot_cnv.qmd
+          title: "CNV Plotting"
+        - file: reference/validators.qmd
+          title: "Data Validators"
+        - file: reference/error_handler.qmd
+          title: "Error Handling"
+    
+    - id: schemas
+      title: "Input Specifications"
+      contents:
+        - file: schemas/01-overview.qmd
+          title: "Overview"
+        - file: schemas/02-gds-format.qmd
+          title: "GDS Format"
+        - file: schemas/03-sv-format.qmd
+          title: "SV Format"
+        - file: schemas/04-cnv-format.qmd
+          title: "CNV Format"
+        - file: schemas/05-test-fixtures.qmd
+          title: "Test Fixtures"
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    css: styles/custom.scss
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-fold: true
+    code-summary: "Show code"
+    highlight-style: github
+    html-math-method: mathjax
+    link-external-icon: true
+    link-external-newwindow: true
+    smooth-scroll: true
+
+execute:
+  freeze: true
+  cache: true
+  eval: false
+
+# Metadata for journal submissions
+metadata-files:
+  - "_metadata.yml"

@@ -1,0 +1,55 @@
+---
+title: "CNV Plotting Functions"
+description: "API reference for copy number variant visualization"
+---
+
+# CNV Plotting Functions
+
+::: {.callout-note}
+This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
+:::
+
+## Overview
+
+The `plot_cnv.R` module provides segment plot visualization for copy number variants.
+
+**Location**: `app/logic/plot_cnv.R`
+
+## Key Functions
+
+### `create_cnv_segment_plot()`
+
+Creates segment plot showing copy number states across genome.
+
+**Parameters**:
+- `data` (data.frame): CNV data with chr, start, end, cn columns
+- `highlight_chr` (character): Optional chromosome to highlight
+
+**Returns**: `plotly` object
+
+### `create_cnv_genome_plot()`
+
+Creates whole-genome view of copy number alterations.
+
+**Parameters**:
+- `data` (data.frame): CNV data
+
+**Returns**: `plotly` object
+
+## Usage
+
+```r
+box::use(
+  app/logic/plot_cnv[create_cnv_segment_plot]
+)
+
+# Create segment plot
+p <- create_cnv_segment_plot(
+  data = cnv_data,
+  highlight_chr = "chr17"
+)
+```
+
+## See Also
+
+- [Methods: CNV Processing](../methods/04-cnv-processing.qmd)

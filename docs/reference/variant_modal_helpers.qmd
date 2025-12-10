@@ -1,0 +1,70 @@
+---
+title: "Variant Modal Helpers"
+description: "API reference for variant detail modal dialogs"
+---
+
+# Variant Modal Helpers
+
+::: {.callout-note}
+This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
+:::
+
+## Overview
+
+Helper functions for rendering variant detail modal dialogs.
+
+**Location**: `app/view/variant_modal.R`, `app/view/sv_variant_modal.R`, `app/view/cnv_variant_modal.R`
+
+## Key Modules
+
+### SNV Variant Modal
+
+Displays detailed SNV/Indel variant information.
+
+**Module**: `variant_modal`
+
+**Exports**: `ui()`, `server()`
+
+### SV Variant Modal
+
+Displays detailed structural variant information.
+
+**Module**: `sv_variant_modal`
+
+**Exports**: `ui()`, `server()`
+
+### CNV Variant Modal
+
+Displays detailed copy number variant information.
+
+**Module**: `cnv_variant_modal`
+
+**Exports**: `ui()`, `server()`
+
+## Usage
+
+```r
+box::use(
+  app/view/variant_modal
+)
+
+# In module server
+variant_modal$server(
+  "variant_modal",
+  sample_id = reactive(input$sample),
+  data_dir = reactive(config$data_dir)
+)
+```
+
+## Modal Content
+
+Each modal displays:
+- Variant coordinates
+- Impact scores
+- Annotation details
+- External database links (dbSNP, ClinVar, etc.)
+- User notes and flags
+
+## See Also
+
+- [Interface Overview](../guides/03-interface-overview.qmd#variant-modals)

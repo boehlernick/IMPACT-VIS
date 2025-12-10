@@ -1,0 +1,539 @@
+---
+title: "Architecture & Design"
+description: "System architecture, module design, and dependency management"
+author: "Documentation Team"
+date: last-modified
+---
+
+## Rhino Framework Overview
+
+IMPACT-VIS is built on **Rhino**, an opinionated R package that provides a professional project structure for Shiny applications. Rhino enforces modularity, testing, and reproducibility.
+
+**Key Rhino Principles**:
+
+1. **Modular Architecture**: Code split into isolated, independently-testable modules
+2. **Convention-Based Structure**: Standard directory layout (`app/`, `tests/`, `renv/`)
+3. **Box Module System**: Each `.R` file is a Box module with explicit imports/exports
+4. **Dependency Management**: `renv` ensures reproducible package versions
+
+## Project Structure
+
+```
+IMPACT-VIS/
+├── app.R                          # Entry point (calls rhino::app())
+├── config.yml                     # Application configuration
+├── dependencies.R                 # Package dependency declaration
+├── renv.lock                      # Locked package versions
+├── rhino.yml                      # Rhino configuration
+├── app/
+│   ├── main.R                     # Top-level UI/server orchestration
+│   ├── view/                      # UI modules (Shiny frontend)
+│   │   ├── sample_input.R
+│   │   ├── plot_settings.R
+│   │   ├── filters_ui.R
+│   │   ├── main_panel.R
+│   │   ├── variant_modal.R
+│   │   ├── sv_variant_modal.R
+│   │   ├── cnv_variant_modal.R
+│   │   ├── export_ui.R
+│   │   ├── tooltip_ui.R
+│   │   ├── header_panel.R
+│   │   └── __init__.R
+│   ├── logic/                     # Business logic (data processing)
+│   │   ├── data_manager.R
+│   │   ├── plot_gds.R
+│   │   ├── plot_sv.R
+│   │   ├── plot_cnv.R
+│   │   ├── validators.R
+│   │   ├── sample_loader.R
+│   │   ├── error_handler.R
+│   │   ├── variant_modal_helpers.R
+│   │   └── __init__.R
+│   ├── styles/                    # Layout and theme styling
+│   │   ├── layout.R
+│   │   ├── main.scss
+│   │   └── _layout.scss
+│   ├── js/                        # JavaScript utilities
+│   ├── static/                    # Static assets (images, etc.)
+│   ├── data/                      # Sample data files (GDS, TSV, TXT)
+│   └── __init__.R
+├── tests/
+│   ├── testthat.R
+│   ├── testthat/
+│   │   ├── test-load-gds.R
+│   │   ├── test-load-sv.R
+│   │   ├── test-validators.R
+│   │   └── fixtures/
+│   └── cypress/                   # E2E tests
+├── vignettes/
+│   └── quick-start.Rmd
+├── docs/                          # Documentation (Quarto)
+├── .github/workflows/
+│   ├── rhino-test.yml
+│   └── publish-quarto.yml
+├── renv/
+│   ├── activate.R
+│   └── library/
+├── Dockerfile
+└── README.md
+```
+
+## Box Module System
+
+IMPACT-VIS uses **Box** for modular R code management. Each `.R` file is a self-contained module with explicit imports and exports.
+
+### Module Pattern
+
+Every module follows this template:
+
+```r
+# app/logic/my_module.R
+
+box::use(
+  R_package_1[function1, function2],
+  R_package_2,
+)
+
+box::use(
+  app/logic/another_module[exported_fn],
+)
+
+# Private function (not exported)
+private_function <- function(x) {
+  # Internal logic
+}
+
+#' @export
+public_function <- function(x) {
+  private_function(x)
+}
+```
+
+**Key Rules**:
+
+1. **Imports at Top**: All `box::use()` statements at file start
+2. **Explicit Exports**: Only functions with `#' @export` are accessible to other modules
+3. **No Global Assignment**: Avoid `library()` and `<<-`
+4. **Single Responsibility**: Each module handles one logical concern
+
+### Importing Modules
+
+**Direct Import** (for ≤8 functions):
+
+```r
+box::use(
+  app/logic/data_manager[load_gds_data, load_sv_data],
+)
+
+# Use as
+data <- load_gds_data(path)
+```
+
+**Module-Qualified Import** (for >8 functions):
+
+```r
+box::use(
+  app/logic/data_manager,
+)
+
+# Use as
+data <- data_manager$load_gds_data(path)
+```
+
+## Dependency Graph
+
+The following diagram shows how modules depend on each other:
+
+```{mermaid}
+graph TD
+    subgraph "Entry Points"
+        A["app.R"]
+        B["main.R"]
+    end
+    
+    subgraph "UI Layer (app/view/)"
+        C["sample_input"]
+        D["plot_settings"]
+        E["filters_ui"]
+        F["main_panel"]
+        G["variant_modal"]
+        H["export_ui"]
+    end
+    
+    subgraph "Logic Layer (app/logic/)"
+        I["data_manager"]
+        J["plot_gds"]
+        K["plot_sv"]
+        L["plot_cnv"]
+        M["validators"]
+        N["error_handler"]
+        O["variant_modal_helpers"]
+    end
+    
+    subgraph "Style Layer (app/styles/)"
+        P["layout"]
+    end
+    
+    A -->|rhino::app| B
+    B -->|module$server| C
+    B -->|module$server| D
+    B -->|module$server| E
+    B -->|module$server| F
+    B -->|module$server| H
+    
+    F -->|uses| I
+    F -->|uses| J
+    F -->|uses| K
+    F -->|uses| L
+    
+    I -->|calls| M
+    J -->|calls| N
+    K -->|calls| N
+    L -->|calls| N
+    
+    G -->|uses| O
+    
+    B -->|uses| P
+    
+    style A fill:#fff3e0
+    style B fill:#fff3e0
+    style C fill:#e8f5e9
+    style D fill:#e8f5e9
+    style E fill:#e8f5e9
+    style F fill:#e8f5e9
+    style G fill:#e8f5e9
+    style H fill:#e8f5e9
+    style I fill:#fff3e0
+    style J fill:#fff3e0
+    style K fill:#fff3e0
+    style L fill:#fff3e0
+    style M fill:#e1f5ff
+    style N fill:#ffebee
+    style O fill:#fff3e0
+    style P fill:#f3e5f5
+```
+
+## Reactive Programming
+
+IMPACT-VIS uses Shiny's reactive framework with careful dependency management:
+
+### Reactive Data Flow
+
+```{mermaid}
+sequenceDiagram
+    participant User
+    participant UI as Shiny UI
+    participant React as Reactive Env
+    participant Logic as Box Modules
+    participant Plot as Plotting
+    
+    User->>UI: Select sample
+    UI->>React: Update sample_input$selected
+    React->>Logic: Trigger data load
+    Logic->>Logic: Filter variants
+    Logic->>React: Return data
+    React->>Plot: Trigger plot update
+    Plot->>UI: Render plot object
+    UI->>User: Display plot
+```
+
+### Reactive Pattern
+
+```r
+# In app/main.R
+
+# 1. Input reactive from UI module
+sample_data <- sample_input$server("sample_input")  
+# Returns: reactive list {$gds_path, $sv_path, $cnv_path}
+
+# 2. Derived reactive (depends on sample)
+plot_settings <- plot_settings$server("plot_settings", sample_data)
+# Returns: reactive list {$plot_type, $colors, $filters}
+
+# 3. Computed reactive (depends on both above)
+filtered_data <- reactive({
+  req(sample_data$gds_path())  # Ensure input is valid
+  data_manager$load_gds_data(
+    sample_data$gds_path(),
+    filters = plot_settings$active_filters(),
+    num_variants = 500
+  )
+})
+
+# 4. Observer (executes side effects)
+observe({
+  data <- filtered_data()  # Auto-triggers when dependencies change
+  if (is.null(data)) {
+    error_handler$show_error("Failed to load data")
+  } else {
+    output$main_plot <- renderPlotly({
+      plot_gds$plot_snv_scatter(data)
+    })
+  }
+})
+```
+
+## Module Responsibilities
+
+### UI Layer (`app/view/`)
+
+| Module | Responsibility | Returns |
+|--------|-----------------|---------|
+| `sample_input` | Sample selection, file upload | reactive list of paths |
+| `plot_settings` | Plot customization controls | reactive list of settings |
+| `filters_ui` | Variant filter controls | reactive list of filter values |
+| `main_panel` | Central plot display area | HTML container |
+| `variant_modal` | SNV detail modal | HTML modal + server logic |
+| `export_ui` | Export options | HTML controls |
+| `header_panel` | App header, title | HTML header |
+
+### Logic Layer (`app/logic/`)
+
+| Module | Responsibility |
+|--------|-----------------|
+| `data_manager` | Load GDS/TSV/TXT, apply filters on-disk |
+| `plot_gds` | Generate SNV scatter/Manhattan plots |
+| `plot_sv` | Generate SV arc/circos plots |
+| `plot_cnv` | Generate CNV segment plots |
+| `validators` | Validate file formats and data integrity |
+| `sample_loader` | Discover sample files, extract metadata |
+| `error_handler` | Display errors/warnings/success messages |
+| `variant_modal_helpers` | Fetch detailed variant annotations |
+
+### Style Layer (`app/styles/`)
+
+| Module | Responsibility |
+|--------|-----------------|
+| `layout` | Container styles, responsive layout |
+
+## Error Handling
+
+IMPACT-VIS implements **layered error handling**:
+
+**Layer 1: Validation**
+```r
+# In data_manager.R
+validation_result <- validate_gds_file(gds_path)
+if (!validation_result$is_valid) {
+  warning("GDS validation failed: ", validation_result$message)
+  return(NULL)
+}
+```
+
+**Layer 2: Graceful Degradation**
+```r
+# In main_panel server
+observe({
+  data <- filtered_data()  
+  if (is.null(data)) {
+    # Render error message instead of plot
+    output$main_plot <- renderUI({
+      div(class = "alert alert-danger", "No data to display")
+    })
+  } else {
+    output$main_plot <- renderPlotly({...})
+  }
+})
+```
+
+**Layer 3: User Notification**
+```r
+# In error_handler.R
+show_error <- function(message) {
+  # Render modal dialog with error
+  shinyjs::addClass("body", "modal-active")
+  session$sendCustomMessage("show_error", message)
+}
+```
+
+## Testing Strategy
+
+### Unit Tests
+
+Unit tests for Box modules in `tests/testthat/`:
+
+```r
+# tests/testthat/test-data-manager.R
+
+box::use(
+  app/logic/data_manager,
+)
+
+test_that("load_gds_data returns data frame", {
+  path <- "tests/testthat/fixtures/sample.gds"
+  result <- data_manager$load_gds_data(path, num_variants = 100)
+  
+  expect_s3_class(result, "data.frame")
+  expect_true(nrow(result) <= 100)
+})
+
+test_that("load_gds_data returns NULL on invalid path", {
+  result <- data_manager$load_gds_data("invalid_path.gds")
+  expect_null(result)
+})
+```
+
+**Testing Non-Exported Functions**:
+
+```r
+# Get the internal namespace
+impl <- attr(data_manager, "namespace")
+
+test_that("apply_af_filter filters correctly", {
+  # Test private function
+  expect_true(impl$apply_af_filter(...))
+})
+```
+
+### Integration Tests
+
+End-to-end tests via Cypress (`tests/cypress/`):
+
+```javascript
+describe("IMPACT-VIS Integration", () => {
+  it("loads sample and displays plot", () => {
+    cy.visit("/")
+    cy.get("[data-testid=sample-picker]").select("sample_1")
+    cy.get("[data-testid=main-plot]").should("be.visible")
+  })
+})
+```
+
+## Reproducibility
+
+### Dependency Versioning
+
+`renv.lock` pins exact versions of all R packages:
+
+```json
+{
+  "R": {
+    "Version": "4.3.0",
+    "Repositories": [...]
+  },
+  "Packages": {
+    "ggplot2": {
+      "Package": "ggplot2",
+      "Version": "3.4.2",
+      "Source": "Repository",
+      "Repository": "CRAN"
+    },
+    ...
+  }
+}
+```
+
+**Setup**:
+```bash
+# Install exact versions
+R -e "renv::restore(prompt = FALSE)"
+```
+
+### Docker Reproducibility
+
+`Dockerfile` encapsulates R, OS, and all dependencies:
+
+```dockerfile
+FROM r-base:4.3.0
+RUN apt-get update && apt-get install -y ...
+COPY . /app
+WORKDIR /app
+RUN R -e "renv::restore(prompt = FALSE)"
+CMD ["R", "-e", "shiny::runApp('app')"]
+```
+
+**Build & Run**:
+```bash
+docker build -t impact-vis:1.0.0 .
+docker run -p 3838:3838 impact-vis:1.0.0
+```
+
+## Performance Optimization
+
+### Memory Efficiency
+
+1. **On-Disk Filtering**: SeqArray filters before loading to RAM
+2. **Lazy Evaluation**: Data loaded only when needed
+3. **Garbage Collection**: `gc()` after large operations
+4. **Minimal Reactivity**: Only essential computations triggered
+
+### Execution Speed
+
+1. **Caching**: Memoization for expensive operations
+2. **Batch Operations**: Vectorized computations over loops
+3. **Index Usage**: Genomic intervals indexed for fast queries
+
+## Configuration Management
+
+`config.yml` controls application behavior:
+
+```yaml
+default:
+  sample_dir: "app/data"
+  max_variants: 1000
+  log_level: "INFO"
+  bravo_threshold: 0.01
+
+production:
+  sample_dir: "/data/samples"
+  max_variants: 5000
+  log_level: "WARN"
+```
+
+**Access in R**:
+```r
+box::use(config)
+
+sample_dir <- config::get("sample_dir")
+```
+
+## Deployment
+
+### Local Development
+
+```bash
+R -e "shiny::runApp('app')"
+```
+
+### Docker Deployment
+
+```bash
+docker run -p 3838:3838 \
+  -e SHINY_LOG_LEVEL=INFO \
+  impact-vis:1.0.0
+```
+
+### Cloud Deployment
+
+Supported platforms:
+- **Shiny Server Pro**: Standard Shiny hosting
+- **ShinyApps.io**: Cloud-based deployment
+- **Kubernetes**: Container orchestration (via Docker)
+
+## Security Considerations
+
+1. **Input Validation**: All user inputs validated before processing
+2. **File Access**: Limited to `app/data/` directory
+3. **Resource Limits**: Max upload size enforced
+4. **Session Timeouts**: Automatic logout after inactivity
+
+## Future Extensibility
+
+### Adding New Variant Type
+
+1. Create UI module: `app/view/new_variant_ui.R`
+2. Create logic module: `app/logic/plot_new.R`
+3. Add to `app/main.R` orchestration
+4. Write tests in `tests/testthat/test-new.R`
+
+### Adding New Visualization
+
+1. Implement in plotting module with `#' @export`
+2. Expose in UI via button/dropdown
+3. Wire in main reactive flow
+4. Document in `docs/methods/`
+
+---
+
+**Document Version**: 1.0.0  
+**Last Updated**: `r Sys.Date()`

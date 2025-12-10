@@ -1,0 +1,174 @@
+---
+title: "CNV File Format Specification"
+description: "Detailed specification for copy number variant files"
+---
+
+# CNV File Format Specification
+
+::: {.callout-note}
+This page provides detailed field-level documentation for CNV format. For quick reference, see [Overview](01-overview.qmd).
+:::
+
+## Overview
+
+Copy number variant data uses SCIP output format (space-delimited TXT).
+
+**Format**: Space-delimited text
+**Extension**: `.txt`
+**Tool**: SCIP or compatible CNV caller
+
+## Required Columns
+
+### Coordinate Columns
+
+| Column | Type | Description | Example |
+|--------|------|-------------|---------|
+| `chr` | character | Chromosome | `chr1`, `chr2`, ..., `chrX` |
+| `start` | integer | Start position (1-based) | `12345678` |
+| `end` | integer | End position | `12456789` |
+
+### Copy Number State
+
+| Column | Type | Description | Values |
+|--------|------|-------------|--------|
+| `cn` | integer | Copy number state | `0, 1, 2, 3, 4+` |
+
+**Copy Number Interpretation**:
+- `0`: Homozygous deletion (complete loss)
+- `1`: Heterozygous deletion (loss)
+- `2`: Normal diploid
+- `3`: Single copy gain
+- `4+`: Multi-copy amplification
+
+## Optional Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `gene` | character | Overlapping gene(s) |
+| `segment_mean` | numeric | Log2 ratio |
+| `num_probes` | integer | Number of supporting probes |
+| `quality` | numeric | Segment quality score |
+
+## File Example
+
+```txt
+chr start end cn gene segment_mean num_probes
+chr1 12345678 12456789 1 TP53 -0.45 125
+chr2 23456789 23567890 3 MYCN 0.58 89
+chr17 41196311 41277500 0 BRCA1 -2.15 67
+chr8 128748315 128753680 4 MYC 1.23 156
+```
+
+## Validation Rules
+
+::: {.callout-important}
+CNV files must pass validation before loading:
+:::
+
+1. **Required Columns**: chr, start, end, cn present
+2. **Header**: First line contains column names
+3. **Data Types**: start/end are integers, cn is integer
+4. **Coordinate Validity**: Start < End, positions > 0
+5. **Copy Number**: cn is non-negative integer (0-9 typical range)
+6. **Chromosome Format**: Standard naming (chr1-22, chrX, chrY)
+7. **Sorting**: Rows sorted by chr, then start (recommended)
+
+## Copy Number States Explained
+
+### Loss of Heterozygosity (LOH)
+
+| State | Description | Clinical Significance |
+|-------|-------------|----------------------|
+| `cn=0` | Homozygous deletion | High - complete gene loss |
+| `cn=1` | Heterozygous deletion | Moderate - haploinsufficiency |
+
+### Gains and Amplifications
+
+| State | Description | Clinical Significance |
+|-------|-------------|----------------------|
+| `cn=3` | Single copy gain | Low-moderate - increased dosage |
+| `cn=4` | Duplication | Moderate - gene amplification |
+| `cn=5+` | High-level amplification | High - oncogene amplification |
+
+## Creating CNV Files
+
+### From Sequencing Data
+
+```bash
+# Example using CNVkit
+cnvkit.py batch \
+  sample.bam \
+  -r reference.cnn \
+  -d output_dir
+
+# Convert to IMPACT format
+cnvkit.py export seg \
+  sample.cns \
+  -o sample_CNV_IMPACT.txt
+```
+
+### From Array Data
+
+```r
+# Example using DNAcopy
+library(DNAcopy)
+
+# Run segmentation
+CNA_object <- CNA(
+  genomdat = log2_ratios,
+  chrom = chromosomes,
+  maploc = positions,
+  data.type = "logratio"
+)
+
+smoothed <- smooth.CNA(CNA_object)
+segments <- segment(smoothed, verbose = 1)
+
+# Export to file
+write.table(
+  segments$output,
+  file = "sample_CNV_IMPACT.txt",
+  sep = " ",
+  quote = FALSE,
+  row.names = FALSE
+)
+```
+
+## File Size Considerations
+
+| Segments | File Size |
+|----------|-----------|
+| 100 | ~5 KB |
+| 1,000 | ~50 KB |
+| 10,000 | ~500 KB |
+
+CNV files are typically much smaller than SNV/SV files.
+
+## Performance Tips
+
+1. **Merging**: Merge adjacent segments with same CN for smaller files
+2. **Filtering**: Remove segments with cn=2 (normal) to reduce size
+3. **Quality**: Pre-filter low-quality segments before loading
+4. **Sorting**: Sort by chr/start for efficient loading
+
+## Clinical Interpretation
+
+### Pathogenic CNVs
+
+Focus on:
+- **Deletions (cn=0,1)** in tumor suppressor genes
+- **Amplifications (cn≥4)** in oncogenes
+- **Large segments (>1 Mb)** affecting multiple genes
+
+### Common Artifacts
+
+Watch for:
+- Centromeric/telomeric regions (often noisy)
+- Short segments (<10 KB, may be false positives)
+- Segments with very few probes (<10)
+
+## See Also
+
+- [CNV Processing Methods](../methods/04-cnv-processing.qmd)
+- [Data Preparation Guide](../guides/02-data-preparation.qmd)
+- [Data Manager API](../reference/data_manager.qmd)
