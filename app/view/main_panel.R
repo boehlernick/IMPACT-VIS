@@ -8,6 +8,7 @@ box::use(
     NS,
     incProgress,
     moduleServer,
+    eventReactive,
     observe,
     observeEvent,
     reactive,
@@ -86,14 +87,16 @@ server <- function(
 
       withProgress(message = "Loading data...", value = 0, {
         incProgress(0.2)
-        fl_list <- if (!is.null(filters_data) && !is.null(filters_data$active_filters)) {
-          filters_data$active_filters()
+        fl_list <- if (!is.null(filters_data) && !is.null(filters_data$active_filters_debounced)) {
+          filters_data$active_filters_debounced()
         } else {
           list()
         }
 
-        bravo_val <- if (!is.null(filters_data) && !is.null(filters_data$bravo_af)) {
-          filters_data$bravo_af()
+        # Extract bravo from the debounced filter list instead of reading raw slider
+        # This ensures gds_data only invalidates once per filter change
+        bravo_val <- if (!is.null(fl_list) && !is.null(fl_list$bravo)) {
+          fl_list$bravo
         } else {
           NULL
         }
@@ -320,8 +323,8 @@ server <- function(
               # Obtain ACMG class selection from filters (create reactive dependency)
               acmg_sel <- NULL
               sv_gt <- NULL
-              if (!is.null(filters_data) && !is.null(filters_data$active_filters)) {
-                fl <- tryCatch(filters_data$active_filters(), error = function(e) list())
+              if (!is.null(filters_data) && !is.null(filters_data$active_filters_debounced)) {
+                fl <- tryCatch(filters_data$active_filters_debounced(), error = function(e) list())
                 if (!is.null(fl) && length(fl) > 0) {
                   if (!is.null(fl) && length(fl) > 0 && !is.null(fl$acmg_class)) acmg_sel <- fl$acmg_class
                   if (!is.null(fl$sv_genotype)) sv_gt <- fl$sv_genotype
@@ -365,15 +368,18 @@ server <- function(
     source_id <- "combined_main"
 
 
-    p_combined <- reactive({
-      combine_plots(
-        sv_plot = sv_plot(),
-        cnv_plot = cnv_plot(),
-        gds = gds_plot_bundle(),
-        selected_chr = selected_chr,
-        source = source_id
-      )
-    })
+    p_combined <- eventReactive(
+      list(sv_plot(), cnv_plot(), gds_plot_bundle(), selected_chr()),
+      {
+        combine_plots(
+          sv_plot = sv_plot(),
+          cnv_plot = cnv_plot(),
+          gds = gds_plot_bundle(),
+          selected_chr = selected_chr(),
+          source = source_id
+        )
+      }
+    )
 
     output$combinedPlot <- renderPlotly({
       p_combined()

@@ -189,14 +189,29 @@ apply_gds_filters <- function(gds_h, filters = list(), bravo_thresh = NULL) {
       error = function(e) rep("", n_all)
     )
     clnsig_vec <- as.character(clnsig_vec)
+
+    # Normalise terms to improve matching against UI selections, which may
+    # contain commas/spaces while the GDS stores pipe/underscore-separated
+    # values (e.g. "Pathogenic_low_penetrance").
+    norm_terms <- function(x) {
+      if (is.null(x)) return(character(0))
+      x <- tolower(trimws(x))
+      # replace non-alphanumerics with space, collapse runs, trim
+      x <- gsub("[^a-z0-9]+", " ", x)
+      x <- gsub(" +", " ", x)
+      trimws(x)
+    }
+    filters_norm <- norm_terms(filters$clinvar)
     
-    # clnsig may contain pipe-separated values (e.g., "Pathogenic|Likely_pathogenic")
+    # clnsig may contain pipe/underscore/comma separated values (e.g.,
+    # "Pathogenic|Likely_pathogenic" or "Pathogenic, low penetrance")
     # A variant matches if any of its ClinVar terms match any selected filter term
     match_logical <- sapply(clnsig_vec, function(cv_str) {
       if (is.na(cv_str) || !nzchar(cv_str)) return(FALSE)
-      # Split pipe-separated terms and check if any match the filter
-      cv_terms <- trimws(strsplit(cv_str, "\\|")[[1]])
-      any(cv_terms %in% filters$clinvar)
+      # Split on common separators, normalise, then match
+      cv_terms_raw <- strsplit(cv_str, "[|,;/\\s]+", perl = TRUE)[[1]]
+      cv_terms <- norm_terms(cv_terms_raw)
+      any(cv_terms %in% filters_norm)
     })
     keep_logical <- keep_logical & match_logical
   }
