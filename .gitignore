@@ -58,6 +58,7 @@ node_modules/
 /app/data/*
 !/app/data/fixtures/
 !/app/data/fixtures/*
+!/app/data/test_sample_*
 
 # Ignore large binary bioinformatics files; use Git LFS instead
 *.gds
