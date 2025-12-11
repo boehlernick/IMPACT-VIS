@@ -111,6 +111,6 @@ seqClose(gds)
 
 ## See Also
 
-- [SNV Processing Methods](../methods/02-snv-processing.qmd)
-- [Data Preparation Guide](../guides/02-data-preparation.qmd)
-- [Data Manager API](../reference/data_manager.qmd)
+    - [SNV Processing Methods](../methods/02-snv-processing.qmd)
+    - [Data Preparation Guide](../guides/02-data-preparation.qmd)
+    - [Data Manager API](../reference/data_manager.qmd)

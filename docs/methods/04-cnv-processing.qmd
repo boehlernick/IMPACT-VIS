@@ -67,26 +67,31 @@ The SCIP backend applies a multi-step filtration and prioritization strategy inf
 To improve confidence in CNV calls, the pipeline performs validation using sample CRAM files and a high-quality control genome (NA12878):
 
 **Validation Steps**:
-1. **Coverage Analysis**: Verify expected read-depth shifts consistent with CN state
-   - Homozygous deletion (CN=0): ~0% coverage
-   - Heterozygous deletion (CN=1): ~50% coverage
-   - Normal (CN=2): ~100% coverage
-   - Duplication (CN=3): ~150% coverage
-   - Amplification (CN≥4): ≥200% coverage
 
-2. **Mapping Quality Assessment**: Exclude regions with anomalous read signatures
-   - Low MAPQ scores indicating misalignment
-   - High soft-clip rates indicating sequence complexity
-   - Regions of significant segmental duplication
+1.  **Coverage Analysis**: Verify expected read-depth shifts consistent with CN state
 
-3. **Paired-End Evidence Quantification**: Assess supporting read pairs
-   - Concordant pairs within expected insert size
-   - Discordant pairs supporting breakpoints
-   - Split-read evidence at CNV boundaries
+    -   Homozygous deletion (CN=0): ~0% coverage
+    -   Heterozygous deletion (CN=1): ~50% coverage
+    -   Normal (CN=2): ~100% coverage
+    -   Duplication (CN=3): ~150% coverage
+    -   Amplification (CN≥4): ≥200% coverage
 
-4. **Control Genome Comparison**: Cross-reference with NA12878 high-quality calls
-   - Identify artifacts common to control samples
-   - Flag potential false positives
+2.  **Mapping Quality Assessment**: Exclude regions with anomalous read signatures
+
+    -   Low MAPQ scores indicating misalignment
+    -   High soft-clip rates indicating sequence complexity
+    -   Regions of significant segmental duplication
+
+3.  **Paired-End Evidence Quantification**: Assess supporting read pairs
+
+    -   Concordant pairs within expected insert size
+    -   Discordant pairs supporting breakpoints
+    -   Split-read evidence at CNV boundaries
+
+4.  **Control Genome Comparison**: Cross-reference with NA12878 high-quality calls
+
+    -   Identify artifacts common to control samples
+    -   Flag potential false positives
 
 **CNV Flagging**: CNVs lacking supporting reads or exhibiting anomalous signatures are flagged for manual review.
 
@@ -111,12 +116,14 @@ Phenotype relevance is refined through integration of multiple evidence sources:
 CNVs are assigned to one of three priority tiers based on accumulated evidence:
 
 **Tier 1 (High Priority)**:
-- Fully contained within ClinGen dosage-sensitive regions, OR
-- Overlapping genes with strong cumulative evidence (OMIM + high pLI + ClinGen + phenotype association)
+
+    - Fully contained within ClinGen dosage-sensitive regions, OR
+    - Overlapping genes with strong cumulative evidence (OMIM + high pLI + ClinGen + phenotype association)
 
 **Tier 2 (Moderate Priority)**:
-- Partially overlapping ClinGen dosage-sensitive regions, OR
-- Overlapping genes with moderate evidence strength
+
+    - Partially overlapping ClinGen dosage-sensitive regions, OR
+    - Overlapping genes with moderate evidence strength
 
 **Tier 3 (Low Priority)**:
 - Extensive overlap to common CNVs in gnomAD, OR
@@ -134,12 +141,12 @@ CNVs overlapping genes with strong gene–disease association (GDA) scores from 
 
 The final output of the IMPACT-CNV module consists of per-sample `CNV_IMPACT.txt` files in SCIP-compatible format, consolidating:
 
-- **Variant coordinates**: Chromosome, start, end, copy number state
-- **Functional annotations**: Gene overlap, regulatory context
-- **SCIP annotations**: Dosage sensitivity, OMIM associations
-- **QC metrics**: Read-depth validation results, coverage statistics
-- **Priority tier**: High/Moderate/Low classification
-- **Evidence summary**: Concise reasoning for prioritization
+    - **Variant coordinates**: Chromosome, start, end, copy number state
+    - **Functional annotations**: Gene overlap, regulatory context
+    - **SCIP annotations**: Dosage sensitivity, OMIM associations
+    - **QC metrics**: Read-depth validation results, coverage statistics
+    - **Priority tier**: High/Moderate/Low classification
+    - **Evidence summary**: Concise reasoning for prioritization
 
 **File Structure**: Tab-separated values with columns: chr, start, end, cn, genes, tier, qc_status, evidence_summary
 
@@ -147,10 +154,10 @@ The final output of the IMPACT-CNV module consists of per-sample `CNV_IMPACT.txt
 
 CNV_IMPACT.txt files are formatted for direct input into the IMPACT-VIS visualization module, enabling:
 
-- **Unified variant review**: CNVs visualized alongside SNVs and SVs
-- **Quality-aware display**: QC-flagged variants highlighted for manual review
-- **Phenotype-aware prioritization**: High-priority CNVs automatically surfaced
-- **Interactive exploration**: Click-through to genes, dosage maps, disease databases
+    - **Unified variant review**: CNVs visualized alongside SNVs and SVs
+    - **Quality-aware display**: QC-flagged variants highlighted for manual review
+    - **Phenotype-aware prioritization**: High-priority CNVs automatically surfaced
+    - **Interactive exploration**: Click-through to genes, dosage maps, disease databases
 - **Systematic curation**: Per-sample classifications and notes persisted for reproducibility
 
 ## Manual Review Workflow

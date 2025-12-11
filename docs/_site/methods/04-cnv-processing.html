@@ -512,21 +512,29 @@ ul.task-list li input[type="checkbox"] {
 <section id="quality-control-via-read-depth-validation" class="level2" data-number="5">
 <h2 data-number="5" class="anchored" data-anchor-id="quality-control-via-read-depth-validation"><span class="header-section-number">5</span> Quality Control via Read-Depth Validation</h2>
 <p>To improve confidence in CNV calls, the pipeline performs validation using sample CRAM files and a high-quality control genome (NA12878):</p>
-<p><strong>Validation Steps</strong>: 1. <strong>Coverage Analysis</strong>: Verify expected read-depth shifts consistent with CN state - Homozygous deletion (CN=0): ~0% coverage - Heterozygous deletion (CN=1): ~50% coverage - Normal (CN=2): ~100% coverage - Duplication (CN=3): ~150% coverage - Amplification (CN≥4): ≥200% coverage</p>
-<ol start="2" type="1">
-<li><strong>Mapping Quality Assessment</strong>: Exclude regions with anomalous read signatures
+<p><strong>Validation Steps</strong>:</p>
+<ol type="1">
+<li><p><strong>Coverage Analysis</strong>: Verify expected read-depth shifts consistent with CN state</p>
+<ul>
+<li>Homozygous deletion (CN=0): ~0% coverage</li>
+<li>Heterozygous deletion (CN=1): ~50% coverage</li>
+<li>Normal (CN=2): ~100% coverage</li>
+<li>Duplication (CN=3): ~150% coverage</li>
+<li>Amplification (CN≥4): ≥200% coverage</li>
+</ul></li>
+<li><p><strong>Mapping Quality Assessment</strong>: Exclude regions with anomalous read signatures</p>
 <ul>
 <li>Low MAPQ scores indicating misalignment</li>
 <li>High soft-clip rates indicating sequence complexity</li>
 <li>Regions of significant segmental duplication</li>
 </ul></li>
-<li><strong>Paired-End Evidence Quantification</strong>: Assess supporting read pairs
+<li><p><strong>Paired-End Evidence Quantification</strong>: Assess supporting read pairs</p>
 <ul>
 <li>Concordant pairs within expected insert size</li>
 <li>Discordant pairs supporting breakpoints</li>
 <li>Split-read evidence at CNV boundaries</li>
 </ul></li>
-<li><strong>Control Genome Comparison</strong>: Cross-reference with NA12878 high-quality calls
+<li><p><strong>Control Genome Comparison</strong>: Cross-reference with NA12878 high-quality calls</p>
 <ul>
 <li>Identify artifacts common to control samples</li>
 <li>Flag potential false positives</li>
@@ -594,8 +602,12 @@ ul.task-list li input[type="checkbox"] {
 <section id="prioritization-tiers" class="level3" data-number="6.2">
 <h3 data-number="6.2" class="anchored" data-anchor-id="prioritization-tiers"><span class="header-section-number">6.2</span> Prioritization Tiers</h3>
 <p>CNVs are assigned to one of three priority tiers based on accumulated evidence:</p>
-<p><strong>Tier 1 (High Priority)</strong>: - Fully contained within ClinGen dosage-sensitive regions, OR - Overlapping genes with strong cumulative evidence (OMIM + high pLI + ClinGen + phenotype association)</p>
-<p><strong>Tier 2 (Moderate Priority)</strong>: - Partially overlapping ClinGen dosage-sensitive regions, OR - Overlapping genes with moderate evidence strength</p>
+<p><strong>Tier 1 (High Priority)</strong>:</p>
+<pre><code>- Fully contained within ClinGen dosage-sensitive regions, OR
+- Overlapping genes with strong cumulative evidence (OMIM + high pLI + ClinGen + phenotype association)</code></pre>
+<p><strong>Tier 2 (Moderate Priority)</strong>:</p>
+<pre><code>- Partially overlapping ClinGen dosage-sensitive regions, OR
+- Overlapping genes with moderate evidence strength</code></pre>
 <p><strong>Tier 3 (Low Priority)</strong>: - Extensive overlap to common CNVs in gnomAD, OR - Residing in low-quality genomic regions, OR - Insufficient evidence for prioritization</p>
 </section>
 <section id="genedisease-association-weighting" class="level3" data-number="6.3">
@@ -606,23 +618,21 @@ ul.task-list li input[type="checkbox"] {
 <section id="output-format" class="level2" data-number="7">
 <h2 data-number="7" class="anchored" data-anchor-id="output-format"><span class="header-section-number">7</span> Output Format</h2>
 <p>The final output of the IMPACT-CNV module consists of per-sample <code>CNV_IMPACT.txt</code> files in SCIP-compatible format, consolidating:</p>
-<ul>
-<li><strong>Variant coordinates</strong>: Chromosome, start, end, copy number state</li>
-<li><strong>Functional annotations</strong>: Gene overlap, regulatory context</li>
-<li><strong>SCIP annotations</strong>: Dosage sensitivity, OMIM associations</li>
-<li><strong>QC metrics</strong>: Read-depth validation results, coverage statistics</li>
-<li><strong>Priority tier</strong>: High/Moderate/Low classification</li>
-<li><strong>Evidence summary</strong>: Concise reasoning for prioritization</li>
-</ul>
+<pre><code>- **Variant coordinates**: Chromosome, start, end, copy number state
+- **Functional annotations**: Gene overlap, regulatory context
+- **SCIP annotations**: Dosage sensitivity, OMIM associations
+- **QC metrics**: Read-depth validation results, coverage statistics
+- **Priority tier**: High/Moderate/Low classification
+- **Evidence summary**: Concise reasoning for prioritization</code></pre>
 <p><strong>File Structure</strong>: Tab-separated values with columns: chr, start, end, cn, genes, tier, qc_status, evidence_summary</p>
 <section id="integration-with-impact-vis" class="level3" data-number="7.1">
 <h3 data-number="7.1" class="anchored" data-anchor-id="integration-with-impact-vis"><span class="header-section-number">7.1</span> Integration with IMPACT-VIS</h3>
 <p>CNV_IMPACT.txt files are formatted for direct input into the IMPACT-VIS visualization module, enabling:</p>
+<pre><code>- **Unified variant review**: CNVs visualized alongside SNVs and SVs
+- **Quality-aware display**: QC-flagged variants highlighted for manual review
+- **Phenotype-aware prioritization**: High-priority CNVs automatically surfaced
+- **Interactive exploration**: Click-through to genes, dosage maps, disease databases</code></pre>
 <ul>
-<li><strong>Unified variant review</strong>: CNVs visualized alongside SNVs and SVs</li>
-<li><strong>Quality-aware display</strong>: QC-flagged variants highlighted for manual review</li>
-<li><strong>Phenotype-aware prioritization</strong>: High-priority CNVs automatically surfaced</li>
-<li><strong>Interactive exploration</strong>: Click-through to genes, dosage maps, disease databases</li>
 <li><strong>Systematic curation</strong>: Per-sample classifications and notes persisted for reproducibility</li>
 </ul>
 </section>

@@ -17,11 +17,12 @@ date: last-modified
 **Cause**: R not installed or not in system PATH
 
 **Solution**:
-1. Install R from https://www.r-project.org/
-2. On Windows: Add R to PATH
-   - System Properties → Environment Variables → Path → Add `C:\Program Files\R\R-4.3.0\bin`
-3. Restart terminal/command prompt
-4. Test: `R --version`
+
+1.  Install R from https://www.r-project.org/
+2.  On Windows: Add R to PATH
+    - System Properties → Environment Variables → Path → Add `C:\Program Files\R\R-4.3.0\bin`
+3.  Restart terminal/command prompt
+4.  Test: `R --version`
 
 ### "Package 'renv' not found"
 
@@ -74,11 +75,13 @@ docker build --no-cache -t impact-vis:latest .
 **Solutions**:
 
 Option 1: Use different port
+
 ```bash
 R -e "shiny::runApp('app', port = 3839)"
 ```
 
 Option 2: Kill existing process
+
 ```bash
 # Linux/macOS
 lsof -ti:3838 | xargs kill -9
@@ -91,30 +94,34 @@ taskkill /PID <PID> /F
 ### "GDS file not found" / "Error loading data"
 
 **Cause**: 
-1. File doesn't exist
-2. File path incorrect
-3. File corrupted
+
+    1. File doesn't exist
+    2. File path incorrect
+    3. File corrupted
 
 **Solutions**:
 
-1. **Verify file exists**:
-```bash
-ls -la app/data/sample_1/sample_1_SNV_IMPACT.gds
-```
+1.  **Verify file exists**:
 
-2. **Check file naming** (must be exact):
-```
-✓ sample_1_SNV_IMPACT.gds
-✗ sample1_snv.gds
-✗ sample_1_SNV.gds
-```
+    ```bash
+    ls -la app/data/sample_1/sample_1_SNV_IMPACT.gds
+    ```
 
-3. **Verify file integrity**:
-```r
-library(SeqArray)
-gds <- seqOpen("app/data/sample_1/sample_1_SNV_IMPACT.gds")
-seqClose(gds)  # Should work without errors
-```
+2.  **Check file naming** (must be exact):
+
+    ```
+    ✓ sample_1_SNV_IMPACT.gds
+    ✗ sample1_snv.gds
+    ✗ sample_1_SNV.gds
+    ```
+
+3.  **Verify file integrity**:
+
+    ```r
+    library(SeqArray)
+    gds <- seqOpen("app/data/sample_1/sample_1_SNV_IMPACT.gds")
+    seqClose(gds)  # Should work without errors
+    ```
 
 ### "No data displayed" / "0 variants after filtering"
 
@@ -122,54 +129,62 @@ seqClose(gds)  # Should work without errors
 
 **Solutions**:
 
-1. **Relax filters**:
-   - Increase AF threshold (0.01 → 0.05)
-   - Include LOW impact variants
-   - Include Benign from ClinVar
-   - Include all Tiers
+1.  **Relax filters**:
 
-2. **Check data**:
-```bash
-# Verify GDS contains expected annotations
-seqOpen("app/data/sample_1/sample_1_SNV_IMPACT.gds")
-# Should show fields like IMPACT, ClinVar, BRAVO_AF
-```
+    - Increase AF threshold (0.01 → 0.05)
+    - Include LOW impact variants
+    - Include Benign from ClinVar
+    - Include all Tiers
 
-3. **Reset to defaults**:
-   ```
-   Filters → [Reset to Default]
-   ```
+2.  **Check data**:
+
+    ```bash
+    # Verify GDS contains expected annotations
+    seqOpen("app/data/sample_1/sample_1_SNV_IMPACT.gds")
+    # Should show fields like IMPACT, ClinVar, BRAVO_AF
+    ```
+
+3.  **Reset to defaults**:
+
+    ```
+    Filters → [Reset to Default]
+    ```
 
 ### App is very slow / freezing
 
 **Cause**:
-1. Too many samples (>10)
-2. Too many variants to render (>5000)
-3. Insufficient RAM
-4. Slow storage (HDD vs SSD)
+
+    1. Too many samples (>10)
+    2. Too many variants to render (>5000)
+    3. Insufficient RAM
+    4. Slow storage (HDD vs SSD)
 
 **Solutions**:
 
-1. **Reduce variant count**:
-   - Increase AF threshold (rarer variants only)
-   - Filter to HIGH impact only
-   - Lower `num_variants` displayed
+1.  **Reduce variant count**:
 
-2. **Work with fewer samples**:
-   - Load 1-2 samples instead of 10
-   - Process cohort in batches
+    - Increase AF threshold (rarer variants only)
+    - Filter to HIGH impact only
+    - Lower `num_variants` displayed
 
-3. **Increase system resources**:
-   - Close other applications
-   - Increase Docker memory: `docker run --memory=8gb`
-   - Use SSD instead of HDD if possible
+2.  **Work with fewer samples**:
 
-4. **Monitor memory**:
-```r
-# In R console
-object.size(ls())  # Total memory used
-gc()               # Force garbage collection
-```
+    - Load 1-2 samples instead of 10
+    - Process cohort in batches
+
+3.  **Increase system resources**:
+
+    - Close other applications
+    - Increase Docker memory: `docker run --memory=8gb`
+    - Use SSD instead of HDD if possible
+
+4.  **Monitor memory**:
+
+    ```r
+    # In R console
+    object.size(ls())  # Total memory used
+    gc()               # Force garbage collection
+    ```
 
 ### Browser tab crashes / "Page unresponsive"
 
@@ -177,16 +192,18 @@ gc()               # Force garbage collection
 
 **Solutions**:
 
-1. **Reduce plot complexity**:
-   - Fewer variants (apply stricter filters)
-   - Simpler plot type (scatter > manhattan)
+1.  **Reduce plot complexity**:
 
-2. **Use different browser**:
-   - Chrome/Chromium are fastest
-   - Firefox second
-   - Safari/Edge slowest
+    - Fewer variants (apply stricter filters)
+    - Simpler plot type (scatter > manhattan)
 
-3. **Upgrade browser** to latest version
+2.  **Use different browser**:
+
+    - Chrome/Chromium are fastest
+    - Firefox second
+    - Safari/Edge slowest
+
+3.  **Upgrade browser** to latest version
 
 ## Data Quality Issues
 

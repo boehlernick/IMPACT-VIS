@@ -504,7 +504,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="r-not-found-command-not-recognized" class="level3" data-number="1.1">
 <h3 data-number="1.1" class="anchored" data-anchor-id="r-not-found-command-not-recognized"><span class="header-section-number">1.1</span> “R not found” / “Command not recognized”</h3>
 <p><strong>Cause</strong>: R not installed or not in system PATH</p>
-<p><strong>Solution</strong>: 1. Install R from https://www.r-project.org/ 2. On Windows: Add R to PATH - System Properties → Environment Variables → Path → Add <code>C:\Program Files\R\R-4.3.0\bin</code> 3. Restart terminal/command prompt 4. Test: <code>R --version</code></p>
+<p><strong>Solution</strong>:</p>
+<ol type="1">
+<li>Install R from https://www.r-project.org/</li>
+<li>On Windows: Add R to PATH
+<ul>
+<li>System Properties → Environment Variables → Path → Add <code>C:\Program Files\R\R-4.3.0\bin</code></li>
+</ul></li>
+<li>Restart terminal/command prompt</li>
+<li>Test: <code>R --version</code></li>
+</ol>
 </section>
 <section id="package-renv-not-found" class="level3" data-number="1.2">
 <h3 data-number="1.2" class="anchored" data-anchor-id="package-renv-not-found"><span class="header-section-number">1.2</span> “Package ‘renv’ not found”</h3>
@@ -558,92 +567,93 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="gds-file-not-found-error-loading-data" class="level3" data-number="2.2">
 <h3 data-number="2.2" class="anchored" data-anchor-id="gds-file-not-found-error-loading-data"><span class="header-section-number">2.2</span> “GDS file not found” / “Error loading data”</h3>
-<p><strong>Cause</strong>: 1. File doesn’t exist 2. File path incorrect 3. File corrupted</p>
+<p><strong>Cause</strong>:</p>
+<pre><code>1. File doesn't exist
+2. File path incorrect
+3. File corrupted</code></pre>
 <p><strong>Solutions</strong>:</p>
 <ol type="1">
-<li><strong>Verify file exists</strong>:</li>
-</ol>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-la</span> app/data/sample_1/sample_1_SNV_IMPACT.gds</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<ol start="2" type="1">
-<li><strong>Check file naming</strong> (must be exact):</li>
-</ol>
+<li><p><strong>Verify file exists</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-la</span> app/data/sample_1/sample_1_SNV_IMPACT.gds</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p><strong>Check file naming</strong> (must be exact):</p>
 <pre><code>✓ sample_1_SNV_IMPACT.gds
 ✗ sample1_snv.gds
-✗ sample_1_SNV.gds</code></pre>
-<ol start="3" type="1">
-<li><strong>Verify file integrity</strong>:</li>
+✗ sample_1_SNV.gds</code></pre></li>
+<li><p><strong>Verify file integrity</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(SeqArray)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>gds <span class="ot">&lt;-</span> <span class="fu">seqOpen</span>(<span class="st">"app/data/sample_1/sample_1_SNV_IMPACT.gds"</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">seqClose</span>(gds)  <span class="co"># Should work without errors</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 </ol>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(SeqArray)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>gds <span class="ot">&lt;-</span> <span class="fu">seqOpen</span>(<span class="st">"app/data/sample_1/sample_1_SNV_IMPACT.gds"</span>)</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">seqClose</span>(gds)  <span class="co"># Should work without errors</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="no-data-displayed-0-variants-after-filtering" class="level3" data-number="2.3">
 <h3 data-number="2.3" class="anchored" data-anchor-id="no-data-displayed-0-variants-after-filtering"><span class="header-section-number">2.3</span> “No data displayed” / “0 variants after filtering”</h3>
 <p><strong>Cause</strong>: Filters too restrictive</p>
 <p><strong>Solutions</strong>:</p>
 <ol type="1">
-<li><strong>Relax filters</strong>:
+<li><p><strong>Relax filters</strong>:</p>
 <ul>
 <li>Increase AF threshold (0.01 → 0.05)</li>
 <li>Include LOW impact variants</li>
 <li>Include Benign from ClinVar</li>
 <li>Include all Tiers</li>
 </ul></li>
-<li><strong>Check data</strong>:</li>
-</ol>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify GDS contains expected annotations</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">seqOpen</span><span class="er">(</span><span class="st">"app/data/sample_1/sample_1_SNV_IMPACT.gds"</span><span class="kw">)</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Should show fields like IMPACT, ClinVar, BRAVO_AF</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<ol start="3" type="1">
+<li><p><strong>Check data</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify GDS contains expected annotations</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">seqOpen</span><span class="er">(</span><span class="st">"app/data/sample_1/sample_1_SNV_IMPACT.gds"</span><span class="kw">)</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Should show fields like IMPACT, ClinVar, BRAVO_AF</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 <li><p><strong>Reset to defaults</strong>:</p>
 <pre><code>Filters → [Reset to Default]</code></pre></li>
 </ol>
 </section>
 <section id="app-is-very-slow-freezing" class="level3" data-number="2.4">
 <h3 data-number="2.4" class="anchored" data-anchor-id="app-is-very-slow-freezing"><span class="header-section-number">2.4</span> App is very slow / freezing</h3>
-<p><strong>Cause</strong>: 1. Too many samples (&gt;10) 2. Too many variants to render (&gt;5000) 3. Insufficient RAM 4. Slow storage (HDD vs SSD)</p>
+<p><strong>Cause</strong>:</p>
+<pre><code>1. Too many samples (&gt;10)
+2. Too many variants to render (&gt;5000)
+3. Insufficient RAM
+4. Slow storage (HDD vs SSD)</code></pre>
 <p><strong>Solutions</strong>:</p>
 <ol type="1">
-<li><strong>Reduce variant count</strong>:
+<li><p><strong>Reduce variant count</strong>:</p>
 <ul>
 <li>Increase AF threshold (rarer variants only)</li>
 <li>Filter to HIGH impact only</li>
 <li>Lower <code>num_variants</code> displayed</li>
 </ul></li>
-<li><strong>Work with fewer samples</strong>:
+<li><p><strong>Work with fewer samples</strong>:</p>
 <ul>
 <li>Load 1-2 samples instead of 10</li>
 <li>Process cohort in batches</li>
 </ul></li>
-<li><strong>Increase system resources</strong>:
+<li><p><strong>Increase system resources</strong>:</p>
 <ul>
 <li>Close other applications</li>
 <li>Increase Docker memory: <code>docker run --memory=8gb</code></li>
 <li>Use SSD instead of HDD if possible</li>
 </ul></li>
-<li><strong>Monitor memory</strong>:</li>
+<li><p><strong>Monitor memory</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In R console</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">object.size</span>(<span class="fu">ls</span>())  <span class="co"># Total memory used</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">gc</span>()               <span class="co"># Force garbage collection</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 </ol>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In R console</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">object.size</span>(<span class="fu">ls</span>())  <span class="co"># Total memory used</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">gc</span>()               <span class="co"># Force garbage collection</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="browser-tab-crashes-page-unresponsive" class="level3" data-number="2.5">
 <h3 data-number="2.5" class="anchored" data-anchor-id="browser-tab-crashes-page-unresponsive"><span class="header-section-number">2.5</span> Browser tab crashes / “Page unresponsive”</h3>
 <p><strong>Cause</strong>: Plot rendering consuming too much memory</p>
 <p><strong>Solutions</strong>:</p>
 <ol type="1">
-<li><strong>Reduce plot complexity</strong>:
+<li><p><strong>Reduce plot complexity</strong>:</p>
 <ul>
 <li>Fewer variants (apply stricter filters)</li>
 <li>Simpler plot type (scatter &gt; manhattan)</li>
 </ul></li>
-<li><strong>Use different browser</strong>:
+<li><p><strong>Use different browser</strong>:</p>
 <ul>
 <li>Chrome/Chromium are fastest</li>
 <li>Firefox second</li>
 <li>Safari/Edge slowest</li>
 </ul></li>
-<li><strong>Upgrade browser</strong> to latest version</li>
+<li><p><strong>Upgrade browser</strong> to latest version</p></li>
 </ol>
 </section>
 </section>
@@ -653,36 +663,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 data-number="3.1" class="anchored" data-anchor-id="gds-validation-failed-missing-field-impact"><span class="header-section-number">3.1</span> “GDS validation failed: Missing field IMPACT”</h3>
 <p><strong>Cause</strong>: GDS missing required annotation</p>
 <p><strong>Solution</strong>: Re-annotate VCF:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Using VEP (Ensembl Variant Effect Predictor)</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">vep</span> <span class="at">--input_file</span> sample.vcf <span class="dt">\</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">--output_file</span> sample_annotated.vcf <span class="dt">\</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">--vcf</span> <span class="at">--pick</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Then convert to GDS</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Using VEP (Ensembl Variant Effect Predictor)</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">vep</span> <span class="at">--input_file</span> sample.vcf <span class="dt">\</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">--output_file</span> sample_annotated.vcf <span class="dt">\</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">--vcf</span> <span class="at">--pick</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Then convert to GDS</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="coordinate-mismatch-wrong-position-displayed" class="level3" data-number="3.2">
 <h3 data-number="3.2" class="anchored" data-anchor-id="coordinate-mismatch-wrong-position-displayed"><span class="header-section-number">3.2</span> “Coordinate mismatch” / “Wrong position displayed”</h3>
 <p><strong>Cause</strong>: 0-based vs 1-based coordinate confusion</p>
 <p><strong>GDS Standard</strong>: 1-based (VCF format)</p>
 <p><strong>Fix</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># If your GDS uses 0-based</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>gds_fixed <span class="ot">&lt;-</span> gds_data <span class="sc">%&gt;%</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">position =</span> position <span class="sc">+</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># If your GDS uses 0-based</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>gds_fixed <span class="ot">&lt;-</span> gds_data <span class="sc">%&gt;%</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">position =</span> position <span class="sc">+</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="duplicate-variant-ids-detected" class="level3" data-number="3.3">
 <h3 data-number="3.3" class="anchored" data-anchor-id="duplicate-variant-ids-detected"><span class="header-section-number">3.3</span> “Duplicate variant IDs detected”</h3>
 <p><strong>Cause</strong>: Duplicate variants in GDS</p>
 <p><strong>Solution</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Remove duplicates</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(SeqArray)</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>gds <span class="ot">&lt;-</span> <span class="fu">seqOpen</span>(<span class="st">"sample.gds"</span>, <span class="at">allow.duplicate =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Get unique variants</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>var_ids <span class="ot">&lt;-</span> <span class="fu">seqGetData</span>(gds, <span class="st">"variant.id"</span>)</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>unique_idx <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">duplicated</span>(var_ids)</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Re-export without duplicates</span></span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="fu">seqClose</span>(gds)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Remove duplicates</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(SeqArray)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>gds <span class="ot">&lt;-</span> <span class="fu">seqOpen</span>(<span class="st">"sample.gds"</span>, <span class="at">allow.duplicate =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Get unique variants</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>var_ids <span class="ot">&lt;-</span> <span class="fu">seqGetData</span>(gds, <span class="st">"variant.id"</span>)</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>unique_idx <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">duplicated</span>(var_ids)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Re-export without duplicates</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="fu">seqClose</span>(gds)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="missing-annotations-many-na-values" class="level3" data-number="3.4">
 <h3 data-number="3.4" class="anchored" data-anchor-id="missing-annotations-many-na-values"><span class="header-section-number">3.4</span> Missing annotations (many “NA” values)</h3>
@@ -699,7 +709,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol type="1">
 <li><strong>Check separator</strong> (should be tab, not comma):</li>
 </ol>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">read.delim</span>(<span class="st">"file.tsv"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\t</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">read.delim</span>(<span class="st">"file.tsv"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\t</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ol start="2" type="1">
 <li><strong>Verify required columns</strong>:</li>
 </ol>
@@ -720,14 +730,14 @@ start (integer)
 end (integer)
 cn (integer)</code></pre>
 <p><strong>Fix</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ensure correct types</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">read.delim</span>(<span class="st">"cnv.txt"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">chr =</span> <span class="fu">as.character</span>(chr),</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">start =</span> <span class="fu">as.numeric</span>(start),</span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">end =</span> <span class="fu">as.numeric</span>(end),</span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">cn =</span> <span class="fu">as.integer</span>(cn)</span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ensure correct types</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">read.delim</span>(<span class="st">"cnv.txt"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">chr =</span> <span class="fu">as.character</span>(chr),</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">start =</span> <span class="fu">as.numeric</span>(start),</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">end =</span> <span class="fu">as.numeric</span>(end),</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">cn =</span> <span class="fu">as.integer</span>(cn)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
 <section id="export-issues" class="level2" data-number="5">
@@ -759,29 +769,29 @@ cn (integer)</code></pre>
 <h3 data-number="6.1" class="anchored" data-anchor-id="cannot-connect-to-localhost3838"><span class="header-section-number">6.1</span> “Cannot connect to localhost:3838”</h3>
 <p><strong>Cause</strong>: Docker container not running or port not mapped</p>
 <p><strong>Solution</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check if running</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> ps</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># If not running, start it</span></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 impact-vis:latest</span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="co"># If port mapping issue</span></span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 impact-vis:latest</span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Then try: localhost:3838 or docker.local:3838</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check if running</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> ps</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co"># If not running, start it</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 impact-vis:latest</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="co"># If port mapping issue</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 impact-vis:latest</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Then try: localhost:3838 or docker.local:3838</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="mounted-data-not-visible-in-docker" class="level3" data-number="6.2">
 <h3 data-number="6.2" class="anchored" data-anchor-id="mounted-data-not-visible-in-docker"><span class="header-section-number">6.2</span> Mounted data not visible in Docker</h3>
 <p><strong>Cause</strong>: Incorrect mount path</p>
 <p><strong>Solution</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Correct:</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 <span class="dt">\</span></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> /full/path/to/data:/app/data:ro <span class="dt">\</span></span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  impact-vis:latest</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Not:</span></span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 <span class="dt">\</span></span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> ./data:/app/data:ro <span class="dt">\</span></span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  impact-vis:latest  <span class="co"># Relative paths don't work!</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Correct:</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 <span class="dt">\</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> /full/path/to/data:/app/data:ro <span class="dt">\</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  impact-vis:latest</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Not:</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 <span class="dt">\</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> ./data:/app/data:ro <span class="dt">\</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  impact-vis:latest  <span class="co"># Relative paths don't work!</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
 <section id="performance-troubleshooting" class="level2" data-number="7">
@@ -789,19 +799,19 @@ cn (integer)</code></pre>
 <section id="plots-rendering-slowly" class="level3" data-number="7.1">
 <h3 data-number="7.1" class="anchored" data-anchor-id="plots-rendering-slowly"><span class="header-section-number">7.1</span> Plots rendering slowly</h3>
 <p><strong>Benchmarks</strong>: - Scatter plot (500 points): ~1 second - Scatter plot (5000 points): ~5 seconds - If slower, check:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Profile bottleneck</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Rprof</span>()</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ... do operation ...</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summaryRprof</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Profile bottleneck</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Rprof</span>()</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ... do operation ...</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summaryRprof</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="high-memory-usage" class="level3" data-number="7.2">
 <h3 data-number="7.2" class="anchored" data-anchor-id="high-memory-usage"><span class="header-section-number">7.2</span> High memory usage</h3>
 <p><strong>Monitor</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Linux/Mac</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ex">top</span> <span class="at">-p</span> <span class="op">&lt;</span>PID<span class="op">&gt;</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Windows</span></span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="ex">wmic</span> process where processid=<span class="op">&lt;</span>PID<span class="op">&gt;</span> get WorkingSetSize</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Linux/Mac</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="ex">top</span> <span class="at">-p</span> <span class="op">&lt;</span>PID<span class="op">&gt;</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Windows</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="ex">wmic</span> process where processid=<span class="op">&lt;</span>PID<span class="op">&gt;</span> get WorkingSetSize</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>If using too much RAM</strong>: 1. Reduce sample count 2. Close other applications 3. Increase Docker memory allocation</p>
 </section>
 </section>

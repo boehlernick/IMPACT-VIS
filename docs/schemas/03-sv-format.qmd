@@ -123,6 +123,6 @@ AnnotSV \
 
 ## See Also
 
-- [SV Processing Methods](../methods/03-sv-processing.qmd)
-- [Data Preparation Guide](../guides/02-data-preparation.qmd)
-- [Data Manager API](../reference/data_manager.qmd)
+    - [SV Processing Methods](../methods/03-sv-processing.qmd)
+    - [Data Preparation Guide](../guides/02-data-preparation.qmd)
+    - [Data Manager API](../reference/data_manager.qmd)

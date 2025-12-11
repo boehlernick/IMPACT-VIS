@@ -14,29 +14,14 @@ date: last-modified
 
 ```
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃           HEADER: IMPACT-VIS v1.0.0               ┃
-┣━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫
-┃                 ┃                                 ┃
 ┃  LEFT SIDEBAR   ┃                                 ┃
-┃  ├─ Sample      ┃      MAIN PLOT AREA            ┃
-┃  ├─ Settings    ┃      (Interactive Plot)        ┃
+┃  ├─ Sample      ┃      MAIN PLOT AREA             ┃
+┃  ├─ Settings    ┃      (Interactive Plot)         ┃
 ┃  ├─ Filters     ┃                                 ┃
 ┃  ├─ Tooltip     ┃                                 ┃
 ┃  └─ Export      ┃                                 ┃
-┃                 ┃                                 ┃
-┗━━━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+┗━━━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 ```
-
-## Header Panel
-
-Located at the top of the page.
-
-### Elements
-
-- **App Title**: "IMPACT-VIS"
-- **App Version**: v1.0.0
-- **Help Button**: Opens documentation
-- **Settings Button**: Theme, preferences
 
 ## Left Sidebar Panels
 
@@ -46,111 +31,246 @@ Located at the top of the page.
 
 ```
 ┌─────────────────────────────────┐
-│ Sample Input                    │
+│ Current Sample                  │
 ├─────────────────────────────────┤
-│ Select Sample:                  │
-│ ▼ [sample_1              ]      │
+│ ▼ [test_sample          ]       │
 │                                 │
-│ [Refresh Data] [Load New...]    │
-│                                 │
-│ Status: ✓ Loaded (1,523 vars)  │
+│ (Auto-populated from            │
+│  app/data directory)            │
 └─────────────────────────────────┘
 ```
 
-### Panel 2: Plot Settings
+**How it works**:
 
-**Purpose**: Choose visualization type and customize appearance
+    - Sample list is **automatically populated** from properly-named files in the `app/data/` directory
+    - Expected file naming pattern per sample:
+        - `{SAMPLE_ID}_SNV_IMPACT.gds`
+        - `{SAMPLE_ID}_SNV_IMPACT.gds_variant_states.rds`
+        - `{SAMPLE_ID}_SV_IMPACT.tsv`
+        - `{SAMPLE_ID}_CNV_IMPACT.txt`
+    - **Default sample**: Set via `config.yml` (`default_sample_id`); `test_sample` shown in example
+    - **Refresh samples**: Browser page refresh (`F5`) will reload the sample list from disk
+    - No manual data upload button; samples must be pre-loaded in `app/data/`
+
+### Panel 2: Plot Display
+
+**Purpose**: Customize which variants and chromosomes are shown, and control visualization spacing
 
 ```
 ┌─────────────────────────────────┐
-│ Plot Settings                   │
+│ Plot Display (expandable)       │
 ├─────────────────────────────────┤
-│ Plot Type:                      │
-│ ▼ [SNV Scatter            ]     │
+│ Select Chromosome:              │
+│ ▼ [All                 ]        │
+│   Options: All, 1-22            │
 │                                 │
-│ Color Scheme:                   │
-│ ▼ [Default (by ClinVar)  ]      │
+│ Top IMPACT Score SNV/Indels:    │
+│ [====|────────] 1000            │
+│ (Range: 0–2000)                 │
 │                                 │
-│ Axis Scale:                     │
-│ ◉ Linear  ○ Log10              │
+│ ☐ Override maximum             │
+│    number plotted               │
 │                                 │
-│ Point Size:                     │
-│ [========] (AF inverse)         │
+│ ☑ Dynamic Y-axis scaling       │
 │                                 │
-│ [Update Plot]                   │
+│ Jitter Height:                  │
+│ [──|────────────] 0.5           │
+│ (Range: 0–5)                    │
 └─────────────────────────────────┘
 ```
 
-### Panel 3: Variant Filters
+**Control Descriptions**:
 
-**Purpose**: Filter displayed variants by criteria
+**Select Chromosome**
 
-```
-┌─────────────────────────────────┐
-│ Variant Filters                 │
-├─────────────────────────────────┤
-│ IMPACT Severity:                │
-│ ☑ HIGH  ☑ MODERATE             │
-│ ☐ LOW   ☐ MODIFIER              │
-│                                 │
-│ ClinVar Status:                 │
-│ ☑ Pathogenic                    │
-│ ☑ Likely Pathogenic             │
-│ ☐ VUS  ☐ Benign                │
-│                                 │
-│ Allele Frequency:               │
-│ Max: [0.01                 ]    │
-│                                 │
-│ Genotype:                       │
-│ ◉ Any  ○ Het  ○ Hom Alt        │
-│                                 │
-│ [Apply Filters]                 │
-└─────────────────────────────────┘
-```
+    - Dropdown to filter variants to a specific chromosome or all chromosomes
+    - Options: "All", "1", "2", ..., "22"
+    - Default: "All" (displays whole-genome view)
 
-### Panel 4: Tooltip
+**Top IMPACT Score SNV/Indels**
 
-**Purpose**: Control variant detail display
+    - Slider limiting the maximum number of SNV/Indel variants displayed (GDS subplot)
+    - Default: **1000 variants** (reasonable balance between detail and performance)
+    - Range: 0–2000
+    - **Note**: Values > 2000 may cause the application to hang due to rendering overhead
 
-```
-┌─────────────────────────────────┐
-│ Tooltip Configuration           │
-├─────────────────────────────────┤
-│ Show on Hover:                  │
-│ ☑ Gene Name                     │
-│ ☑ Position                      │
-│ ☑ ClinVar Status                │
-│ ☑ AF                            │
-│ ☑ Consequence                   │
-│                                 │
-│ [Apply]                         │
-└─────────────────────────────────┘
-```
+**Override maximum number plotted**
 
-### Panel 5: Export
+    - Checkbox enabling manual increase beyond the slider maximum
+    - Use with caution: larger datasets increase rendering time significantly
+    - When enabled, slider max updates to reflect total variants in the current sample's GDS file
 
-**Purpose**: Download plots and data
+**Dynamic Y-axis scaling** ✓ (enabled by default)
+
+    - When **ON**: Y-axis automatically scales to fit displayed data
+    - When **OFF**: Y-axis uses fixed scale (useful for comparing across sessions)
+
+**Jitter Height**
+
+    - Controls vertical jitter (random vertical offset) applied to variant points
+    - **Purpose**: Allows users to resolve overlapping variants with similar IMPACT scores
+    - Default: **0.5** (small jitter; variants appear separated for visual clarity)
+    - Range: 0–5 (0 = no jitter, 5 = maximum spread)
+
+### Panel 3: Variant Filtering
+
+**Purpose**: Filter variants by clinical significance, population frequency, and IMPACT severity
 
 ```
-┌─────────────────────────────────┐
-│ Export Results                  │
-├─────────────────────────────────┤
-│ Plot Format:                    │
-│ ▼ [PNG                  ]       │
-│   • PNG (raster)                │
-│   • SVG (vector)                │
-│   • PDF (document)              │
-│                                 │
-│ Resolution (PNG):               │
-│ [300     ] dpi                  │
-│                                 │
-│ [Download Plot]                 │
-│ [Download Data (CSV)]           │
-│ [Download Annotations]          │
-│                                 │
-│ Status: Ready                   │
-└─────────────────────────────────┘
+┌─────────────────────────────────────────┐
+│ Variant Filtering (expandable)          │
+├─────────────────────────────────────────┤
+│ ▶ Quick Filters  │ Advanced Filters     │
+├─────────────────────────────────────────┤
+│ [Remove All Filters]                    │
+│ [IMPACT Step 1]                         │
+│ [IMPACT Step 2]                         │
+│ [IMPACT Step 3]                         │
+│ [IMPACT Step 4]                         │
+│                                         │
+│ Bravo Allele Frequency:                 │
+│ [====|──────────────────] 0.05          │
+│ (Range: 0.001–1.0)                      │
+└─────────────────────────────────────────┘
 ```
+
+#### Quick Filters Tab (Default)
+
+**Preset Filter Buttons**:
+
+    - **Remove All Filters**: Clears all active filters; displays all variants
+    - **IMPACT Step 1**: Pre-configured ClinVar and ACMG-based filtering
+        - ClinVar terms: Pathogenic, Likely pathogenic, and low-penetrance variants
+        - ACMG Class: 4–5 (predicted pathogenic)
+        - Bravo AF: ≤ 1.0 (all frequencies)
+    - **IMPACT Step 2, 3, 4**: Additional pre-configured filter sets per IMPACT methodology
+
+**Bravo Allele Frequency Slider**:
+
+    - Adjusts maximum population frequency threshold
+    - Default: 0.05 (5%)
+    - Range: 0.001–1.0
+    - Filters in real-time as slider moves
+
+#### Advanced Filters Tab
+
+```
+┌─────────────────────────────────────────┐
+│ ▶ Quick Filters  │ Advanced Filters    │
+├─────────────────────────────────────────┤
+│ Select Filter Category:                 │
+│ ▼ [ClinVar              ]               │
+│                                         │
+│ [Dynamic filter options appear below]   │
+│                                         │
+│ [Clear Filters]                         │
+│                                         │
+│ Active Filters:                         │
+│ (Display of currently applied filters)  │
+│                                         │
+│ ☐ Show variants failing QC              │
+│ ☐ Show user-selected variants           │
+└─────────────────────────────────────────┘
+```
+
+**Filter Categories** (Dropdown):
+
+    - ClinVar
+    - Bravo AF
+    - Genotype
+    - Tier
+    - VarInfo
+    - Genes
+    - ACMG Class
+    - Gene-Disease Association
+
+**Dynamic Filter UI**:
+
+    - Changes based on selected category
+    - Example: ClinVar category shows checkboxes for pathogenicity classifications
+
+**Active Filters Display**:
+
+    - Shows currently applied filters in a readable format
+    - Allows quick review without switching tabs
+
+**Additional Options**:
+
+    - **Show variants failing QC**: Include variants that failed quality control checks
+    - **Show user-selected variants**: Include variants manually flagged by the user in previous sessions
+
+**Clear Filters Button**:
+- Resets all advanced filters to defaults
+
+### Panel 4: Tooltip Variables
+
+**Purpose**: Control which variant details appear in interactive hover tooltips
+
+```
+┌──────────────────────────────────────┐
+│ Tooltip Variables (collapsed)         │
+├──────────────────────────────────────┤
+│ ☑ VarInfo                            │
+│ ☑ Genes                              │
+│ ☑ Chromosome                         │
+│ ☑ Position                           │
+│ ☑ IMPACT Score                       │
+│ ☐ IMPACT Calculation                 │
+│ ☑ ClinVar                            │
+│ ☑ ClinVar Disease                    │
+│ ☑ REF                                │
+│ ☑ ALT                                │
+│ ☑ Bravo AF                           │
+│ ☐ ALoFT Prediction                   │
+│ ☐ ALoFT Score                        │
+└──────────────────────────────────────┘
+```
+
+**Available Tooltip Fields** (Checkboxes):
+
+- **VarInfo** ✓ (default ON): Variant information/ID
+- **Genes** ✓ (default ON): Gene name(s) affected
+- **Chromosome** ✓ (default ON): Chromosome location
+- **Position** ✓ (default ON): Genomic position
+- **IMPACT Score** ✓ (default ON): IMPACT severity score
+- **IMPACT Calculation** (default OFF): Details of IMPACT scoring methodology
+- **ClinVar** ✓ (default ON): ClinVar classification
+- **ClinVar Disease** ✓ (default ON): Associated disease from ClinVar
+- **REF** ✓ (default ON): Reference allele
+- **ALT** ✓ (default ON): Alternate allele
+- **Bravo AF** ✓ (default ON): Bravo population allele frequency
+- **ALoFT Prediction** (default OFF): ALoFT loss-of-function prediction
+- **ALoFT Score** (default OFF): ALoFT prediction score
+
+**Behavior**:
+- Section is initially **collapsed**
+- Click to expand and modify selections
+- Selections persist across page refreshes (stored in session state)
+- Hover over plot points to see active tooltip fields
+
+### Panel 5: Export Results
+
+**Purpose**: Download annotations and sample-specific variant states
+
+```
+┌──────────────────────────────────────┐
+│ [Download Annotations]               │
+│                                      │
+│ (Under development)                  │
+└──────────────────────────────────────┘
+```
+
+**Current Functionality**:
+
+- **Download Annotations Button**: Downloads user-saved annotations (variant notes, classifications, flags)
+  - Saves per-sample variant states stored in `.gds_variant_states.rds` files
+  - Exports as CSV for spreadsheet review
+  - Uses hidden `download` handler for browser download
+
+**Future Enhancements** (Planned):
+- Plot export (PNG, SVG, PDF formats)
+- Filtered variant table export
+- Customizable resolution for raster formats
 
 ## Main Plot Area
 
@@ -160,11 +280,11 @@ Located at the top of the page.
 
 ```
 Point Details (Tooltip):
-├─ Variant ID: rs12345678
+├─ VarInfo: 1-1234567-A-T
 ├─ Position: chr1:1,234,567
 ├─ Ref/Alt: A/T
-├─ Gene: TP53
-├─ IMPACT: HIGH
+├─ Gene: EXAMPLE
+├─ IMPACT Score: 92.12
 ├─ ClinVar: Pathogenic
 └─ AF: 0.001
 ```
@@ -300,24 +420,14 @@ IMPACT-VIS supports high contrast mode for accessibility. Activate via:
 
 ### Theme Options
 
-**Light Theme** (default)
-- White background
-- Dark text
-- Blue accent colors
+Currently, IMPACT-VIS uses a **fixed light theme** with:
+- Light blue header background (#8DD3EE)
+- White main content area
+- Blue accent colors (Microsoft Fluent UI default)
 
-**Dark Theme**
-- Dark background
-- Light text
-- Soft accent colors
-
-Switch via Settings → Theme
-
-### Plot Customization
-
-- Color schemes (default, colorblind-friendly, custom)
-- Point sizes and opacity
-- Axis labels and titles
-- Legend position
+::: {.callout-note}
+Dark theme and customizable color schemes are not currently implemented. Custom styling can be applied via `app/styles/main.scss` (SCSS/CSS modifications).
+:::
 
 ## Status Indicators
 
