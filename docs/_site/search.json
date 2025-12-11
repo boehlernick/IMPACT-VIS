@@ -961,14 +961,14 @@
     "href": "index.html",
     "title": "IMPACT-VIS",
     "section": "",
-    "text": "IMPACT-VIS is an R Shiny application for interactive visualization and annotation of genomic variants produced by the IMPACT preprocessing workflows. Built on the modern Rhino framework, IMPACT-VIS provides researchers with an integrated platform for exploring structural variants (SVs), copy number variants (CNVs), and small nucleotide variants (SNVs) across multiple samples.\n\n\n\n\n\n\nNote\n\n\n\nThis documentation is designed for researchers in cancer genomics and computational biologists seeking to analyze IMPACT workflow outputs. For developers and software engineers, see the Architecture & Design and API Reference sections."
+    "text": "IMPACT-VIS is an R Shiny application for interactive visualization and annotation of genomic variants produced by the IMPACT preprocessing workflows. Built on the modern Rhino framework, IMPACT-VIS provides researchers with an integrated platform for exploring structural variants (SVs), copy number variants (CNVs), and small nucleotide variants (SNVs) across multiple samples.\n\n\n\n\n\n\nNote\n\n\n\nThis documentation is designed for genomics researchers and computational biologists seeking to analyze IMPACT workflow outputs. For developers and software engineers, see the Architecture & Design and API Reference sections."
   },
   {
     "objectID": "index.html#welcome",
     "href": "index.html#welcome",
     "title": "IMPACT-VIS",
     "section": "",
-    "text": "IMPACT-VIS is an R Shiny application for interactive visualization and annotation of genomic variants produced by the IMPACT preprocessing workflows. Built on the modern Rhino framework, IMPACT-VIS provides researchers with an integrated platform for exploring structural variants (SVs), copy number variants (CNVs), and small nucleotide variants (SNVs) across multiple samples.\n\n\n\n\n\n\nNote\n\n\n\nThis documentation is designed for researchers in cancer genomics and computational biologists seeking to analyze IMPACT workflow outputs. For developers and software engineers, see the Architecture & Design and API Reference sections."
+    "text": "IMPACT-VIS is an R Shiny application for interactive visualization and annotation of genomic variants produced by the IMPACT preprocessing workflows. Built on the modern Rhino framework, IMPACT-VIS provides researchers with an integrated platform for exploring structural variants (SVs), copy number variants (CNVs), and small nucleotide variants (SNVs) across multiple samples.\n\n\n\n\n\n\nNote\n\n\n\nThis documentation is designed for genomics researchers and computational biologists seeking to analyze IMPACT workflow outputs. For developers and software engineers, see the Architecture & Design and API Reference sections."
   },
   {
     "objectID": "index.html#key-features",
@@ -982,14 +982,14 @@
     "href": "index.html#quick-navigation",
     "title": "IMPACT-VIS",
     "section": "3 Quick Navigation",
-    "text": "3 Quick Navigation\n\n3.1 For First-Time Users\nStart with the Quick Start Guide (5 minutes) to install IMPACT-VIS and run your first analysis.\n\n\n3.2 For Data Preparation\nReview Data Preparation to learn how to format and validate your IMPACT workflow outputs.\n\n\n3.3 For Interface Guidance\nExplore the Interface Overview for a comprehensive tour of the user interface and controls.\n\n\n3.4 For Advanced Usage\n\nVariant Filtering: Master filtering syntax and best practices\nExport & Annotations: Export results and manage persistent annotations\nTroubleshooting: Common issues and solutions"
+    "text": "3 Quick Navigation\n\n3.1 For First-Time Users\nStart with the Quick Start Guide (5 minutes) to install IMPACT-VIS and run your first analysis.\n\n\n3.2 For Data Preparation\nReview Data Preparation to learn how to format and validate your IMPACT workflow outputs.\n\n\n3.3 For Interface Guidance\nExplore the Interface Overview for a comprehensive tour of the user interface and controls.\n\n\n3.4 For Advanced Usage\n\nVariant Filtering: Explore filtering syntax and advanced filtering options\nExport & Annotations: Export results and manage persistent annotations\nTroubleshooting: Common issues and solutions"
   },
   {
-    "objectID": "index.html#scientific-background",
-    "href": "index.html#scientific-background",
+    "objectID": "index.html#background",
+    "href": "index.html#background",
     "title": "IMPACT-VIS",
-    "section": "4 Scientific Background",
-    "text": "4 Scientific Background\nIMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) is an open-source, modular framework for phenotype-configurable interpretation of whole-genome sequencing (WGS) data across all major variant classes. IMPACT-VIS was developed as an interactive visualization module to enable intuitive exploration of IMPACT-preprocessed variants. Key motivations include:\n\nUnified Interface: Single application for exploring SNVs/Indels, SVs, and CNVs alongside phenotype-relevant prioritization\nReproducibility: Computational workflows with versioned dependencies and containerization support\nPublication Integration: Interactive supplementary materials aligned with Genome Biology journal standards\nPhenotype-Aware Prioritization: Variant filtering and ranking reflect disease relevance via Open Targets gene associations"
+    "section": "4 Background",
+    "text": "4 Background\nIMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) is an open-source, modular framework for phenotype-configurable interpretation of variant data derived from whole-genome sequencing (WGS) experiments across all major variant classes. IMPACT-VIS was developed as an interactive visualization module to enable intuitive exploration of IMPACT-preprocessed variants. Key motivations include:\n\nUnified Interface: Single application for exploring SNVs/Indels, SVs, and CNVs alongside phenotype-relevant prioritization\nReproducibility: Computational workflows with versioned dependencies and containerization support\nPublication Integration: Interactive supplementary materials aligned with Genome Biology journal standards\nPhenotype-Aware Prioritization: Variant filtering and ranking reflect disease relevance via Open Targets gene associations"
   },
   {
     "objectID": "index.html#about-this-documentation",
@@ -1010,7 +1010,7 @@
     "href": "index.html#citation",
     "title": "IMPACT-VIS",
     "section": "7 Citation",
-    "text": "7 Citation\nIf you use IMPACT-VIS in your research, please cite:\n@article{impact-vis-2025,\n  title={Integrated Mapping of Phenotype-Associated Candidate Targets for interpretation and prioritization of genomic variants},\n  authors={Boehler, N. and Cheng, H. Y. M.},\n  journal={TBA},\n  year={2026},\n  volume={XX},\n  pages={XX}\n}"
+    "text": "7 Citation\nIf you use IMPACT-VIS in your research, please cite:\n@article{impact-TBA,\n  title={Integrated Mapping of Phenotype-Associated Candidate Targets for interpretation and prioritization of genomic variants},\n  authors={Boehler, N. and Cheng, H. Y. M.},\n  journal={TBA},\n  year={TBA},\n  volume={XX},\n  pages={XX}\n}"
   },
   {
     "objectID": "index.html#system-requirements",
@@ -1054,7 +1054,6 @@
     "section": "",
     "text": "Format\nExtension\nUse Case\nQuality\n\n\n\n\nPNG\n.png\nWeb, presentations, documents\nHigh (300 dpi)\n\n\nSVG\n.svg\nEditing, publications, web\nVector (scalable)\n\n\nPDF\n.pdf\nDocuments, reports\nProfessional\n\n\n\n\n\n\n\nSelect Format:\n\nExport Panel → Format ▼ [PNG]\n\nConfigure Options:\n\nResolution (PNG): [300] dpi\nPage Size (PDF): ▼ [Letter]\nInclude Legend: ☑\nInclude Title: ☑\n\nDownload:\n\n[Download Plot]\nFile saves to your Downloads folder with auto-generated name: - impact-vis_sample1_snv_scatter_2024-12-10.png",
     "crumbs": [
-      "User Guide",
       "Export & Annotations"
     ]
   },
@@ -1065,7 +1064,6 @@
     "section": "",
     "text": "Format\nExtension\nUse Case\nQuality\n\n\n\n\nPNG\n.png\nWeb, presentations, documents\nHigh (300 dpi)\n\n\nSVG\n.svg\nEditing, publications, web\nVector (scalable)\n\n\nPDF\n.pdf\nDocuments, reports\nProfessional\n\n\n\n\n\n\n\nSelect Format:\n\nExport Panel → Format ▼ [PNG]\n\nConfigure Options:\n\nResolution (PNG): [300] dpi\nPage Size (PDF): ▼ [Letter]\nInclude Legend: ☑\nInclude Title: ☑\n\nDownload:\n\n[Download Plot]\nFile saves to your Downloads folder with auto-generated name: - impact-vis_sample1_snv_scatter_2024-12-10.png",
     "crumbs": [
-      "User Guide",
       "Export & Annotations"
     ]
   },
@@ -1076,7 +1074,6 @@
     "section": "2 Exporting Data",
     "text": "2 Exporting Data\n\n2.1 CSV Export\nTab-separated variant data for downstream analysis.\nContents: - Variant ID, position, ref/alt allele - IMPACT score, ClinVar status - Allele frequencies - Gene annotations - Sample-specific info (genotype, tier)\nUsage:\n# Import exported CSV\ndata &lt;- read.csv(\"impact-vis_export.csv\", sep = \",\")\n\n# Analyze in R, Python, or Excel\nlibrary(dplyr)\nhigh_impact &lt;- data %&gt;%\n  filter(IMPACT == \"HIGH\") %&gt;%\n  arrange(desc(ClinVar_Pathogenicity))\n\n\n2.2 Annotation Export\nSave all variant annotations and manual notes.\nFile Contents: - All variant details - User-added comments/flags - Filtering parameters used - Timestamp of export",
     "crumbs": [
-      "User Guide",
       "Export & Annotations"
     ]
   },
@@ -1087,7 +1084,6 @@
     "section": "3 Managing Annotations",
     "text": "3 Managing Annotations\n\n3.1 Persistent State\nIMPACT-VIS automatically saves: - Variant flags/stars - Manual notes - Filtering history - Export settings\nStorage Location: app/data/{sample_id}/{sample_id}_SNV_IMPACT.gds_variant_states.rds\n\n\n3.2 Adding Notes\n\nClick variant on plot → Opens detail modal\n[Add Note] button\nEnter text:\n\n\"Confirmed pathogenic via in vitro functional assay.\nSegregates with disease in family.\"\n\nSave → Persisted to disk\n\n\n\n3.3 Flagging Variants\nMark important variants for later review:\n[Flag]  → Star icon appears on plot point\n[✓ High Priority] → Mark as clinically actionable\n[☐ Review Later] → Needs follow-up",
     "crumbs": [
-      "User Guide",
       "Export & Annotations"
     ]
   },
@@ -1098,7 +1094,6 @@
     "section": "4 Batch Export",
     "text": "4 Batch Export\n\n4.1 Export All Filtered Variants\n1. Apply filters (e.g., \"HIGH impact, Pathogenic\")\n2. Export Panel → [Export All Filtered]\n3. Choose format (CSV, Excel, TSV)\n4. Includes all visible variants\n\n\n4.2 Multi-Sample Export\n1. Select multiple samples:\n   ☑ sample_1  ☑ sample_2  ☑ sample_3\n2. [Export All Samples]\n3. Creates one file with all variants (sample column)",
     "crumbs": [
-      "User Guide",
       "Export & Annotations"
     ]
   },
@@ -1109,7 +1104,6 @@
     "section": "5 Downstream Workflows",
     "text": "5 Downstream Workflows\n\n5.1 Import to R for Analysis\nlibrary(readr)\n\n# Load exported data\nvariants &lt;- read_csv(\"impact_vis_export.csv\")\n\n# Analyze\nsummary(variants$BRAVO_AF)\nplot(variants$position, -log10(variants$pvalue))\n\n\n5.2 Import to Excel for Curation\n1. [Export CSV]\n2. Open in Excel\n3. Sort/filter columns\n4. Add manually-curated columns\n5. Save as .xlsx for team review\n\n\n5.3 Upload to Database\nimport pandas as pd\n\n# Load from IMPACT-VIS\ndf = pd.read_csv(\"impact_vis_export.csv\")\n\n# Upload to database\nconnection.execute(\"\"\"\n  INSERT INTO variants (variant_id, gene, impact, clinvar)\n  VALUES (%s, %s, %s, %s)\n\"\"\", df[['id', 'gene', 'IMPACT', 'ClinVar']])",
     "crumbs": [
-      "User Guide",
       "Export & Annotations"
     ]
   },
@@ -1120,7 +1114,6 @@
     "section": "6 Report Generation",
     "text": "6 Report Generation\n\n6.1 Generate PDF Report\n1. Apply filters\n2. Export → Format: PDF\n3. [Generate Report]\n4. Includes:\n   - Plot (full page)\n   - Summary statistics\n   - Filter parameters used\n   - Timestamp\n\n\n6.2 Create Publication Figure\n1. [Export Plot] as SVG\n2. Open in Adobe Illustrator or Inkscape\n3. Edit legend, labels, colors\n4. Export as final figure (TIFF for print)",
     "crumbs": [
-      "User Guide",
       "Export & Annotations"
     ]
   },
@@ -1131,7 +1124,6 @@
     "section": "7 Best Practices",
     "text": "7 Best Practices\n\n\n\n\n\n\nTip\n\n\n\nPro Tip: Always export your analysis!\n\nReproducibility: Others can verify your work\nArchiving: Save findings for future reference\nSharing: Send CSV to collaborators\n\n\n\n\n7.1 Naming Conventions\nUse descriptive filenames:\n✓ impact_sample_1_pathogenic_HIGH_2024_12_10.png ✓ impact_exported_variants_1000.csv ✗ plot.png ✗ data.csv\n\n\n7.2 Version Control\nKeep analysis history:\nresults/\n├── 2024_12_10_initial_analysis.csv\n├── 2024_12_15_filtered_high_impact.csv\n├── 2024_12_20_final_pathogenic.csv\n└── README.txt (notes on changes)\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
     "crumbs": [
-      "User Guide",
       "Export & Annotations"
     ]
   },
@@ -1142,7 +1134,6 @@
     "section": "",
     "text": "┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n┃           HEADER: IMPACT-VIS v1.0.0               ┃\n┣━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫\n┃                 ┃                                 ┃\n┃  LEFT SIDEBAR   ┃                                 ┃\n┃  ├─ Sample      ┃      MAIN PLOT AREA            ┃\n┃  ├─ Settings    ┃      (Interactive Plot)        ┃\n┃  ├─ Filters     ┃                                 ┃\n┃  ├─ Tooltip     ┃                                 ┃\n┃  └─ Export      ┃                                 ┃\n┃                 ┃                                 ┃\n┗━━━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛",
     "crumbs": [
-      "User Guide",
       "Interface Overview"
     ]
   },
@@ -1153,7 +1144,6 @@
     "section": "",
     "text": "┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n┃           HEADER: IMPACT-VIS v1.0.0               ┃\n┣━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫\n┃                 ┃                                 ┃\n┃  LEFT SIDEBAR   ┃                                 ┃\n┃  ├─ Sample      ┃      MAIN PLOT AREA            ┃\n┃  ├─ Settings    ┃      (Interactive Plot)        ┃\n┃  ├─ Filters     ┃                                 ┃\n┃  ├─ Tooltip     ┃                                 ┃\n┃  └─ Export      ┃                                 ┃\n┃                 ┃                                 ┃\n┗━━━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛",
     "crumbs": [
-      "User Guide",
       "Interface Overview"
     ]
   },
@@ -1164,7 +1154,6 @@
     "section": "2 Header Panel",
     "text": "2 Header Panel\nLocated at the top of the page.\n\n2.1 Elements\n\nApp Title: “IMPACT-VIS”\nApp Version: v1.0.0\nHelp Button: Opens documentation\nSettings Button: Theme, preferences",
     "crumbs": [
-      "User Guide",
       "Interface Overview"
     ]
   },
@@ -1175,7 +1164,6 @@
     "section": "3 Left Sidebar Panels",
     "text": "3 Left Sidebar Panels\n\n3.1 Panel 1: Sample Input\nPurpose: Select which sample to analyze\n┌─────────────────────────────────┐\n│ Sample Input                    │\n├─────────────────────────────────┤\n│ Select Sample:                  │\n│ ▼ [sample_1              ]      │\n│                                 │\n│ [Refresh Data] [Load New...]    │\n│                                 │\n│ Status: ✓ Loaded (1,523 vars)  │\n└─────────────────────────────────┘\n\n\n3.2 Panel 2: Plot Settings\nPurpose: Choose visualization type and customize appearance\n┌─────────────────────────────────┐\n│ Plot Settings                   │\n├─────────────────────────────────┤\n│ Plot Type:                      │\n│ ▼ [SNV Scatter            ]     │\n│                                 │\n│ Color Scheme:                   │\n│ ▼ [Default (by ClinVar)  ]      │\n│                                 │\n│ Axis Scale:                     │\n│ ◉ Linear  ○ Log10              │\n│                                 │\n│ Point Size:                     │\n│ [========] (AF inverse)         │\n│                                 │\n│ [Update Plot]                   │\n└─────────────────────────────────┘\n\n\n3.3 Panel 3: Variant Filters\nPurpose: Filter displayed variants by criteria\n┌─────────────────────────────────┐\n│ Variant Filters                 │\n├─────────────────────────────────┤\n│ IMPACT Severity:                │\n│ ☑ HIGH  ☑ MODERATE             │\n│ ☐ LOW   ☐ MODIFIER              │\n│                                 │\n│ ClinVar Status:                 │\n│ ☑ Pathogenic                    │\n│ ☑ Likely Pathogenic             │\n│ ☐ VUS  ☐ Benign                │\n│                                 │\n│ Allele Frequency:               │\n│ Max: [0.01                 ]    │\n│                                 │\n│ Genotype:                       │\n│ ◉ Any  ○ Het  ○ Hom Alt        │\n│                                 │\n│ [Apply Filters]                 │\n└─────────────────────────────────┘\n\n\n3.4 Panel 4: Tooltip\nPurpose: Control variant detail display\n┌─────────────────────────────────┐\n│ Tooltip Configuration           │\n├─────────────────────────────────┤\n│ Show on Hover:                  │\n│ ☑ Gene Name                     │\n│ ☑ Position                      │\n│ ☑ ClinVar Status                │\n│ ☑ AF                            │\n│ ☑ Consequence                   │\n│                                 │\n│ [Apply]                         │\n└─────────────────────────────────┘\n\n\n3.5 Panel 5: Export\nPurpose: Download plots and data\n┌─────────────────────────────────┐\n│ Export Results                  │\n├─────────────────────────────────┤\n│ Plot Format:                    │\n│ ▼ [PNG                  ]       │\n│   • PNG (raster)                │\n│   • SVG (vector)                │\n│   • PDF (document)              │\n│                                 │\n│ Resolution (PNG):               │\n│ [300     ] dpi                  │\n│                                 │\n│ [Download Plot]                 │\n│ [Download Data (CSV)]           │\n│ [Download Annotations]          │\n│                                 │\n│ Status: Ready                   │\n└─────────────────────────────────┘",
     "crumbs": [
-      "User Guide",
       "Interface Overview"
     ]
   },
@@ -1186,7 +1174,6 @@
     "section": "4 Main Plot Area",
     "text": "4 Main Plot Area\n\n4.1 Interactive Plot Features\nHover: Move mouse over plot points\nPoint Details (Tooltip):\n├─ Variant ID: rs12345678\n├─ Position: chr1:1,234,567\n├─ Ref/Alt: A/T\n├─ Gene: TP53\n├─ IMPACT: HIGH\n├─ ClinVar: Pathogenic\n└─ AF: 0.001\nClick: Open detailed variant modal\n┌──────────────────────────────────────┐\n│ Variant Details: rs12345678          │\n├──────────────────────────────────────┤\n│ Position: chr1:1,234,567             │\n│ Ref: A  |  Alt: T                    │\n│ Zygosity: 0/1 (Heterozygous)        │\n│                                      │\n│ ANNOTATION TABLE:                    │\n│ Gene        | TP53                   │\n│ Consequence | Frameshift             │\n│ IMPACT      | HIGH                   │\n│ ClinVar     | Pathogenic             │\n│ Bravo AF    | 0.00023                │\n│                                      │\n│ [Close]  [Add Note]  [Flag]         │\n└──────────────────────────────────────┘\nZoom: Click + drag to select region\nPan: Shift + drag to move around\nReset: Double-click to return to full view\n\n\n4.2 Plot Type Examples\n\n4.2.1 SNV Scatter Plot\n\nX-axis: Genomic position\nY-axis: -log10(p-value) or IMPACT score\nColor: ClinVar status\nSize: AF (inverse)\n\n\n\n4.2.2 SNV Manhattan Plot\n\nX-axis: Genome position (all chromosomes)\nY-axis: -log10(p-value)\nColor: Chromosome alternating\n\n\n\n4.2.3 SV Arc Plot\n\nHorizontal axis: Genome coordinates\nArcs: Connect SV breakpoints\nColor: SV type (DEL, DUP, INV, TRA)\nThickness: AnnotSV ranking\n\n\n\n4.2.4 CNV Segment Plot\n\nVertical segments: CNV regions\nX-axis: Genome position\nY-axis: Copy number\nColor: CN state (0=red, 2=gray, 3+=blue)",
     "crumbs": [
-      "User Guide",
       "Interface Overview"
     ]
   },
@@ -1197,7 +1184,6 @@
     "section": "5 Variant Modal Dialogs",
     "text": "5 Variant Modal Dialogs\n\n5.1 SNV Variant Details\nOpened when clicking a SNV point in the plot.\n┌──────────────────────────────────────────┐\n│ SNV Variant Details                      │\n├──────────────────────────────────────────┤\n│ BASIC INFO                               │\n│ • ID: rs12345678                         │\n│ • Position: chr1:1,234,567               │\n│ • Ref/Alt: A/T                           │\n│ • Type: SNV                              │\n│                                          │\n│ ANNOTATION                               │\n│ • Gene: TP53                             │\n│ • Transcript: ENST00000269305            │\n│ • Consequence: Frameshift Variant        │\n│ • IMPACT: HIGH                           │\n│                                          │\n│ CLINICAL SIGNIFICANCE                    │\n│ • ClinVar: Pathogenic                    │\n│ • Disease: Li-Fraumeni Syndrome          │\n│ • Assertion: Multiple Submissions        │\n│                                          │\n│ POPULATION FREQUENCY                     │\n│ • Bravo AF: 0.00023                      │\n│ • gnomAD AF: 0.00031                     │\n│ • Interpretation: Rare                   │\n│                                          │\n│ SAMPLE-SPECIFIC                          │\n│ • Genotype: 0/1 (Heterozygous)          │\n│ • Tier: 1 (Actionable)                   │\n│ • Quality: PASS                          │\n│                                          │\n│ [Add Annotation] [Flag] [Export] [Close]│\n└──────────────────────────────────────────┘\n\n\n5.2 SV Variant Details\nSimilar layout for structural variants.\n\n\n5.3 CNV Details\nSimilar layout for copy number variants.",
     "crumbs": [
-      "User Guide",
       "Interface Overview"
     ]
   },
@@ -1208,7 +1194,6 @@
     "section": "6 Accessibility Features",
     "text": "6 Accessibility Features\n\n6.1 Keyboard Navigation\n\n\n\nKey\nAction\n\n\n\n\nTab\nNavigate between controls\n\n\nEnter\nActivate button\n\n\nSpace\nToggle checkbox\n\n\n?\nOpen help\n\n\nEsc\nClose modal\n\n\n\n\n\n6.2 Screen Reader Support\n\nAll buttons labeled with aria-label\nForm inputs have associated &lt;label&gt; elements\nCharts use SVG with text descriptions\n\n\n\n6.3 High Contrast Mode\n\n\n\n\n\n\nNote\n\n\n\nIMPACT-VIS supports high contrast mode for accessibility. Activate via: 1. Operating system accessibility settings 2. Browser developer tools → accessibility tab",
     "crumbs": [
-      "User Guide",
       "Interface Overview"
     ]
   },
@@ -1219,7 +1204,6 @@
     "section": "7 Customization",
     "text": "7 Customization\n\n7.1 Theme Options\nLight Theme (default) - White background - Dark text - Blue accent colors\nDark Theme - Dark background - Light text - Soft accent colors\nSwitch via Settings → Theme\n\n\n7.2 Plot Customization\n\nColor schemes (default, colorblind-friendly, custom)\nPoint sizes and opacity\nAxis labels and titles\nLegend position",
     "crumbs": [
-      "User Guide",
       "Interface Overview"
     ]
   },
@@ -1230,7 +1214,6 @@
     "section": "8 Status Indicators",
     "text": "8 Status Indicators\n\n8.1 Plot Status\n\n🟢 Green: Plot loaded successfully\n🟡 Yellow: Plot updating or loading\n🔴 Red: Error loading plot\n\n\n\n8.2 Data Status\n\n✓ Loaded: Data ready for display\n⏳ Loading: Data being processed\n✗ Error: Failed to load data",
     "crumbs": [
-      "User Guide",
       "Interface Overview"
     ]
   },
@@ -1241,105 +1224,104 @@
     "section": "9 Help & Support",
     "text": "9 Help & Support\n\n9.1 Built-In Help\n\nClick “?” button in header\nHover over control labels for tooltips\nSee Quick Start for tutorials\n\n\n\n9.2 External Resources\n\nDocumentation: https://boehlernick.github.io/impact-dev\nGitHub Issues: Report bugs\nEmail: Contact maintainer\n\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
     "crumbs": [
-      "User Guide",
       "Interface Overview"
     ]
   },
   {
     "objectID": "guides/01-quick-start.html",
     "href": "guides/01-quick-start.html",
-    "title": "Quick Start Guide",
+    "title": "User Guide",
     "section": "",
     "text": "# 1. Clone the repository\ngit clone https://github.com/boehlernick/impact-dev\ncd impact-dev\n\n# 2. Install dependencies\nR -e \"install.packages('renv'); renv::restore(prompt = FALSE)\"\n\n# 3. Launch the app\nR -e \"shiny::runApp('app')\"\n\n# 4. Open browser to http://localhost:3838\nDone! You should see the IMPACT-VIS interface with demo sample data already loaded."
   },
   {
-    "objectID": "guides/01-quick-start.html#tldr-two-minute-version",
-    "href": "guides/01-quick-start.html#tldr-two-minute-version",
-    "title": "Quick Start Guide",
+    "objectID": "guides/01-quick-start.html#quick-start",
+    "href": "guides/01-quick-start.html#quick-start",
+    "title": "User Guide",
     "section": "",
     "text": "# 1. Clone the repository\ngit clone https://github.com/boehlernick/impact-dev\ncd impact-dev\n\n# 2. Install dependencies\nR -e \"install.packages('renv'); renv::restore(prompt = FALSE)\"\n\n# 3. Launch the app\nR -e \"shiny::runApp('app')\"\n\n# 4. Open browser to http://localhost:3838\nDone! You should see the IMPACT-VIS interface with demo sample data already loaded."
   },
   {
     "objectID": "guides/01-quick-start.html#system-overview",
     "href": "guides/01-quick-start.html#system-overview",
-    "title": "Quick Start Guide",
+    "title": "User Guide",
     "section": "2 System Overview",
-    "text": "2 System Overview\n\n\n\n\n\n\nNoteIMPACT Pipeline Integration\n\n\n\nIMPACT-VIS is the visualization and curation layer of the broader IMPACT genomic interpretation pipeline.\nUpstream Modules (Preprocessing): - IMPACT-SNV: Converts raw SNV VCF → annotated GDS files with IMPACT scoring - IMPACT-SV: Converts raw SV VCF → AnnotSV-annotated TSV files with phenotype filtering - IMPACT-CNV: Converts raw CNV VCF → SCIP-annotated TXT files with read-depth validation\nThis Guide: Setting up IMPACT-VIS to visualize outputs from upstream modules.\nFor preprocessing your own data, see the companion repositories: - IMPACT-SNV - IMPACT-SV - IMPACT-CNV\nThis quick-start uses demo data that has already been preprocessed by IMPACT modules."
+    "text": "2 System Overview\n\n\n\n\n\n\nNoteIMPACT Pipeline Integration\n\n\n\nIMPACT-VIS is the visualization and curation layer of the broader IMPACT genomic interpretation pipeline.\nUpstream Modules (Preprocessing):\n\nIMPACT-SNV: Converts raw SNV VCF → annotated GDS files with IMPACT scoring\nIMPACT-SV: Converts raw SV VCF → AnnotSV-annotated TSV files with phenotype filtering\nIMPACT-CNV: Converts raw CNV VCF → SCIP-annotated TXT files with read-depth validation\n\nThis Guide: Setting up IMPACT-VIS to visualize outputs from upstream modules.\nThis quick-start uses demo data that has already been preprocessed by IMPACT modules."
   },
   {
     "objectID": "guides/01-quick-start.html#prerequisites",
     "href": "guides/01-quick-start.html#prerequisites",
-    "title": "Quick Start Guide",
+    "title": "User Guide",
     "section": "3 Prerequisites",
     "text": "3 Prerequisites\n\nR ≥ 4.0 (download from https://www.r-project.org/)\nGit (for cloning the repository)\n4 GB RAM minimum\nModern web browser (Chrome, Firefox, Safari, Edge)\n\nOptional: Docker (for containerized deployment)"
   },
   {
     "objectID": "guides/01-quick-start.html#installation-methods",
     "href": "guides/01-quick-start.html#installation-methods",
-    "title": "Quick Start Guide",
+    "title": "User Guide",
     "section": "4 Installation Methods",
     "text": "4 Installation Methods\n\n4.1 Method 1: Local Development (Recommended for First-Time Users)\nSimplest installation; good for learning and testing.\nStep 1: Clone Repository\ngit clone https://github.com/boehlernick/impact-dev\ncd impact-dev\nStep 2: Restore R Environment\nR -e \"install.packages('renv'); renv::restore(prompt = FALSE)\"\nThis installs all packages with exact versions specified in renv.lock. Takes ~5-10 minutes depending on internet speed.\nStep 3: Launch Application\nR -e \"shiny::runApp('app')\"\nYou should see output:\nListening on http://127.0.0.1:3838\nStep 4: Open in Browser\nNavigate to http://localhost:3838 in your web browser.\nTroubleshooting: If port 3838 is already in use, specify a different port:\nR -e \"shiny::runApp('app', port = 3839)\"\n\n\n4.2 Method 2: Docker (Recommended for Production)\nEncapsulates all dependencies; consistent across all systems.\nStep 1: Build Image\ngit clone https://github.com/boehlernick/impact-dev\ncd impact-dev\ndocker build -t impact-vis:latest .\nTakes ~3-5 minutes first time (layer caching speeds up subsequent builds).\nStep 2: Run Container\ndocker run -p 3838:3838 impact-vis:latest\nStep 3: Open in Browser\nhttp://localhost:3838\nTo use your own data:\ndocker run -p 3838:3838 \\\n  -v /path/to/your/data:/app/data:ro \\\n  impact-vis:latest\n\n\n4.3 Method 3: RStudio (Alternative for Development)\nIf you use RStudio IDE:\n\nOpen impact-dev/app/main.R\nClick “Run App” button in the toolbar\nRStudio opens the app in a new window"
   },
   {
     "objectID": "guides/01-quick-start.html#first-analysis-5-steps",
     "href": "guides/01-quick-start.html#first-analysis-5-steps",
-    "title": "Quick Start Guide",
+    "title": "User Guide",
     "section": "5 First Analysis: 5 Steps",
     "text": "5 First Analysis: 5 Steps\n\n5.1 Step 1: Sample Selection\nWhen IMPACT-VIS loads, you’ll see:\n┌─────────────────────────────────┐\n│ IMPACT-VIS                      │\n├─────────────────────────────────┤\n│                                 │\n│  Sample Selector ▼ [sample_1]   │\n│                                 │\n└─────────────────────────────────┘\nThe app comes with 3 demo samples pre-loaded: - sample_1 - sample_2 - sample_3\nSelect any sample from the dropdown.\n\n\n5.2 Step 2: Plot Type Selection\nIn the Plot Settings panel (left sidebar), choose:\n\n\n\nPlot Type\nBest For\n\n\n\n\nSNV Scatter\nExploring individual variants\n\n\nSNV Manhattan\nGenome-wide overview\n\n\nSV Arc\nStructural variant relationships\n\n\nCNV Segments\nCopy number alterations\n\n\n\nDefault: SNV Scatter\n\n\n5.3 Step 3: Apply Filters (Optional)\nAdjust filters to focus on variants of interest:\n\nIMPACT Severity: HIGH, MODERATE, LOW\nClinVar Status: Pathogenic, VUS, Benign\nAllele Frequency: Set threshold (default 1%)\nGenotype: Heterozygous, Homozygous, Both\n\nClick “Apply Filters” to update plot.\n\n\n\n\n\n\nTip\n\n\n\nStart with default filters, then progressively narrow down. Most users look for HIGH/MODERATE IMPACT variants that are Pathogenic.\n\n\n\n\n5.4 Step 4: Explore the Plot\nInteract with the visualization:\n\nHover: See variant details (name, position, annotations)\nClick: Open detailed variant modal with full information\nZoom: Click + drag to zoom into region\nPan: Hold shift + drag to move around\nReset: Double-click to zoom out\n\n\n\n5.5 Step 5: Export Results\nIn the Export panel:\n\nCSV: Tabular variant data (for downstream analysis)\nPNG: High-resolution plot (for presentations/publications)\nSVG: Vector format (for editing in Illustrator)\n\nClick “Download” to save file to your computer."
   },
   {
     "objectID": "guides/01-quick-start.html#navigating-the-interface",
     "href": "guides/01-quick-start.html#navigating-the-interface",
-    "title": "Quick Start Guide",
+    "title": "User Guide",
     "section": "6 Navigating the Interface",
     "text": "6 Navigating the Interface\n\n6.1 Layout Overview\n┌─────────────────────────────────────────────────┐\n│              HEADER (Sample Name, Help)         │\n├─────────────────────┬───────────────────────────┤\n│                     │                           │\n│ LEFT SIDEBAR        │   MAIN PLOT AREA          │\n│ ├─ Sample Selector  │   (Interactive Plot)      │\n│ ├─ Plot Settings    │                           │\n│ ├─ Filters          │                           │\n│ ├─ Tooltips         │                           │\n│ └─ Export           │                           │\n│                     │                           │\n└─────────────────────┴───────────────────────────┘\n\n\n6.2 Key Controls\n\n6.2.1 Sample Selector\nSample Selector ▼ [sample_1]  [Refresh Data] [Load New...]\n\nDropdown: Choose from available samples\nRefresh: Reload data from disk\nLoad New: Add new sample directory\n\n\n\n6.2.2 Plot Settings\nPlot Type ▼ [SNV Scatter]\nColor Scheme ▼ [Default]\nAxis Scale ▼ [Linear]\n\n\n6.2.3 Filters\n✓ IMPACT: HIGH, MODERATE\n✓ ClinVar: Pathogenic, Likely Pathogenic\nAllele Frequency: [0.01]\nGenotype: Any\n✓ Apply Filters\n\n\n6.2.4 Export\nFormat ▼ [PNG]\n[Download Plot] [Download Data]"
   },
   {
     "objectID": "guides/01-quick-start.html#common-tasks",
     "href": "guides/01-quick-start.html#common-tasks",
-    "title": "Quick Start Guide",
+    "title": "User Guide",
     "section": "7 Common Tasks",
     "text": "7 Common Tasks\n\n7.1 Task 1: Look for Disease-Causing Variants\n\nSample → select your sample\nPlot Settings → SNV Scatter\nFilters →\n\nIMPACT: Check only HIGH\nClinVar: Check only Pathogenic\n\nExplore → Click points to see details\n\n\n\n7.2 Task 2: Find Rare Variants\n\nFilters →\n\nAllele Frequency: Set to 0.001 (0.1%)\nClinVar: Leave unchecked (any status)\n\nFilter → Apply\nExport → Download CSV for further analysis\n\n\n\n7.3 Task 3: Check Structural Variants\n\nPlot Settings → SV Arc\nExplore → Hover over arcs to see SV details\nClick → Open SV detail modal\n\n\n\n7.4 Task 4: Review Copy Number Variants\n\nPlot Settings → CNV Segments\nFilters → (adjust as needed)\nExport → PNG for report"
   },
   {
     "objectID": "guides/01-quick-start.html#sample-data",
     "href": "guides/01-quick-start.html#sample-data",
-    "title": "Quick Start Guide",
+    "title": "User Guide",
     "section": "8 Sample Data",
     "text": "8 Sample Data\nThe repository includes demo samples in app/data/:\napp/data/\n├── sample_1_SNV_IMPACT.gds\n├── sample_1_SV_IMPACT.tsv\n├── sample_1_CNV_IMPACT.txt\n├── sample_2_*.{gds,tsv,txt}\n└── sample_3_*.{gds,tsv,txt}\n\n8.1 About Demo Data\n\nChromosomes: chr1, chr2 only (subset for fast demo)\nVariants: ~5,000 SNVs, ~100 SVs, ~500 CNVs per sample\nType: Synthetic but realistic annotations\nPurpose: Learning IMPACT-VIS interface\n\n\n\n8.2 Using Your Own Data\nSee Data Preparation for instructions on: - Formatting GDS files - AnnotSV TSV structure - CNV TXT format"
   },
   {
     "objectID": "guides/01-quick-start.html#using-your-own-data-1",
     "href": "guides/01-quick-start.html#using-your-own-data-1",
-    "title": "Quick Start Guide",
+    "title": "User Guide",
     "section": "9 Using Your Own Data",
     "text": "9 Using Your Own Data\nThis section assumes you have preprocessed variant files from the IMPACT pipeline modules. If you only have raw VCF files, you must first run IMPACT-SNV, IMPACT-SV, and/or IMPACT-CNV preprocessing.\n\n9.1 Prerequisites\nYou must have completed upstream preprocessing to generate:\n\n\n\n\n\n\n\n\n\nData Type\nExpected File\nRequired?\nSource\n\n\n\n\nSNV/Indel\n{sample}_SNV_IMPACT.gds + .gds_variant_states.rds\nYes\nIMPACT-SNV\n\n\nStructural Variants\n{sample}_SV_IMPACT.tsv\nNo\nIMPACT-SV\n\n\nCopy Number Variants\n{sample}_CNV_IMPACT.txt\nNo\nIMPACT-CNV\n\n\n\nIf you only have raw VCF files, see IMPACT-SNV Documentation to preprocess them first.\n\n\n9.2 Step 1: Organize Your Files\nPlace all sample files directly in app/data/:\ncd /path/to/impact-dev\n\n# Copy preprocessed files\ncp /path/to/sample001_SNV_IMPACT.gds app/data/\ncp /path/to/sample001_SNV_IMPACT.gds_variant_states.rds app/data/\ncp /path/to/sample001_SV_IMPACT.tsv app/data/\ncp /path/to/sample001_CNV_IMPACT.txt app/data/\n\n# Repeat for additional samples\n\n\n\n\n\n\nImportant\n\n\n\nFiles must be in app/data/ root directory, NOT in subdirectories. IMPACT-VIS auto-discovers samples by scanning for *_SNV_IMPACT.gds files.\n\n\n\n\n9.3 Step 2: Launch IMPACT-VIS\nR -e \"shiny::runApp('app')\"\nYour samples will appear in the Sample Selector dropdown automatically.\n\n\n9.4 Step 3: Verify Data Loaded\n\nOpen http://localhost:3838\nExpand Sample Selector dropdown\nCheck that your sample IDs appear\nClick “Refresh Data” if samples don’t immediately appear\nSelect a sample and verify plot loads\n\nFor detailed troubleshooting, see Data Preparation."
   },
   {
     "objectID": "guides/01-quick-start.html#keyboard-shortcuts",
     "href": "guides/01-quick-start.html#keyboard-shortcuts",
-    "title": "Quick Start Guide",
+    "title": "User Guide",
     "section": "10 Keyboard Shortcuts",
     "text": "10 Keyboard Shortcuts\n\n\n\nShortcut\nAction\n\n\n\n\n?\nShow help\n\n\nCtrl+Shift+C\nOpen console (debugging)\n\n\nShift + Left-Click\nMulti-select on plot\n\n\nDouble-Click\nReset zoom"
   },
   {
     "objectID": "guides/01-quick-start.html#next-steps",
     "href": "guides/01-quick-start.html#next-steps",
-    "title": "Quick Start Guide",
+    "title": "User Guide",
     "section": "11 Next Steps",
     "text": "11 Next Steps\n\nNew to R? See R Basics tutorial\nWant to customize plots? Read Plot Customization\nNeed to load your data? Follow Data Preparation\nQuestions? Open GitHub Issue"
   },
   {
     "objectID": "guides/01-quick-start.html#troubleshooting",
     "href": "guides/01-quick-start.html#troubleshooting",
-    "title": "Quick Start Guide",
+    "title": "User Guide",
     "section": "12 Troubleshooting",
     "text": "12 Troubleshooting\n\n12.1 “Address already in use”\nPort 3838 is occupied by another process.\nSolution:\n# Use a different port\nR -e \"shiny::runApp('app', port = 3839)\"\nOr kill the existing process:\nlsof -ti:3838 | xargs kill -9  # Linux/macOS\nnetstat -ano | findstr :3838   # Windows\n\n\n12.2 “Error: GDS file not found”\nDemo data not properly loaded.\nSolution:\n# Verify files exist\nls -la app/data/\n\n# If missing, reinstall from GitHub\ngit clone https://github.com/boehlernick/impact-dev\ncd impact-dev\n\n\n12.3 “Slow performance / App hangs”\nToo many samples or too many variants to display.\nSolution: 1. Reduce sample count (work with 1-2 samples) 2. Increase filtering strictness (e.g., fewer IMPACT levels) 3. Lower num_variants displayed (see Performance)\n\n\n12.4 Docker image won’t build\nDependency installation failed.\nSolution:\n# Rebuild without cache\ndocker build --no-cache -t impact-vis:latest .\n\n# View full build log\ndocker build --progress=plain -t impact-vis:latest ."
   },
   {
     "objectID": "guides/01-quick-start.html#support",
     "href": "guides/01-quick-start.html#support",
-    "title": "Quick Start Guide",
+    "title": "User Guide",
     "section": "13 Support",
     "text": "13 Support\n\nDocumentation: https://boehlernick.github.io/impact-dev\nGitHub Issues: https://github.com/boehlernick/impact-dev/issues\nEmail: nicholas@example.com (contact maintainer)\n\n\nNext: Ready to load your own data? → Data Preparation\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()"
   },
@@ -1450,7 +1432,6 @@
     "section": "",
     "text": "Filter Type\nDefault\nRange\nEffect\n\n\n\n\nIMPACT Severity\nHIGH, MODERATE\nHIGH, MODERATE, LOW, MODIFIER\nConsequence severity\n\n\nClinVar Status\nPathogenic\nAny clinical significance\nDisease association\n\n\nAllele Frequency\n0.01\n0-1\nPopulation rarity\n\n\nGenotype\nAny\n0/0, 0/1, 1/1\nSample zygosity\n\n\nTier\nAll\n1, 2, 3, 4\nActionability rank",
     "crumbs": [
-      "User Guide",
       "Variant Filtering"
     ]
   },
@@ -1461,7 +1442,6 @@
     "section": "",
     "text": "Filter Type\nDefault\nRange\nEffect\n\n\n\n\nIMPACT Severity\nHIGH, MODERATE\nHIGH, MODERATE, LOW, MODIFIER\nConsequence severity\n\n\nClinVar Status\nPathogenic\nAny clinical significance\nDisease association\n\n\nAllele Frequency\n0.01\n0-1\nPopulation rarity\n\n\nGenotype\nAny\n0/0, 0/1, 1/1\nSample zygosity\n\n\nTier\nAll\n1, 2, 3, 4\nActionability rank",
     "crumbs": [
-      "User Guide",
       "Variant Filtering"
     ]
   },
@@ -1472,7 +1452,6 @@
     "section": "2 Basic Filtering",
     "text": "2 Basic Filtering\n\n2.1 IMPACT Severity Filter\nFilters variants by functional consequence prediction (VEP):\n\nHIGH: Frameshift, stop codon, splice site (loss of function)\nMODERATE: Missense, inframe indel (possible functional impact)\nLOW: Synonymous, intronic (minimal impact)\nMODIFIER: Intergenic, deep intronic (unknown/no impact)\n\nUse Case: Focus on high-impact variants\nSelect: ☑ HIGH  ☑ MODERATE  ☐ LOW  ☐ MODIFIER\nResult: ~500 variants (from 5,000)\n\n\n2.2 ClinVar Status Filter\nFilters by clinical significance assertion:\n\nPathogenic: Confirmed disease-causing\nLikely Pathogenic: Strong evidence of pathogenicity\nVUS (Variant of Uncertain Significance): Unclear significance\nLikely Benign: Probably not disease-causing\nBenign: Confirmed benign\n\nUse Case: Prioritize known pathogenic variants\nSelect: ☑ Pathogenic  ☑ Likely Pathogenic  ☐ VUS\nResult: ~50 variants (most clinically relevant)",
     "crumbs": [
-      "User Guide",
       "Variant Filtering"
     ]
   },
@@ -1483,7 +1462,6 @@
     "section": "3 Advanced Filtering",
     "text": "3 Advanced Filtering\n\n3.1 Allele Frequency Threshold\nRemoves common variants using population data (BRAVO, gnomAD):\n\\[\\text{Keep if } \\min(\\text{BRAVO\\_AF}, \\text{gnomAD\\_AF}) \\leq \\theta\\]\nRecommended Thresholds:\n\n\n\nThreshold\nUse Case\n\n\n\n\n0.05 (5%)\nRare disease, population screening\n\n\n0.01 (1%)\nMendelian disease\n\n\n0.001 (0.1%)\nUltra-rare/novel variants\n\n\n0.0001 (0.01%)\nResearch/discovery\n\n\n\nExample:\nThreshold: 0.01\nRationale: Variants &gt;1% in population unlikely disease-causing\nResult: Filters out common SNPs\n\n\n3.2 Genotype Filter\nSelects variants by sample zygosity:\n\n\n\nGenotype\nInterpretation\nUse Case\n\n\n\n\n0/1\nHeterozygous (1 alt allele)\nDominant or compound het\n\n\n1/1\nHomozygous alt (2 alt alleles)\nRecessive\n\n\n0/0\nHomozygous ref (normal)\nUsually not shown\n\n\nAny\nInclude all\nDiscovery mode\n\n\n\nExample - Recessive Disease:\nSelect: Homozygous Alt (1/1)\nRationale: Homozygous mutations suggest recessive inheritance\nResult: Only variants with 2 copies of alt allele\n\n\n3.3 Tier Filter\nIMPACT-specific actionability ranking:\n\n\n\nTier\nDescription\n\n\n\n\n1\nPotentially clinically significant\n\n\n2\nInteresting/secondary findings\n\n\n3\nPotentially relevant\n\n\n4\nUncertain significance\n\n\n\nExample:\nSelect: Tier 1 + Tier 2\nRationale: Focus on most actionable variants\nResult: Highly filtered set for clinical review",
     "crumbs": [
-      "User Guide",
       "Variant Filtering"
     ]
   },
@@ -1494,7 +1472,6 @@
     "section": "4 Combined Filtering Strategies",
     "text": "4 Combined Filtering Strategies\n\n4.1 Strategy 1: Monogenic Disease Discovery\nGoal: Find single gene mutation causing disease\n1. IMPACT: HIGH only\n   (Focus on likely loss-of-function)\n\n2. ClinVar: Pathogenic + Likely Pathogenic\n   (Prioritize known disease variants)\n\n3. Allele Frequency: 0.001\n   (Ultra-rare variants more likely disease-causing)\n\n4. Genotype: Homozygous Alt (if recessive) or Heterozygous (if dominant)\n\n5. Tier: 1 + 2\n   (Actionable variants)\n\nResult: Few variants to review manually\n\n\n4.2 Strategy 2: Somatic Cancer Variants\nGoal: Identify tumor-driving mutations\n1. IMPACT: HIGH + MODERATE\n   (Include functional changes)\n\n2. ClinVar: Any (cancer variants often not in ClinVar)\n   (Uncheck ClinVar filter)\n\n3. Allele Frequency: No restriction\n   (Somatic variants can be common in tumor)\n\n4. Genotype: Heterozygous\n   (Somatic mutations typically heterozygous)\n\n5. Tier: 1 + 2\n   (Tier 1 often cancer genes like TP53, BRCA1)\n\nResult: Focus on known driver genes\n\n\n4.3 Strategy 3: Population Genetics\nGoal: Identify rare population-specific variants\n1. IMPACT: All\n   (Include all consequence types)\n\n2. ClinVar: None (check \"Unknown\" if available)\n   (Rare variants often uncharacterized)\n\n3. Allele Frequency: 0.0001-0.001\n   (Rare but not ultra-rare)\n\n4. Genotype: Any\n   (Include all zygosities)\n\n5. Tier: All\n   (No actionability constraint)\n\nResult: Set for population analysis",
     "crumbs": [
-      "User Guide",
       "Variant Filtering"
     ]
   },
@@ -1505,7 +1482,6 @@
     "section": "5 Filter Application",
     "text": "5 Filter Application\n\n5.1 Order of Application\nFilters are applied in this sequence (matters for performance):\n\nIMPACT (on-disk, fastest)\nAllele Frequency (on-disk)\nClinVar (in-memory sort)\nGenotype (in-memory filter)\nTier (final subsetting)\n\n\n\n5.2 Preview Before Applying\nMost filters show expected result count:\nCurrent Filters:\n  IMPACT: HIGH, MODERATE\n  ClinVar: Pathogenic\n  AF Threshold: 0.01\n\nEstimated Result: 250 variants\n                ↓\n[Apply Filters]\n\n\n5.3 Clearing Filters\nReset All: Restore defaults\nDefault State:\n  IMPACT: HIGH, MODERATE\n  ClinVar: Pathogenic, Likely Pathogenic\n  AF: 0.01\n  Genotype: Any\n  Tier: All\nCustom Reset: Save filter presets\n[Save as Preset] → \"My Analysis Filters\"\n[Load Preset] → Quick recall",
     "crumbs": [
-      "User Guide",
       "Variant Filtering"
     ]
   },
@@ -1516,7 +1492,6 @@
     "section": "6 Filter Best Practices",
     "text": "6 Filter Best Practices\n\n\n\n\n\n\nTip\n\n\n\nPro Tip: Start broad, then narrow down. Not the other way around.\nExample: 1. Load sample (all variants) 2. Apply IMPACT filter (remove junk) 3. Apply ClinVar (focus on known) 4. Lower AF threshold (increase rarity) 5. Check specific genes\n\n\n\n6.1 Common Mistakes\n❌ Mistake 1: Filtering too aggressively\nResult: 0 variants displayed\nSolution: Relax AF threshold or ClinVar filter\n❌ Mistake 2: Not considering sample type\nProblem: Looking for pathogenic rare variants in cancer panel\nSolution: Use population-specific controls, adjust AF accordingly\n❌ Mistake 3: Ignoring functional consequence\nProblem: All variants missing IMPACT annotation\nSolution: Check if VCF was annotated with VEP",
     "crumbs": [
-      "User Guide",
       "Variant Filtering"
     ]
   },
@@ -1527,7 +1502,6 @@
     "section": "7 Performance Impact",
     "text": "7 Performance Impact\nFilter complexity affects rendering speed:\n\n\n\nFilter Complexity\nSpeed\nNotes\n\n\n\n\nMinimal (just IMPACT)\nVery Fast (&lt;1s)\nAll variants scored\n\n\nModerate (IMPACT + AF + ClinVar)\nFast (1-3s)\nReasonable subset\n\n\nComplex (all filters + low AF)\nSlow (5-10s)\nDetailed analysis\n\n\n\nOptimization: Use fewer, more selective filters.",
     "crumbs": [
-      "User Guide",
       "Variant Filtering"
     ]
   },
@@ -1538,7 +1512,6 @@
     "section": "8 Advanced Topics",
     "text": "8 Advanced Topics\n\n8.1 Custom Filter Combinations\nChain filters for specific searches:\nExample: Find compound heterozygous mutations in TP53\n\n1. Filter to TP53 gene (in Tooltip/Custom)\n2. Filter to HIGH impact only\n3. Look for 2+ different heterozygous variants\n4. Manually verify they're on different chromosomes\n\n\n8.2 Combining with Export\n1. Apply filters (e.g., pathogenic HIGH variants)\n2. [Export Data (CSV)]\n3. Import CSV to downstream analysis (R, Python, Excel)\n4. Further filtering or visualization",
     "crumbs": [
-      "User Guide",
       "Variant Filtering"
     ]
   },
@@ -1549,7 +1522,6 @@
     "section": "9 Troubleshooting",
     "text": "9 Troubleshooting\n\n9.1 “No variants match current filters”\nCause: Filters too restrictive\nSolutions: - Increase AF threshold (e.g., 0.01 → 0.05) - Include LOW/MODIFIER impacts - Include VUS/Benign from ClinVar - Lower Tier threshold (include Tier 3-4)\n\n\n9.2 “Filtering too slow”\nCause: Large dataset with complex filters\nSolutions: - Reduce sample count - Increase AF threshold - Reduce IMPACT categories - Use pre-filtered subset\n\n\n9.3 “Filter not working”\nCause: Missing annotation in data\nSolution: Check Data Preparation for required fields\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
     "crumbs": [
-      "User Guide",
       "Variant Filtering"
     ]
   },
@@ -1560,7 +1532,6 @@
     "section": "",
     "text": "Cause: R not installed or not in system PATH\nSolution: 1. Install R from https://www.r-project.org/ 2. On Windows: Add R to PATH - System Properties → Environment Variables → Path → Add C:\\Program Files\\R\\R-4.3.0\\bin 3. Restart terminal/command prompt 4. Test: R --version\n\n\n\nCause: renv not installed\nSolution:\n# Install renv\ninstall.packages(\"renv\")\n\n# Then restore environment\nrenv::restore(prompt = FALSE)\n\n\n\nCause: System libraries missing or network issue\nSolution:\n# On Ubuntu/Debian\nsudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev\n\n# On macOS\nbrew install libcurl openssl libxml2\n\n# Then retry\nR -e \"renv::restore(prompt = FALSE)\"\n\n\n\nCause: Base image unavailable or dependencies changed\nSolution:\n# Rebuild without cache\ndocker build --no-cache -t impact-vis:latest .\n\n# Or use newer R version\n# Edit Dockerfile: FROM r-base:4.4.0",
     "crumbs": [
-      "User Guide",
       "Troubleshooting"
     ]
   },
@@ -1571,7 +1542,6 @@
     "section": "",
     "text": "Cause: R not installed or not in system PATH\nSolution: 1. Install R from https://www.r-project.org/ 2. On Windows: Add R to PATH - System Properties → Environment Variables → Path → Add C:\\Program Files\\R\\R-4.3.0\\bin 3. Restart terminal/command prompt 4. Test: R --version\n\n\n\nCause: renv not installed\nSolution:\n# Install renv\ninstall.packages(\"renv\")\n\n# Then restore environment\nrenv::restore(prompt = FALSE)\n\n\n\nCause: System libraries missing or network issue\nSolution:\n# On Ubuntu/Debian\nsudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev\n\n# On macOS\nbrew install libcurl openssl libxml2\n\n# Then retry\nR -e \"renv::restore(prompt = FALSE)\"\n\n\n\nCause: Base image unavailable or dependencies changed\nSolution:\n# Rebuild without cache\ndocker build --no-cache -t impact-vis:latest .\n\n# Or use newer R version\n# Edit Dockerfile: FROM r-base:4.4.0",
     "crumbs": [
-      "User Guide",
       "Troubleshooting"
     ]
   },
@@ -1582,7 +1552,6 @@
     "section": "2 Runtime Issues",
     "text": "2 Runtime Issues\n\n2.1 “Port 3838 already in use”\nCause: Another Shiny app running on same port\nSolutions:\nOption 1: Use different port\nR -e \"shiny::runApp('app', port = 3839)\"\nOption 2: Kill existing process\n# Linux/macOS\nlsof -ti:3838 | xargs kill -9\n\n# Windows\nnetstat -ano | findstr :3838\ntaskkill /PID &lt;PID&gt; /F\n\n\n2.2 “GDS file not found” / “Error loading data”\nCause: 1. File doesn’t exist 2. File path incorrect 3. File corrupted\nSolutions:\n\nVerify file exists:\n\nls -la app/data/sample_1/sample_1_SNV_IMPACT.gds\n\nCheck file naming (must be exact):\n\n✓ sample_1_SNV_IMPACT.gds\n✗ sample1_snv.gds\n✗ sample_1_SNV.gds\n\nVerify file integrity:\n\nlibrary(SeqArray)\ngds &lt;- seqOpen(\"app/data/sample_1/sample_1_SNV_IMPACT.gds\")\nseqClose(gds)  # Should work without errors\n\n\n2.3 “No data displayed” / “0 variants after filtering”\nCause: Filters too restrictive\nSolutions:\n\nRelax filters:\n\nIncrease AF threshold (0.01 → 0.05)\nInclude LOW impact variants\nInclude Benign from ClinVar\nInclude all Tiers\n\nCheck data:\n\n# Verify GDS contains expected annotations\nseqOpen(\"app/data/sample_1/sample_1_SNV_IMPACT.gds\")\n# Should show fields like IMPACT, ClinVar, BRAVO_AF\n\nReset to defaults:\nFilters → [Reset to Default]\n\n\n\n2.4 App is very slow / freezing\nCause: 1. Too many samples (&gt;10) 2. Too many variants to render (&gt;5000) 3. Insufficient RAM 4. Slow storage (HDD vs SSD)\nSolutions:\n\nReduce variant count:\n\nIncrease AF threshold (rarer variants only)\nFilter to HIGH impact only\nLower num_variants displayed\n\nWork with fewer samples:\n\nLoad 1-2 samples instead of 10\nProcess cohort in batches\n\nIncrease system resources:\n\nClose other applications\nIncrease Docker memory: docker run --memory=8gb\nUse SSD instead of HDD if possible\n\nMonitor memory:\n\n# In R console\nobject.size(ls())  # Total memory used\ngc()               # Force garbage collection\n\n\n2.5 Browser tab crashes / “Page unresponsive”\nCause: Plot rendering consuming too much memory\nSolutions:\n\nReduce plot complexity:\n\nFewer variants (apply stricter filters)\nSimpler plot type (scatter &gt; manhattan)\n\nUse different browser:\n\nChrome/Chromium are fastest\nFirefox second\nSafari/Edge slowest\n\nUpgrade browser to latest version",
     "crumbs": [
-      "User Guide",
       "Troubleshooting"
     ]
   },
@@ -1593,7 +1562,6 @@
     "section": "3 Data Quality Issues",
     "text": "3 Data Quality Issues\n\n3.1 “GDS validation failed: Missing field IMPACT”\nCause: GDS missing required annotation\nSolution: Re-annotate VCF:\n# Using VEP (Ensembl Variant Effect Predictor)\nvep --input_file sample.vcf \\\n    --output_file sample_annotated.vcf \\\n    --vcf --pick\n\n# Then convert to GDS\n\n\n3.2 “Coordinate mismatch” / “Wrong position displayed”\nCause: 0-based vs 1-based coordinate confusion\nGDS Standard: 1-based (VCF format)\nFix:\n# If your GDS uses 0-based\ngds_fixed &lt;- gds_data %&gt;%\n  mutate(position = position + 1)\n\n\n3.3 “Duplicate variant IDs detected”\nCause: Duplicate variants in GDS\nSolution:\n# Remove duplicates\nlibrary(SeqArray)\ngds &lt;- seqOpen(\"sample.gds\", allow.duplicate = TRUE)\n\n# Get unique variants\nvar_ids &lt;- seqGetData(gds, \"variant.id\")\nunique_idx &lt;- !duplicated(var_ids)\n\n# Re-export without duplicates\nseqClose(gds)\n\n\n3.4 Missing annotations (many “NA” values)\nCause: VCF annotations incomplete\nSolution: 1. Re-run VEP with comprehensive database 2. Add manual annotations where needed 3. See if data can be validated despite gaps",
     "crumbs": [
-      "User Guide",
       "Troubleshooting"
     ]
   },
@@ -1604,7 +1572,6 @@
     "section": "4 File Format Issues",
     "text": "4 File Format Issues\n\n4.1 AnnotSV TSV not loading\nCause: Format issues\nSolutions:\n\nCheck separator (should be tab, not comma):\n\ndata &lt;- read.delim(\"file.tsv\", sep = \"\\t\")\n\nVerify required columns:\n\nExpected: SV_ID, CHR, START, END, SVTYPE, SVLEN, GENOTYPE, AnnotSV_ranking\n\nCheck for header:\n\n# Should have column names on first line\nSV_ID   CHR START   END SVTYPE  ...\nDEL_1   1   1000000 2000000 DEL ...\n\n\n4.2 CNV TXT file format error\nCause: Missing required columns or wrong data types\nRequired:\nchr (character)\nstart (integer)\nend (integer)\ncn (integer)\nFix:\n# Ensure correct types\ndata &lt;- read.delim(\"cnv.txt\") %&gt;%\n  mutate(\n    chr = as.character(chr),\n    start = as.numeric(start),\n    end = as.numeric(end),\n    cn = as.integer(cn)\n  )",
     "crumbs": [
-      "User Guide",
       "Troubleshooting"
     ]
   },
@@ -1615,7 +1582,6 @@
     "section": "5 Export Issues",
     "text": "5 Export Issues\n\n5.1 “Export failed” / “Download not starting”\nCause: 1. Browser blocking downloads 2. Insufficient disk space 3. Permission denied\nSolutions:\n\nAllow pop-ups/downloads in browser settings\nCheck disk space: df -h (Linux/Mac) or dir C:\\ (Windows)\nChoose different location with write permissions\n\n\n\n5.2 Exported file is empty\nCause: No variants match current filters\nSolution: 1. Relax filters to show variants 2. Then export\n\n\n5.3 Plot export has wrong dimensions\nCause: Browser zoom level affects export\nSolution: 1. Reset browser zoom: Ctrl+0 2. Export again",
     "crumbs": [
-      "User Guide",
       "Troubleshooting"
     ]
   },
@@ -1626,7 +1592,6 @@
     "section": "6 Connection Issues (Docker)",
     "text": "6 Connection Issues (Docker)\n\n6.1 “Cannot connect to localhost:3838”\nCause: Docker container not running or port not mapped\nSolution:\n# Check if running\ndocker ps\n\n# If not running, start it\ndocker run -p 3838:3838 impact-vis:latest\n\n# If port mapping issue\ndocker run -p 3838:3838 impact-vis:latest\n# Then try: localhost:3838 or docker.local:3838\n\n\n6.2 Mounted data not visible in Docker\nCause: Incorrect mount path\nSolution:\n# Correct:\ndocker run -p 3838:3838 \\\n  -v /full/path/to/data:/app/data:ro \\\n  impact-vis:latest\n\n# Not:\ndocker run -p 3838:3838 \\\n  -v ./data:/app/data:ro \\\n  impact-vis:latest  # Relative paths don't work!",
     "crumbs": [
-      "User Guide",
       "Troubleshooting"
     ]
   },
@@ -1637,7 +1602,6 @@
     "section": "7 Performance Troubleshooting",
     "text": "7 Performance Troubleshooting\n\n7.1 Plots rendering slowly\nBenchmarks: - Scatter plot (500 points): ~1 second - Scatter plot (5000 points): ~5 seconds - If slower, check:\n# Profile bottleneck\nRprof()\n# ... do operation ...\nsummaryRprof()\n\n\n7.2 High memory usage\nMonitor:\n# Linux/Mac\ntop -p &lt;PID&gt;\n\n# Windows\nwmic process where processid=&lt;PID&gt; get WorkingSetSize\nIf using too much RAM: 1. Reduce sample count 2. Close other applications 3. Increase Docker memory allocation",
     "crumbs": [
-      "User Guide",
       "Troubleshooting"
     ]
   },
@@ -1648,7 +1612,6 @@
     "section": "8 Getting Help",
     "text": "8 Getting Help\n\n8.1 If issue not resolved\n\nCheck documentation:\n\nQuick Start\nData Preparation\nMethods\n\nSearch existing issues:\n\nhttps://github.com/boehlernick/impact-dev/issues\n\nReport new issue:\n\nInclude error message (full traceback)\nDescribe steps to reproduce\nProvide system info: sessionInfo() in R\n\nContact:\n\nEmail: nicholas@example.com\nGitHub Discussions: https://github.com/boehlernick/impact-dev/discussions\n\n\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
     "crumbs": [
-      "User Guide",
       "Troubleshooting"
     ]
   },

@@ -108,7 +108,7 @@ format:
     respect-user-color-scheme: true
     theme:
       light: cerulean
-      dark: journal
+      dark: darkly
     css: styles/custom.scss
     toc: true
     toc-depth: 3
