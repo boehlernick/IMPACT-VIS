@@ -23,26 +23,26 @@ Test fixtures are located in `tests/testthat/fixtures/` and `app/data/`.
 
 ### SNV/GDS Test Data
 
-**File**: `app/data/test_sample_SNV_IMPACT.gds`
+**File**: `app/data/sample001_SNV_IMPACT.gds`
 
 | Property | Value |
 |----------|-------|
-| Sample ID | `test_sample` |
+| Sample ID | `sample001` |
 | Variants | ~10,000 |
 | Annotations | IMPACT, ClinVar, BRAVO AF, Consequence |
 | File Size | ~8 MB |
 | Build | GRCh38 |
 
-**Companion File**: `app/data/test_sample_SNV_IMPACT.gds_variant_states.rds`
+**Companion File**: `app/data/sample001_SNV_IMPACT.gds_variant_states.rds`
 - Contains annotation states (reviewed, flagged, notes)
 
 ### SV Test Data
 
-**File**: `app/data/test_sample_SV_IMPACT.tsv`
+**File**: `app/data/sample001_SV_IMPACT.tsv`
 
 | Property | Value |
 |----------|-------|
-| Sample ID | `test_sample` |
+| Sample ID | `sample001` |
 | SVs | ~150 |
 | Format | AnnotSV TSV |
 | Columns | 50+ |
@@ -56,11 +56,11 @@ Test fixtures are located in `tests/testthat/fixtures/` and `app/data/`.
 
 ### CNV Test Data
 
-**File**: `app/data/test_sample_CNV_IMPACT.txt`
+**File**: `app/data/sample001_CNV_IMPACT.txt`
 
 | Property | Value |
 |----------|-------|
-| Sample ID | `test_sample` |
+| Sample ID | `sample001` |
 | Segments | ~200 |
 | Format | SCIP TXT |
 | Copy States | 0, 1, 2, 3, 4 |
@@ -77,15 +77,15 @@ The repository includes 9 complete sample datasets:
 
 ```
 app/data/
-├── test_sample_*  (primary test sample)
-├── 1142012_*
-├── 1357986_*
-├── 1588885_*
-├── 1639535_*
-├── 1722378_*
-├── 1730944_*
-├── 1786356_*
-└── 1795581_*
+├── sample001_*  (primary test sample)
+├── sample002_*
+├── sample003_*
+├── sample004_*
+├── sample005_*
+├── sample006_*
+├── sample007_*
+├── sample008_*
+└── sample009_*
 ```
 
 Each sample includes:

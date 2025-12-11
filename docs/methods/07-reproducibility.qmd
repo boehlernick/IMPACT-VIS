@@ -67,10 +67,11 @@ Release notes document all changes:
 - GDS schema now requires BRAVO_AF field
 
 ### Features
-- SNV/Indel visualization
-- SV arc/circos plots
-- CNV segment plots
-- Interactive filtering
+- IMPACT Plot: Unified 3-panel visualization (SNV/Indel, SV, CNV)
+- SNV/Indel panel stratified by IMPACT score
+- SV panel with five horizontal tracks (DEL, DUP, INS, INV, BND)
+- CNV track with color-coded segments (red deletion, blue duplication)
+- Interactive filtering, zoom, and pan across all panels
 
 ### Bug Fixes
 - Fixed memory leak in GDS handle cleanup
@@ -434,8 +435,8 @@ Test fixtures preserved indefinitely:
 
 ```bibtex
 @software{impact-vis-2025,
-  title={IMPACT-VIS: Interactive Multi-Platform Analysis for Cancer Genomics},
-  author={Boehlern, Nicholas and Contributors},
+  title={IMPACT-VIS: Interactive visualization of Integrated Mapping of Phenotype-Associated Candidate Targets genomic variants},
+  author={Boehler, Nicholas and Cheng, Hai-Ying Mary and Contributors},
   year={2025},
   url={https://github.com/boehlernick/impact-dev},
   doi={10.5281/zenodo.XXXXXXX},
@@ -445,11 +446,11 @@ Test fixtures preserved indefinitely:
 
 ### APA Format
 
-Boehlern, N., et al. (2025). IMPACT-VIS: Interactive visualization of cancer genomic variants (Version 1.0.0) [Computer software]. https://doi.org/10.5281/zenodo.XXXXXXX
+Boehler, N., & Cheng, H. Y. M. (2025). IMPACT-VIS: Interactive visualization of Integrated Mapping of Phenotype-Associated Candidate Targets genomic variants (Version 1.0.0) [Computer software]. https://doi.org/10.5281/zenodo.XXXXXXX
 
 ### Chicago Format
 
-Boehlern, Nicholas. 2025. "IMPACT-VIS: Interactive Multi-Platform Analysis for Cancer Genomics." Computer software, v1.0.0. GitHub. https://github.com/boehlernick/impact-dev. https://doi.org/10.5281/zenodo.XXXXXXX.
+Boehler, Nicholas, and Hai-Ying Mary Cheng. 2025. "IMPACT-VIS: Interactive Visualization of Integrated Mapping of Phenotype-Associated Candidate Targets (IMPACT) Genomic Variants." Computer software, v1.0.0. GitHub. https://github.com/boehlernick/impact-dev. https://doi.org/10.5281/zenodo.XXXXXXX.
 
 ## Troubleshooting Reproducibility Issues
 

@@ -7,37 +7,67 @@ date: last-modified
 
 ## Overview
 
+::: {.callout-important}
+## Prerequisites: Upstream Preprocessing
+
+This guide assumes your variant data has **already been preprocessed** by IMPACT pipeline modules:
+- **IMPACT-SNV** produces: `*_SNV_IMPACT.gds` files
+- **IMPACT-SV** produces: `*_SV_IMPACT.tsv` files
+- **IMPACT-CNV** produces: `*_CNV_IMPACT.txt` files
+
+If you only have raw VCF files, you must first run the upstream preprocessing pipelines:
+- [IMPACT-SNV](https://github.com/boehlernick/IMPACT-SNV) for SNV/Indel VCF → GDS conversion and annotation
+- [IMPACT-SV](https://github.com/boehlernick/IMPACT-SV) for SV VCF → AnnotSV annotation
+- [IMPACT-CNV](https://github.com/boehlernick/IMPACT-CNV) for CNV VCF → SCIP processing
+
+This page focuses on organizing **already-preprocessed** files for IMPACT-VIS visualization.
+:::
+
 This guide walks you through preparing genomic variant data for use with IMPACT-VIS. IMPACT-VIS accepts three data types:
 
-1. **SNV/Indel Data**: Genomic Data Structure (GDS) files
-2. **Structural Variants**: AnnotSV-annotated TSV files
-3. **Copy Number Variants**: Tab-separated text files
+1. **SNV/Indel Data**: Genomic Data Structure (GDS) files (from IMPACT-SNV)
+2. **Structural Variants**: AnnotSV-annotated TSV files (from IMPACT-SV)
+3. **Copy Number Variants**: Tab-separated text files (from IMPACT-CNV)
 
 All data should be organized in a standardized directory structure.
+
+## Quick Reference: File Checklist
+
+Before loading data into IMPACT-VIS, verify you have:
+
+- [ ] **SNV/Indel GDS file**: `{sample_id}_SNV_IMPACT.gds` (required)
+- [ ] **Annotation state file**: `{sample_id}_SNV_IMPACT.gds_variant_states.rds` (optional, created if missing)
+- [ ] **SV file (optional)**: `{sample_id}_SV_IMPACT.tsv` (AnnotSV format)
+- [ ] **CNV file (optional)**: `{sample_id}_CNV_IMPACT.txt` (SCIP format)
+- [ ] **File location**: All files in `app/data/` root directory (NOT subdirectories)
+- [ ] **File permissions**: Readable by the user running IMPACT-VIS
+
+**Troubleshooting**: If files don't appear in the sample selector after starting IMPACT-VIS, verify file permissions and naming convention, then click "Refresh Data" in the Sample Input panel.
 
 ## File Organization
 
 ### Directory Structure
 
-IMPACT-VIS expects the following file organization:
+IMPACT-VIS expects all sample data files to be placed **directly in the `app/data/` directory** (not in subdirectories). Files are discovered and grouped by sample ID based on their filename pattern.
 
 ```
 app/data/
-├── sample_1/
-│   ├── sample_1_SNV_IMPACT.gds
-│   ├── sample_1_SNV_IMPACT.gds_variant_states.rds
-│   ├── sample_1_SV_IMPACT.tsv
-│   └── sample_1_CNV_IMPACT.txt
-├── sample_2/
-│   └── ... (same structure)
-└── sample_3/
-    └── ... (same structure)
+├── sample001_SNV_IMPACT.gds
+├── sample001_SNV_IMPACT.gds_variant_states.rds
+├── sample001_SV_IMPACT.tsv
+├── sample001_CNV_IMPACT.txt
+├── sample002_SNV_IMPACT.gds
+├── sample002_SNV_IMPACT.gds_variant_states.rds
+├── sample002_SV_IMPACT.tsv
+├── sample002_CNV_IMPACT.txt
+└── ... (more samples)
 ```
 
 **Key Rules**:
-- One sample per folder
-- Folder name can be any string
-- Files must follow naming convention: `{sample_id}_{TYPE}_IMPACT.{ext}`
+- All files go in `app/data/` root directory (no subfolders)
+- Files must follow the naming convention: `{sample_id}_{TYPE}_IMPACT.{ext}`
+- IMPACT-VIS automatically discovers samples by scanning for `*_SNV_IMPACT.gds` files
+- The sample ID is extracted by removing the `_SNV_IMPACT.gds` suffix from filenames
 
 ### File Naming Convention
 
@@ -70,23 +100,26 @@ GDS files are created from VCF files using the SeqArray `vcf2gds()` function. If
 
 ### Required Annotations
 
-IMPACT-VIS requires these annotation fields to be present in GDS:
+IMPACT-VIS requires these annotation fields to be present in GDS files produced by IMPACT-SNV:
 
-| Field | Type | Range | Description |
-|-------|------|-------|-------------|
-| `annotation/IMPACT` | character | HIGH, MODERATE, LOW, MODIFIER | VEP consequence |
-| `annotation/ClinVar_significance` | character | Pathogenic, VUS, Benign... | ClinVar assertion |
-| `annotation/BRAVO_AF` | numeric | 0-1 | BRAVO allele frequency |
-| `annotation/Tier` | integer | 1-4 | IMPACT tier |
+| Field | Type | Description |
+|-------|------|-------------|
+| `annotation/info/impact_score` | numeric | Numerical impact severity score (higher = more severe) |
+| `annotation/info/tier` | integer | Tier classification (1-4) |
+| `annotation/info/FunctionalAnnotation/VarInfo` | character | Variant classification (e.g., missense, frameshift) |
+| `annotation/info/FunctionalAnnotation/clnsig` | character | ClinVar clinical significance (Pathogenic, Benign, VUS, etc.) |
+| `annotation/info/FunctionalAnnotation/bravo_af` | numeric | BRAVO allele frequency (0-1) |
 
 ### Optional Annotations
 
-These fields enhance visualizations but are not required:
+These fields enhance visualizations and filtering but are not required:
 
-- `annotation/gnomAD_AF` — gnomAD allele frequency
-- `annotation/CONSEQUENCE` — Detailed consequence
-- `annotation/GENE_NAME` — Affected gene symbol
-- `annotation/POLYPHEN_PRED` — PolyPhen prediction
+- `annotation/info/FunctionalAnnotation/clndn` — ClinVar disease name
+- `annotation/info/FunctionalAnnotation/aloft_prediction` — Predicted impact (e.g., frameshift, missense)
+- `annotation/info/FunctionalAnnotation/aloft_value` — ALoFT numerical score
+- `annotation/info/FunctionalAnnotation/genecode_comprehensive_info` — Gene and transcript information
+- `annotation/info/impact_score_calc` — Calculation method for impact score
+- 180+ additional FunctionalAnnotation fields from FAVOR database (gnomAD_AF, phylop_score, etc.)
 
 ### GDS File Validation
 

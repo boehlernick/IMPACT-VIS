@@ -49,8 +49,10 @@ IMPACT-VIS is designed for memory-efficient, interactive analysis of genomic var
 | Apply AF filter (on-disk) | 0.12 | 0 | No additional allocation |
 | Load filtered data (5K variants) | 0.18 | 80 | Transfer from disk to RAM |
 | Rank & subset (top 500) | 0.18 | 40 | Quick in-memory sort |
-| Render scatter plot | 1.23 | 120 | Plotly processing |
-| Render Manhattan plot | 1.45 | 140 | More complex layout |
+| Render SNV/Indel panel (IMPACT Plot bottom) | 1.23 | 120 | Variants stratified by IMPACT score |
+| Render CNV panel (IMPACT Plot middle) | 0.35 | 50 | Single horizontal track |
+| Render SV panel (IMPACT Plot top) | 0.45 | 50 | Five horizontal tracks (one per SV type) |
+| **Render complete IMPACT Plot** | **2.03** | **220** | All three panels with shared x-axis |
 | **Total (scatter)** | **2.31s** | **250 MB** | End-to-end workflow |
 
 #### Multiple Samples
@@ -75,9 +77,8 @@ IMPACT-VIS is designed for memory-efficient, interactive analysis of genomic var
 | Load TSV (100 SVs) | 0.15 | 25 |
 | Classify impact | 0.05 | 10 |
 | Rank & subset (top 20) | 0.02 | 5 |
-| Render arc plot | 0.45 | 50 |
-| Render circos plot | 0.78 | 80 |
-| **Total (arc)** | **0.67s** | **80 MB** |
+| Render SV track panel (IMPACT Plot top) | 0.45 | 50 |
+| **Total** | **0.67s** | **80 MB** |
 
 ### CNV Processing
 
@@ -87,7 +88,7 @@ IMPACT-VIS is designed for memory-efficient, interactive analysis of genomic var
 | Classify impact | 0.12 | 15 |
 | Calculate pathogenicity | 0.05 | 5 |
 | Rank & subset (top 30) | 0.03 | 8 |
-| Render segment plot | 0.35 | 50 |
+| Render CNV track panel (IMPACT Plot middle) | 0.35 | 50 |
 | **Total** | **0.63s** | **90 MB** |
 
 ## Memory Usage Analysis

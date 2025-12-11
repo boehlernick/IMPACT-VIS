@@ -8,9 +8,9 @@
 
 <meta name="author" content="Documentation Team">
 <meta name="dcterms.date" content="2025-12-10">
-<meta name="description" content="Methods for structural variant annotation, filtering, and visualization">
+<meta name="description" content="Methods for structural variant annotation and phenotype-aware prioritization via the IMPACT-SV module">
 
-<title>Structural Variant Processing – IMPACT-VIS Documentation</title>
+<title>SV Processing</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -23,41 +23,6 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
 </style>
 
 
@@ -68,7 +33,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../../app/static/IMPACT_LOGO.png" rel="icon" type="image/png">
+<link href="../static/IMPACT_transparent.png" rel="icon" type="image/png">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
@@ -81,9 +46,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -112,39 +77,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 <link rel="stylesheet" href="../styles/custom.scss">
 </head>
@@ -292,7 +225,8 @@ window.Quarto = {
       }
     };
     const authorPrefersDark = false;
-    const darkModeDefault = authorPrefersDark;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
       document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
       document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
     let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
@@ -305,6 +239,14 @@ window.Quarto = {
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
     };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
     // Switch to dark mode if need be
     if (hasAlternateSentinel()) {
       toggleColorMode(true);
@@ -319,11 +261,8 @@ window.Quarto = {
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="../index.html" class="navbar-brand navbar-brand-logo">
-    <img src="../../app/static/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
-    <img src="../../app/static/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
-    </a>
-    <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">IMPACT-VIS</span>
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -367,7 +306,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../methods/03-sv-processing.html">Structural Variant Processing</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../methods/03-sv-processing.html">SV Processing</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -394,13 +333,13 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../methods/03-sv-processing.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Structural Variant Processing</span></a>
+ <span class="menu-text">SV Processing</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../methods/04-cnv-processing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Copy Number Variant Processing</span></a>
+ <span class="menu-text">CNV Processing</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -431,42 +370,26 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
-  <li><a href="#input-data-format" id="toc-input-data-format" class="nav-link" data-scroll-target="#input-data-format"><span class="header-section-number">2</span> Input Data Format</a>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview"><span class="header-section-number">1</span> Overview</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link" data-scroll-target="#introduction"><span class="header-section-number">2</span> Introduction</a></li>
+  <li><a href="#workflow-overview" id="toc-workflow-overview" class="nav-link" data-scroll-target="#workflow-overview"><span class="header-section-number">3</span> Workflow Overview</a></li>
+  <li><a href="#structural-variant-annotation" id="toc-structural-variant-annotation" class="nav-link" data-scroll-target="#structural-variant-annotation"><span class="header-section-number">4</span> Structural Variant Annotation</a>
   <ul class="collapse">
-  <li><a href="#annotsv-tsv-format" id="toc-annotsv-tsv-format" class="nav-link" data-scroll-target="#annotsv-tsv-format"><span class="header-section-number">2.1</span> AnnotSV TSV Format</a></li>
+  <li><a href="#annotsv-configuration" id="toc-annotsv-configuration" class="nav-link" data-scroll-target="#annotsv-configuration"><span class="header-section-number">4.1</span> AnnotSV Configuration</a></li>
+  <li><a href="#functional-impact-classification" id="toc-functional-impact-classification" class="nav-link" data-scroll-target="#functional-impact-classification"><span class="header-section-number">4.2</span> Functional Impact Classification</a></li>
+  <li><a href="#acmg-classification" id="toc-acmg-classification" class="nav-link" data-scroll-target="#acmg-classification"><span class="header-section-number">4.3</span> ACMG Classification</a></li>
   </ul></li>
-  <li><a href="#annotation-pipeline" id="toc-annotation-pipeline" class="nav-link" data-scroll-target="#annotation-pipeline"><span class="header-section-number">3</span> Annotation Pipeline</a>
+  <li><a href="#phenotype-specific-filtering" id="toc-phenotype-specific-filtering" class="nav-link" data-scroll-target="#phenotype-specific-filtering"><span class="header-section-number">5</span> Phenotype-Specific Filtering</a>
   <ul class="collapse">
-  <li><a href="#annotsv-integration" id="toc-annotsv-integration" class="nav-link" data-scroll-target="#annotsv-integration"><span class="header-section-number">3.1</span> AnnotSV Integration</a></li>
-  <li><a href="#functional-classification" id="toc-functional-classification" class="nav-link" data-scroll-target="#functional-classification"><span class="header-section-number">3.2</span> Functional Classification</a></li>
+  <li><a href="#candidate-gene-filtering" id="toc-candidate-gene-filtering" class="nav-link" data-scroll-target="#candidate-gene-filtering"><span class="header-section-number">5.1</span> Candidate Gene Filtering</a></li>
+  <li><a href="#hpo-based-annotation" id="toc-hpo-based-annotation" class="nav-link" data-scroll-target="#hpo-based-annotation"><span class="header-section-number">5.2</span> HPO-Based Annotation</a></li>
+  <li><a href="#snvindel-cross-referencing" id="toc-snvindel-cross-referencing" class="nav-link" data-scroll-target="#snvindel-cross-referencing"><span class="header-section-number">5.3</span> SNV/Indel Cross-Referencing</a></li>
   </ul></li>
-  <li><a href="#filtering-pipeline" id="toc-filtering-pipeline" class="nav-link" data-scroll-target="#filtering-pipeline"><span class="header-section-number">4</span> Filtering Pipeline</a>
+  <li><a href="#output-format" id="toc-output-format" class="nav-link" data-scroll-target="#output-format"><span class="header-section-number">6</span> Output Format</a>
   <ul class="collapse">
-  <li><a href="#filter-1-sv-type" id="toc-filter-1-sv-type" class="nav-link" data-scroll-target="#filter-1-sv-type"><span class="header-section-number">4.1</span> Filter 1: SV Type</a></li>
-  <li><a href="#filter-2-size-threshold" id="toc-filter-2-size-threshold" class="nav-link" data-scroll-target="#filter-2-size-threshold"><span class="header-section-number">4.2</span> Filter 2: Size Threshold</a></li>
-  <li><a href="#filter-3-functional-impact" id="toc-filter-3-functional-impact" class="nav-link" data-scroll-target="#filter-3-functional-impact"><span class="header-section-number">4.3</span> Filter 3: Functional Impact</a></li>
-  <li><a href="#filter-4-pathogenicity-score" id="toc-filter-4-pathogenicity-score" class="nav-link" data-scroll-target="#filter-4-pathogenicity-score"><span class="header-section-number">4.4</span> Filter 4: Pathogenicity Score</a></li>
-  <li><a href="#filter-5-genotype" id="toc-filter-5-genotype" class="nav-link" data-scroll-target="#filter-5-genotype"><span class="header-section-number">4.5</span> Filter 5: Genotype</a></li>
+  <li><a href="#integration-with-impact-vis" id="toc-integration-with-impact-vis" class="nav-link" data-scroll-target="#integration-with-impact-vis"><span class="header-section-number">6.1</span> Integration with IMPACT-VIS</a></li>
   </ul></li>
-  <li><a href="#ranking-prioritization" id="toc-ranking-prioritization" class="nav-link" data-scroll-target="#ranking-prioritization"><span class="header-section-number">5</span> Ranking &amp; Prioritization</a></li>
-  <li><a href="#visualization-methods" id="toc-visualization-methods" class="nav-link" data-scroll-target="#visualization-methods"><span class="header-section-number">6</span> Visualization Methods</a>
-  <ul class="collapse">
-  <li><a href="#arc-plot" id="toc-arc-plot" class="nav-link" data-scroll-target="#arc-plot"><span class="header-section-number">6.1</span> Arc Plot</a></li>
-  <li><a href="#circos-plot" id="toc-circos-plot" class="nav-link" data-scroll-target="#circos-plot"><span class="header-section-number">6.2</span> Circos Plot</a></li>
-  </ul></li>
-  <li><a href="#data-parsing-validation" id="toc-data-parsing-validation" class="nav-link" data-scroll-target="#data-parsing-validation"><span class="header-section-number">7</span> Data Parsing &amp; Validation</a>
-  <ul class="collapse">
-  <li><a href="#tsv-parsing" id="toc-tsv-parsing" class="nav-link" data-scroll-target="#tsv-parsing"><span class="header-section-number">7.1</span> TSV Parsing</a></li>
-  <li><a href="#validation-checks" id="toc-validation-checks" class="nav-link" data-scroll-target="#validation-checks"><span class="header-section-number">7.2</span> Validation Checks</a></li>
-  </ul></li>
-  <li><a href="#performance-characteristics" id="toc-performance-characteristics" class="nav-link" data-scroll-target="#performance-characteristics"><span class="header-section-number">8</span> Performance Characteristics</a></li>
-  <li><a href="#edge-cases" id="toc-edge-cases" class="nav-link" data-scroll-target="#edge-cases"><span class="header-section-number">9</span> Edge Cases</a>
-  <ul class="collapse">
-  <li><a href="#missing-gene-annotations" id="toc-missing-gene-annotations" class="nav-link" data-scroll-target="#missing-gene-annotations"><span class="header-section-number">9.1</span> Missing Gene Annotations</a></li>
-  <li><a href="#breakpoints-beyond-chromosome-bounds" id="toc-breakpoints-beyond-chromosome-bounds" class="nav-link" data-scroll-target="#breakpoints-beyond-chromosome-bounds"><span class="header-section-number">9.2</span> Breakpoints Beyond Chromosome Bounds</a></li>
-  </ul></li>
-  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">10</span> References</a></li>
+  <li><a href="#computational-considerations" id="toc-computational-considerations" class="nav-link" data-scroll-target="#computational-considerations"><span class="header-section-number">7</span> Computational Considerations</a></li>
   </ul>
 </nav>
     </div>
@@ -476,12 +399,12 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Structural Variant Processing</h1>
+<h1 class="title">SV Processing</h1>
 </div>
 
 <div>
   <div class="description">
-    Methods for structural variant annotation, filtering, and visualization
+    Methods for structural variant annotation and phenotype-aware prioritization via the IMPACT-SV module
   </div>
 </div>
 
@@ -510,516 +433,218 @@ window.Quarto = {
 </header>
 
 
-<section id="introduction" class="level2" data-number="1">
-<h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
-<p>Structural variants (SVs) are large genomic rearrangements (typically &gt;50 bp) that include deletions, duplications, inversions, translocations, and other complex events. IMPACT-VIS integrates SV data from the AnnotSV annotation pipeline, providing interactive visualization of SV annotations, impact predictions, and clinical significance.</p>
-</section>
-<section id="input-data-format" class="level2" data-number="2">
-<h2 data-number="2" class="anchored" data-anchor-id="input-data-format"><span class="header-section-number">2</span> Input Data Format</h2>
-<section id="annotsv-tsv-format" class="level3" data-number="2.1">
-<h3 data-number="2.1" class="anchored" data-anchor-id="annotsv-tsv-format"><span class="header-section-number">2.1</span> AnnotSV TSV Format</h3>
-<p>SV data are provided as <strong>AnnotSV-annotated TSV files</strong>, a tab-separated format containing SV records and comprehensive annotations.</p>
-<p><strong>File Naming Convention</strong>: - <code>{sample_id}_SV_IMPACT.tsv</code> — AnnotSV-annotated SV records</p>
-<p><strong>File Structure</strong>:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Column</th>
-<th>Type</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>SV_ID</code></td>
-<td>character</td>
-<td>Unique SV identifier</td>
-</tr>
-<tr class="even">
-<td><code>CHR</code></td>
-<td>character</td>
-<td>Chromosome (chr1-chrX)</td>
-</tr>
-<tr class="odd">
-<td><code>START</code></td>
-<td>integer</td>
-<td>Start position (0-based)</td>
-</tr>
-<tr class="even">
-<td><code>END</code></td>
-<td>integer</td>
-<td>End position (0-based)</td>
-</tr>
-<tr class="odd">
-<td><code>SVTYPE</code></td>
-<td>character</td>
-<td>SV type (DEL, DUP, INV, TRA)</td>
-</tr>
-<tr class="even">
-<td><code>SVLEN</code></td>
-<td>integer</td>
-<td>SV length (bp)</td>
-</tr>
-<tr class="odd">
-<td><code>GENOTYPE</code></td>
-<td>character</td>
-<td>Zygosity (0/1, 1/1, 0/0)</td>
-</tr>
-<tr class="even">
-<td><code>GENES</code></td>
-<td>character</td>
-<td>Affected genes (semicolon-separated)</td>
-</tr>
-<tr class="odd">
-<td><code>AnnotSV_ranking</code></td>
-<td>numeric</td>
-<td>AnnotSV pathogenicity score (0-1)</td>
-</tr>
-<tr class="even">
-<td><code>ClinVar_annotation</code></td>
-<td>character</td>
-<td>ClinVar clinical significance</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Standard SV Types</strong>:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Type</th>
-<th>Description</th>
-<th>Example Impact</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>DEL</td>
-<td>Deletion</td>
-<td>Loss of genetic material</td>
-</tr>
-<tr class="even">
-<td>DUP</td>
-<td>Duplication</td>
-<td>Gain of genetic material</td>
-</tr>
-<tr class="odd">
-<td>INV</td>
-<td>Inversion</td>
-<td>Rearrangement (may disrupt genes)</td>
-</tr>
-<tr class="even">
-<td>TRA</td>
-<td>Translocation</td>
-<td>Inter-chromosomal rearrangement</td>
-</tr>
-<tr class="odd">
-<td>BND</td>
-<td>Breakend</td>
-<td>Complex rearrangement (VCF format)</td>
-</tr>
-</tbody>
-</table>
-</section>
-</section>
-<section id="annotation-pipeline" class="level2" data-number="3">
-<h2 data-number="3" class="anchored" data-anchor-id="annotation-pipeline"><span class="header-section-number">3</span> Annotation Pipeline</h2>
-<section id="annotsv-integration" class="level3" data-number="3.1">
-<h3 data-number="3.1" class="anchored" data-anchor-id="annotsv-integration"><span class="header-section-number">3.1</span> AnnotSV Integration</h3>
-<p>AnnotSV is a comprehensive SV annotation tool that assigns functional and clinical significance to SVs:</p>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
+<section id="overview" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="overview"><span class="header-section-number">1</span> Overview</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
 </div>
-<p></p></figure><p></p>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>IMPACT-SV Pipeline Integration
 </div>
 </div>
+<div class="callout-body-container callout-body">
+<p>This page documents SV processing as implemented in the <strong>IMPACT-SV</strong> upstream module. IMPACT-VIS receives preprocessed <strong>AnnotSV-annotated TSV</strong> files with variants already filtered and prioritized via phenotype-aware gene and HPO term filtering.</p>
+<p><strong>Upstream Repository</strong>: <a href="https://github.com/boehlernick/IMPACT-SV">IMPACT-SV</a> (companion to IMPACT-VIS) <strong>Expected Output</strong>: <code>{sample_id}_SV_IMPACT.tsv</code></p>
+<p>For reproducibility details, see the <a href="https://github.com/boehlernick/IMPACT-SV/blob/main/README.md">IMPACT-SV Documentation</a>.</p>
 </div>
-<p><strong>Key AnnotSV Scores</strong>:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Score</th>
-<th>Range</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>AnnotSV_ranking</code></td>
-<td>0-1</td>
-<td>Pathogenicity score (1 = highest impact)</td>
-</tr>
-<tr class="even">
-<td><code>GC_content_left</code></td>
-<td>0-1</td>
-<td>GC% at breakpoint left</td>
-</tr>
-<tr class="odd">
-<td><code>GC_content_right</code></td>
-<td>0-1</td>
-<td>GC% at breakpoint right</td>
-</tr>
-</tbody>
-</table>
+</div>
 </section>
-<section id="functional-classification" class="level3" data-number="3.2">
-<h3 data-number="3.2" class="anchored" data-anchor-id="functional-classification"><span class="header-section-number">3.2</span> Functional Classification</h3>
-<p>SVs are classified by impact on genes:</p>
-<p><span class="math display">\[\text{Impact} \in \{\text{Exonic}, \text{Intronic}, \text{Regulatory}, \text{Intergenic}\}\]</span></p>
-<p><strong>Definitions</strong>:</p>
+<section id="introduction" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="introduction"><span class="header-section-number">2</span> Introduction</h2>
+<p>The IMPACT-SV module leverages AnnotSV for comprehensive annotation and phenotype-aware filtering of structural variants (SVs). This section details the SV preprocessing workflow, annotation strategy, phenotype-specific filtering, ACMG classification, and output format for integration with IMPACT-VIS.</p>
+</section>
+<section id="workflow-overview" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="workflow-overview"><span class="header-section-number">3</span> Workflow Overview</h2>
+<p>The IMPACT-SV module implements a multi-step pipeline:</p>
+<ol type="1">
+<li><strong>VCF Processing</strong>: SNV/indel integration for breakpoint validation</li>
+<li><strong>AnnotSV Annotation</strong>: Comprehensive functional and clinical annotation</li>
+<li><strong>Phenotype-Aware Filtering</strong>: Candidate gene and HPO term filtering</li>
+<li><strong>ACMG Classification</strong>: Standardized pathogenicity assessment</li>
+<li><strong>Integration with IMPACT-VIS</strong>: TSV output for interactive visualization</li>
+</ol>
+</section>
+<section id="structural-variant-annotation" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="structural-variant-annotation"><span class="header-section-number">4</span> Structural Variant Annotation</h2>
+<section id="annotsv-configuration" class="level3" data-number="4.1">
+<h3 data-number="4.1" class="anchored" data-anchor-id="annotsv-configuration"><span class="header-section-number">4.1</span> AnnotSV Configuration</h3>
+<p>Each structural variant VCF file is processed with AnnotSV using parameters optimized for phenotype-specific prioritization:</p>
+<p><strong>Key Parameters</strong>:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
+<col style="width: 40%">
+<col style="width: 25%">
 <col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>Classification</th>
-<th>Definition</th>
-<th>Functional Impact</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Exonic</strong></td>
-<td>SV overlaps coding sequence</td>
-<td>High (disrupts protein)</td>
-</tr>
-<tr class="even">
-<td><strong>Intronic</strong></td>
-<td>SV within intron</td>
-<td>Moderate (may affect splicing)</td>
-</tr>
-<tr class="odd">
-<td><strong>Regulatory</strong></td>
-<td>SV near promoter/enhancer</td>
-<td>Moderate (may affect expression)</td>
-</tr>
-<tr class="even">
-<td><strong>Intergenic</strong></td>
-<td>SV outside genes</td>
-<td>Low (likely neutral)</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Implementation</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>classify_sv_impact <span class="ot">&lt;-</span> <span class="cf">function</span>(sv_record, gene_intervals) {</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Get SV coordinates</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  sv_start <span class="ot">&lt;-</span> sv_record<span class="sc">$</span>START</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  sv_end <span class="ot">&lt;-</span> sv_record<span class="sc">$</span>END</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Check overlap with exons</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  exon_overlap <span class="ot">&lt;-</span> <span class="fu">any</span>(</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    (gene_intervals<span class="sc">$</span>type <span class="sc">==</span> <span class="st">"exon"</span>) <span class="sc">&amp;</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    (gene_intervals<span class="sc">$</span>start <span class="sc">&lt;=</span> sv_end) <span class="sc">&amp;</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    (gene_intervals<span class="sc">$</span>end <span class="sc">&gt;=</span> sv_start)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (exon_overlap) <span class="fu">return</span>(<span class="st">"Exonic"</span>)</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Check overlap with introns</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  intron_overlap <span class="ot">&lt;-</span> <span class="fu">any</span>(</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    (gene_intervals<span class="sc">$</span>type <span class="sc">==</span> <span class="st">"intron"</span>) <span class="sc">&amp;</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    (gene_intervals<span class="sc">$</span>start <span class="sc">&lt;=</span> sv_end) <span class="sc">&amp;</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    (gene_intervals<span class="sc">$</span>end <span class="sc">&gt;=</span> sv_start)</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (intron_overlap) <span class="fu">return</span>(<span class="st">"Intronic"</span>)</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Check regulatory regions</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  regulatory_overlap <span class="ot">&lt;-</span> <span class="fu">any</span>(</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    (gene_intervals<span class="sc">$</span>type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"promoter"</span>, <span class="st">"enhancer"</span>)) <span class="sc">&amp;</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    (<span class="fu">abs</span>(gene_intervals<span class="sc">$</span>distance) <span class="sc">&lt;=</span> <span class="dv">5000</span>)  <span class="co"># 5kb window</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (regulatory_overlap) <span class="fu">return</span>(<span class="st">"Regulatory"</span>)</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(<span class="st">"Intergenic"</span>)</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-</section>
-<section id="filtering-pipeline" class="level2" data-number="4">
-<h2 data-number="4" class="anchored" data-anchor-id="filtering-pipeline"><span class="header-section-number">4</span> Filtering Pipeline</h2>
-<p>SVs are progressively filtered to prioritize high-impact events:</p>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
-<section id="filter-1-sv-type" class="level3" data-number="4.1">
-<h3 data-number="4.1" class="anchored" data-anchor-id="filter-1-sv-type"><span class="header-section-number">4.1</span> Filter 1: SV Type</h3>
-<p>Users can select specific SV types of interest:</p>
-<p><span class="math display">\[\text{Include:} \{DEL, DUP, INV, TRA, BND\} \text{ (user-specified subset)}\]</span></p>
-<p><strong>Default</strong>: All types included.</p>
-</section>
-<section id="filter-2-size-threshold" class="level3" data-number="4.2">
-<h3 data-number="4.2" class="anchored" data-anchor-id="filter-2-size-threshold"><span class="header-section-number">4.2</span> Filter 2: Size Threshold</h3>
-<p>Filters by SV length to focus on large events:</p>
-<p><span class="math display">\[\text{Keep SV if } |\text{SVLEN}| \geq \theta_{\text{size}}\]</span></p>
-<p>where <span class="math inline">\(\theta_{\text{size}}\)</span> is user-configurable (default: 100 bp).</p>
-</section>
-<section id="filter-3-functional-impact" class="level3" data-number="4.3">
-<h3 data-number="4.3" class="anchored" data-anchor-id="filter-3-functional-impact"><span class="header-section-number">4.3</span> Filter 3: Functional Impact</h3>
-<p>Filters to exonic/intronic SVs:</p>
-<p><span class="math display">\[\text{Impact} \in \{\text{Exonic}, \text{Intronic}\}\]</span></p>
-<p>Optional; default includes all impacts.</p>
-</section>
-<section id="filter-4-pathogenicity-score" class="level3" data-number="4.4">
-<h3 data-number="4.4" class="anchored" data-anchor-id="filter-4-pathogenicity-score"><span class="header-section-number">4.4</span> Filter 4: Pathogenicity Score</h3>
-<p>Filters by AnnotSV ranking:</p>
-<p><span class="math display">\[\text{Keep SV if } \text{AnnotSV\_ranking} \geq \theta_{\text{rank}}\]</span></p>
-<p>where <span class="math inline">\(\theta_{\text{rank}}\)</span> is user-configurable (default: 0.5).</p>
-</section>
-<section id="filter-5-genotype" class="level3" data-number="4.5">
-<h3 data-number="4.5" class="anchored" data-anchor-id="filter-5-genotype"><span class="header-section-number">4.5</span> Filter 5: Genotype</h3>
-<p>Selects heterozygous or homozygous SVs:</p>
-<p><span class="math display">\[\text{GT} \in \{0/1 \text{ (Het)}, 1/1 \text{ (Hom)}, \text{Any}\}\]</span></p>
-</section>
-</section>
-<section id="ranking-prioritization" class="level2" data-number="5">
-<h2 data-number="5" class="anchored" data-anchor-id="ranking-prioritization"><span class="header-section-number">5</span> Ranking &amp; Prioritization</h2>
-<p>SVs are ranked to prioritize the most clinically relevant events:</p>
-<p><span class="math display">\[\text{Rank}(s) = w_1 \cdot \text{AnnotSV\_ranking}(s) + w_2 \cdot \text{Size\_score}(s) + w_3 \cdot \text{Impact\_score}(s)\]</span></p>
-<p>where:</p>
-<ul>
-<li><span class="math inline">\(\text{AnnotSV\_ranking}(s)\)</span> ∈ [0, 1]</li>
-<li><span class="math inline">\(\text{Size\_score}(s) = \min(\log_{10}(|\text{SVLEN}|), 6) / 6\)</span> (normalized)</li>
-<li><span class="math inline">\(\text{Impact\_score}(s)\)</span> = 1 if exonic, 0.5 if intronic, 0.2 if regulatory, 0 if intergenic</li>
-<li><span class="math inline">\(w_1, w_2, w_3\)</span> = configurable weights (default: 0.6, 0.2, 0.2)</li>
-</ul>
-<p><strong>Implementation</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>rank_svs <span class="ot">&lt;-</span> <span class="cf">function</span>(sv_data, <span class="at">weights =</span> <span class="fu">c</span>(<span class="fl">0.6</span>, <span class="fl">0.2</span>, <span class="fl">0.2</span>)) {</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># AnnotSV score (already normalized)</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  rank_annotsv <span class="ot">&lt;-</span> sv_data<span class="sc">$</span>AnnotSV_ranking</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Size score</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  size_score <span class="ot">&lt;-</span> <span class="fu">pmin</span>(<span class="fu">log10</span>(<span class="fu">abs</span>(sv_data<span class="sc">$</span>SVLEN)), <span class="dv">6</span>) <span class="sc">/</span> <span class="dv">6</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Impact score</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  impact_score <span class="ot">&lt;-</span> <span class="fu">case_when</span>(</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    sv_data<span class="sc">$</span>Impact <span class="sc">==</span> <span class="st">"Exonic"</span> <span class="sc">~</span> <span class="fl">1.0</span>,</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    sv_data<span class="sc">$</span>Impact <span class="sc">==</span> <span class="st">"Intronic"</span> <span class="sc">~</span> <span class="fl">0.5</span>,</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    sv_data<span class="sc">$</span>Impact <span class="sc">==</span> <span class="st">"Regulatory"</span> <span class="sc">~</span> <span class="fl">0.2</span>,</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fl">0.0</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Weighted rank</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  rank <span class="ot">&lt;-</span> (weights[<span class="dv">1</span>] <span class="sc">*</span> rank_annotsv <span class="sc">+</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>           weights[<span class="dv">2</span>] <span class="sc">*</span> size_score <span class="sc">+</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>           weights[<span class="dv">3</span>] <span class="sc">*</span> impact_score)</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(rank)</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="visualization-methods" class="level2" data-number="6">
-<h2 data-number="6" class="anchored" data-anchor-id="visualization-methods"><span class="header-section-number">6</span> Visualization Methods</h2>
-<section id="arc-plot" class="level3" data-number="6.1">
-<h3 data-number="6.1" class="anchored" data-anchor-id="arc-plot"><span class="header-section-number">6.1</span> Arc Plot</h3>
-<p>An arc plot visualizes SVs as connections between two genomic regions:</p>
-<p><strong>Features</strong>: - <strong>Horizontal Axis</strong>: Genomic coordinate (all chromosomes concatenated) - <strong>Arc</strong>: Connects SV breakpoints - <strong>Color</strong>: SV type (DEL=red, DUP=blue, INV=green) - <strong>Thickness</strong>: AnnotSV ranking (thicker = higher impact) - <strong>Hover</strong>: SV details (genes, size, pathogenicity)</p>
-<p><strong>Example Rendering</strong>:</p>
-<pre><code>chr1: ═════╦════════════════╦═════════════════════════════════════════
-          Arc (DEL)     (genes: TP53)
-
-chr2: ═════════════════════════════════════════════════════════════════</code></pre>
-</section>
-<section id="circos-plot" class="level3" data-number="6.2">
-<h3 data-number="6.2" class="anchored" data-anchor-id="circos-plot"><span class="header-section-number">6.2</span> Circos Plot</h3>
-<p>A circular genome layout showing all SVs simultaneously:</p>
-<p><strong>Layout</strong>: - <strong>Circumference</strong>: Genome (all chromosomes in order) - <strong>Chords</strong>: Connect SV breakpoints - <strong>Color</strong>: SV type - <strong>Width</strong>: AnnotSV ranking</p>
-</section>
-</section>
-<section id="data-parsing-validation" class="level2" data-number="7">
-<h2 data-number="7" class="anchored" data-anchor-id="data-parsing-validation"><span class="header-section-number">7</span> Data Parsing &amp; Validation</h2>
-<section id="tsv-parsing" class="level3" data-number="7.1">
-<h3 data-number="7.1" class="anchored" data-anchor-id="tsv-parsing"><span class="header-section-number">7.1</span> TSV Parsing</h3>
-<p>AnnotSV TSV files are parsed with validation:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>load_sv_data <span class="ot">&lt;-</span> <span class="cf">function</span>(sv_path, sample_id) {</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tryCatch</span>({</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Read TSV</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    sv_data <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_tsv</span>(sv_path, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Validate structure</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    required_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"SV_ID"</span>, <span class="st">"CHR"</span>, <span class="st">"START"</span>, <span class="st">"END"</span>, <span class="st">"SVTYPE"</span>, </span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"SVLEN"</span>, <span class="st">"GENOTYPE"</span>, <span class="st">"AnnotSV_ranking"</span>)</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    missing_cols <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(required_cols, <span class="fu">colnames</span>(sv_data))</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">length</span>(missing_cols) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">warning</span>(<span class="st">"Missing columns: "</span>, <span class="fu">paste</span>(missing_cols, <span class="at">collapse =</span> <span class="st">", "</span>))</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Classify impact</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    sv_data <span class="ot">&lt;-</span> sv_data <span class="sc">%&gt;%</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>        <span class="at">Impact =</span> <span class="fu">map_chr</span>(</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>          <span class="fu">row_number</span>(),</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>          <span class="sc">~</span><span class="fu">classify_sv_impact</span>(., ref_intervals)</span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>      )</span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 4. Calculate ranks</span></span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    sv_data<span class="sc">$</span>Rank <span class="ot">&lt;-</span> <span class="fu">rank_svs</span>(sv_data)</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(sv_data)</span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  }, <span class="at">error =</span> <span class="cf">function</span>(e) {</span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">warning</span>(<span class="st">"SV parsing error: "</span>, e<span class="sc">$</span>message)</span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="validation-checks" class="level3" data-number="7.2">
-<h3 data-number="7.2" class="anchored" data-anchor-id="validation-checks"><span class="header-section-number">7.2</span> Validation Checks</h3>
-<p><strong>File Validation</strong>:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Check</th>
+<th>Parameter</th>
+<th>Value</th>
 <th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Valid TSV format</td>
-<td>Can file be parsed?</td>
+<td><code>candidateGenesFile</code></td>
+<td>Curated gene list (Open Targets)</td>
+<td>Retain only variants near phenotype-associated genes</td>
 </tr>
 <tr class="even">
-<td>Required columns</td>
-<td>Are all essential fields present?</td>
+<td><code>hpoTermFile</code></td>
+<td>HPO term ID</td>
+<td>Enable phenotype-linked annotation (e.g., HP:0000365 for hearing loss)</td>
 </tr>
 <tr class="odd">
-<td>Data types</td>
-<td>Are numeric fields numeric?</td>
+<td><code>candidateSnvIndelFiles</code></td>
+<td>SNV/indel VCF</td>
+<td>Cross-reference small variants for breakpoint confidence</td>
 </tr>
 <tr class="even">
-<td>Coordinate validity</td>
-<td>Are START &lt; END?</td>
-</tr>
-<tr class="odd">
-<td>Genotype validity</td>
-<td>Are genotypes 0/0, 0/1, 1/1?</td>
-</tr>
-<tr class="even">
-<td>AnnotSV range</td>
-<td>Is ranking ∈ [0, 1]?</td>
+<td><code>outputFormat</code></td>
+<td>Full annotation</td>
+<td>Produce detailed variant-level information</td>
 </tr>
 </tbody>
 </table>
 </section>
-</section>
-<section id="performance-characteristics" class="level2" data-number="8">
-<h2 data-number="8" class="anchored" data-anchor-id="performance-characteristics"><span class="header-section-number">8</span> Performance Characteristics</h2>
-<p><strong>Benchmarking Environment</strong>: Same as SNV (see Methods/02-snv-processing)</p>
-<p><strong>Results</strong>:</p>
+<section id="functional-impact-classification" class="level3" data-number="4.2">
+<h3 data-number="4.2" class="anchored" data-anchor-id="functional-impact-classification"><span class="header-section-number">4.2</span> Functional Impact Classification</h3>
+<p>AnnotSV assigns each SV a functional classification based on predicted impact:</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 34%">
+<col style="width: 20%">
+<col style="width: 44%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>Operation</th>
-<th>1 Sample (100 SVs)</th>
-<th>5 Samples</th>
-<th>10 Samples</th>
+<th>Impact Category</th>
+<th>Examples</th>
+<th>Clinical Significance</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Load TSV</td>
-<td>0.15s</td>
-<td>0.52s</td>
-<td>0.98s</td>
+<td><strong>Exonic</strong></td>
+<td>Within gene coding region</td>
+<td>Directly affects protein-coding sequence</td>
 </tr>
 <tr class="even">
-<td>Classify impact</td>
-<td>0.05s</td>
-<td>0.22s</td>
-<td>0.43s</td>
+<td><strong>Intronic</strong></td>
+<td>Within gene introns</td>
+<td>May affect splicing; context-dependent</td>
 </tr>
 <tr class="odd">
-<td>Rank</td>
-<td>0.02s</td>
-<td>0.08s</td>
-<td>0.15s</td>
+<td><strong>Regulatory</strong></td>
+<td>Promoter, enhancer region</td>
+<td>Potential transcriptional regulation</td>
 </tr>
 <tr class="even">
-<td>Render arc plot</td>
-<td>0.45s</td>
-<td>1.35s</td>
-<td>2.68s</td>
-</tr>
-<tr class="odd">
-<td><strong>Total</strong></td>
-<td><strong>0.67s</strong></td>
-<td><strong>2.17s</strong></td>
-<td><strong>4.24s</strong></td>
+<td><strong>Intergenic</strong></td>
+<td>Between genes</td>
+<td>Low priority unless within regulatory elements</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Memory Usage</strong>:</p>
+</section>
+<section id="acmg-classification" class="level3" data-number="4.3">
+<h3 data-number="4.3" class="anchored" data-anchor-id="acmg-classification"><span class="header-section-number">4.3</span> ACMG Classification</h3>
+<p>AnnotSV integrates American College of Medical Genetics and Genomics (ACMG) classification guidelines for structural variants. Deletions and duplications are assigned ACMG-based pathogenicity categories based on curated evidence:</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 46%">
+<col style="width: 53%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>Stage</th>
-<th>Peak RAM</th>
+<th>ACMG Category</th>
+<th>Interpretation</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Load TSV</td>
-<td>25 MB</td>
+<td><strong>Pathogenic</strong></td>
+<td>Strong evidence for pathogenicity</td>
 </tr>
 <tr class="even">
-<td>Post-classification</td>
-<td>35 MB</td>
+<td><strong>Likely Pathogenic</strong></td>
+<td>Moderate evidence for pathogenicity</td>
 </tr>
 <tr class="odd">
-<td>Rendered plot</td>
-<td>80 MB</td>
+<td><strong>Uncertain Significance</strong></td>
+<td>Insufficient evidence for classification</td>
 </tr>
 <tr class="even">
-<td><strong>Total</strong></td>
-<td><strong>80 MB</strong></td>
+<td><strong>Likely Benign</strong></td>
+<td>Moderate evidence for benignity</td>
+</tr>
+<tr class="odd">
+<td><strong>Benign</strong></td>
+<td>Strong evidence for benignity</td>
 </tr>
 </tbody>
 </table>
-</section>
-<section id="edge-cases" class="level2" data-number="9">
-<h2 data-number="9" class="anchored" data-anchor-id="edge-cases"><span class="header-section-number">9</span> Edge Cases</h2>
-<section id="missing-gene-annotations" class="level3" data-number="9.1">
-<h3 data-number="9.1" class="anchored" data-anchor-id="missing-gene-annotations"><span class="header-section-number">9.1</span> Missing Gene Annotations</h3>
-<p>If genes are not available:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Use genomic coordinate label instead</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>gene_label <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">is.na</span>(sv_data<span class="sc">$</span>GENES),</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">sprintf</span>(<span class="st">"chr%s:%d-%d"</span>, </span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>                            sv_data<span class="sc">$</span>CHR, sv_data<span class="sc">$</span>START, sv_data<span class="sc">$</span>END),</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                     sv_data<span class="sc">$</span>GENES)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="breakpoints-beyond-chromosome-bounds" class="level3" data-number="9.2">
-<h3 data-number="9.2" class="anchored" data-anchor-id="breakpoints-beyond-chromosome-bounds"><span class="header-section-number">9.2</span> Breakpoints Beyond Chromosome Bounds</h3>
-<p>Chromosomal boundary validation:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>valid_coords <span class="ot">&lt;-</span> (sv_data<span class="sc">$</span>START <span class="sc">&gt;=</span> <span class="dv">1</span>) <span class="sc">&amp;</span> </span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                (sv_data<span class="sc">$</span>END <span class="sc">&lt;=</span> chr_lengths[sv_data<span class="sc">$</span>CHR]) <span class="sc">&amp;</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>                (sv_data<span class="sc">$</span>START <span class="sc">&lt;</span> sv_data<span class="sc">$</span>END)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>sv_data <span class="ot">&lt;-</span> sv_data[valid_coords, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Classification Basis</strong>: - Overlap with dosage-sensitive genes (ClinGen dosage sensitivity maps) - Inheritance patterns - Population frequency (gnomAD) - Clinical evidence (ClinVar, literature)</p>
+<p><strong>Current Limitations</strong>: ACMG scoring is currently omitted for translocations, inversions, and insertions in AnnotSV, reflecting limitations in available evidence and consensus criteria for these variant types.</p>
 </section>
 </section>
-<section id="references" class="level2" data-number="10">
-<h2 data-number="10" class="anchored" data-anchor-id="references"><span class="header-section-number">10</span> References</h2>
+<section id="phenotype-specific-filtering" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="phenotype-specific-filtering"><span class="header-section-number">5</span> Phenotype-Specific Filtering</h2>
+<section id="candidate-gene-filtering" class="level3" data-number="5.1">
+<h3 data-number="5.1" class="anchored" data-anchor-id="candidate-gene-filtering"><span class="header-section-number">5.1</span> Candidate Gene Filtering</h3>
+<p>The <code>candidateGenesFile</code> parameter is set to a curated gene list derived from the Open Targets platform, ensuring that only variants within or proximal to genes with non-zero gene–disease association (GDA) scores are retained.</p>
+<p><strong>Gene List Generation</strong>: 1. Query Open Targets platform with phenotype term (e.g., “hearing loss”) 2. Extract genes with non-zero GDA scores 3. Generate text file with one gene per line 4. Supply to AnnotSV via <code>candidateGenesFile</code> parameter</p>
+<p><strong>Distance Threshold</strong>: Variants with at least one breakpoint within 10 kb of a phenotype-associated gene are retained.</p>
+<p><strong>Rationale</strong>: This filtering ensures that identified variants are prioritized for known disease associations, reducing false positives and focusing manual review on actionable candidates.</p>
+</section>
+<section id="hpo-based-annotation" class="level3" data-number="5.2">
+<h3 data-number="5.2" class="anchored" data-anchor-id="hpo-based-annotation"><span class="header-section-number">5.2</span> HPO-Based Annotation</h3>
+<p>The Human Phenotype Ontology (HPO) term corresponding to the trait under investigation (e.g., HP:0000365 for “hearing loss”) is provided to AnnotSV, enabling:</p>
 <ul>
-<li>AnnotSV: https://annotsv.readthedocs.io/</li>
-<li>Structural Variant Overview: https://www.nature.com/articles/nature12373</li>
-<li>ClinVar SV Assertions: https://www.ncbi.nlm.nih.gov/clinvar/</li>
+<li>Phenotype-linked annotation appending</li>
+<li>Cross-reference with phenotype-disease relationships</li>
+<li>Enrichment of clinical context in output</li>
 </ul>
-<hr>
-<p><strong>Document Version</strong>: 1.0.0<br>
-<strong>Last Updated</strong>: <code>r Sys.Date()</code></p>
+</section>
+<section id="snvindel-cross-referencing" class="level3" data-number="5.3">
+<h3 data-number="5.3" class="anchored" data-anchor-id="snvindel-cross-referencing"><span class="header-section-number">5.3</span> SNV/Indel Cross-Referencing</h3>
+<p>The <code>candidateSnvIndelFiles</code> parameter is supplied with the SNV/indel VCF for each sample, allowing AnnotSV to:</p>
+<ul>
+<li>Cross-reference small variants when assessing SV zygosity</li>
+<li>Improve confidence in genotype interpretation for deletions overlapping coding regions</li>
+<li>Reduce false positives through concordance checking</li>
+</ul>
+<p><strong>Example</strong>: A deletion spanning a gene can be validated by detecting no heterozygous SNVs within the deleted region (consistent with homozygous deletion).</p>
+</section>
+</section>
+<section id="output-format" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="output-format"><span class="header-section-number">6</span> Output Format</h2>
+<p>The final output of the IMPACT-SV module consists of per-sample <code>SV_IMPACT.tsv</code> files in AnnotSV format, consolidating:</p>
+<ul>
+<li><strong>AnnotSV annotations</strong>: Comprehensive variant-level functional information</li>
+<li><strong>Phenotype-aware filtering</strong>: Candidate genes and HPO annotations applied</li>
+<li><strong>ACMG classifications</strong>: Standardized pathogenicity assessment</li>
+<li><strong>Sample-level genotype information</strong>: Zygosity and supporting evidence</li>
+</ul>
+<p><strong>File Structure</strong>: Tab-separated values with AnnotSV standard columns plus sample-specific genotype fields</p>
+<section id="integration-with-impact-vis" class="level3" data-number="6.1">
+<h3 data-number="6.1" class="anchored" data-anchor-id="integration-with-impact-vis"><span class="header-section-number">6.1</span> Integration with IMPACT-VIS</h3>
+<p>SV_IMPACT.tsv files are formatted for direct input into the IMPACT-VIS visualization module, enabling:</p>
+<ul>
+<li><strong>Unified variant review</strong>: SVs visualized alongside SNVs, indels, and CNVs</li>
+<li><strong>Phenotype-aware prioritization</strong>: High-priority variants automatically highlighted</li>
+<li><strong>Interactive exploration</strong>: Click-through to extended annotations and external databases</li>
+<li><strong>Systematic curation</strong>: Per-sample classifications and notes persisted for reproducibility</li>
+</ul>
+</section>
+</section>
+<section id="computational-considerations" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="computational-considerations"><span class="header-section-number">7</span> Computational Considerations</h2>
+<p><strong>File Size</strong>: AnnotSV output typically generates 50+ columns per variant, resulting in files ranging from 500 KB to several MB depending on SV count.</p>
+<p><strong>Processing Time</strong>: Full AnnotSV annotation (100-500 SVs per sample) typically requires 30-120 seconds depending on annotation database performance.</p>
+<p><strong>Reproducibility</strong>: All AnnotSV parameters and gene lists are documented alongside output files, enabling downstream regeneration of annotations if needed.</p>
 
 
 </section>

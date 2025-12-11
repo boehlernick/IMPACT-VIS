@@ -5,69 +5,184 @@ description: "API reference for data loading and management functions"
 
 # Data Manager Module
 
-::: {.callout-note}
-This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
-:::
-
 ## Overview
 
-The `data_manager.R` module provides core data loading functionality for GDS, SV, and CNV files.
+The `data_manager.R` module provides core data loading functionality for GDS, SV, and CNV files with integrated validation and on-disk filtering. All loading functions include pre-load validation and graceful error handling.
 
 **Location**: `app/logic/data_manager.R`
 
-## Key Functions
+## Exported Functions
 
 ### `load_gds_data()`
 
-Loads SNV/Indel data from GDS files with on-disk filtering.
+Loads SNV/Indel data from GDS files with optional filtering and ranking by IMPACT score. Uses on-disk filtering via SeqArray to minimize memory usage.
 
 **Parameters**:
 - `gds_path` (character): Path to GDS file
-- `num_variants` (numeric): Maximum variants to load
-- `filters` (list): Filter criteria
-- `bravo_thresh` (numeric): BRAVO AF threshold
+- `num_variants` (integer): Maximum number of variants to return (default: 1000)
+- `filters` (named list): Optional filters with keys: `clinvar`, `tier`, `genes`, `genotype`, or NULL
+- `bravo_thresh` (numeric): Optional threshold for BRAVO allele frequency (variants with AF ≤ threshold retained)
 
-**Returns**: `data.frame` or `NULL`
+**Returns**: 
+- data.frame containing top N variants with annotations, or
+- empty data.frame() if no variants match filters
+- NULL with warning if file validation fails
 
-### `load_sv_data()`
+**Details**: 
+Applies filters on the GDS handle (on-disk), ranks by impact_score, then retrieves top N variants. Returns columns: Chromosome, Position, IMPACT_Score, VarInfo, Genes, Tier, ClinVar, ClinVar_Disease, REF, ALT, Bravo_AF, ALoFT_Prediction, ALoFT_Score, and others.
 
-Loads structural variant data from AnnotSV TSV files.
-
-**Parameters**:
-- `sv_path` (character): Path to AnnotSV TSV file
-
-**Returns**: `data.frame` or `NULL`
-
-### `load_cnv_data()`
-
-Loads copy number variant data from SCIP format TXT files.
-
-**Parameters**:
-- `cnv_path` (character): Path to CNV TXT file
-
-**Returns**: `data.frame` or `NULL`
-
-## Usage
-
+**Example**:
 ```r
-box::use(
-  app/logic/data_manager[load_gds_data, load_sv_data, load_cnv_data]
+box::use(app/logic/data_manager[load_gds_data])
+
+# Load all variants, no filtering
+snv_data <- load_gds_data(
+  gds_path = "app/data/sample_1_SNV_IMPACT.gds",
+  num_variants = 1000
 )
 
-# Load GDS data
-snv_data <- load_gds_data(
-  gds_path = "path/to/sample_SNV_IMPACT.gds",
-  num_variants = 1000,
-  filters = list(),
+# Load with Tier filtering
+snv_filtered <- load_gds_data(
+  gds_path = "app/data/sample_1_SNV_IMPACT.gds",
+  num_variants = 500,
+  filters = list(tier = c("1", "2")),
   bravo_thresh = 0.01
 )
 ```
 
-## Error Handling
+**Error Handling**: Returns NULL and emits warning if GDS file validation fails.
 
-All loader functions return `NULL` on failure and emit warnings via `warning()`.
+### `apply_gds_filters()`
+
+Applies filter criteria to an open GDS file handle in-place. Modifies the GDS filter mask (on-disk filtering, no memory load).
+
+**Parameters**:
+- `gds_h` (SeqArray GDS object): Open GDS file handle
+- `filters` (named list): Filter criteria with optional keys:
+  - `clinvar`: Character vector of ClinVar terms to match (e.g., "Pathogenic")
+  - `tier`: Character vector of tier values (e.g., c("1", "2"))
+  - `genes`: Character vector of gene names to filter by
+  - `genotype`: One of "alt1" (heterozygous) or "alt_ge2" (homozygous/compound)
+- `bravo_thresh` (numeric): BRAVO AF upper threshold
+
+**Returns**: NULL (invisibly). Modifies GDS filter in-place.
+
+**Details**: Applies filters sequentially with logical AND. ClinVar terms are normalized for matching (case-insensitive, punctuation-tolerant). This is an internal function typically used by load_gds_data().
+
+**Example**:
+```r
+box::use(app/logic/data_manager[apply_gds_filters])
+box::use(SeqArray[seqOpen, seqClose])
+
+gds <- seqOpen("sample_1_SNV_IMPACT.gds")
+apply_gds_filters(
+  gds,
+  filters = list(clinvar = c("Pathogenic", "Likely Pathogenic")),
+  bravo_thresh = 0.01
+)
+seqClose(gds)
+```
+
+### `load_sv_data()`
+
+Loads structural variant data from AnnotSV TSV files with validation.
+
+**Parameters**:
+- `sv_path` (character): Path to AnnotSV TSV file
+
+**Returns**: 
+- data.frame containing SV annotations, or
+- NULL if validation fails
+
+**Details**: Validates TSV structure before loading. Expects AnnotSV format with standard columns: AnnotSV_ID, SV_chrom, SV_start, SV_end, SV_type, Samples_ID, and 150+ additional annotation columns.
+
+**Example**:
+```r
+box::use(app/logic/data_manager[load_sv_data])
+
+sv_data <- load_sv_data("app/data/sample_1_SV_IMPACT.tsv")
+```
+
+**Error Handling**: Returns NULL and emits warning if file validation fails.
+
+### `load_cnv_data()`
+
+Loads copy number variant data from IMPACT-CNV TXT files (headerless, 6 tab-separated columns).
+
+**Parameters**:
+- `cnv_path` (character): Path to CNV TXT file
+- `include_failed` (logical): Include CNVs with "Failed" interpretation (default: FALSE)
+
+**Returns**: 
+- data.frame with columns: CNV_Identifier, Sample_Interval, Interpretation, User_Note, Date_Time, Username, or
+- NULL if validation fails
+
+**Details**: Parses headerless IMPACT-CNV format. By default, only "Passed" interpretations are returned. Column structure: (1) cnv_identifier, (2) sample_interval, (3) interpretation, (4) user_note, (5) date_and_time, (6) username.
+
+**Example**:
+```r
+box::use(app/logic/data_manager[load_cnv_data])
+
+# Load only passed CNVs
+cnv_passed <- load_cnv_data("app/data/sample_1_CNV_IMPACT.txt")
+
+# Load all CNVs including failed
+cnv_all <- load_cnv_data(
+  "app/data/sample_1_CNV_IMPACT.txt",
+  include_failed = TRUE
+)
+```
+
+**Error Handling**: Returns NULL and emits warning if file validation fails.
+
+## Common Workflows
+
+### Workflow 1: Load and Display GDS Variants
+
+```r
+box::use(
+  app/logic/data_manager[load_gds_data],
+  app/logic/plot_gds[plot_snv_scatter]
+)
+
+snv_data <- load_gds_data(
+  gds_path = "app/data/sample_1_SNV_IMPACT.gds",
+  num_variants = 500,
+  filters = list(tier = c("1", "2"))
+)
+
+if (!is.null(snv_data) && nrow(snv_data) > 0) {
+  plot_obj <- plot_snv_scatter(snv_data)
+  print(plot_obj)
+}
+```
+
+### Workflow 2: Load All Data Types for a Sample
+
+```r
+box::use(
+  app/logic/sample_loader[load_sample_files]
+)
+
+sample_data <- load_sample_files(
+  sample = "test_sample",
+  dir = "app/data"
+)
+
+# sample_data contains:
+# - $gds: SNV data or NULL
+# - $sv: SV data or NULL
+# - $cnv: CNV data or NULL
+# - $errors: error messages
+# - $any_data_loaded: logical
+```
 
 ## See Also
+
+- [Validators: Data validation functions](validators.qmd)
+- [Error Handler: Error handling utilities](error_handler.qmd)
+- [Sample Loader: Sample discovery](sample_loader.qmd)
+- [Methods: Data Loading Pipeline](../methods/01-overview.qmd)
 
 - [Validators](validators.qmd) for data validation functions
 - [Error Handler](error_handler.qmd) for error reporting

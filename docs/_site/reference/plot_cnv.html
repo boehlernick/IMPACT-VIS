@@ -8,7 +8,7 @@
 
 <meta name="description" content="API reference for copy number variant visualization">
 
-<title>CNV Plotting Functions – IMPACT-VIS Documentation</title>
+<title>CNV Plotting Functions</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -66,7 +66,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../../app/static/js/IMPACT_LOGO.png" rel="icon" type="image/png">
+<link href="../static/IMPACT_transparent.png" rel="icon" type="image/png">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
@@ -79,9 +79,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -258,7 +258,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     };
     const authorPrefersDark = false;
-    const darkModeDefault = authorPrefersDark;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
       document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
       document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
     let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
@@ -271,6 +272,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
     };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
     // Switch to dark mode if need be
     if (hasAlternateSentinel()) {
       toggleColorMode(true);
@@ -285,11 +294,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="../index.html" class="navbar-brand navbar-brand-logo">
-    <img src="../../app/static/js/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
-    <img src="../../app/static/js/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
-    </a>
-    <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">IMPACT-VIS</span>
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -359,6 +365,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../reference/validators.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data Validators</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/error_handler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Error Handler</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/sample_loader.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sample Loader Module</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../reference/plot_gds.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">GDS Plotting Functions</span></a>
   </div>
@@ -377,14 +401,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../reference/validators.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Data Validators</span></a>
+  <a href="../reference/plot_combine.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Plot Combine Module</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../reference/error_handler.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Error Handler</span></a>
+  <a href="../reference/variant_modal_helpers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variant Modal Helpers Module</span></a>
   </div>
 </li>
     </ul>
@@ -400,13 +424,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#cnv-plotting-functions" id="toc-cnv-plotting-functions" class="nav-link active" data-scroll-target="#cnv-plotting-functions"><span class="header-section-number">1</span> CNV Plotting Functions</a>
   <ul class="collapse">
   <li><a href="#overview" id="toc-overview" class="nav-link" data-scroll-target="#overview"><span class="header-section-number">1.1</span> Overview</a></li>
-  <li><a href="#key-functions" id="toc-key-functions" class="nav-link" data-scroll-target="#key-functions"><span class="header-section-number">1.2</span> Key Functions</a>
+  <li><a href="#exported-functions" id="toc-exported-functions" class="nav-link" data-scroll-target="#exported-functions"><span class="header-section-number">1.2</span> Exported Functions</a>
   <ul class="collapse">
-  <li><a href="#create_cnv_segment_plot" id="toc-create_cnv_segment_plot" class="nav-link" data-scroll-target="#create_cnv_segment_plot"><span class="header-section-number">1.2.1</span> <code>create_cnv_segment_plot()</code></a></li>
-  <li><a href="#create_cnv_genome_plot" id="toc-create_cnv_genome_plot" class="nav-link" data-scroll-target="#create_cnv_genome_plot"><span class="header-section-number">1.2.2</span> <code>create_cnv_genome_plot()</code></a></li>
+  <li><a href="#cnv_colors" id="toc-cnv_colors" class="nav-link" data-scroll-target="#cnv_colors"><span class="header-section-number">1.2.1</span> <code>cnv_colors()</code></a></li>
+  <li><a href="#plot_cnv_track" id="toc-plot_cnv_track" class="nav-link" data-scroll-target="#plot_cnv_track"><span class="header-section-number">1.2.2</span> <code>plot_cnv_track()</code></a></li>
+  <li><a href="#baseline_cnv_plot" id="toc-baseline_cnv_plot" class="nav-link" data-scroll-target="#baseline_cnv_plot"><span class="header-section-number">1.2.3</span> <code>baseline_cnv_plot()</code></a></li>
+  <li><a href="#baseline_cnv_plotly" id="toc-baseline_cnv_plotly" class="nav-link" data-scroll-target="#baseline_cnv_plotly"><span class="header-section-number">1.2.4</span> <code>baseline_cnv_plotly()</code></a></li>
+  <li><a href="#load_cnv_data" id="toc-load_cnv_data" class="nav-link" data-scroll-target="#load_cnv_data"><span class="header-section-number">1.2.5</span> <code>load_cnv_data()</code></a></li>
   </ul></li>
-  <li><a href="#usage" id="toc-usage" class="nav-link" data-scroll-target="#usage"><span class="header-section-number">1.3</span> Usage</a></li>
-  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also"><span class="header-section-number">1.4</span> See Also</a></li>
+  <li><a href="#internal-functions" id="toc-internal-functions" class="nav-link" data-scroll-target="#internal-functions"><span class="header-section-number">1.3</span> Internal Functions</a></li>
+  <li><a href="#development-status" id="toc-development-status" class="nav-link" data-scroll-target="#development-status"><span class="header-section-number">1.4</span> Development Status</a></li>
+  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also"><span class="header-section-number">1.5</span> See Also</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -441,55 +469,86 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="cnv-plotting-functions" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> CNV Plotting Functions</h1>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.</p>
-</div>
-</div>
 <section id="overview" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="overview"><span class="header-section-number">1.1</span> Overview</h2>
-<p>The <code>plot_cnv.R</code> module provides segment plot visualization for copy number variants.</p>
+<p>The <code>plot_cnv.R</code> module provides visualization for copy number variants in the IMPACT Plot. CNVs are displayed as a single horizontal track with color encoding: red for deletions (loss of DNA), blue for duplications (gain of DNA).</p>
 <p><strong>Location</strong>: <code>app/logic/plot_cnv.R</code></p>
 </section>
-<section id="key-functions" class="level2" data-number="1.2">
-<h2 data-number="1.2" class="anchored" data-anchor-id="key-functions"><span class="header-section-number">1.2</span> Key Functions</h2>
-<section id="create_cnv_segment_plot" class="level3" data-number="1.2.1">
-<h3 data-number="1.2.1" class="anchored" data-anchor-id="create_cnv_segment_plot"><span class="header-section-number">1.2.1</span> <code>create_cnv_segment_plot()</code></h3>
-<p>Creates segment plot showing copy number states across genome.</p>
-<p><strong>Parameters</strong>: - <code>data</code> (data.frame): CNV data with chr, start, end, cn columns - <code>highlight_chr</code> (character): Optional chromosome to highlight</p>
-<p><strong>Returns</strong>: <code>plotly</code> object</p>
+<section id="exported-functions" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="exported-functions"><span class="header-section-number">1.2</span> Exported Functions</h2>
+<section id="cnv_colors" class="level3" data-number="1.2.1">
+<h3 data-number="1.2.1" class="anchored" data-anchor-id="cnv_colors"><span class="header-section-number">1.2.1</span> <code>cnv_colors()</code></h3>
+<p>Returns a named vector of colors for CNV types.</p>
+<p><strong>Parameters</strong>: None</p>
+<p><strong>Returns</strong>: Named character vector - <code>"Deletion"</code> → <code>"red"</code> - <code>"Duplication"</code> → <code>"blue"</code></p>
+<p><strong>Example</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>plot_cnv[cnv_colors])</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>colors <span class="ot">&lt;-</span> <span class="fu">cnv_colors</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="create_cnv_genome_plot" class="level3" data-number="1.2.2">
-<h3 data-number="1.2.2" class="anchored" data-anchor-id="create_cnv_genome_plot"><span class="header-section-number">1.2.2</span> <code>create_cnv_genome_plot()</code></h3>
-<p>Creates whole-genome view of copy number alterations.</p>
-<p><strong>Parameters</strong>: - <code>data</code> (data.frame): CNV data</p>
-<p><strong>Returns</strong>: <code>plotly</code> object</p>
+<section id="plot_cnv_track" class="level3" data-number="1.2.2">
+<h3 data-number="1.2.2" class="anchored" data-anchor-id="plot_cnv_track"><span class="header-section-number">1.2.2</span> <code>plot_cnv_track()</code></h3>
+<p>Creates the CNV track panel showing a single horizontal track with color-coded segments representing deletions (red) and duplications (blue).</p>
+<p><strong>Parameters</strong>: - <code>data</code> (data.frame): CNV data with coordinates and type (Deletion or Duplication) - <code>chr_lengths</code> (numeric vector): Named vector of chromosome lengths for genomic coordinate scaling - <code>selected_chr</code> (character): “All” for genome-wide visualization or single chromosome (e.g., “5”)</p>
+<p><strong>Returns</strong>: plotly object (designed for integration into IMPACT Plot middle panel via <code>combine_plots()</code>)</p>
+<p><strong>Details</strong>: Generates the CNV component of the IMPACT Plot. Each CNV is represented as a colored horizontal segment at its genomic location: - <strong>Red segments</strong>: Deletions (copy number loss) - <strong>Blue segments</strong>: Duplications (copy number gain)</p>
+<p>Color encoding enables instant visual identification of CNV type and assessment of CNV burden across the genome.</p>
+<p><strong>Example</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>plot_cnv[plot_cnv_track])</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Create CNV track panel for IMPACT Plot</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">plot_cnv_track</span>(</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> cnv_data,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">chr_lengths =</span> chr_lengths,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">selected_chr =</span> <span class="st">"All"</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="baseline_cnv_plot" class="level3" data-number="1.2.3">
+<h3 data-number="1.2.3" class="anchored" data-anchor-id="baseline_cnv_plot"><span class="header-section-number">1.2.3</span> <code>baseline_cnv_plot()</code></h3>
+<p>Creates a baseline ggplot object configured for CNV visualization. This is a minimal ggplot with no data points, used as a starting point for building CNV plots.</p>
+<p><strong>Parameters</strong>: None</p>
+<p><strong>Returns</strong>: ggplot object (blank, ready for addition of CNV data)</p>
+<p><strong>Example</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>plot_cnv[baseline_cnv_plot])</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">baseline_cnv_plot</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="baseline_cnv_plotly" class="level3" data-number="1.2.4">
+<h3 data-number="1.2.4" class="anchored" data-anchor-id="baseline_cnv_plotly"><span class="header-section-number">1.2.4</span> <code>baseline_cnv_plotly()</code></h3>
+<p>Converts the baseline CNV ggplot to an interactive plotly object.</p>
+<p><strong>Parameters</strong>: None</p>
+<p><strong>Returns</strong>: plotly object</p>
+<p><strong>Example</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>plot_cnv[baseline_cnv_plotly])</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">baseline_cnv_plotly</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="load_cnv_data" class="level3" data-number="1.2.5">
+<h3 data-number="1.2.5" class="anchored" data-anchor-id="load_cnv_data"><span class="header-section-number">1.2.5</span> <code>load_cnv_data()</code></h3>
+<p>Loads CNV data from a file and prepares it for visualization. Parses CNV TXT files with tab-delimited format and extracts genomic coordinates.</p>
+<p><strong>Parameters</strong>: - <code>cnv_path</code> (character): Path to CNV file</p>
+<p><strong>Returns</strong>: data.frame or NULL on error</p>
+<p><strong>Details</strong>: This function is also available in <code>data_manager.R</code>. It parses the CNV file format and returns a structured data frame with columns: ID, Sample, Chr, Start, End, Type, QC, Rationale, Notes, Midpoint, Size.</p>
+<p><strong>Example</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>plot_cnv[load_cnv_data])</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>cnv_df <span class="ot">&lt;-</span> <span class="fu">load_cnv_data</span>(<span class="st">"sample_1_CNV_IMPACT.txt"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
-<section id="usage" class="level2" data-number="1.3">
-<h2 data-number="1.3" class="anchored" data-anchor-id="usage"><span class="header-section-number">1.3</span> Usage</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_cnv[create_cnv_segment_plot]</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Create segment plot</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">create_cnv_segment_plot</span>(</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> cnv_data,</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">highlight_chr =</span> <span class="st">"chr17"</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="internal-functions" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="internal-functions"><span class="header-section-number">1.3</span> Internal Functions</h2>
+<p>The module contains internal helper functions for coordinate transformation and styling (not exported).</p>
 </section>
-<section id="see-also" class="level2" data-number="1.4">
-<h2 data-number="1.4" class="anchored" data-anchor-id="see-also"><span class="header-section-number">1.4</span> See Also</h2>
+<section id="development-status" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="development-status"><span class="header-section-number">1.4</span> Development Status</h2>
+<p>Future enhancements to <code>plot_cnv.R</code> may include: - Genome-wide CNV segment plots - Interactive CNV selection and highlighting - Copy number state annotations (DEL, DUP, amplifications) - Integration with CNV confidence metrics</p>
+</section>
+<section id="see-also" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="see-also"><span class="header-section-number">1.5</span> See Also</h2>
 <ul>
 <li><a href="../methods/04-cnv-processing.html">Methods: CNV Processing</a></li>
+<li><a href="../reference/data_manager.html">Data Manager: load_cnv_data()</a></li>
+<li><a href="../reference/validators.html">Validators: validate_cnv_txt()</a></li>
 </ul>
 
 

@@ -6,10 +6,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Nicholas Boehlern &amp; Contributors">
+<meta name="author" content="Nicholas Boehler and Hai-Ying Mary Cheng">
 <meta name="dcterms.date" content="2025-12-10">
 
-<title>IMPACT-VIS – IMPACT-VIS Documentation</title>
+<title>IMPACT-VIS</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -67,7 +67,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./../app/static/IMPACT_LOGO.png" rel="icon" type="image/png">
+<link href="./static/IMPACT_transparent.png" rel="icon" type="image/png">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
@@ -80,9 +80,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-5b0481c8ffde14c53e8de46452d8f448.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -259,7 +259,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     };
     const authorPrefersDark = false;
-    const darkModeDefault = authorPrefersDark;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
       document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
       document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
     let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
@@ -272,6 +273,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
     };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
     // Switch to dark mode if need be
     if (hasAlternateSentinel()) {
       toggleColorMode(true);
@@ -286,11 +295,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="./index.html" class="navbar-brand navbar-brand-logo">
-    <img src="./../app/static/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
-    <img src="./../app/static/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
-    </a>
-    <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">IMPACT-VIS</span>
+    <img src="./static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
+    <img src="./static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -378,7 +384,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">IMPACT-VIS</h1>
-<p class="subtitle lead">Interactive Multi-Platform Analysis for Cancer Genomics Variant Visualization</p>
+<p class="subtitle lead">Integrated Mapping of Phenotype-Associated Candidate Targets (IMPACT) For Interactive Interpretation and Prioritization of Genomic Variants</p>
 </div>
 
 
@@ -388,7 +394,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Author</div>
     <div class="quarto-title-meta-contents">
-             <p>Nicholas Boehlern &amp; Contributors </p>
+             <p>Nicholas Boehler and Hai-Ying Mary Cheng </p>
           </div>
   </div>
     
@@ -409,7 +415,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="welcome" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="welcome"><span class="header-section-number">1</span> Welcome</h2>
-<p><strong>IMPACT-VIS</strong> is a publication-ready Shiny application for interactive visualization and annotation of genomic variants produced by the IMPACT preprocessing workflows. Built on the modern Rhino framework, IMPACT-VIS provides researchers with an integrated platform for exploring structural variants (SVs), copy number variants (CNVs), and small nucleotide variants (SNVs) across multiple samples.</p>
+<p><strong>IMPACT-VIS</strong> is an R Shiny application for interactive visualization and annotation of genomic variants produced by the IMPACT preprocessing workflows. Built on the modern Rhino framework, IMPACT-VIS provides researchers with an integrated platform for exploring structural variants (SVs), copy number variants (CNVs), and small nucleotide variants (SNVs) across multiple samples.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -432,7 +438,6 @@ Note
 <li><strong>On-Disk Processing</strong>: Memory-efficient filtering of large datasets via SeqArray</li>
 <li><strong>Persistent Annotations</strong>: Per-sample annotation states saved across sessions</li>
 <li><strong>Reproducible Workflows</strong>: Full dependency versioning via renv, Docker reproducibility</li>
-<li><strong>Genome Biology Publication Standards</strong>: Designed for peer-reviewed journal submission</li>
 </ul>
 </section>
 <section id="quick-navigation" class="level2" data-number="3">
@@ -513,14 +518,11 @@ Note
 <section id="citation" class="level2" data-number="7">
 <h2 data-number="7" class="anchored" data-anchor-id="citation"><span class="header-section-number">7</span> Citation</h2>
 <p>If you use IMPACT-VIS in your research, please cite:</p>
-<blockquote class="blockquote">
-<p>[Citation format TBD - update upon journal acceptance]</p>
-</blockquote>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bibtex code-with-copy"><code class="sourceCode bibtex"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">@article</span>{<span class="ot">impact</span>-<span class="ot">vis</span>-<span class="ot">2025</span>,</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span>={IMPACT-VIS: Interactive visualization of cancer genomic variants},</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">author</span>={Boehlern, N. and others},</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">journal</span>={Genome Biology},</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>={2025},</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span>={Integrated Mapping of Phenotype-Associated Candidate Targets for interpretation and prioritization of genomic variants},</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">authors</span>={Boehler, N. and Cheng, H. Y. M.},</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">journal</span>={TBA},</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>={2026},</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">volume</span>={XX},</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">pages</span>={XX}</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -558,13 +560,11 @@ Note
 </section>
 <section id="acknowledgments" class="level2" data-number="12">
 <h2 data-number="12" class="anchored" data-anchor-id="acknowledgments"><span class="header-section-number">12</span> Acknowledgments</h2>
-<p>IMPACT-VIS is built on the Rhino framework (Appsilon) and leverages powerful R packages including:</p>
-<ul>
-<li><strong>SeqArray</strong>: High-throughput sequencing data access</li>
-<li><strong>ggplot2</strong> &amp; <strong>plotly</strong>: Interactive visualization</li>
-<li><strong>shiny.fluent</strong>: Microsoft Fluent UI for Shiny</li>
-<li><strong>box</strong>: Modular R package management</li>
-</ul>
+<p>We gratefully acknowledge the developers and communities who made IMPACT-VIS possible:</p>
+<p><strong>Framework &amp; Architecture</strong>: - <strong>Rhino</strong> and <strong>Rhinoverse</strong> (Appsilon) for providing an opinionated, professional framework for building production-grade Shiny applications - <strong>box</strong> (Klipstein &amp; team) for enabling modular R package management</p>
+<p><strong>Data Processing &amp; Annotation</strong>: - <strong>FAVOR/FAVORannotator</strong> team for functional genome annotation infrastructure - <strong>AnnotSV</strong> developers for structural variant annotation tools - <strong>SCIP</strong> developers for copy number variant analysis</p>
+<p><strong>Visualization &amp; UI</strong>: - <strong>ggplot2</strong>, <strong>plotly</strong>, and <strong>SeqArray</strong> maintainers for core visualization and data access - <strong>shiny.fluent</strong> team (Microsoft/Appsilon) for Fluent UI components in R</p>
+<p>IMPACT-VIS builds upon the upstream IMPACT pipeline modules (IMPACT-SNV, IMPACT-SV, IMPACT-CNV) for comprehensive variant interpretation.</p>
 <hr>
 <p><strong>Last Updated</strong>: <code>r Sys.Date()</code><br>
 <strong>Version</strong>: 1.0.0<br>

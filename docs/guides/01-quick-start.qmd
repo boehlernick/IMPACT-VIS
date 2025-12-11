@@ -25,6 +25,28 @@ Done! You should see the IMPACT-VIS interface with demo sample data already load
 
 ---
 
+## System Overview
+
+::: {.callout-note}
+## IMPACT Pipeline Integration
+
+IMPACT-VIS is the **visualization and curation** layer of the broader IMPACT genomic interpretation pipeline.
+
+**Upstream Modules** (Preprocessing):
+- **IMPACT-SNV**: Converts raw SNV VCF → annotated GDS files with IMPACT scoring
+- **IMPACT-SV**: Converts raw SV VCF → AnnotSV-annotated TSV files with phenotype filtering
+- **IMPACT-CNV**: Converts raw CNV VCF → SCIP-annotated TXT files with read-depth validation
+
+**This Guide**: Setting up IMPACT-VIS to visualize outputs from upstream modules.
+
+For preprocessing your own data, see the companion repositories:
+- [IMPACT-SNV](https://github.com/boehlernick/IMPACT-SNV)
+- [IMPACT-SV](https://github.com/boehlernick/IMPACT-SV)
+- [IMPACT-CNV](https://github.com/boehlernick/IMPACT-CNV)
+
+This quick-start uses **demo data** that has already been preprocessed by IMPACT modules.
+:::
+
 ## Prerequisites
 
 - **R** ≥ 4.0 (download from https://www.r-project.org/)
@@ -305,6 +327,62 @@ See [Data Preparation](02-data-preparation.qmd) for instructions on:
 - Formatting GDS files
 - AnnotSV TSV structure
 - CNV TXT format
+
+---
+
+## Using Your Own Data
+
+This section assumes you have **preprocessed variant files** from the IMPACT pipeline modules. If you only have raw VCF files, you must first run IMPACT-SNV, IMPACT-SV, and/or IMPACT-CNV preprocessing.
+
+### Prerequisites
+
+You must have completed upstream preprocessing to generate:
+
+| Data Type | Expected File | Required? | Source |
+|-----------|---------------|-----------|--------|
+| SNV/Indel | `{sample}_SNV_IMPACT.gds` + `.gds_variant_states.rds` | Yes | IMPACT-SNV |
+| Structural Variants | `{sample}_SV_IMPACT.tsv` | No | IMPACT-SV |
+| Copy Number Variants | `{sample}_CNV_IMPACT.txt` | No | IMPACT-CNV |
+
+If you only have raw VCF files, see [IMPACT-SNV Documentation](https://github.com/boehlernick/IMPACT-SNV) to preprocess them first.
+
+### Step 1: Organize Your Files
+
+Place all sample files directly in `app/data/`:
+
+```bash
+cd /path/to/impact-dev
+
+# Copy preprocessed files
+cp /path/to/sample001_SNV_IMPACT.gds app/data/
+cp /path/to/sample001_SNV_IMPACT.gds_variant_states.rds app/data/
+cp /path/to/sample001_SV_IMPACT.tsv app/data/
+cp /path/to/sample001_CNV_IMPACT.txt app/data/
+
+# Repeat for additional samples
+```
+
+::: {.callout-important}
+Files must be in `app/data/` root directory, NOT in subdirectories. IMPACT-VIS auto-discovers samples by scanning for `*_SNV_IMPACT.gds` files.
+:::
+
+### Step 2: Launch IMPACT-VIS
+
+```bash
+R -e "shiny::runApp('app')"
+```
+
+Your samples will appear in the **Sample Selector** dropdown automatically.
+
+### Step 3: Verify Data Loaded
+
+1. Open http://localhost:3838
+2. Expand **Sample Selector** dropdown
+3. Check that your sample IDs appear
+4. Click "Refresh Data" if samples don't immediately appear
+5. Select a sample and verify plot loads
+
+For detailed troubleshooting, see [Data Preparation](02-data-preparation.qmd).
 
 ---
 

@@ -5,16 +5,29 @@ author: "Documentation Team"
 date: last-modified
 ---
 
-## Rhino Framework Overview
+## Rhinoverse Architecture
 
-IMPACT-VIS is built on **Rhino**, an opinionated R package that provides a professional project structure for Shiny applications. Rhino enforces modularity, testing, and reproducibility.
+IMPACT-VIS is built using the **Rhino framework** developed by Appsilon. Rhino provides an opinionated, production-ready structure for R Shiny applications following the Rhinoverse philosophy: *scalable, modular, reproducible, and professionally-engineered*.
 
-**Key Rhino Principles**:
+### Core Rhino Tenets
 
-1. **Modular Architecture**: Code split into isolated, independently-testable modules
-2. **Convention-Based Structure**: Standard directory layout (`app/`, `tests/`, `renv/`)
-3. **Box Module System**: Each `.R` file is a Box module with explicit imports/exports
-4. **Dependency Management**: `renv` ensures reproducible package versions
+1. **Modular Architecture**: Code organized into self-contained, testable modules with clear boundaries
+2. **Box Module System**: Explicit dependency management via `box::use()` (not `library()`)
+3. **Convention Over Configuration**: Standardized directory structure (`app/`, `tests/`, `renv/`)
+4. **Reproducibility First**: Environment locking via `renv` and `Dockerfile`
+5. **Developer Experience**: Integrated testing, hot-reloading, and IDE support
+
+### Rhino vs. Traditional Shiny
+
+| Aspect | Traditional Shiny | Rhino |
+|--------|-------------------|-------|
+| **Module System** | `shiny::moduleServer()` only | Shiny + Box (R-level modules) |
+| **Imports** | `library()`, implicit globals | `box::use()`, explicit dependencies |
+| **File Organization** | `ui.R`, `server.R`, misc files | Strict `app/{view,logic,styles}/` structure |
+| **Testing** | Manual or framework-agnostic | Built-in `testthat` integration |
+| **Dependency Lock** | Manual or package-specific | `renv.lock` + `Dockerfile` |
+
+**Reference**: [Appsilon Rhino Documentation](https://appsilon.com/rhino/)
 
 ## Project Structure
 
@@ -80,65 +93,229 @@ IMPACT-VIS/
 
 ## Box Module System
 
-IMPACT-VIS uses **Box** for modular R code management. Each `.R` file is a self-contained module with explicit imports and exports.
+IMPACT-VIS uses **Box** for R-level modularity—think of it as an R package system embedded within your application. Each `.R` file is a self-contained module with explicit imports and exports, enabling true separation of concerns and preventing namespace pollution.
 
-### Module Pattern
+### Why Box Instead of `library()`?
 
-Every module follows this template:
+**Problems with `library()`**:
+- Pollutes global namespace with all functions
+- No explicit dependency declaration
+- Circular dependencies possible
+- IDE tooling limited
+
+**Box Benefits**:
+- Only imported functions are available in scope
+- Dependencies explicitly declared at file top
+- Prevents naming conflicts
+- Full IDE support (autocomplete, go-to-definition)
+- Easier refactoring and dead-code elimination
+
+### Module Pattern: View vs. Logic
+
+IMPACT-VIS strictly separates **UI modules** (`app/view/`) and **logic modules** (`app/logic/`). This separation is enforced by Rhino conventions.
+
+#### Logic Modules (`app/logic/*.R`)
+
+These are **pure business logic** with no Shiny dependencies. They export functions for data processing, validation, and plotting.
 
 ```r
-# app/logic/my_module.R
+# app/logic/data_manager.R
 
 box::use(
-  R_package_1[function1, function2],
-  R_package_2,
+  SeqArray,
+  readr,
+  fs,
 )
 
 box::use(
-  app/logic/another_module[exported_fn],
+  app/logic/validators,
 )
 
 # Private function (not exported)
-private_function <- function(x) {
-  # Internal logic
+.apply_gds_filters <- function(gds, filters) {
+  # On-disk filtering logic
 }
 
 #' @export
-public_function <- function(x) {
-  private_function(x)
+load_gds_data <- function(gds_path, num_variants = 500, filters = list()) {
+  gds <- SeqArray$seqOpen(gds_path, allow.duplicate = TRUE)
+  on.exit(SeqArray$seqClose(gds), add = TRUE)
+  
+  validation_result <- validators$validate_gds_file(gds_path)
+  if (!validation_result$is_valid) {
+    warning("GDS validation failed")
+    return(NULL)
+  }
+  
+  # Apply on-disk filters
+  .apply_gds_filters(gds, filters)
+  
+  # Extract and return data
 }
 ```
 
-**Key Rules**:
+**Key Pattern**:
+- All external functions are explicitly imported
+- Private functions prefixed with `.`
+- Only exported functions use `#' @export`
+- Functions are **stateless** (no side effects beyond return value)
+- Suitable for unit testing in isolation
 
-1. **Imports at Top**: All `box::use()` statements at file start
-2. **Explicit Exports**: Only functions with `#' @export` are accessible to other modules
-3. **No Global Assignment**: Avoid `library()` and `<<-`
-4. **Single Responsibility**: Each module handles one logical concern
+#### UI Modules (`app/view/*.R`)
+
+These define the Shiny user interface and reactive server logic. Each exports `ui()` and `server()` functions following the Shiny `moduleServer` pattern.
+
+```r
+# app/view/sample_input.R
+
+box::use(
+  shiny[moduleServer, NS, reactive, observeEvent],
+  shiny.fluent[Stack, Dropdown, PrimaryButton],
+)
+
+box::use(
+  app/logic/sample_loader,
+)
+
+#' @export
+ui <- function(id) {
+  ns <- NS(id)
+  
+  Stack(
+    Dropdown.shinyInput(
+      id = ns("sample_picker"),
+      label = "Select Sample",
+      options = list()
+    ),
+    PrimaryButton.shinyInput(
+      id = ns("load"),
+      text = "Load Sample"
+    )
+  )
+}
+
+#' @export
+server <- function(id) {
+  moduleServer(id, function(input, output, session) {
+    
+    # Return reactive list for downstream modules
+    reactive(list(
+      selected_sample = reactive(input$sample_picker),
+      files = reactive({
+        sample_loader$expected_sample_paths(input$sample_picker)
+      })
+    ))
+  })
+}
+```
+
+**Key Pattern**:
+- Both `ui()` and `server()` are exported
+- `server()` returns a reactive list or reactive value
+- Downstream modules receive this reactive output as input
+- UI depends on **shiny.fluent** (not base Shiny)
 
 ### Importing Modules
 
 **Direct Import** (for ≤8 functions):
 
 ```r
+# Preferred for small APIs
 box::use(
-  app/logic/data_manager[load_gds_data, load_sv_data],
+  app/logic/data_manager[load_gds_data, load_sv_data, load_cnv_data],
 )
 
-# Use as
+# Use directly
 data <- load_gds_data(path)
 ```
 
-**Module-Qualified Import** (for >8 functions):
+**Module-Qualified Import** (for larger APIs):
 
 ```r
+# Use when importing >8 functions
 box::use(
   app/logic/data_manager,
 )
 
-# Use as
+# Use with module prefix
 data <- data_manager$load_gds_data(path)
 ```
+
+**Current IMPACT-VIS Module APIs**:
+
+| Module | Functions | Import Style |
+|--------|-----------|---------------|
+| `data_manager` | 4 exported | Module-qualified |
+| `plot_gds` | 2-3 exported | Module-qualified |
+| `sample_loader` | 4 exported | Direct |
+| `validators` | 4 exported | Direct |
+| `error_handler` | 3 exported | Direct |
+| `variant_modal_helpers` | 1 fn + 1 constant | Direct |
+| `plot_combine` | 1 exported | Direct |
+
+### Module Structure in `app/main.R`
+
+The orchestration happens in `app/main.R`, which composes all UI and logic modules:
+
+```r
+# app/main.R
+
+box::use(
+  shiny[reactive, observe, observeEvent],
+)
+
+box::use(
+  app/view/sample_input,
+  app/view/plot_settings,
+  app/view/main_panel,
+  app/view/variant_modal,
+)
+
+box::use(
+  app/logic/data_manager[load_gds_data],
+  app/logic/plot_gds,
+  app/logic/error_handler,
+)
+
+#' @export
+ui <- function() {
+  # Compose all UI modules
+  tagList(
+    sample_input$ui("sample_input"),
+    plot_settings$ui("plot_settings"),
+    main_panel$ui("main_panel"),
+    variant_modal$ui("variant_modal")
+  )
+}
+
+#' @export
+server <- function(input, output, session) {
+  # Instantiate modules and wire reactives
+  
+  # 1. Sample selection returns reactive list
+  sample_api <- sample_input$server("sample_input")
+  
+  # 2. Plot settings depends on sample selection
+  settings_api <- plot_settings$server("plot_settings", sample_api)
+  
+  # 3. Main panel uses both above
+  main_panel$server(
+    "main_panel", 
+    sample_api, 
+    settings_api,
+    data_loader = load_gds_data
+  )
+  
+  # 4. Variant modal depends on selected variant
+  variant_modal$server("variant_modal", main_panel_api)
+}
+```
+
+**Module Wiring Pattern**:
+- Each module server returns a reactive object (list, value, or function)
+- Downstream modules receive upstream reactives as dependencies
+- Reactives automatically unwrap when used (no need for `()`)
+- Data flows unidirectionally: UI → Logic → Plotting → Display
 
 ## Dependency Graph
 
@@ -273,38 +450,133 @@ observe({
 })
 ```
 
-## Module Responsibilities
+## Module Responsibilities & Development Status
 
 ### UI Layer (`app/view/`)
 
-| Module | Responsibility | Returns |
-|--------|-----------------|---------|
-| `sample_input` | Sample selection, file upload | reactive list of paths |
-| `plot_settings` | Plot customization controls | reactive list of settings |
-| `filters_ui` | Variant filter controls | reactive list of filter values |
-| `main_panel` | Central plot display area | HTML container |
-| `variant_modal` | SNV detail modal | HTML modal + server logic |
-| `export_ui` | Export options | HTML controls |
-| `header_panel` | App header, title | HTML header |
+| Module | Responsibility | Status | Notes |
+|--------|-----------------|--------|-------|
+| `sample_input` | Sample selection, file discovery | ✅ Stable | Core feature |
+| `plot_settings` | Plot customization controls | ✅ Stable | Core feature |
+| `filters_ui` | Variant filter controls | ✅ Stable | Core feature |
+| `main_panel` | Central plot display area | ✅ Stable | Core feature |
+| `variant_modal` | SNV detail modal | ✅ Stable | Core feature |
+| `sv_variant_modal` | SV detail modal | ✅ Stable | Core feature |
+| `cnv_variant_modal` | CNV detail modal | ✅ Stable | Core feature |
+| `export_ui` | Export options | ✅ Stable | Core feature |
+| `header_panel` | App header, title | ✅ Stable | Core feature |
+| `tooltip_ui` | Hover tooltips | ✅ Stable | Core feature |
+| `react.R` | Reactive orchestration helpers | 🟡 Development | Internal utilities |
 
 ### Logic Layer (`app/logic/`)
 
-| Module | Responsibility |
-|--------|-----------------|
-| `data_manager` | Load GDS/TSV/TXT, apply filters on-disk |
-| `plot_gds` | Generate SNV scatter/Manhattan plots |
-| `plot_sv` | Generate SV arc/circos plots |
-| `plot_cnv` | Generate CNV segment plots |
-| `validators` | Validate file formats and data integrity |
-| `sample_loader` | Discover sample files, extract metadata |
-| `error_handler` | Display errors/warnings/success messages |
-| `variant_modal_helpers` | Fetch detailed variant annotations |
+| Module | Responsibility | Status | Dependencies | Notes |
+|--------|-----------------|--------|--------------|-------|
+| `data_manager` | Load GDS/TSV/TXT, on-disk filtering | ✅ Stable | SeqArray, readr, validators | Core data engine |
+| `plot_gds` | SNV/Indel panel (bottom of IMPACT Plot) | ✅ Stable | ggplot2, plotly | High-frequency use |
+| `plot_sv` | SV panel with 5 tracks (top of IMPACT Plot) | ✅ Stable | ggplot2, plotly | Conditional (SV data) |
+| `plot_cnv` | CNV track (middle of IMPACT Plot) | ✅ Stable | ggplot2, plotly | Conditional (CNV data) |
+| `plot_combine` | IMPACT Plot 3-panel composition | ✅ Stable | plotly | Synchronizes all 3 panels |
+| `validators` | File format validation | ✅ Stable | SeqArray | Upstream of data_manager |
+| `sample_loader` | Sample discovery, file lookup | ✅ Stable | fs, stringr, purrr | Sample initialization |
+| `error_handler` | Error/warning/success messages | ✅ Stable | shinyjs | UI notifications |
+| `variant_modal_helpers` | Variant annotation lookup | ✅ Stable | dplyr | Modal detail pages |
+
+::: {.callout-warning}
+## Module Development Notes
+
+**Under Active Development** (`react.R`): Reactive orchestration utilities may change between releases. Do not depend on internal functions from this module.
+
+**Optional Data Types**: Modules for SV (`plot_sv`) and CNV (`plot_cnv`) are optional—applications without corresponding data files function normally with graceful degradation.
+
+**Performance Critical**: `data_manager$load_gds_data()` filters on-disk via SeqArray; changes here significantly impact startup time and memory usage.
+
+:::
 
 ### Style Layer (`app/styles/`)
 
 | Module | Responsibility |
 |--------|-----------------|
-| `layout` | Container styles, responsive layout |
+| `layout` | Container styles, responsive layout, Fluent UI configuration |
+
+## Data Flow Diagram
+
+```{mermaid}
+graph TD
+    User["👤 User"]
+    UI["🎨 Shiny.Fluent UI<br/>(app/view)"]
+    React["⚡ Reactive Context<br/>(app/main.R)"]
+    Logic["🔧 Logic Modules<br/>(app/logic)"]
+    Data["💾 File I/O<br/>(GDS/TSV/TXT)"]
+    Plot["📊 Plotly Objects"]
+    Display["🖥️ Browser Display"]
+    
+    User -->|Select Sample<br/>Adjust Filters| UI
+    UI -->|Input Event| React
+    React -->|Trigger Load| Logic
+    Logic -->|Query| Data
+    Data -->|Raw Variants| Logic
+    Logic -->|Validate &<br/>Transform| Logic
+    Logic -->|Return Data| React
+    React -->|Trigger Plot| Logic
+    Logic -->|ggplot2 →<br/>ggplotly| Plot
+    Plot -->|Render| Display
+    Display -->|Interactive<br/>Hover/Click| User
+    
+    style User fill:#e1f5ff
+    style UI fill:#f3e5f5
+    style React fill:#fff3e0
+    style Logic fill:#e8f5e9
+    style Data fill:#ffebee
+    style Plot fill:#fce4ec
+    style Display fill:#e0f2f1
+```
+
+## Reactive Module Wiring
+
+The reactive flow in `app/main.R` orchestrates all module interactions:
+
+```r
+# Core pattern: Each module returns reactives to downstream dependents
+
+server <- function(input, output, session) {
+  # Level 1: Input modules (user selections)
+  sample_api <- sample_input$server("sample_input")
+  # Returns: list(gds_path = reactive, sv_path = reactive, cnv_path = reactive)
+  
+  # Level 2: Settings modules (depend on level 1)
+  settings_api <- plot_settings$server("plot_settings", sample_api)
+  # Returns: list(plot_type = reactive, filters = reactive, colors = reactive)
+  
+  # Level 3: Data computation (depends on level 1 & 2)
+  filtered_data <- reactive({
+    req(sample_api$gds_path())
+    data_manager$load_gds_data(
+      sample_api$gds_path(),
+      filters = settings_api$filters(),
+      num_variants = 500
+    )
+  })
+  
+  # Level 4: Plotting (depends on level 3)
+  plot_object <- reactive({
+    req(filtered_data())
+    plot_gds$plot_snv_scatter(
+      data = filtered_data(),
+      colors = settings_api$colors()
+    )
+  })
+  
+  # Level 5: Display (depends on level 4)
+  output$main_plot <- renderPlotly(plot_object())
+}
+```
+
+**Dependency Rules**:
+- Each `reactive()` depends on upstream reactives
+- Reactives auto-unwrap in expressions (no `()` needed inside reactive context)
+- Use `req()` to short-circuit if dependencies are `NULL`
+- Avoid circular dependencies (detected at runtime)
 
 ## Error Handling
 
@@ -346,11 +618,11 @@ show_error <- function(message) {
 }
 ```
 
-## Testing Strategy
+## Testing Box Modules
 
-### Unit Tests
+Rhino integrates `testthat` for unit testing of Box modules. Each logic module should have a corresponding test file in `tests/testthat/`.
 
-Unit tests for Box modules in `tests/testthat/`:
+### Testing Exported Functions
 
 ```r
 # tests/testthat/test-data-manager.R
@@ -359,113 +631,366 @@ box::use(
   app/logic/data_manager,
 )
 
-test_that("load_gds_data returns data frame", {
-  path <- "tests/testthat/fixtures/sample.gds"
-  result <- data_manager$load_gds_data(path, num_variants = 100)
+describe("data_manager$load_gds_data", {
+  it("loads GDS and returns data.frame", {
+    path <- "tests/testthat/fixtures/sample001_SNV_IMPACT.gds"
+    result <- data_manager$load_gds_data(path, num_variants = 100)
+    
+    expect_s3_class(result, "data.frame")
+    expect_true(nrow(result) <= 100)
+  })
   
-  expect_s3_class(result, "data.frame")
-  expect_true(nrow(result) <= 100)
-})
-
-test_that("load_gds_data returns NULL on invalid path", {
-  result <- data_manager$load_gds_data("invalid_path.gds")
-  expect_null(result)
-})
-```
-
-**Testing Non-Exported Functions**:
-
-```r
-# Get the internal namespace
-impl <- attr(data_manager, "namespace")
-
-test_that("apply_af_filter filters correctly", {
-  # Test private function
-  expect_true(impl$apply_af_filter(...))
-})
-```
-
-### Integration Tests
-
-End-to-end tests via Cypress (`tests/cypress/`):
-
-```javascript
-describe("IMPACT-VIS Integration", () => {
-  it("loads sample and displays plot", () => {
-    cy.visit("/")
-    cy.get("[data-testid=sample-picker]").select("sample_1")
-    cy.get("[data-testid=main-plot]").should("be.visible")
+  it("returns NULL for invalid path", {
+    result <- data_manager$load_gds_data("nonexistent.gds")
+    expect_null(result)
+  })
+  
+  it("applies filters correctly", {
+    path <- "tests/testthat/fixtures/sample001_SNV_IMPACT.gds"
+    
+    unfiltered <- data_manager$load_gds_data(path)
+    filtered <- data_manager$load_gds_data(
+      path,
+      filters = list(consequence_tier = "HIGH")
+    )
+    
+    expect_true(nrow(filtered) <= nrow(unfiltered))
   })
 })
 ```
 
-## Reproducibility
+### Testing Non-Exported (Private) Functions
+
+For testing internal functions (prefixed with `.`), access the module's namespace:
+
+```r
+# tests/testthat/test-validators.R
+
+box::use(
+  app/logic/validators,
+)
+
+describe("validators internals", {
+  it("checks GDS structure correctly", {
+    # Get internal namespace
+    impl <- attr(validators, "namespace")
+    
+    path <- "tests/testthat/fixtures/sample001_SNV_IMPACT.gds"
+    
+    # Test private function
+    result <- impl$.check_gds_nodes(path)
+    expect_true(result$has_impact_annotation)
+  })
+})
+```
+
+### Running Tests
+
+```bash
+# Run all tests
+R -e "testthat::test_dir('tests/testthat')"
+
+# Run specific test file
+R -e "testthat::test_file('tests/testthat/test-data-manager.R')"
+
+# Run with coverage report
+R -e "covr::package_coverage()" | less
+```
+
+### Test Fixtures
+
+Fixtures are stored in `tests/testthat/fixtures/` and represent realistic (but anonymized) sample data:
+
+- `sample001_SNV_IMPACT.gds` — Complete valid GDS file (~10k variants)
+- `sample001_SV_IMPACT.tsv` — AnnotSV-format SV file (~150 variants)
+- `sample001_CNV_IMPACT.txt` — SCIP-format CNV file (~200 segments)
+
+All fixtures are derived from actual IMPACT outputs but use generic sample IDs.
+
+## Error Handling & Resilience
+
+IMPACT-VIS implements **three-layer error handling** to ensure graceful degradation and user-facing feedback:
+
+### Layer 1: Validation (Prevention)
+
+Validation occurs at data entry—files are validated before loading:
+
+```r
+# app/logic/data_manager.R
+
+load_gds_data <- function(gds_path, ...) {
+  # Validate first
+  validation_result <- validators$validate_gds_file(gds_path)
+  
+  if (!validation_result$is_valid) {
+    warning("GDS validation failed: ", validation_result$message)
+    return(NULL)  # Signal failure to caller
+  }
+  
+  # Proceed only if valid
+  ...
+}
+```
+
+**Contract**: All loaders (`load_gds_data`, `load_sv_data`, `load_cnv_data`) return `NULL` with `warning()` on failure—never raise exceptions.
+
+### Layer 2: Graceful Degradation (Response)
+
+If data fails to load, modules respond appropriately without crashing:
+
+```r
+# app/view/main_panel.R
+
+server <- function(id, sample_api, settings_api) {
+  moduleServer(id, function(input, output, session) {
+    
+    filtered_data <- reactive({
+      data_manager$load_gds_data(...)
+    })
+    
+    # Render error OR plot
+    output$main_plot <- renderPlotly({
+      data <- filtered_data()
+      
+      if (is.null(data)) {
+        # Render error message instead of crashing
+        plot_ly() %>%
+          add_text(text = "No data available for selected sample",
+                   textposition = "middle center",
+                   showlegend = FALSE)
+      } else {
+        plot_gds$plot_snv_scatter(data)
+      }
+    })
+  })
+}
+```
+
+### Layer 3: User Notification (Communication)
+
+Errors are communicated to users via the error handler:
+
+```r
+# app/logic/error_handler.R
+
+show_error <- function(title, message) {
+  # Display modal with error details
+  shinyjs::runjs(sprintf(
+    "alert('%s: %s')", title, message
+  ))
+}
+
+show_warning <- function(message) {
+  # Display inline warning banner
+}
+
+show_success <- function(message) {
+  # Display success toast
+}
+```
+
+**Usage**:
+```r
+observe({
+  data <- filtered_data()
+  
+  if (is.null(data)) {
+    error_handler$show_error(
+      "Data Loading Failed",
+      "Unable to read GDS file. Check file permissions."
+    )
+  } else {
+    error_handler$show_success(
+      paste("Loaded", nrow(data), "variants")
+    )
+  }
+})
+```
+
+### File Access Constraints
+
+IMPACT-VIS restricts file access to `app/data/` for security:
+
+```r
+# app/logic/sample_loader.R
+
+get_sample_names <- function(dir = "app/data") {
+  # Enforce directory limit
+  if (!grepl("^app/data/?$", dir)) {
+    warning("Access denied: can only read from app/data/")
+    return(NULL)
+  }
+  
+  # Scan for sample files
+  ...
+}
+```
+
+## Reproducibility & Environments
+
+### Local Development
+
+**Setup** (one-time):
+```bash
+cd impact-dev
+R -e "renv::restore(prompt = FALSE)"
+```
+
+**Run**:
+```bash
+R -e "shiny::runApp('app')"
+```
+
+**Rationale**: `renv::restore()` installs exact package versions from `renv.lock`, ensuring reproducibility across machines.
+
+### Docker Deployment
+
+**Build**:
+```bash
+docker build -t impact-vis:1.0.0 .
+```
+
+**Run**:
+```bash
+docker run -p 3838:3838 \
+  -e SHINY_LOG_LEVEL=INFO \
+  impact-vis:1.0.0
+```
+
+**Dockerfile Structure**:
+```dockerfile
+FROM r-base:4.3.0
+RUN apt-get update && apt-get install -y \
+    libgdal-dev libgeos-dev libproj-dev \
+    pandoc-citeproc
+
+COPY renv.lock /app/renv.lock
+WORKDIR /app
+RUN R -e "renv::restore(prompt = FALSE)"
+
+COPY . /app
+CMD ["R", "-e", "shiny::runApp('app')"]
+```
+
+**Rationale**: Docker encapsulates OS, system libraries, R version, and all R packages. Guarantees reproducibility across any host.
 
 ### Dependency Versioning
 
-`renv.lock` pins exact versions of all R packages:
+`renv.lock` is the source of truth for reproducibility:
 
 ```json
 {
   "R": {
     "Version": "4.3.0",
-    "Repositories": [...]
+    "Repositories": [{"Name": "CRAN", "URL": "..."}]
   },
   "Packages": {
-    "ggplot2": {
-      "Package": "ggplot2",
-      "Version": "3.4.2",
-      "Source": "Repository",
-      "Repository": "CRAN"
+    "SeqArray": {
+      "Package": "SeqArray",
+      "Version": "1.42.0",
+      "Source": "Bioconductor",
+      "Hash": "..."
     },
     ...
   }
 }
 ```
 
-**Setup**:
+**Update Workflow**:
 ```bash
-# Install exact versions
-R -e "renv::restore(prompt = FALSE)"
+# Install new package
+R -e "install.packages('new_package')"
+
+# Update lock file
+R -e "renv::snapshot()"
+
+# Commit changes
+git add renv.lock
+git commit -m "Update: added new_package v1.2.3"
 ```
 
-### Docker Reproducibility
+### CI/CD Reproducibility
 
-`Dockerfile` encapsulates R, OS, and all dependencies:
+GitHub Actions in `.github/workflows/rhino-test.yml`:
 
-```dockerfile
-FROM r-base:4.3.0
-RUN apt-get update && apt-get install -y ...
-COPY . /app
-WORKDIR /app
-RUN R -e "renv::restore(prompt = FALSE)"
-CMD ["R", "-e", "shiny::runApp('app')"]
+```yaml
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.3.0'
+      - run: R -e "renv::restore(prompt = FALSE)"
+      - run: R -e "testthat::test_dir('tests/testthat')"
 ```
 
-**Build & Run**:
-```bash
-docker build -t impact-vis:1.0.0 .
-docker run -p 3838:3838 impact-vis:1.0.0
-```
+**Rationale**: Every pull request runs in a clean environment with locked dependencies, ensuring changes don't break reproducibility.
 
 ## Performance Optimization
 
-### Memory Efficiency
+### Memory Efficiency with SeqArray
 
-1. **On-Disk Filtering**: SeqArray filters before loading to RAM
-2. **Lazy Evaluation**: Data loaded only when needed
-3. **Garbage Collection**: `gc()` after large operations
-4. **Minimal Reactivity**: Only essential computations triggered
+The critical performance bottleneck is loading large GDS files:
 
-### Execution Speed
+```r
+# Bad: Loads entire GDS into memory
+gds <- seqOpen("file.gds")
+all_data <- seqGetData(gds, "")  # Everything!
+seqClose(gds)
+```
 
-1. **Caching**: Memoization for expensive operations
-2. **Batch Operations**: Vectorized computations over loops
-3. **Index Usage**: Genomic intervals indexed for fast queries
+```r
+# Good: Filter on-disk, then extract
+gds <- seqOpen("file.gds")
+on.exit(seqClose(gds), add = TRUE)
+
+# Apply filters BEFORE extraction
+seqSetFilter(gds, variant.sel = which_variants, sample.sel = which_samples)
+
+# Extract only filtered data
+data <- seqGetData(gds, "genotype/@data")
+```
+
+**IMPACT-VIS Implementation**:
+- `data_manager$load_gds_data()` filters on-disk via SeqArray
+- No intermediate matrices allocated
+- Memory usage scales with *results*, not input file size
+
+### Lazy Reactivity
+
+Computations trigger only when dependencies change:
+
+```r
+# This doesn't execute until someone reads `filtered_data()`
+filtered_data <- reactive({
+  data_manager$load_gds_data(...)  # Expensive operation
+})
+
+# UI only subscribes to what it displays
+output$main_plot <- renderPlotly({
+  filtered_data()  # Now it executes
+})
+```
+
+### Vectorized Operations
+
+All variants processed at once, never in loops:
+
+```r
+# Bad: O(n) passes through data
+for (variant in 1:nrow(data)) {
+  if (data$impact[variant] == "HIGH") { ... }
+}
+
+# Good: Single vectorized operation
+high_impact <- data[data$impact == "HIGH", ]
+```
 
 ## Configuration Management
 
-`config.yml` controls application behavior:
+`config.yml` provides environment-specific settings:
 
 ```yaml
 default:
@@ -473,6 +998,10 @@ default:
   max_variants: 1000
   log_level: "INFO"
   bravo_threshold: 0.01
+
+development:
+  log_level: "DEBUG"
+  max_variants: 500
 
 production:
   sample_dir: "/data/samples"
@@ -487,51 +1016,182 @@ box::use(config)
 sample_dir <- config::get("sample_dir")
 ```
 
-## Deployment
+## Deployment Strategies
 
 ### Local Development
 
 ```bash
+# One-time setup
+R -e "renv::restore(prompt = FALSE)"
+
+# Daily development
 R -e "shiny::runApp('app')"
 ```
 
-### Docker Deployment
+### Docker for Production
 
 ```bash
+# Build
+docker build -t impact-vis:1.0.0 .
+
+# Run with volume mount
 docker run -p 3838:3838 \
+  -v /data/samples:/app/app/data \
   -e SHINY_LOG_LEVEL=INFO \
   impact-vis:1.0.0
 ```
 
 ### Cloud Deployment
 
-Supported platforms:
-- **Shiny Server Pro**: Standard Shiny hosting
-- **ShinyApps.io**: Cloud-based deployment
-- **Kubernetes**: Container orchestration (via Docker)
+IMPACT-VIS can deploy to:
+- **Shiny Server Pro**: Enterprise self-hosted
+- **ShinyApps.io**: Rapid cloud deployment
+- **Kubernetes**: Scalable orchestration (via Docker)
 
-## Security Considerations
+## Security & Access Control
 
-1. **Input Validation**: All user inputs validated before processing
-2. **File Access**: Limited to `app/data/` directory
-3. **Resource Limits**: Max upload size enforced
-4. **Session Timeouts**: Automatic logout after inactivity
+### Input Validation
 
-## Future Extensibility
+All user inputs validated before processing:
+- File paths restricted to `app/data/`
+- File types validated by extension
+- GDS structure validated before opening
+- Sample IDs sanitized to prevent path traversal
 
-### Adding New Variant Type
+### Resource Limits
 
-1. Create UI module: `app/view/new_variant_ui.R`
-2. Create logic module: `app/logic/plot_new.R`
-3. Add to `app/main.R` orchestration
-4. Write tests in `tests/testthat/test-new.R`
+```r
+# In config.yml
+default:
+  max_upload_size_mb: 100
+  max_variants_per_query: 5000
+  session_timeout_minutes: 60
+```
 
-### Adding New Visualization
+### Data Access
 
-1. Implement in plotting module with `#' @export`
-2. Expose in UI via button/dropdown
-3. Wire in main reactive flow
-4. Document in `docs/methods/`
+- **Read-only**: Application never modifies input files
+- **Isolated**: Each session operates on separate data copy
+- **Logging**: All file access logged to `app/data/IMPACT-VIS.log`
+
+## Extending IMPACT-VIS
+
+### Adding a New Plotting Function
+
+**Step 1**: Enhance a plotting module (example: improve SV track styling)
+
+```r
+# app/logic/plot_sv.R (modify exported function)
+
+#' @export
+plot_sv_tracks <- function(data, chr_lengths, selected_chr = "All", 
+                          sv_types_to_show = c("DEL", "DUP", "INS", "INV", "BND")) {
+  # Filter by SV type
+  data <- data %>% filter(type %in% sv_types_to_show)
+  
+  # Create five horizontal tracks with improved styling
+  ggplot(data, aes(x = start, y = track, color = type)) +
+    geom_segment(size = 2) +
+    scale_color_manual(values = sv_colors()) +
+    labs(title = "Structural Variants") %>%
+    ggplotly()
+}
+```
+
+**Step 2**: Update IMPACT Plot composition
+
+```r
+# app/view/main_panel.R (reactive that combines all panels)
+
+impact_plot <- reactive({
+  req(snv_data(), sv_data(), cnv_data())
+  
+  snv_panel <- plot_gds$plot_snv_scatter(snv_data())
+  sv_panel <- plot_sv$plot_sv_tracks(sv_data())
+  cnv_panel <- plot_cnv$plot_cnv_track(cnv_data())
+  
+  plot_combine$combine_plots(
+    sv_plot = sv_panel,
+    cnv_plot = cnv_panel,
+    gds = list(plot = snv_panel, y_range = c(0, 100)),
+    selected_chr = selected_chromosome()
+  )
+})
+```
+
+**Step 3**: Test the IMPACT Plot
+
+```r
+# tests/testthat/test-plot-combine.R
+
+test_that("IMPACT Plot renders all three panels", {
+  snv_data <- sample_gds_data()
+  sv_data <- sample_sv_data()
+  cnv_data <- sample_cnv_data()
+  
+  snv_panel <- plot_gds$plot_snv_scatter(snv_data)
+  sv_panel <- plot_sv$plot_sv_tracks(sv_data)
+  cnv_panel <- plot_cnv$plot_cnv_track(cnv_data)
+  
+  result <- plot_combine$combine_plots(
+    sv_plot = sv_panel,
+    cnv_plot = cnv_panel,
+    gds = list(plot = snv_panel, y_range = c(0, 100))
+  )
+  
+  expect_s3_class(result, "plotly")
+})
+```
+
+### Adding a New Data Filter
+
+**Step 1**: Implement in validators
+
+```r
+# app/logic/validators.R (add new filter function)
+
+#' @export
+apply_transcript_filter <- function(data, gene_list) {
+  data[data$gene %in% gene_list, ]
+}
+```
+
+**Step 2**: Wire in data_manager
+
+```r
+# app/logic/data_manager.R
+
+if (!is.null(filters$genes)) {
+  data <- validators$apply_transcript_filter(data, filters$genes)
+}
+```
+
+**Step 3**: Add UI control
+
+```r
+# app/view/filters_ui.R
+
+ui <- function(id) {
+  ns <- NS(id)
+  
+  TagList(
+    ComboBox.shinyInput(
+      id = ns("genes"),
+      label = "Filter by Gene",
+      multiSelect = TRUE,
+      options = gene_options
+    )
+  )
+}
+```
+
+## References
+
+- [Appsilon Rhino](https://appsilon.com/rhino/)
+- [Box Module System](https://klmr.me/box/)
+- [SeqArray Documentation](https://bioconductor.org/packages/SeqArray/)
+- [Shiny Best Practices](https://shiny.rstudio.com/articles/app-formats.html)
+- [shiny.fluent](https://appsilon.github.io/shiny.fluent/)
 
 ---
 

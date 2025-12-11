@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="API reference for variant detail modal dialogs">
+<meta name="description" content="API reference for variant detail extraction and modal utilities">
 
-<title>Variant Modal Helpers – IMPACT-VIS Documentation</title>
+<title>Variant Modal Helpers Module</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -66,7 +66,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../../app/static/js/IMPACT_LOGO.png" rel="icon" type="image/png">
+<link href="../static/IMPACT_transparent.png" rel="icon" type="image/png">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
@@ -79,9 +79,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -111,11 +111,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles/custom.scss">
 </head>
 
-<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -258,7 +287,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     };
     const authorPrefersDark = false;
-    const darkModeDefault = authorPrefersDark;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
       document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
       document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
     let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
@@ -271,6 +301,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
     };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
     // Switch to dark mode if need be
     if (hasAlternateSentinel()) {
       toggleColorMode(true);
@@ -285,11 +323,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="../index.html" class="navbar-brand navbar-brand-logo">
-    <img src="../../app/static/js/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
-    <img src="../../app/static/js/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
-    </a>
-    <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">IMPACT-VIS</span>
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -311,7 +346,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">Methods</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../reference/index.html"> 
+    <a class="nav-link active" href="../reference/index.html" aria-current="page"> 
 <span class="menu-text">API Reference</span></a>
   </li>  
 </ul>
@@ -328,28 +363,117 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
       </div> <!-- /container-fluid -->
     </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../reference/variant_modal_helpers.html">Variant Modal Helpers Module</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
 </header>
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">API Reference</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/data_manager.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data Manager Module</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/validators.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data Validators</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/error_handler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Error Handler</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/sample_loader.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sample Loader Module</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/plot_gds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GDS Plotting Functions</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/plot_sv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SV Plotting Functions</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/plot_cnv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">CNV Plotting Functions</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/plot_combine.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Plot Combine Module</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/variant_modal_helpers.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Variant Modal Helpers Module</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#variant-modal-helpers" id="toc-variant-modal-helpers" class="nav-link active" data-scroll-target="#variant-modal-helpers"><span class="header-section-number">1</span> Variant Modal Helpers</a>
+  <li><a href="#variant-modal-helpers-module" id="toc-variant-modal-helpers-module" class="nav-link active" data-scroll-target="#variant-modal-helpers-module"><span class="header-section-number">1</span> Variant Modal Helpers Module</a>
   <ul class="collapse">
   <li><a href="#overview" id="toc-overview" class="nav-link" data-scroll-target="#overview"><span class="header-section-number">1.1</span> Overview</a></li>
-  <li><a href="#key-modules" id="toc-key-modules" class="nav-link" data-scroll-target="#key-modules"><span class="header-section-number">1.2</span> Key Modules</a>
+  <li><a href="#exported-functions" id="toc-exported-functions" class="nav-link" data-scroll-target="#exported-functions"><span class="header-section-number">1.2</span> Exported Functions</a>
   <ul class="collapse">
-  <li><a href="#snv-variant-modal" id="toc-snv-variant-modal" class="nav-link" data-scroll-target="#snv-variant-modal"><span class="header-section-number">1.2.1</span> SNV Variant Modal</a></li>
-  <li><a href="#sv-variant-modal" id="toc-sv-variant-modal" class="nav-link" data-scroll-target="#sv-variant-modal"><span class="header-section-number">1.2.2</span> SV Variant Modal</a></li>
-  <li><a href="#cnv-variant-modal" id="toc-cnv-variant-modal" class="nav-link" data-scroll-target="#cnv-variant-modal"><span class="header-section-number">1.2.3</span> CNV Variant Modal</a></li>
+  <li><a href="#tooltip_labels" id="toc-tooltip_labels" class="nav-link" data-scroll-target="#tooltip_labels"><span class="header-section-number">1.2.1</span> <code>tooltip_labels</code></a></li>
+  <li><a href="#get_field_value" id="toc-get_field_value" class="nav-link" data-scroll-target="#get_field_value"><span class="header-section-number">1.2.2</span> <code>get_field_value()</code></a></li>
   </ul></li>
-  <li><a href="#usage" id="toc-usage" class="nav-link" data-scroll-target="#usage"><span class="header-section-number">1.3</span> Usage</a></li>
-  <li><a href="#modal-content" id="toc-modal-content" class="nav-link" data-scroll-target="#modal-content"><span class="header-section-number">1.4</span> Modal Content</a></li>
-  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also"><span class="header-section-number">1.5</span> See Also</a></li>
+  <li><a href="#common-workflows" id="toc-common-workflows" class="nav-link" data-scroll-target="#common-workflows"><span class="header-section-number">1.3</span> Common Workflows</a>
+  <ul class="collapse">
+  <li><a href="#workflow-1-build-modal-info-grid" id="toc-workflow-1-build-modal-info-grid" class="nav-link" data-scroll-target="#workflow-1-build-modal-info-grid"><span class="header-section-number">1.3.1</span> Workflow 1: Build Modal Info Grid</a></li>
+  <li><a href="#workflow-2-custom-labels-with-flexible-matching" id="toc-workflow-2-custom-labels-with-flexible-matching" class="nav-link" data-scroll-target="#workflow-2-custom-labels-with-flexible-matching"><span class="header-section-number">1.3.2</span> Workflow 2: Custom Labels with Flexible Matching</a></li>
+  </ul></li>
+  <li><a href="#internal-implementation-details" id="toc-internal-implementation-details" class="nav-link" data-scroll-target="#internal-implementation-details"><span class="header-section-number">1.4</span> Internal Implementation Details</a>
+  <ul class="collapse">
+  <li><a href="#column-name-matching-algorithm" id="toc-column-name-matching-algorithm" class="nav-link" data-scroll-target="#column-name-matching-algorithm"><span class="header-section-number">1.4.1</span> Column Name Matching Algorithm</a></li>
+  </ul></li>
+  <li><a href="#integration-with-modal-views" id="toc-integration-with-modal-views" class="nav-link" data-scroll-target="#integration-with-modal-views"><span class="header-section-number">1.5</span> Integration with Modal Views</a></li>
+  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also"><span class="header-section-number">1.6</span> See Also</a></li>
+  </ul></li>
+  <li><a href="#in-module-server" id="toc-in-module-server" class="nav-link" data-scroll-target="#in-module-server"><span class="header-section-number">2</span> In module server</a>
+  <ul class="collapse">
+  <li><a href="#modal-content" id="toc-modal-content" class="nav-link" data-scroll-target="#modal-content"><span class="header-section-number">2.1</span> Modal Content</a></li>
+  <li><a href="#see-also-1" id="toc-see-also-1" class="nav-link" data-scroll-target="#see-also-1"><span class="header-section-number">2.2</span> See Also</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -360,12 +484,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Variant Modal Helpers</h1>
+<h1 class="title">Variant Modal Helpers Module</h1>
 </div>
 
 <div>
   <div class="description">
-    API reference for variant detail modal dialogs
+    API reference for variant detail extraction and modal utilities
   </div>
 </div>
 
@@ -382,66 +506,115 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="variant-modal-helpers" class="level1" data-number="1">
-<h1 data-number="1"><span class="header-section-number">1</span> Variant Modal Helpers</h1>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.</p>
-</div>
-</div>
+<section id="variant-modal-helpers-module" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Variant Modal Helpers Module</h1>
 <section id="overview" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="overview"><span class="header-section-number">1.1</span> Overview</h2>
-<p>Helper functions for rendering variant detail modal dialogs.</p>
-<p><strong>Location</strong>: <code>app/view/variant_modal.R</code>, <code>app/view/sv_variant_modal.R</code>, <code>app/view/cnv_variant_modal.R</code></p>
+<p>The <code>variant_modal_helpers.R</code> module provides utility functions for extracting and displaying detailed variant information in modal dialogs. It handles label-to-column mapping and field value retrieval with flexible matching.</p>
+<p><strong>Location</strong>: <code>app/logic/variant_modal_helpers.R</code></p>
 </section>
-<section id="key-modules" class="level2" data-number="1.2">
-<h2 data-number="1.2" class="anchored" data-anchor-id="key-modules"><span class="header-section-number">1.2</span> Key Modules</h2>
-<section id="snv-variant-modal" class="level3" data-number="1.2.1">
-<h3 data-number="1.2.1" class="anchored" data-anchor-id="snv-variant-modal"><span class="header-section-number">1.2.1</span> SNV Variant Modal</h3>
-<p>Displays detailed SNV/Indel variant information.</p>
-<p><strong>Module</strong>: <code>variant_modal</code></p>
-<p><strong>Exports</strong>: <code>ui()</code>, <code>server()</code></p>
+<section id="exported-functions" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="exported-functions"><span class="header-section-number">1.2</span> Exported Functions</h2>
+<section id="tooltip_labels" class="level3" data-number="1.2.1">
+<h3 data-number="1.2.1" class="anchored" data-anchor-id="tooltip_labels"><span class="header-section-number">1.2.1</span> <code>tooltip_labels</code></h3>
+<p>A character vector defining the standard labels displayed in variant detail modals.</p>
+<p><strong>Type</strong>: Character vector (exported constant)</p>
+<p><strong>Value</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"VarInfo"</span>, <span class="st">"Genes"</span>, <span class="st">"Chromosome"</span>, <span class="st">"Position"</span>, <span class="st">"IMPACT Score"</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"IMPACT Calc"</span>, <span class="st">"ClinVar"</span>, <span class="st">"ClinVar Disease"</span>, <span class="st">"REF"</span>, <span class="st">"ALT"</span>, <span class="st">"Bravo AF"</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"ALoFT Prediction"</span>, <span class="st">"ALoFT Score"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Details</strong>: Defines the set of variant fields to display in modal information grids. These labels are used as defaults when rendering SNV variant details. Custom labels can be provided to modal components.</p>
+<p><strong>Example</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>variant_modal_helpers[tooltip_labels])</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>labels <span class="ot">&lt;-</span> tooltip_labels</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Use in modal rendering loop:</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (label <span class="cf">in</span> labels) {</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Render label-value pair</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="sv-variant-modal" class="level3" data-number="1.2.2">
-<h3 data-number="1.2.2" class="anchored" data-anchor-id="sv-variant-modal"><span class="header-section-number">1.2.2</span> SV Variant Modal</h3>
-<p>Displays detailed structural variant information.</p>
-<p><strong>Module</strong>: <code>sv_variant_modal</code></p>
-<p><strong>Exports</strong>: <code>ui()</code>, <code>server()</code></p>
+<section id="get_field_value" class="level3" data-number="1.2.2">
+<h3 data-number="1.2.2" class="anchored" data-anchor-id="get_field_value"><span class="header-section-number">1.2.2</span> <code>get_field_value()</code></h3>
+<p>Retrieves a field value from a data frame row using tolerant label-to-column name matching.</p>
+<p><strong>Parameters</strong>: - <code>lbl</code> (character): Display label (e.g., “IMPACT Score”) - <code>row</code> (data.frame, one row): Row containing field values</p>
+<p><strong>Returns</strong>: - Character representation of field value, or - Empty string (““) if field not found</p>
+<p><strong>Details</strong>: Attempts multiple column name variations to find a match: 1. Exact match (e.g., “IMPACT Score”) 2. Underscore-separated (e.g., “IMPACT_Score”) 3. Dot-separated (e.g., “IMPACT.Score”) 4. No-space version (e.g., “IMPACTScore”) 5. Case-insensitive fallback</p>
+<p>This flexibility accommodates variations in naming between data sources and display labels.</p>
+<p><strong>Example</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>variant_modal_helpers[get_field_value])</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Suppose row has column "IMPACT_Score" but label is "IMPACT Score"</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>value <span class="ot">&lt;-</span> <span class="fu">get_field_value</span>(<span class="st">"IMPACT Score"</span>, row)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns: "85" (if that's the value)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># For missing field, returns empty string</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>value <span class="ot">&lt;-</span> <span class="fu">get_field_value</span>(<span class="st">"Unknown Field"</span>, row)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns: ""</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="cnv-variant-modal" class="level3" data-number="1.2.3">
-<h3 data-number="1.2.3" class="anchored" data-anchor-id="cnv-variant-modal"><span class="header-section-number">1.2.3</span> CNV Variant Modal</h3>
-<p>Displays detailed copy number variant information.</p>
-<p><strong>Module</strong>: <code>cnv_variant_modal</code></p>
-<p><strong>Exports</strong>: <code>ui()</code>, <code>server()</code></p>
+</section>
+<section id="common-workflows" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="common-workflows"><span class="header-section-number">1.3</span> Common Workflows</h2>
+<section id="workflow-1-build-modal-info-grid" class="level3" data-number="1.3.1">
+<h3 data-number="1.3.1" class="anchored" data-anchor-id="workflow-1-build-modal-info-grid"><span class="header-section-number">1.3.1</span> Workflow 1: Build Modal Info Grid</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>variant_modal_helpers[tooltip_labels, get_field_value]</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># In modal rendering code:</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>variant_row <span class="ot">&lt;-</span> snv_data[selected_row, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Iterate through standard labels</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (label <span class="cf">in</span> tooltip_labels) {</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  value <span class="ot">&lt;-</span> <span class="fu">get_field_value</span>(label, variant_row)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Render label: value in info grid</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="workflow-2-custom-labels-with-flexible-matching" class="level3" data-number="1.3.2">
+<h3 data-number="1.3.2" class="anchored" data-anchor-id="workflow-2-custom-labels-with-flexible-matching"><span class="header-section-number">1.3.2</span> Workflow 2: Custom Labels with Flexible Matching</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>variant_modal_helpers[get_field_value])</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>custom_labels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Gene"</span>, <span class="st">"ClinVar Significance"</span>, <span class="st">"Position Mb"</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (label <span class="cf">in</span> custom_labels) {</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  value <span class="ot">&lt;-</span> <span class="fu">get_field_value</span>(label, variant_row)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Even if data has "genecode_comprehensive_info" or "clnsig",</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># get_field_value finds it through flexible matching</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
-<section id="usage" class="level2" data-number="1.3">
-<h2 data-number="1.3" class="anchored" data-anchor-id="usage"><span class="header-section-number">1.3</span> Usage</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>view<span class="sc">/</span>variant_modal</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># In module server</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>variant_modal<span class="sc">$</span><span class="fu">server</span>(</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"variant_modal"</span>,</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample_id =</span> <span class="fu">reactive</span>(input<span class="sc">$</span>sample),</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">data_dir =</span> <span class="fu">reactive</span>(config<span class="sc">$</span>data_dir)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="internal-implementation-details" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="internal-implementation-details"><span class="header-section-number">1.4</span> Internal Implementation Details</h2>
+<section id="column-name-matching-algorithm" class="level3" data-number="1.4.1">
+<h3 data-number="1.4.1" class="anchored" data-anchor-id="column-name-matching-algorithm"><span class="header-section-number">1.4.1</span> Column Name Matching Algorithm</h3>
+<p>The function implements progressive fallback matching: 1. Try candidates: original label, space→underscore, space→dot, remove spaces 2. If no exact match, perform case-insensitive search on all column names 3. Return first match found, or empty string if no match</p>
+<p>This approach tolerates minor naming inconsistencies between upstream processing and visualization: - GDS annotation nodes use underscores/dots - Display often uses spaces for readability - User data may have custom naming</p>
 </section>
-<section id="modal-content" class="level2" data-number="1.4">
-<h2 data-number="1.4" class="anchored" data-anchor-id="modal-content"><span class="header-section-number">1.4</span> Modal Content</h2>
+</section>
+<section id="integration-with-modal-views" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="integration-with-modal-views"><span class="header-section-number">1.5</span> Integration with Modal Views</h2>
+<p>These helpers are used by view modules: - <code>app/view/variant_modal.R</code> — SNV/Indel variant details - <code>app/view/sv_variant_modal.R</code> — SV variant details (if implemented) - <code>app/view/cnv_variant_modal.R</code> — CNV variant details (if implemented)</p>
+</section>
+<section id="see-also" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="see-also"><span class="header-section-number">1.6</span> See Also</h2>
+<ul>
+<li><a href="../reference/data_manager.html">Data Manager: Data loading</a></li>
+<li><a href="../methods/05-architecture.html#box-module-system">View Module Pattern</a></li>
+</ul>
+</section>
+</section>
+<section id="in-module-server" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> In module server</h1>
+<p>variant_modal<span class="math inline">\(server(
+  "variant_modal",
+  sample_id = reactive(input\)</span>sample), data_dir = reactive(config$data_dir) ) ```</p>
+<section id="modal-content" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="modal-content"><span class="header-section-number">2.1</span> Modal Content</h2>
 <p>Each modal displays: - Variant coordinates - Impact scores - Annotation details - External database links (dbSNP, ClinVar, etc.) - User notes and flags</p>
 </section>
-<section id="see-also" class="level2" data-number="1.5">
-<h2 data-number="1.5" class="anchored" data-anchor-id="see-also"><span class="header-section-number">1.5</span> See Also</h2>
+<section id="see-also-1" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="see-also-1"><span class="header-section-number">2.2</span> See Also</h2>
 <ul>
 <li><a href="../guides/03-interface-overview.html#variant-modals">Interface Overview</a></li>
 </ul>

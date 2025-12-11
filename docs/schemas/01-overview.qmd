@@ -21,15 +21,14 @@ All data must be placed in `app/data/` with this structure:
 
 ```
 app/data/
-├── sample_1/
-│   ├── sample_1_SNV_IMPACT.gds
-│   ├── sample_1_SNV_IMPACT.gds_variant_states.rds
-│   ├── sample_1_SV_IMPACT.tsv
-│   └── sample_1_CNV_IMPACT.txt
-├── sample_2/
-│   └── (same structure)
-└── sample_3/
-    └── (same structure)
+├── sample001_SNV_IMPACT.gds
+├── sample001_SNV_IMPACT.gds_variant_states.rds
+├── sample001_SV_IMPACT.tsv
+├── sample001_CNV_IMPACT.txt
+├── sample002_SNV_IMPACT.gds
+├── sample002_SNV_IMPACT.gds_variant_states.rds
+├── sample002_SV_IMPACT.tsv
+└── sample002_CNV_IMPACT.txt
 ```
 
 ## Quick Validation
@@ -38,16 +37,16 @@ Before loading data, verify:
 
 ```bash
 # Check files exist and are readable
-ls -lh app/data/sample_1/
+ls -lh app/data/sample001*
 
 # Verify GDS is valid (in R)
 library(SeqArray)
-gds <- seqOpen("app/data/sample_1/sample_1_SNV_IMPACT.gds")
+gds <- seqOpen("app/data/sample001_SNV_IMPACT.gds")
 seqClose(gds)  # Should complete without error
 
 # Verify TSV/TXT format
-head -5 app/data/sample_1/sample_1_SV_IMPACT.tsv
-head -5 app/data/sample_1/sample_1_CNV_IMPACT.txt
+head -5 app/data/sample001_SV_IMPACT.tsv
+head -5 app/data/sample001_CNV_IMPACT.txt
 ```
 
 ## Detailed Format Documentation

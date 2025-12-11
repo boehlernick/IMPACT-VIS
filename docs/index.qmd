@@ -1,16 +1,16 @@
 ---
 title: "IMPACT-VIS"
-subtitle: "Interactive Multi-Platform Analysis for Cancer Genomics Variant Visualization"
-author: "Nicholas Boehlern & Contributors"
+subtitle: "Integrated Mapping of Phenotype-Associated Candidate Targets (IMPACT) For Interactive Interpretation and Prioritization of Genomic Variants"
+author: "Nicholas Boehler and Hai-Ying Mary Cheng"
 date: last-modified
 ---
 
 ## Welcome
 
-**IMPACT-VIS** is a publication-ready Shiny application for interactive visualization and annotation of genomic variants produced by the IMPACT preprocessing workflows. Built on the modern Rhino framework, IMPACT-VIS provides researchers with an integrated platform for exploring structural variants (SVs), copy number variants (CNVs), and small nucleotide variants (SNVs) across multiple samples.
+**IMPACT-VIS** is an R Shiny application for interactive visualization and annotation of genomic variants produced by the IMPACT preprocessing workflows. Built on the modern Rhino framework, IMPACT-VIS provides researchers with an integrated platform for exploring structural variants (SVs), copy number variants (CNVs), and small nucleotide variants (SNVs) across multiple samples.
 
 ::: {.callout-note}
-This documentation is designed for researchers in cancer genomics and computational biologists seeking to analyze IMPACT workflow outputs. For developers and software engineers, see the [Architecture & Design](methods/05-architecture.qmd) and [API Reference](reference/index.qmd) sections.
+This documentation is designed for researchers indf genomics and computational biologists seeking to analyze IMPACT workflow outputs. For developers and software engineers, see the [Architecture & Design](methods/05-architecture.qmd) and [API Reference](reference/index.qmd) sections.
 :::
 
 ## Key Features
@@ -20,7 +20,6 @@ This documentation is designed for researchers in cancer genomics and computatio
 - **On-Disk Processing**: Memory-efficient filtering of large datasets via SeqArray
 - **Persistent Annotations**: Per-sample annotation states saved across sessions
 - **Reproducible Workflows**: Full dependency versioning via renv, Docker reproducibility
-- **Genome Biology Publication Standards**: Designed for peer-reviewed journal submission
 
 ## Quick Navigation
 
@@ -85,14 +84,12 @@ Jump directly to the [Methods](methods/01-overview.qmd) section to understand th
 
 If you use IMPACT-VIS in your research, please cite:
 
-> [Citation format TBD - update upon journal acceptance]
-
 ```bibtex
 @article{impact-vis-2025,
-  title={IMPACT-VIS: Interactive visualization of cancer genomic variants},
-  author={Boehlern, N. and others},
-  journal={Genome Biology},
-  year={2025},
+  title={Integrated Mapping of Phenotype-Associated Candidate Targets for interpretation and prioritization of genomic variants},
+  authors={Boehler, N. and Cheng, H. Y. M.},
+  journal={TBA},
+  year={2026},
   volume={XX},
   pages={XX}
 }
@@ -127,12 +124,22 @@ We welcome contributions, bug reports, and feature requests. Please see [CONTRIB
 
 ## Acknowledgments
 
-IMPACT-VIS is built on the Rhino framework (Appsilon) and leverages powerful R packages including:
+We gratefully acknowledge the developers and communities who made IMPACT-VIS possible:
 
-- **SeqArray**: High-throughput sequencing data access
-- **ggplot2** & **plotly**: Interactive visualization
-- **shiny.fluent**: Microsoft Fluent UI for Shiny
-- **box**: Modular R package management
+**Framework & Architecture**:
+- **Rhino** and **Rhinoverse** (Appsilon) for providing an opinionated, professional framework for building production-grade Shiny applications
+- **box** (Klipstein & team) for enabling modular R package management
+
+**Data Processing & Annotation**:
+- **FAVOR/FAVORannotator** team for functional genome annotation infrastructure
+- **AnnotSV** developers for structural variant annotation tools
+- **SCIP** developers for copy number variant analysis
+
+**Visualization & UI**:
+- **ggplot2**, **plotly**, and **SeqArray** maintainers for core visualization and data access
+- **shiny.fluent** team (Microsoft/Appsilon) for Fluent UI components in R
+
+IMPACT-VIS builds upon the upstream IMPACT pipeline modules (IMPACT-SNV, IMPACT-SV, IMPACT-CNV) for comprehensive variant interpretation.
 
 ---
 

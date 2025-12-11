@@ -5,6 +5,19 @@ author: "Documentation Team"
 date: last-modified
 ---
 
+## Overview
+
+::: {.callout-note}
+## IMPACT-SNV Pipeline Integration
+
+This page documents SNV/Indel processing as implemented in the **IMPACT-SNV** upstream module. IMPACT-VIS receives preprocessed **annotated GDS (aGDS)** files with variants already scored via the IMPACT scoring system.
+
+**Upstream Repository**: [IMPACT-SNV](https://github.com/boehlernick/IMPACT-SNV) (companion to IMPACT-VIS)
+**Expected Output**: `{sample_id}_SNV_IMPACT.gds` + `{sample_id}_SNV_IMPACT.gds_variant_states.rds`
+
+For reproducibility details, see the [IMPACT-SNV Documentation](https://github.com/boehlernick/IMPACT-SNV/blob/main/README.md).
+:::
+
 ## Introduction
 
 The IMPACT-SNV module preprocesses single-nucleotide variants (SNVs) and small indels for phenotype-aware interpretation. This section details the data preprocessing workflow, annotation approach, prioritization algorithm, and integration with IMPACT-VIS for interactive variant visualization.

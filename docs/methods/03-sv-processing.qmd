@@ -5,6 +5,19 @@ author: "Documentation Team"
 date: last-modified
 ---
 
+## Overview
+
+::: {.callout-note}
+## IMPACT-SV Pipeline Integration
+
+This page documents SV processing as implemented in the **IMPACT-SV** upstream module. IMPACT-VIS receives preprocessed **AnnotSV-annotated TSV** files with variants already filtered and prioritized via phenotype-aware gene and HPO term filtering.
+
+**Upstream Repository**: [IMPACT-SV](https://github.com/boehlernick/IMPACT-SV) (companion to IMPACT-VIS)
+**Expected Output**: `{sample_id}_SV_IMPACT.tsv`
+
+For reproducibility details, see the [IMPACT-SV Documentation](https://github.com/boehlernick/IMPACT-SV/blob/main/README.md).
+:::
+
 ## Introduction
 
 The IMPACT-SV module leverages AnnotSV for comprehensive annotation and phenotype-aware filtering of structural variants (SVs). This section details the SV preprocessing workflow, annotation strategy, phenotype-specific filtering, ACMG classification, and output format for integration with IMPACT-VIS.
