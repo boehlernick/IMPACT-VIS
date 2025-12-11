@@ -542,12 +542,10 @@ window.Quarto = {
 <section id="impact-severity-filter" class="level3" data-number="2.1">
 <h3 data-number="2.1" class="anchored" data-anchor-id="impact-severity-filter"><span class="header-section-number">2.1</span> IMPACT Severity Filter</h3>
 <p>Filters variants by functional consequence prediction (VEP):</p>
-<ul>
-<li><strong>HIGH</strong>: Frameshift, stop codon, splice site (loss of function)</li>
-<li><strong>MODERATE</strong>: Missense, inframe indel (possible functional impact)</li>
-<li><strong>LOW</strong>: Synonymous, intronic (minimal impact)</li>
-<li><strong>MODIFIER</strong>: Intergenic, deep intronic (unknown/no impact)</li>
-</ul>
+<pre><code>- **HIGH**: Frameshift, stop codon, splice site (loss of function)
+- **MODERATE**: Missense, inframe indel (possible functional impact)
+- **LOW**: Synonymous, intronic (minimal impact)
+- **MODIFIER**: Intergenic, deep intronic (unknown/no impact)</code></pre>
 <p><strong>Use Case</strong>: Focus on high-impact variants</p>
 <pre><code>Select: ☑ HIGH  ☑ MODERATE  ☐ LOW  ☐ MODIFIER
 Result: ~500 variants (from 5,000)</code></pre>
@@ -555,13 +553,11 @@ Result: ~500 variants (from 5,000)</code></pre>
 <section id="clinvar-status-filter" class="level3" data-number="2.2">
 <h3 data-number="2.2" class="anchored" data-anchor-id="clinvar-status-filter"><span class="header-section-number">2.2</span> ClinVar Status Filter</h3>
 <p>Filters by clinical significance assertion:</p>
-<ul>
-<li><strong>Pathogenic</strong>: Confirmed disease-causing</li>
-<li><strong>Likely Pathogenic</strong>: Strong evidence of pathogenicity</li>
-<li><strong>VUS</strong> (Variant of Uncertain Significance): Unclear significance</li>
-<li><strong>Likely Benign</strong>: Probably not disease-causing</li>
-<li><strong>Benign</strong>: Confirmed benign</li>
-</ul>
+<pre><code>- **Pathogenic**: Confirmed disease-causing
+- **Likely Pathogenic**: Strong evidence of pathogenicity
+- **VUS** (Variant of Uncertain Significance): Unclear significance
+- **Likely Benign**: Probably not disease-causing
+- **Benign**: Confirmed benign</code></pre>
 <p><strong>Use Case</strong>: Prioritize known pathogenic variants</p>
 <pre><code>Select: ☑ Pathogenic  ☑ Likely Pathogenic  ☐ VUS
 Result: ~50 variants (most clinically relevant)</code></pre>

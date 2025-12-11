@@ -25,9 +25,10 @@ The IMPACT-VIS software, including all source code, dependencies, and documentat
 Boehlern, N. (2025). IMPACT-VIS: Interactive visualization of cancer genomic variants. Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
 
 **Availability**: 
-- Source code: https://github.com/boehlernick/impact-dev
-- Docker image: docker.io/boehlern/impact-vis:v1.0.0
-- Zenodo (DOI): https://doi.org/10.5281/zenodo.XXXXXXX
+
+    - Source code: https://github.com/boehlernick/impact-dev
+    - Docker image: docker.io/boehlern/impact-vis:v1.0.0
+    - Zenodo (DOI): https://doi.org/10.5281/zenodo.XXXXXXX
 :::
 
 ## Version Control
@@ -36,9 +37,9 @@ Boehlern, N. (2025). IMPACT-VIS: Interactive visualization of cancer genomic var
 
 IMPACT-VIS uses **Semantic Versioning** (MAJOR.MINOR.PATCH):
 
-- **MAJOR**: Breaking changes (e.g., new variant type, incompatible data format)
-- **MINOR**: New features, backward compatible
-- **PATCH**: Bug fixes
+    - **MAJOR**: Breaking changes (e.g., new variant type, incompatible data format)
+    - **MINOR**: New features, backward compatible
+    - **PATCH**: Bug fixes
 
 **Current Version**: 1.0.0 (first stable release)
 
@@ -69,22 +70,26 @@ Release notes document all changes:
 ## v1.0.0 (2025-01-15)
 
 ### Breaking Changes
-- GDS schema now requires BRAVO_AF field
+
+    - GDS schema now requires BRAVO_AF field
 
 ### Features
-- IMPACT Plot: Unified 3-panel visualization (SNV/Indel, SV, CNV)
-- SNV/Indel panel stratified by IMPACT score
-- SV panel with five horizontal tracks (DEL, DUP, INS, INV, BND)
-- CNV track with color-coded segments (red deletion, blue duplication)
-- Interactive filtering, zoom, and pan across all panels
+
+    - IMPACT Plot: Unified 3-panel visualization (SNV/Indel, SV, CNV)
+    - SNV/Indel panel stratified by IMPACT score
+    - SV panel with five horizontal tracks (DEL, DUP, INS, INV, BND)
+    - CNV track with color-coded segments (red deletion, blue duplication)
+    - Interactive filtering, zoom, and pan across all panels
 
 ### Bug Fixes
-- Fixed memory leak in GDS handle cleanup
-- Corrected IMPACT score calculation for synonymous variants
+
+    - Fixed memory leak in GDS handle cleanup
+    - Corrected IMPACT score calculation for synonymous variants
 
 ### Performance
-- 30% faster GDS loading via SeqArray indexing
-- Reduced memory footprint by 40%
+
+    - 30% faster GDS loading via SeqArray indexing
+    - Reduced memory footprint by 40%
 ```
 
 ## Dependency Management
@@ -210,9 +215,9 @@ docker run --name test2 -d impact-vis:v1.0.0
 
 Images published to Docker Hub:
 
-- **Repository**: `docker.io/boehlern/impact-vis`
-- **Tags**: `v1.0.0`, `latest`, `dev`
-- **Pull**: `docker pull boehlern/impact-vis:v1.0.0`
+    - **Repository**: `docker.io/boehlern/impact-vis`
+    - **Tags**: `v1.0.0`, `latest`, `dev`
+    - **Pull**: `docker pull boehlern/impact-vis:v1.0.0`
 
 ## Session Info Capture
 

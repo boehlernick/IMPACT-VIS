@@ -15,31 +15,35 @@ date: last-modified
 IMPACT-VIS is designed for memory-efficient, interactive analysis of genomic variants across multiple samples. This section presents detailed performance characteristics, benchmarking methodology, and scalability guidance.
 
 **Key Findings**:
-- Single sample load: **0.5-2 seconds**
-- 10-sample analysis: **4-15 seconds**
-- Memory footprint: **250-500 MB** (with 10 samples)
-- Responsive interactivity: **<500 ms latency** for filtering
+
+    - Single sample load: **0.5-2 seconds**
+    - 10-sample analysis: **4-15 seconds**
+    - Memory footprint: **250-500 MB** (with 10 samples)
+    - Responsive interactivity: **<500 ms latency** for filtering
 
 ## Benchmarking Environment
 
 **Hardware**:
-- CPU: Intel Core i7-9700K (8 cores, 3.6 GHz)
-- RAM: 32 GB
-- Storage: SSD (Samsung 970 EVO, read speed 3,500 MB/s)
-- Network: 1 Gbps Ethernet
+
+    - CPU: Intel Core i7-9700K (8 cores, 3.6 GHz)
+    - RAM: 32 GB
+    - Storage: SSD (Samsung 970 EVO, read speed 3,500 MB/s)
+    - Network: 1 Gbps Ethernet
 
 **Software Stack**:
-- OS: Ubuntu 20.04 LTS
-- R: 4.3.0
-- SeqArray: 1.38.0
-- ggplot2: 3.4.2
-- plotly: 4.10.1
-- Shiny: 1.7.4
+
+    - OS: Ubuntu 20.04 LTS
+    - R: 4.3.0
+    - SeqArray: 1.38.0
+    - ggplot2: 3.4.2
+    - plotly: 4.10.1
+    - Shiny: 1.7.4
 
 **Dataset**:
-- GDS file size: 500 MB (50,000 variants per sample)
-- SV file size: 2 MB (100 SVs per sample)
-- CNV file size: 5 MB (500 CNVs per sample)
+
+    - GDS file size: 500 MB (50,000 variants per sample)
+    - SV file size: 2 MB (100 SVs per sample)
+    - CNV file size: 5 MB (500 CNVs per sample)
 
 ## Performance Results
 

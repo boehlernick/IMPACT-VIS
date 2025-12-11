@@ -26,10 +26,10 @@ date: last-modified
 
 Filters variants by functional consequence prediction (VEP):
 
-- **HIGH**: Frameshift, stop codon, splice site (loss of function)
-- **MODERATE**: Missense, inframe indel (possible functional impact)
-- **LOW**: Synonymous, intronic (minimal impact)
-- **MODIFIER**: Intergenic, deep intronic (unknown/no impact)
+    - **HIGH**: Frameshift, stop codon, splice site (loss of function)
+    - **MODERATE**: Missense, inframe indel (possible functional impact)
+    - **LOW**: Synonymous, intronic (minimal impact)
+    - **MODIFIER**: Intergenic, deep intronic (unknown/no impact)
 
 **Use Case**: Focus on high-impact variants
 
@@ -42,11 +42,11 @@ Result: ~500 variants (from 5,000)
 
 Filters by clinical significance assertion:
 
-- **Pathogenic**: Confirmed disease-causing
-- **Likely Pathogenic**: Strong evidence of pathogenicity
-- **VUS** (Variant of Uncertain Significance): Unclear significance
-- **Likely Benign**: Probably not disease-causing
-- **Benign**: Confirmed benign
+    - **Pathogenic**: Confirmed disease-causing
+    - **Likely Pathogenic**: Strong evidence of pathogenicity
+    - **VUS** (Variant of Uncertain Significance): Unclear significance
+    - **Likely Benign**: Probably not disease-causing
+    - **Benign**: Confirmed benign
 
 **Use Case**: Prioritize known pathogenic variants
 
