@@ -1,7 +1,12 @@
 ---
 title: "Variant Filtering"
 description: "Master filtering syntax and advanced filtering techniques"
-author: "Documentation Team"
+author:
+   - name: Nicholas Boehler
+     affiliation:
+      - University of Toronto Mississauga
+   - name: Hai-Ying Mary Cheng
+     affiliation: University of Toronto Mississauga
 date: last-modified
 ---
 
@@ -330,4 +335,4 @@ Example: Find compound heterozygous mutations in TP53
 ---
 
 **Document Version**: 1.0.0  
-**Last Updated**: `r Sys.Date()`
+**Last Updated**: 2025-12-10

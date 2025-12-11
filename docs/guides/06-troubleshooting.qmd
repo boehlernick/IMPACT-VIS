@@ -1,7 +1,12 @@
 ---
 title: "Troubleshooting"
 description: "Solutions to common IMPACT-VIS issues"
-author: "Documentation Team"
+author:
+   - name: Nicholas Boehler
+     affiliation:
+      - University of Toronto Mississauga
+   - name: Hai-Ying Mary Cheng
+     affiliation: University of Toronto Mississauga
 date: last-modified
 ---
 
@@ -405,10 +410,10 @@ wmic process where processid=<PID> get WorkingSetSize
    - Provide system info: `sessionInfo()` in R
 
 4. **Contact**:
-   - Email: nicholas@example.com
+   - Email: nick.boehler@mail.utoronto.ca
    - GitHub Discussions: https://github.com/boehlernick/impact-dev/discussions
 
 ---
 
 **Document Version**: 1.0.0  
-**Last Updated**: `r Sys.Date()`
+**Last Updated**: 2025-12-10

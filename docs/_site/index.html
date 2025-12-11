@@ -6,8 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Nicholas Boehler and Hai-Ying Mary Cheng">
-<meta name="dcterms.date" content="2025-12-10">
+<meta name="author" content="Nicholas Boehler">
+<meta name="author" content="Hai-Ying Mary Cheng">
+<meta name="dcterms.date" content="2025-12-11">
 
 <title>IMPACT-VIS</title>
 <style>
@@ -364,7 +365,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></li>
   <li><a href="#getting-started-three-paths" id="toc-getting-started-three-paths" class="nav-link" data-scroll-target="#getting-started-three-paths"><span class="header-section-number">6</span> Getting Started: Three Paths</a>
   <ul class="collapse">
-  <li><a href="#path-1-the-5-minute-demo-recommended-first-time" id="toc-path-1-the-5-minute-demo-recommended-first-time" class="nav-link" data-scroll-target="#path-1-the-5-minute-demo-recommended-first-time"><span class="header-section-number">6.1</span> Path 1: The 5-Minute Demo (Recommended First-Time)</a></li>
+  <li><a href="#path-1-the-demo-recommended-first-time" id="toc-path-1-the-demo-recommended-first-time" class="nav-link" data-scroll-target="#path-1-the-demo-recommended-first-time"><span class="header-section-number">6.1</span> Path 1: The Demo (Recommended First-Time)</a></li>
   <li><a href="#path-2-prepare-your-own-data" id="toc-path-2-prepare-your-own-data" class="nav-link" data-scroll-target="#path-2-prepare-your-own-data"><span class="header-section-number">6.2</span> Path 2: Prepare Your Own Data</a></li>
   <li><a href="#path-3-deep-dive-into-methods" id="toc-path-3-deep-dive-into-methods" class="nav-link" data-scroll-target="#path-3-deep-dive-into-methods"><span class="header-section-number">6.3</span> Path 3: Deep Dive into Methods</a></li>
   </ul></li>
@@ -388,20 +389,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 
 
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Authors</div>
+  <div class="quarto-title-meta-heading">Affiliation</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Nicholas Boehler </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            University of Toronto Mississauga
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
+    <p class="author">Hai-Ying Mary Cheng </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            University of Toronto Mississauga
+          </p>
+      </div>
+  </div>
 
 <div class="quarto-title-meta">
 
-    <div>
-    <div class="quarto-title-meta-heading">Author</div>
-    <div class="quarto-title-meta-contents">
-             <p>Nicholas Boehler and Hai-Ying Mary Cheng </p>
-          </div>
-  </div>
-    
+      
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2025</p>
+      <p class="date">December 11, 2025</p>
     </div>
   </div>
   
@@ -444,7 +460,7 @@ Note
 <h2 data-number="3" class="anchored" data-anchor-id="quick-navigation"><span class="header-section-number">3</span> Quick Navigation</h2>
 <section id="for-first-time-users" class="level3" data-number="3.1">
 <h3 data-number="3.1" class="anchored" data-anchor-id="for-first-time-users"><span class="header-section-number">3.1</span> For First-Time Users</h3>
-<p>Start with the <strong><a href="./guides/01-quick-start.html">Quick Start Guide</a></strong> (5 minutes) to install IMPACT-VIS and run your first analysis.</p>
+<p>Start with the <strong><a href="./guides/01-quick-start.html">Quick Start Guide</a></strong> to install IMPACT-VIS and run your first analysis.</p>
 </section>
 <section id="for-data-preparation" class="level3" data-number="3.2">
 <h3 data-number="3.2" class="anchored" data-anchor-id="for-data-preparation"><span class="header-section-number">3.2</span> For Data Preparation</h3>
@@ -468,14 +484,14 @@ Note
 <p>IMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) is an open-source, modular framework for phenotype-configurable interpretation of variant data derived from whole-genome sequencing (WGS) experiments across all major variant classes. IMPACT-VIS was developed as an interactive visualization module to enable intuitive exploration of IMPACT-preprocessed variants. Key motivations include:</p>
 <ol type="1">
 <li><strong>Unified Interface</strong>: Single application for exploring SNVs/Indels, SVs, and CNVs alongside phenotype-relevant prioritization</li>
-<li><strong>Reproducibility</strong>: Computational workflows with versioned dependencies and containerization support</li>
-<li><strong>Publication Integration</strong>: Interactive supplementary materials aligned with Genome Biology journal standards</li>
+<li><strong>Reproducibility</strong>: Versioned dependencies and containerization support for reproducible analyses</li>
+<li><strong>High-Quality Dynamic Plotting</strong>: Publication-ready interactive visualizations for exploratory genomic analysis</li>
 <li><strong>Phenotype-Aware Prioritization</strong>: Variant filtering and ranking reflect disease relevance via Open Targets gene associations</li>
 </ol>
 </section>
 <section id="about-this-documentation" class="level2" data-number="5">
 <h2 data-number="5" class="anchored" data-anchor-id="about-this-documentation"><span class="header-section-number">5</span> About This Documentation</h2>
-<p>This site serves as the primary reference for IMPACT-VIS users, developers, and publication reviewers. It is structured in five main sections:</p>
+<p>This site serves as the primary reference for IMPACT-VIS users and developers. It is structured in five main sections:</p>
 <section id="user-guide" class="level3" data-number="5.1">
 <h3 data-number="5.1" class="anchored" data-anchor-id="user-guide"><span class="header-section-number">5.1</span> 📖 User Guide</h3>
 <p>Practical tutorials and walkthroughs for researchers using IMPACT-VIS.</p>
@@ -486,26 +502,26 @@ Note
 </section>
 <section id="api-reference" class="level3" data-number="5.3">
 <h3 data-number="5.3" class="anchored" data-anchor-id="api-reference"><span class="header-section-number">5.3</span> 🔧 API Reference</h3>
-<p>Auto-generated documentation of all public functions and modules in the IMPACT-VIS codebase.</p>
+<p>Auto-generated documentation extracted from roxygen2 comments within the IMPACT-VIS Box modules. This reference covers all public functions and internal structures within the codebase.</p>
 </section>
 <section id="input-specifications" class="level3" data-number="5.4">
 <h3 data-number="5.4" class="anchored" data-anchor-id="input-specifications"><span class="header-section-number">5.4</span> 📋 Input Specifications</h3>
-<p>Detailed schemas and validation rules for input file formats (GDS, AnnotSV, CNV).</p>
+<p>Detailed schemas and validation rules for input file formats (FAVOR-annotated GDS, AnnotSV-annotated TSV, and SCIP-annotated TXT).</p>
 </section>
 </section>
 <section id="getting-started-three-paths" class="level2" data-number="6">
 <h2 data-number="6" class="anchored" data-anchor-id="getting-started-three-paths"><span class="header-section-number">6</span> Getting Started: Three Paths</h2>
-<section id="path-1-the-5-minute-demo-recommended-first-time" class="level3" data-number="6.1">
-<h3 data-number="6.1" class="anchored" data-anchor-id="path-1-the-5-minute-demo-recommended-first-time"><span class="header-section-number">6.1</span> Path 1: The 5-Minute Demo (Recommended First-Time)</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install and run IMPACT-VIS with demo data</span></span>
+<section id="path-1-the-demo-recommended-first-time" class="level3" data-number="6.1">
+<h3 data-number="6.1" class="anchored" data-anchor-id="path-1-the-demo-recommended-first-time"><span class="header-section-number">6.1</span> Path 1: The Demo (Recommended First-Time)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install and run IMPACT-VIS with demo data (Unix/Linux/macOS/WSL)</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"renv::restore(); shiny::runApp('app')"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Then follow the <a href="./guides/01-quick-start.html">Quick Start Guide</a> to load sample data and create your first plot.</p>
 </section>
 <section id="path-2-prepare-your-own-data" class="level3" data-number="6.2">
 <h3 data-number="6.2" class="anchored" data-anchor-id="path-2-prepare-your-own-data"><span class="header-section-number">6.2</span> Path 2: Prepare Your Own Data</h3>
 <ol type="1">
-<li>Read <a href="./guides/02-data-preparation.html">Data Preparation</a> to understand file requirements</li>
-<li>Validate your files using the checklist provided</li>
+<li>Use the upstream IMPACT preprocessing modules (IMPACT-SNV, IMPACT-SV, IMPACT-CNV) to generate formatted variant files</li>
+<li>Read <a href="./guides/02-data-preparation.html">Data Preparation</a> to understand file requirements and validation procedures</li>
 <li>Launch IMPACT-VIS and load your samples</li>
 <li>Follow the <a href="./guides/03-interface-overview.html">Interface Overview</a> to explore results</li>
 </ol>
@@ -566,7 +582,7 @@ Note
 <p><strong>Visualization &amp; UI</strong>: - <strong>ggplot2</strong>, <strong>plotly</strong>, and <strong>SeqArray</strong> maintainers for core visualization and data access - <strong>shiny.fluent</strong> team (Microsoft/Appsilon) for Fluent UI components in R</p>
 <p>IMPACT-VIS builds upon the upstream IMPACT pipeline modules (IMPACT-SNV, IMPACT-SV, IMPACT-CNV) for comprehensive variant interpretation.</p>
 <hr>
-<p><strong>Last Updated</strong>: <code>r Sys.Date()</code><br>
+<p><strong>Last Updated</strong>: 2025-12-10<br>
 <strong>Version</strong>: 1.0.0<br>
 <strong>Repository</strong>: <a href="https://github.com/boehlernick/impact-dev">github.com/boehlernick/impact-dev</a></p>
 

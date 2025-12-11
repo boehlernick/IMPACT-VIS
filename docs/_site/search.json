@@ -244,7 +244,7 @@
     "href": "schemas/01-overview.html#next-steps",
     "title": "Input Specifications Overview",
     "section": "5 Next Steps",
-    "text": "5 Next Steps\n\nPreparing data? → See Data Preparation Guide\nNeed GDS format? → See GDS Format\nCreating from VCF? → See Data Preparation\nReady to load? → See Quick Start\n\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
+    "text": "5 Next Steps\n\nPreparing data? → See Data Preparation Guide\nNeed GDS format? → See GDS Format\nCreating from VCF? → See Data Preparation\nReady to load? → See Quick Start\n\n\nDocument Version: 1.0.0\nLast Updated: 2025-12-10",
     "crumbs": [
       "Input Specifications Overview"
     ]
@@ -533,7 +533,7 @@
     "href": "reference/index.html#extending-impact-vis",
     "title": "API Reference",
     "section": "1.4 Extending IMPACT-VIS",
-    "text": "1.4 Extending IMPACT-VIS\n\n1.4.1 Adding a New Export Format\n\nCreate function in appropriate module (e.g., plot_gds.R)\nExport via #' @export\nCall from UI module via box::use()\nAdd tests in tests/testthat/\n\nExample:\n# In app/logic/plot_gds.R\n#' @export\nexport_plot_ggsave &lt;- function(plot_obj, filename) {\n  ggplot2::ggsave(filename, plot_obj, ...)\n}\n\n\n1.4.2 Adding a New Variant Type\n\nCreate logic module: app/logic/plot_new_type.R\nCreate UI module: app/view/new_type_modal.R\nWire in app/main.R orchestration\nAdd tests and documentation\n\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
+    "text": "1.4 Extending IMPACT-VIS\n\n1.4.1 Adding a New Export Format\n\nCreate function in appropriate module (e.g., plot_gds.R)\nExport via #' @export\nCall from UI module via box::use()\nAdd tests in tests/testthat/\n\nExample:\n# In app/logic/plot_gds.R\n#' @export\nexport_plot_ggsave &lt;- function(plot_obj, filename) {\n  ggplot2::ggsave(filename, plot_obj, ...)\n}\n\n\n1.4.2 Adding a New Variant Type\n\nCreate logic module: app/logic/plot_new_type.R\nCreate UI module: app/view/new_type_modal.R\nWire in app/main.R orchestration\nAdd tests and documentation\n\n\nDocument Version: 1.0.0\nLast Updated: 2025-12-10",
     "crumbs": [
       "API Reference"
     ]
@@ -752,7 +752,7 @@
     "href": "methods/06-performance.html#references",
     "title": "Performance & Benchmarks",
     "section": "14 References",
-    "text": "14 References\n\nSeqArray Performance: https://www.bioconductor.org/packages/release/bioc/vignettes/SeqArray/inst/doc/SeqArray.html\nPlotly Optimization: https://plotly.com/r/performance/\nShiny Scaling: https://rstudio.com/resources/webinars/scaling-shiny-applications-with-python-and-r/\n\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
+    "text": "14 References\n\nSeqArray Performance: https://www.bioconductor.org/packages/release/bioc/vignettes/SeqArray/inst/doc/SeqArray.html\nPlotly Optimization: https://plotly.com/r/performance/\nShiny Scaling: https://rstudio.com/resources/webinars/scaling-shiny-applications-with-python-and-r/\n\n\nDocument Version: 1.0.0\nLast Updated: 2025-12-10",
     "crumbs": [
       "Methods",
       "Performance & Benchmarks"
@@ -982,28 +982,28 @@
     "href": "index.html#quick-navigation",
     "title": "IMPACT-VIS",
     "section": "3 Quick Navigation",
-    "text": "3 Quick Navigation\n\n3.1 For First-Time Users\nStart with the Quick Start Guide (5 minutes) to install IMPACT-VIS and run your first analysis.\n\n\n3.2 For Data Preparation\nReview Data Preparation to learn how to format and validate your IMPACT workflow outputs.\n\n\n3.3 For Interface Guidance\nExplore the Interface Overview for a comprehensive tour of the user interface and controls.\n\n\n3.4 For Advanced Usage\n\nVariant Filtering: Explore filtering syntax and advanced filtering options\nExport & Annotations: Export results and manage persistent annotations\nTroubleshooting: Common issues and solutions"
+    "text": "3 Quick Navigation\n\n3.1 For First-Time Users\nStart with the Quick Start Guide to install IMPACT-VIS and run your first analysis.\n\n\n3.2 For Data Preparation\nReview Data Preparation to learn how to format and validate your IMPACT workflow outputs.\n\n\n3.3 For Interface Guidance\nExplore the Interface Overview for a comprehensive tour of the user interface and controls.\n\n\n3.4 For Advanced Usage\n\nVariant Filtering: Explore filtering syntax and advanced filtering options\nExport & Annotations: Export results and manage persistent annotations\nTroubleshooting: Common issues and solutions"
   },
   {
     "objectID": "index.html#background",
     "href": "index.html#background",
     "title": "IMPACT-VIS",
     "section": "4 Background",
-    "text": "4 Background\nIMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) is an open-source, modular framework for phenotype-configurable interpretation of variant data derived from whole-genome sequencing (WGS) experiments across all major variant classes. IMPACT-VIS was developed as an interactive visualization module to enable intuitive exploration of IMPACT-preprocessed variants. Key motivations include:\n\nUnified Interface: Single application for exploring SNVs/Indels, SVs, and CNVs alongside phenotype-relevant prioritization\nReproducibility: Computational workflows with versioned dependencies and containerization support\nPublication Integration: Interactive supplementary materials aligned with Genome Biology journal standards\nPhenotype-Aware Prioritization: Variant filtering and ranking reflect disease relevance via Open Targets gene associations"
+    "text": "4 Background\nIMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) is an open-source, modular framework for phenotype-configurable interpretation of variant data derived from whole-genome sequencing (WGS) experiments across all major variant classes. IMPACT-VIS was developed as an interactive visualization module to enable intuitive exploration of IMPACT-preprocessed variants. Key motivations include:\n\nUnified Interface: Single application for exploring SNVs/Indels, SVs, and CNVs alongside phenotype-relevant prioritization\nReproducibility: Versioned dependencies and containerization support for reproducible analyses\nHigh-Quality Dynamic Plotting: Publication-ready interactive visualizations for exploratory genomic analysis\nPhenotype-Aware Prioritization: Variant filtering and ranking reflect disease relevance via Open Targets gene associations"
   },
   {
     "objectID": "index.html#about-this-documentation",
     "href": "index.html#about-this-documentation",
     "title": "IMPACT-VIS",
     "section": "5 About This Documentation",
-    "text": "5 About This Documentation\nThis site serves as the primary reference for IMPACT-VIS users, developers, and publication reviewers. It is structured in five main sections:\n\n5.1 📖 User Guide\nPractical tutorials and walkthroughs for researchers using IMPACT-VIS.\n\n\n5.2 🔬 Methods & Architecture\nTechnical documentation of algorithms, system design, performance characteristics, and reproducibility protocols.\n\n\n5.3 🔧 API Reference\nAuto-generated documentation of all public functions and modules in the IMPACT-VIS codebase.\n\n\n5.4 📋 Input Specifications\nDetailed schemas and validation rules for input file formats (GDS, AnnotSV, CNV)."
+    "text": "5 About This Documentation\nThis site serves as the primary reference for IMPACT-VIS users and developers. It is structured in five main sections:\n\n5.1 📖 User Guide\nPractical tutorials and walkthroughs for researchers using IMPACT-VIS.\n\n\n5.2 🔬 Methods & Architecture\nTechnical documentation of algorithms, system design, performance characteristics, and reproducibility protocols.\n\n\n5.3 🔧 API Reference\nAuto-generated documentation extracted from roxygen2 comments within the IMPACT-VIS Box modules. This reference covers all public functions and internal structures within the codebase.\n\n\n5.4 📋 Input Specifications\nDetailed schemas and validation rules for input file formats (FAVOR-annotated GDS, AnnotSV-annotated TSV, and SCIP-annotated TXT)."
   },
   {
     "objectID": "index.html#getting-started-three-paths",
     "href": "index.html#getting-started-three-paths",
     "title": "IMPACT-VIS",
     "section": "6 Getting Started: Three Paths",
-    "text": "6 Getting Started: Three Paths\n\n6.1 Path 1: The 5-Minute Demo (Recommended First-Time)\n# Install and run IMPACT-VIS with demo data\nR -e \"renv::restore(); shiny::runApp('app')\"\nThen follow the Quick Start Guide to load sample data and create your first plot.\n\n\n6.2 Path 2: Prepare Your Own Data\n\nRead Data Preparation to understand file requirements\nValidate your files using the checklist provided\nLaunch IMPACT-VIS and load your samples\nFollow the Interface Overview to explore results\n\n\n\n6.3 Path 3: Deep Dive into Methods\nJump directly to the Methods section to understand the computational approaches, algorithms, and validation protocols."
+    "text": "6 Getting Started: Three Paths\n\n6.1 Path 1: The Demo (Recommended First-Time)\n# Install and run IMPACT-VIS with demo data (Unix/Linux/macOS/WSL)\nR -e \"renv::restore(); shiny::runApp('app')\"\nThen follow the Quick Start Guide to load sample data and create your first plot.\n\n\n6.2 Path 2: Prepare Your Own Data\n\nUse the upstream IMPACT preprocessing modules (IMPACT-SNV, IMPACT-SV, IMPACT-CNV) to generate formatted variant files\nRead Data Preparation to understand file requirements and validation procedures\nLaunch IMPACT-VIS and load your samples\nFollow the Interface Overview to explore results\n\n\n\n6.3 Path 3: Deep Dive into Methods\nJump directly to the Methods section to understand the computational approaches, algorithms, and validation protocols."
   },
   {
     "objectID": "index.html#citation",
@@ -1045,7 +1045,7 @@
     "href": "index.html#acknowledgments",
     "title": "IMPACT-VIS",
     "section": "12 Acknowledgments",
-    "text": "12 Acknowledgments\nWe gratefully acknowledge the developers and communities who made IMPACT-VIS possible:\nFramework & Architecture: - Rhino and Rhinoverse (Appsilon) for providing an opinionated, professional framework for building production-grade Shiny applications - box (Klipstein & team) for enabling modular R package management\nData Processing & Annotation: - FAVOR/FAVORannotator team for functional genome annotation infrastructure - AnnotSV developers for structural variant annotation tools - SCIP developers for copy number variant analysis\nVisualization & UI: - ggplot2, plotly, and SeqArray maintainers for core visualization and data access - shiny.fluent team (Microsoft/Appsilon) for Fluent UI components in R\nIMPACT-VIS builds upon the upstream IMPACT pipeline modules (IMPACT-SNV, IMPACT-SV, IMPACT-CNV) for comprehensive variant interpretation.\n\nLast Updated: r Sys.Date()\nVersion: 1.0.0\nRepository: github.com/boehlernick/impact-dev"
+    "text": "12 Acknowledgments\nWe gratefully acknowledge the developers and communities who made IMPACT-VIS possible:\nFramework & Architecture: - Rhino and Rhinoverse (Appsilon) for providing an opinionated, professional framework for building production-grade Shiny applications - box (Klipstein & team) for enabling modular R package management\nData Processing & Annotation: - FAVOR/FAVORannotator team for functional genome annotation infrastructure - AnnotSV developers for structural variant annotation tools - SCIP developers for copy number variant analysis\nVisualization & UI: - ggplot2, plotly, and SeqArray maintainers for core visualization and data access - shiny.fluent team (Microsoft/Appsilon) for Fluent UI components in R\nIMPACT-VIS builds upon the upstream IMPACT pipeline modules (IMPACT-SNV, IMPACT-SV, IMPACT-CNV) for comprehensive variant interpretation.\n\nLast Updated: 2025-12-10\nVersion: 1.0.0\nRepository: github.com/boehlernick/impact-dev"
   },
   {
     "objectID": "guides/05-export-annotations.html",
@@ -1122,7 +1122,7 @@
     "href": "guides/05-export-annotations.html#best-practices",
     "title": "Export & Annotations",
     "section": "7 Best Practices",
-    "text": "7 Best Practices\n\n\n\n\n\n\nTip\n\n\n\nPro Tip: Always export your analysis!\n\nReproducibility: Others can verify your work\nArchiving: Save findings for future reference\nSharing: Send CSV to collaborators\n\n\n\n\n7.1 Naming Conventions\nUse descriptive filenames:\n✓ impact_sample_1_pathogenic_HIGH_2024_12_10.png ✓ impact_exported_variants_1000.csv ✗ plot.png ✗ data.csv\n\n\n7.2 Version Control\nKeep analysis history:\nresults/\n├── 2024_12_10_initial_analysis.csv\n├── 2024_12_15_filtered_high_impact.csv\n├── 2024_12_20_final_pathogenic.csv\n└── README.txt (notes on changes)\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
+    "text": "7 Best Practices\n\n\n\n\n\n\nTip\n\n\n\nPro Tip: Always export your analysis!\n\nReproducibility: Others can verify your work\nArchiving: Save findings for future reference\nSharing: Send CSV to collaborators\n\n\n\n\n7.1 Naming Conventions\nUse descriptive filenames:\n✓ impact_sample_1_pathogenic_HIGH_2024_12_10.png ✓ impact_exported_variants_1000.csv ✗ plot.png ✗ data.csv\n\n\n7.2 Version Control\nKeep analysis history:\nresults/\n├── 2024_12_10_initial_analysis.csv\n├── 2024_12_15_filtered_high_impact.csv\n├── 2024_12_20_final_pathogenic.csv\n└── README.txt (notes on changes)\n\nDocument Version: 1.0.0\nLast Updated: 2025-12-10",
     "crumbs": [
       "Export & Annotations"
     ]
@@ -1222,7 +1222,7 @@
     "href": "guides/03-interface-overview.html#help-support",
     "title": "Interface Overview",
     "section": "9 Help & Support",
-    "text": "9 Help & Support\n\n9.1 Built-In Help\n\nClick “?” button in header\nHover over control labels for tooltips\nSee Quick Start for tutorials\n\n\n\n9.2 External Resources\n\nDocumentation: https://boehlernick.github.io/impact-dev\nGitHub Issues: Report bugs\nEmail: Contact maintainer\n\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
+    "text": "9 Help & Support\n\n9.1 Built-In Help\n\nClick “?” button in header\nHover over control labels for tooltips\nSee Quick Start for tutorials\n\n\n\n9.2 External Resources\n\nDocumentation: https://boehlernick.github.io/impact-dev\nGitHub Issues: Report bugs\nEmail: nick.boehler@mail.utoronto.ca\n\n\nDocument Version: 1.0.0\nLast Updated: 2025-12-10",
     "crumbs": [
       "Interface Overview"
     ]
@@ -1260,7 +1260,7 @@
     "href": "guides/01-quick-start.html#installation-methods",
     "title": "User Guide",
     "section": "4 Installation Methods",
-    "text": "4 Installation Methods\n\n4.1 Method 1: Local Development (Recommended for First-Time Users)\nSimplest installation; good for learning and testing.\nStep 1: Clone Repository\ngit clone https://github.com/boehlernick/impact-dev\ncd impact-dev\nStep 2: Restore R Environment\nR -e \"install.packages('renv'); renv::restore(prompt = FALSE)\"\nThis installs all packages with exact versions specified in renv.lock. Takes ~5-10 minutes depending on internet speed.\nStep 3: Launch Application\nR -e \"shiny::runApp('app')\"\nYou should see output:\nListening on http://127.0.0.1:3838\nStep 4: Open in Browser\nNavigate to http://localhost:3838 in your web browser.\nTroubleshooting: If port 3838 is already in use, specify a different port:\nR -e \"shiny::runApp('app', port = 3839)\"\n\n\n4.2 Method 2: Docker (Recommended for Production)\nEncapsulates all dependencies; consistent across all systems.\nStep 1: Build Image\ngit clone https://github.com/boehlernick/impact-dev\ncd impact-dev\ndocker build -t impact-vis:latest .\nTakes ~3-5 minutes first time (layer caching speeds up subsequent builds).\nStep 2: Run Container\ndocker run -p 3838:3838 impact-vis:latest\nStep 3: Open in Browser\nhttp://localhost:3838\nTo use your own data:\ndocker run -p 3838:3838 \\\n  -v /path/to/your/data:/app/data:ro \\\n  impact-vis:latest\n\n\n4.3 Method 3: RStudio (Alternative for Development)\nIf you use RStudio IDE:\n\nOpen impact-dev/app/main.R\nClick “Run App” button in the toolbar\nRStudio opens the app in a new window"
+    "text": "4 Installation Methods\n\n4.1 Method 1: Local Development (Recommended for First-Time Users)\nSimplest installation; good for learning and testing.\nStep 1: Clone Repository\ngit clone https://github.com/boehlernick/impact-dev\ncd impact-dev\nStep 2: Restore R Environment\nR -e \"install.packages('renv'); renv::restore(prompt = FALSE)\"\nThis installs all packages with exact versions specified in renv.lock. Takes ~5-10 minutes depending on internet speed.\nStep 3: Launch Application\nR -e \"shiny::runApp('app')\"\nYou should see output:\nListening on http://127.0.0.1:3838\nStep 4: Open in Browser\nNavigate to http://localhost:3838 in your web browser.\nTroubleshooting: If port 3838 is already in use, specify a different port:\nR -e \"shiny::runApp('app', port = 3839)\"\n\n\n4.2 Method 2: Docker\nEncapsulates all dependencies; consistent across all systems.\nStep 1: Build Image\ngit clone https://github.com/boehlernick/impact-dev\ncd impact-dev\ndocker build -t impact-vis:latest .\nTakes ~3-5 minutes first time (layer caching speeds up subsequent builds).\nStep 2: Run Container\ndocker run -p 3838:3838 impact-vis:latest\nStep 3: Open in Browser\nhttp://localhost:3838\nTo use your own data:\ndocker run -p 3838:3838 \\\n  -v /path/to/your/data:/app/data:ro \\\n  impact-vis:latest\n\n\n4.3 Method 3: RStudio\nIf you use RStudio IDE:\n\nOpen impact-dev/app/main.R\nClick “Run App” button in the toolbar\nRStudio opens the app in a new window"
   },
   {
     "objectID": "guides/01-quick-start.html#first-analysis-5-steps",
@@ -1323,7 +1323,7 @@
     "href": "guides/01-quick-start.html#support",
     "title": "User Guide",
     "section": "13 Support",
-    "text": "13 Support\n\nDocumentation: https://boehlernick.github.io/impact-dev\nGitHub Issues: https://github.com/boehlernick/impact-dev/issues\nEmail: nicholas@example.com (contact maintainer)\n\n\nNext: Ready to load your own data? → Data Preparation\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()"
+    "text": "13 Support\n\nDocumentation: https://boehlernick.github.io/impact-dev\nGitHub Issues: https://github.com/boehlernick/impact-dev/issues\nEmail: nick.boehler@mail.utoronto.ca (contact maintainer)\n\n\nNext: Ready to load your own data? → Data Preparation\n\nDocument Version: 1.0.0\nLast Updated: 2025-12-10"
   },
   {
     "objectID": "guides/02-data-preparation.html",
@@ -1420,7 +1420,7 @@
     "href": "guides/02-data-preparation.html#next-steps",
     "title": "Data Preparation",
     "section": "9 Next Steps",
-    "text": "9 Next Steps\n\nReady to load? Start IMPACT-VIS and follow Quick Start\nNeed help formatting? Contact support (see Troubleshooting)\nCurious about algorithms? See Methods\n\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
+    "text": "9 Next Steps\n\nReady to load? Start IMPACT-VIS and follow Quick Start\nNeed help formatting? Contact support (see Troubleshooting)\nCurious about algorithms? See Methods\n\n\nDocument Version: 1.0.0\nLast Updated: 2025-12-10",
     "crumbs": [
       "Data Preparation"
     ]
@@ -1520,7 +1520,7 @@
     "href": "guides/04-variant-filtering.html#troubleshooting",
     "title": "Variant Filtering",
     "section": "9 Troubleshooting",
-    "text": "9 Troubleshooting\n\n9.1 “No variants match current filters”\nCause: Filters too restrictive\nSolutions: - Increase AF threshold (e.g., 0.01 → 0.05) - Include LOW/MODIFIER impacts - Include VUS/Benign from ClinVar - Lower Tier threshold (include Tier 3-4)\n\n\n9.2 “Filtering too slow”\nCause: Large dataset with complex filters\nSolutions: - Reduce sample count - Increase AF threshold - Reduce IMPACT categories - Use pre-filtered subset\n\n\n9.3 “Filter not working”\nCause: Missing annotation in data\nSolution: Check Data Preparation for required fields\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
+    "text": "9 Troubleshooting\n\n9.1 “No variants match current filters”\nCause: Filters too restrictive\nSolutions: - Increase AF threshold (e.g., 0.01 → 0.05) - Include LOW/MODIFIER impacts - Include VUS/Benign from ClinVar - Lower Tier threshold (include Tier 3-4)\n\n\n9.2 “Filtering too slow”\nCause: Large dataset with complex filters\nSolutions: - Reduce sample count - Increase AF threshold - Reduce IMPACT categories - Use pre-filtered subset\n\n\n9.3 “Filter not working”\nCause: Missing annotation in data\nSolution: Check Data Preparation for required fields\n\nDocument Version: 1.0.0\nLast Updated: 2025-12-10",
     "crumbs": [
       "Variant Filtering"
     ]
@@ -1610,7 +1610,7 @@
     "href": "guides/06-troubleshooting.html#getting-help",
     "title": "Troubleshooting",
     "section": "8 Getting Help",
-    "text": "8 Getting Help\n\n8.1 If issue not resolved\n\nCheck documentation:\n\nQuick Start\nData Preparation\nMethods\n\nSearch existing issues:\n\nhttps://github.com/boehlernick/impact-dev/issues\n\nReport new issue:\n\nInclude error message (full traceback)\nDescribe steps to reproduce\nProvide system info: sessionInfo() in R\n\nContact:\n\nEmail: nicholas@example.com\nGitHub Discussions: https://github.com/boehlernick/impact-dev/discussions\n\n\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
+    "text": "8 Getting Help\n\n8.1 If issue not resolved\n\nCheck documentation:\n\nQuick Start\nData Preparation\nMethods\n\nSearch existing issues:\n\nhttps://github.com/boehlernick/impact-dev/issues\n\nReport new issue:\n\nInclude error message (full traceback)\nDescribe steps to reproduce\nProvide system info: sessionInfo() in R\n\nContact:\n\nEmail: nick.boehler@mail.utoronto.ca\nGitHub Discussions: https://github.com/boehlernick/impact-dev/discussions\n\n\n\nDocument Version: 1.0.0\nLast Updated: 2025-12-10",
     "crumbs": [
       "Troubleshooting"
     ]
@@ -1752,7 +1752,7 @@
     "href": "methods/01-overview.html#next-steps",
     "title": "System Overview",
     "section": "12 Next Steps",
-    "text": "12 Next Steps\nFor detailed exploration of each subsystem:\n\nFor SNV/Indel Processing: See SNV/Indel Processing\nFor SV Processing: See SV Processing\nFor CNV Processing: See CNV Processing\nFor Architecture Deep Dive: See Architecture & Design\nFor Performance Details: See Performance & Benchmarks\n\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
+    "text": "12 Next Steps\nFor detailed exploration of each subsystem:\n\nFor SNV/Indel Processing: See SNV/Indel Processing\nFor SV Processing: See SV Processing\nFor CNV Processing: See CNV Processing\nFor Architecture Deep Dive: See Architecture & Design\nFor Performance Details: See Performance & Benchmarks\n\n\nDocument Version: 1.0.0\nLast Updated: 2025-12-10",
     "crumbs": [
       "Methods",
       "System Overview"
@@ -2049,7 +2049,7 @@
     "href": "methods/05-architecture.html#references",
     "title": "Architecture & Design",
     "section": "18 References",
-    "text": "18 References\n\nAppsilon Rhino\nBox Module System\nSeqArray Documentation\nShiny Best Practices\nshiny.fluent\n\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
+    "text": "18 References\n\nAppsilon Rhino\nBox Module System\nSeqArray Documentation\nShiny Best Practices\nshiny.fluent\n\n\nDocument Version: 1.0.0\nLast Updated: 2025-12-10",
     "crumbs": [
       "Methods",
       "Architecture & Design"
@@ -2203,7 +2203,7 @@
     "href": "methods/07-reproducibility.html#references",
     "title": "Reproducibility & Computational Standards",
     "section": "13 References",
-    "text": "13 References\n\nSandve et al. (2013). “Ten Simple Rules for Reproducible Computational Research”. https://doi.org/10.1371/journal.pcbi.1003285\nMarwick et al. (2018). “Packaging Data Analytical Work Reproducibly Using R (and Friends)”. https://doi.org/10.1080/00031305.2017.1375986\nrenv Documentation: https://rstudio.github.io/renv/\nDocker Best Practices: https://docs.docker.com/develop/dev-best-practices/\n\n\nDocument Version: 1.0.0\nLast Updated: r Sys.Date()",
+    "text": "13 References\n\nSandve et al. (2013). “Ten Simple Rules for Reproducible Computational Research”. https://doi.org/10.1371/journal.pcbi.1003285\nMarwick et al. (2018). “Packaging Data Analytical Work Reproducibly Using R (and Friends)”. https://doi.org/10.1080/00031305.2017.1375986\nrenv Documentation: https://rstudio.github.io/renv/\nDocker Best Practices: https://docs.docker.com/develop/dev-best-practices/\n\n\nDocument Version: 1.0.0\nLast Updated: 2025-12-10",
     "crumbs": [
       "Methods",
       "Reproducibility & Computational Standards"

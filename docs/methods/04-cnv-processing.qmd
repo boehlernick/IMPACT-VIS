@@ -1,7 +1,12 @@
 ---
 title: "CNV Processing"
 description: "Methods for copy number variant annotation and phenotype-aware prioritization via the IMPACT-CNV module"
-author: "Documentation Team"
+author:
+   - name: Nicholas Boehler
+     affiliation:
+      - University of Toronto Mississauga
+   - name: Hai-Ying Mary Cheng
+     affiliation: University of Toronto Mississauga
 date: last-modified
 ---
 
