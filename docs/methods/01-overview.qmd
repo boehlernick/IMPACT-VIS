@@ -7,7 +7,25 @@ date: last-modified
 
 ## Introduction
 
-IMPACT-VIS is an R Shiny application implemented following Rhinoverse guidelines for modularity and reproducibility. It serves as the visualization component of the IMPACT pipeline, supporting both local and cloud-based deployment for real-time variant interpretation across diverse computing environments. This section provides a comprehensive overview of the system's architecture, design philosophy, and data flow.
+IMPACT-VIS is an R Shiny application implemented following Rhinoverse guidelines for modularity and reproducibility. It serves as the visualization and curation component of the broader IMPACT pipeline, supporting interactive interpretation of preprocessed genomic variants.
+
+::: {.callout-important}
+## System Scope & Boundaries
+
+**IMPACT-VIS Responsibilities** (This Application):
+- Load and validate preprocessed variant files (GDS, AnnotSV TSV, CNV TXT)
+- Apply user-requested filtering and sorting on loaded variants
+- Render the interactive IMPACT Plot with unified genome visualization
+- Enable variant-level curation and annotation
+- Export filtered variant sets for publication
+
+**Upstream IMPACT Modules** (Separate Pipelines):
+- **IMPACT-SNV**: VCF normalization → GDS conversion → FAVOR annotation → IMPACT scoring
+- **IMPACT-SV**: SV VCF → AnnotSV annotation → Phenotype-aware filtering → ACMG classification
+- **IMPACT-CNV**: CNV VCF → SCIP processing → Read-depth validation → Phenotype prioritization
+
+**Key Point**: IMPACT-VIS assumes all input files are already processed and scored by upstream modules. It does NOT re-process raw VCF files, perform annotation, or apply scoring. See [SNV/Indel Processing](02-snv-processing.qmd), [SV Processing](03-sv-processing.qmd), and [CNV Processing](04-cnv-processing.qmd) for upstream pipeline details.
+:::
 
 ### Motivation
 
@@ -109,11 +127,12 @@ The UI layer consists of modular Shiny components built with **shiny.fluent** (M
 The logic layer contains all computational workflows:
 
 | Module | Responsibility |
-|--------|-----------------|
+|--------|----------------|
 | `data_manager.R` | Load GDS, AnnotSV, CNV files; on-disk filtering |
-| `plot_gds.R` | SNV/Indel visualization (scatter, Manhattan) |
-| `plot_sv.R` | SV visualization (arc plots, circos) |
-| `plot_cnv.R` | CNV visualization (segment plots) |
+| `plot_gds.R` | SNV/Indel visualization (bottom panel of IMPACT Plot) |
+| `plot_sv.R` | SV visualization (top panel of IMPACT Plot: 5 SV type tracks) |
+| `plot_cnv.R` | CNV visualization (middle panel of IMPACT Plot) |
+| `plot_combine.R` | Multi-panel composition and synchronized interaction |
 | `validators.R` | File validation for each format |
 | `sample_loader.R` | Sample discovery & metadata |
 | `error_handler.R` | Consistent error/warning/success messaging |

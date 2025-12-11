@@ -1,52 +1,140 @@
 ---
-title: "Variant Modal Helpers"
-description: "API reference for variant detail modal dialogs"
+title: "Variant Modal Helpers Module"
+description: "API reference for variant detail extraction and modal utilities"
 ---
 
-# Variant Modal Helpers
-
-::: {.callout-note}
-This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
-:::
+# Variant Modal Helpers Module
 
 ## Overview
 
-Helper functions for rendering variant detail modal dialogs.
+The `variant_modal_helpers.R` module provides utility functions for extracting and displaying detailed variant information in modal dialogs. It handles label-to-column mapping and field value retrieval with flexible matching.
 
-**Location**: `app/view/variant_modal.R`, `app/view/sv_variant_modal.R`, `app/view/cnv_variant_modal.R`
+**Location**: `app/logic/variant_modal_helpers.R`
 
-## Key Modules
+## Exported Functions
 
-### SNV Variant Modal
+### `tooltip_labels`
 
-Displays detailed SNV/Indel variant information.
+A character vector defining the standard labels displayed in variant detail modals.
 
-**Module**: `variant_modal`
+**Type**: Character vector (exported constant)
 
-**Exports**: `ui()`, `server()`
+**Value**:
+```r
+c(
+  "VarInfo", "Genes", "Chromosome", "Position", "IMPACT Score",
+  "IMPACT Calc", "ClinVar", "ClinVar Disease", "REF", "ALT", "Bravo AF",
+  "ALoFT Prediction", "ALoFT Score"
+)
+```
 
-### SV Variant Modal
+**Details**: 
+Defines the set of variant fields to display in modal information grids. These labels are used as defaults when rendering SNV variant details. Custom labels can be provided to modal components.
 
-Displays detailed structural variant information.
+**Example**:
+```r
+box::use(app/logic/variant_modal_helpers[tooltip_labels])
 
-**Module**: `sv_variant_modal`
+labels <- tooltip_labels
+# Use in modal rendering loop:
+for (label in labels) {
+  # Render label-value pair
+}
+```
 
-**Exports**: `ui()`, `server()`
+### `get_field_value()`
 
-### CNV Variant Modal
+Retrieves a field value from a data frame row using tolerant label-to-column name matching.
 
-Displays detailed copy number variant information.
+**Parameters**:
+- `lbl` (character): Display label (e.g., "IMPACT Score")
+- `row` (data.frame, one row): Row containing field values
 
-**Module**: `cnv_variant_modal`
+**Returns**: 
+- Character representation of field value, or
+- Empty string ("") if field not found
 
-**Exports**: `ui()`, `server()`
+**Details**: 
+Attempts multiple column name variations to find a match:
+1. Exact match (e.g., "IMPACT Score")
+2. Underscore-separated (e.g., "IMPACT_Score")
+3. Dot-separated (e.g., "IMPACT.Score")
+4. No-space version (e.g., "IMPACTScore")
+5. Case-insensitive fallback
 
-## Usage
+This flexibility accommodates variations in naming between data sources and display labels.
+
+**Example**:
+```r
+box::use(app/logic/variant_modal_helpers[get_field_value])
+
+# Suppose row has column "IMPACT_Score" but label is "IMPACT Score"
+value <- get_field_value("IMPACT Score", row)
+# Returns: "85" (if that's the value)
+
+# For missing field, returns empty string
+value <- get_field_value("Unknown Field", row)
+# Returns: ""
+```
+
+## Common Workflows
+
+### Workflow 1: Build Modal Info Grid
 
 ```r
 box::use(
-  app/view/variant_modal
+  app/logic/variant_modal_helpers[tooltip_labels, get_field_value]
 )
+
+# In modal rendering code:
+variant_row <- snv_data[selected_row, , drop = FALSE]
+
+# Iterate through standard labels
+for (label in tooltip_labels) {
+  value <- get_field_value(label, variant_row)
+  # Render label: value in info grid
+}
+```
+
+### Workflow 2: Custom Labels with Flexible Matching
+
+```r
+box::use(app/logic/variant_modal_helpers[get_field_value])
+
+custom_labels <- c("Gene", "ClinVar Significance", "Position Mb")
+
+for (label in custom_labels) {
+  value <- get_field_value(label, variant_row)
+  # Even if data has "genecode_comprehensive_info" or "clnsig",
+  # get_field_value finds it through flexible matching
+}
+```
+
+## Internal Implementation Details
+
+### Column Name Matching Algorithm
+
+The function implements progressive fallback matching:
+1. Try candidates: original label, space→underscore, space→dot, remove spaces
+2. If no exact match, perform case-insensitive search on all column names
+3. Return first match found, or empty string if no match
+
+This approach tolerates minor naming inconsistencies between upstream processing and visualization:
+- GDS annotation nodes use underscores/dots
+- Display often uses spaces for readability
+- User data may have custom naming
+
+## Integration with Modal Views
+
+These helpers are used by view modules:
+- `app/view/variant_modal.R` — SNV/Indel variant details
+- `app/view/sv_variant_modal.R` — SV variant details (if implemented)
+- `app/view/cnv_variant_modal.R` — CNV variant details (if implemented)
+
+## See Also
+
+- [Data Manager: Data loading](data_manager.qmd)
+- [View Module Pattern](../methods/05-architecture.qmd#box-module-system)
 
 # In module server
 variant_modal$server(

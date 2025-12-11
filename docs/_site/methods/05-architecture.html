@@ -10,7 +10,7 @@
 <meta name="dcterms.date" content="2025-12-10">
 <meta name="description" content="System architecture, module design, and dependency management">
 
-<title>Architecture &amp; Design – IMPACT-VIS Documentation</title>
+<title>Architecture &amp; Design</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -68,7 +68,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../../app/static/js/IMPACT_LOGO.png" rel="icon" type="image/png">
+<link href="../static/IMPACT_transparent.png" rel="icon" type="image/png">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
@@ -81,9 +81,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -263,7 +263,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     };
     const authorPrefersDark = false;
-    const darkModeDefault = authorPrefersDark;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
       document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
       document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
     let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
@@ -276,6 +277,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
     };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
     // Switch to dark mode if need be
     if (hasAlternateSentinel()) {
       toggleColorMode(true);
@@ -290,11 +299,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="../index.html" class="navbar-brand navbar-brand-logo">
-    <img src="../../app/static/js/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
-    <img src="../../app/static/js/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
-    </a>
-    <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">IMPACT-VIS</span>
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -365,13 +371,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../methods/03-sv-processing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Structural Variant Processing</span></a>
+ <span class="menu-text">SV Processing</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../methods/04-cnv-processing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Copy Number Variant Processing</span></a>
+ <span class="menu-text">CNV Processing</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -402,12 +408,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#rhino-framework-overview" id="toc-rhino-framework-overview" class="nav-link active" data-scroll-target="#rhino-framework-overview"><span class="header-section-number">1</span> Rhino Framework Overview</a></li>
+  <li><a href="#rhinoverse-architecture" id="toc-rhinoverse-architecture" class="nav-link active" data-scroll-target="#rhinoverse-architecture"><span class="header-section-number">1</span> Rhinoverse Architecture</a>
+  <ul class="collapse">
+  <li><a href="#core-rhino-tenets" id="toc-core-rhino-tenets" class="nav-link" data-scroll-target="#core-rhino-tenets"><span class="header-section-number">1.1</span> Core Rhino Tenets</a></li>
+  <li><a href="#rhino-vs.-traditional-shiny" id="toc-rhino-vs.-traditional-shiny" class="nav-link" data-scroll-target="#rhino-vs.-traditional-shiny"><span class="header-section-number">1.2</span> Rhino vs.&nbsp;Traditional Shiny</a></li>
+  </ul></li>
   <li><a href="#project-structure" id="toc-project-structure" class="nav-link" data-scroll-target="#project-structure"><span class="header-section-number">2</span> Project Structure</a></li>
   <li><a href="#box-module-system" id="toc-box-module-system" class="nav-link" data-scroll-target="#box-module-system"><span class="header-section-number">3</span> Box Module System</a>
   <ul class="collapse">
-  <li><a href="#module-pattern" id="toc-module-pattern" class="nav-link" data-scroll-target="#module-pattern"><span class="header-section-number">3.1</span> Module Pattern</a></li>
-  <li><a href="#importing-modules" id="toc-importing-modules" class="nav-link" data-scroll-target="#importing-modules"><span class="header-section-number">3.2</span> Importing Modules</a></li>
+  <li><a href="#why-box-instead-of-library" id="toc-why-box-instead-of-library" class="nav-link" data-scroll-target="#why-box-instead-of-library"><span class="header-section-number">3.1</span> Why Box Instead of <code>library()</code>?</a></li>
+  <li><a href="#module-pattern-view-vs.-logic" id="toc-module-pattern-view-vs.-logic" class="nav-link" data-scroll-target="#module-pattern-view-vs.-logic"><span class="header-section-number">3.2</span> Module Pattern: View vs.&nbsp;Logic</a></li>
+  <li><a href="#importing-modules" id="toc-importing-modules" class="nav-link" data-scroll-target="#importing-modules"><span class="header-section-number">3.3</span> Importing Modules</a></li>
+  <li><a href="#module-structure-in-appmain.r" id="toc-module-structure-in-appmain.r" class="nav-link" data-scroll-target="#module-structure-in-appmain.r"><span class="header-section-number">3.4</span> Module Structure in <code>app/main.R</code></a></li>
   </ul></li>
   <li><a href="#dependency-graph" id="toc-dependency-graph" class="nav-link" data-scroll-target="#dependency-graph"><span class="header-section-number">4</span> Dependency Graph</a></li>
   <li><a href="#reactive-programming" id="toc-reactive-programming" class="nav-link" data-scroll-target="#reactive-programming"><span class="header-section-number">5</span> Reactive Programming</a>
@@ -415,41 +427,61 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#reactive-data-flow" id="toc-reactive-data-flow" class="nav-link" data-scroll-target="#reactive-data-flow"><span class="header-section-number">5.1</span> Reactive Data Flow</a></li>
   <li><a href="#reactive-pattern" id="toc-reactive-pattern" class="nav-link" data-scroll-target="#reactive-pattern"><span class="header-section-number">5.2</span> Reactive Pattern</a></li>
   </ul></li>
-  <li><a href="#module-responsibilities" id="toc-module-responsibilities" class="nav-link" data-scroll-target="#module-responsibilities"><span class="header-section-number">6</span> Module Responsibilities</a>
+  <li><a href="#module-responsibilities-development-status" id="toc-module-responsibilities-development-status" class="nav-link" data-scroll-target="#module-responsibilities-development-status"><span class="header-section-number">6</span> Module Responsibilities &amp; Development Status</a>
   <ul class="collapse">
   <li><a href="#ui-layer-appview" id="toc-ui-layer-appview" class="nav-link" data-scroll-target="#ui-layer-appview"><span class="header-section-number">6.1</span> UI Layer (<code>app/view/</code>)</a></li>
   <li><a href="#logic-layer-applogic" id="toc-logic-layer-applogic" class="nav-link" data-scroll-target="#logic-layer-applogic"><span class="header-section-number">6.2</span> Logic Layer (<code>app/logic/</code>)</a></li>
   <li><a href="#style-layer-appstyles" id="toc-style-layer-appstyles" class="nav-link" data-scroll-target="#style-layer-appstyles"><span class="header-section-number">6.3</span> Style Layer (<code>app/styles/</code>)</a></li>
   </ul></li>
-  <li><a href="#error-handling" id="toc-error-handling" class="nav-link" data-scroll-target="#error-handling"><span class="header-section-number">7</span> Error Handling</a></li>
-  <li><a href="#testing-strategy" id="toc-testing-strategy" class="nav-link" data-scroll-target="#testing-strategy"><span class="header-section-number">8</span> Testing Strategy</a>
+  <li><a href="#data-flow-diagram" id="toc-data-flow-diagram" class="nav-link" data-scroll-target="#data-flow-diagram"><span class="header-section-number">7</span> Data Flow Diagram</a></li>
+  <li><a href="#reactive-module-wiring" id="toc-reactive-module-wiring" class="nav-link" data-scroll-target="#reactive-module-wiring"><span class="header-section-number">8</span> Reactive Module Wiring</a></li>
+  <li><a href="#error-handling" id="toc-error-handling" class="nav-link" data-scroll-target="#error-handling"><span class="header-section-number">9</span> Error Handling</a></li>
+  <li><a href="#testing-box-modules" id="toc-testing-box-modules" class="nav-link" data-scroll-target="#testing-box-modules"><span class="header-section-number">10</span> Testing Box Modules</a>
   <ul class="collapse">
-  <li><a href="#unit-tests" id="toc-unit-tests" class="nav-link" data-scroll-target="#unit-tests"><span class="header-section-number">8.1</span> Unit Tests</a></li>
-  <li><a href="#integration-tests" id="toc-integration-tests" class="nav-link" data-scroll-target="#integration-tests"><span class="header-section-number">8.2</span> Integration Tests</a></li>
+  <li><a href="#testing-exported-functions" id="toc-testing-exported-functions" class="nav-link" data-scroll-target="#testing-exported-functions"><span class="header-section-number">10.1</span> Testing Exported Functions</a></li>
+  <li><a href="#testing-non-exported-private-functions" id="toc-testing-non-exported-private-functions" class="nav-link" data-scroll-target="#testing-non-exported-private-functions"><span class="header-section-number">10.2</span> Testing Non-Exported (Private) Functions</a></li>
+  <li><a href="#running-tests" id="toc-running-tests" class="nav-link" data-scroll-target="#running-tests"><span class="header-section-number">10.3</span> Running Tests</a></li>
+  <li><a href="#test-fixtures" id="toc-test-fixtures" class="nav-link" data-scroll-target="#test-fixtures"><span class="header-section-number">10.4</span> Test Fixtures</a></li>
   </ul></li>
-  <li><a href="#reproducibility" id="toc-reproducibility" class="nav-link" data-scroll-target="#reproducibility"><span class="header-section-number">9</span> Reproducibility</a>
+  <li><a href="#error-handling-resilience" id="toc-error-handling-resilience" class="nav-link" data-scroll-target="#error-handling-resilience"><span class="header-section-number">11</span> Error Handling &amp; Resilience</a>
   <ul class="collapse">
-  <li><a href="#dependency-versioning" id="toc-dependency-versioning" class="nav-link" data-scroll-target="#dependency-versioning"><span class="header-section-number">9.1</span> Dependency Versioning</a></li>
-  <li><a href="#docker-reproducibility" id="toc-docker-reproducibility" class="nav-link" data-scroll-target="#docker-reproducibility"><span class="header-section-number">9.2</span> Docker Reproducibility</a></li>
+  <li><a href="#layer-1-validation-prevention" id="toc-layer-1-validation-prevention" class="nav-link" data-scroll-target="#layer-1-validation-prevention"><span class="header-section-number">11.1</span> Layer 1: Validation (Prevention)</a></li>
+  <li><a href="#layer-2-graceful-degradation-response" id="toc-layer-2-graceful-degradation-response" class="nav-link" data-scroll-target="#layer-2-graceful-degradation-response"><span class="header-section-number">11.2</span> Layer 2: Graceful Degradation (Response)</a></li>
+  <li><a href="#layer-3-user-notification-communication" id="toc-layer-3-user-notification-communication" class="nav-link" data-scroll-target="#layer-3-user-notification-communication"><span class="header-section-number">11.3</span> Layer 3: User Notification (Communication)</a></li>
+  <li><a href="#file-access-constraints" id="toc-file-access-constraints" class="nav-link" data-scroll-target="#file-access-constraints"><span class="header-section-number">11.4</span> File Access Constraints</a></li>
   </ul></li>
-  <li><a href="#performance-optimization" id="toc-performance-optimization" class="nav-link" data-scroll-target="#performance-optimization"><span class="header-section-number">10</span> Performance Optimization</a>
-  <ul class="collapse">
-  <li><a href="#memory-efficiency" id="toc-memory-efficiency" class="nav-link" data-scroll-target="#memory-efficiency"><span class="header-section-number">10.1</span> Memory Efficiency</a></li>
-  <li><a href="#execution-speed" id="toc-execution-speed" class="nav-link" data-scroll-target="#execution-speed"><span class="header-section-number">10.2</span> Execution Speed</a></li>
-  </ul></li>
-  <li><a href="#configuration-management" id="toc-configuration-management" class="nav-link" data-scroll-target="#configuration-management"><span class="header-section-number">11</span> Configuration Management</a></li>
-  <li><a href="#deployment" id="toc-deployment" class="nav-link" data-scroll-target="#deployment"><span class="header-section-number">12</span> Deployment</a>
+  <li><a href="#reproducibility-environments" id="toc-reproducibility-environments" class="nav-link" data-scroll-target="#reproducibility-environments"><span class="header-section-number">12</span> Reproducibility &amp; Environments</a>
   <ul class="collapse">
   <li><a href="#local-development" id="toc-local-development" class="nav-link" data-scroll-target="#local-development"><span class="header-section-number">12.1</span> Local Development</a></li>
   <li><a href="#docker-deployment" id="toc-docker-deployment" class="nav-link" data-scroll-target="#docker-deployment"><span class="header-section-number">12.2</span> Docker Deployment</a></li>
-  <li><a href="#cloud-deployment" id="toc-cloud-deployment" class="nav-link" data-scroll-target="#cloud-deployment"><span class="header-section-number">12.3</span> Cloud Deployment</a></li>
+  <li><a href="#dependency-versioning" id="toc-dependency-versioning" class="nav-link" data-scroll-target="#dependency-versioning"><span class="header-section-number">12.3</span> Dependency Versioning</a></li>
+  <li><a href="#cicd-reproducibility" id="toc-cicd-reproducibility" class="nav-link" data-scroll-target="#cicd-reproducibility"><span class="header-section-number">12.4</span> CI/CD Reproducibility</a></li>
   </ul></li>
-  <li><a href="#security-considerations" id="toc-security-considerations" class="nav-link" data-scroll-target="#security-considerations"><span class="header-section-number">13</span> Security Considerations</a></li>
-  <li><a href="#future-extensibility" id="toc-future-extensibility" class="nav-link" data-scroll-target="#future-extensibility"><span class="header-section-number">14</span> Future Extensibility</a>
+  <li><a href="#performance-optimization" id="toc-performance-optimization" class="nav-link" data-scroll-target="#performance-optimization"><span class="header-section-number">13</span> Performance Optimization</a>
   <ul class="collapse">
-  <li><a href="#adding-new-variant-type" id="toc-adding-new-variant-type" class="nav-link" data-scroll-target="#adding-new-variant-type"><span class="header-section-number">14.1</span> Adding New Variant Type</a></li>
-  <li><a href="#adding-new-visualization" id="toc-adding-new-visualization" class="nav-link" data-scroll-target="#adding-new-visualization"><span class="header-section-number">14.2</span> Adding New Visualization</a></li>
+  <li><a href="#memory-efficiency-with-seqarray" id="toc-memory-efficiency-with-seqarray" class="nav-link" data-scroll-target="#memory-efficiency-with-seqarray"><span class="header-section-number">13.1</span> Memory Efficiency with SeqArray</a></li>
+  <li><a href="#lazy-reactivity" id="toc-lazy-reactivity" class="nav-link" data-scroll-target="#lazy-reactivity"><span class="header-section-number">13.2</span> Lazy Reactivity</a></li>
+  <li><a href="#vectorized-operations" id="toc-vectorized-operations" class="nav-link" data-scroll-target="#vectorized-operations"><span class="header-section-number">13.3</span> Vectorized Operations</a></li>
   </ul></li>
+  <li><a href="#configuration-management" id="toc-configuration-management" class="nav-link" data-scroll-target="#configuration-management"><span class="header-section-number">14</span> Configuration Management</a></li>
+  <li><a href="#deployment-strategies" id="toc-deployment-strategies" class="nav-link" data-scroll-target="#deployment-strategies"><span class="header-section-number">15</span> Deployment Strategies</a>
+  <ul class="collapse">
+  <li><a href="#local-development-1" id="toc-local-development-1" class="nav-link" data-scroll-target="#local-development-1"><span class="header-section-number">15.1</span> Local Development</a></li>
+  <li><a href="#docker-for-production" id="toc-docker-for-production" class="nav-link" data-scroll-target="#docker-for-production"><span class="header-section-number">15.2</span> Docker for Production</a></li>
+  <li><a href="#cloud-deployment" id="toc-cloud-deployment" class="nav-link" data-scroll-target="#cloud-deployment"><span class="header-section-number">15.3</span> Cloud Deployment</a></li>
+  </ul></li>
+  <li><a href="#security-access-control" id="toc-security-access-control" class="nav-link" data-scroll-target="#security-access-control"><span class="header-section-number">16</span> Security &amp; Access Control</a>
+  <ul class="collapse">
+  <li><a href="#input-validation" id="toc-input-validation" class="nav-link" data-scroll-target="#input-validation"><span class="header-section-number">16.1</span> Input Validation</a></li>
+  <li><a href="#resource-limits" id="toc-resource-limits" class="nav-link" data-scroll-target="#resource-limits"><span class="header-section-number">16.2</span> Resource Limits</a></li>
+  <li><a href="#data-access" id="toc-data-access" class="nav-link" data-scroll-target="#data-access"><span class="header-section-number">16.3</span> Data Access</a></li>
+  </ul></li>
+  <li><a href="#extending-impact-vis" id="toc-extending-impact-vis" class="nav-link" data-scroll-target="#extending-impact-vis"><span class="header-section-number">17</span> Extending IMPACT-VIS</a>
+  <ul class="collapse">
+  <li><a href="#adding-a-new-plotting-function" id="toc-adding-a-new-plotting-function" class="nav-link" data-scroll-target="#adding-a-new-plotting-function"><span class="header-section-number">17.1</span> Adding a New Plotting Function</a></li>
+  <li><a href="#adding-a-new-data-filter" id="toc-adding-a-new-data-filter" class="nav-link" data-scroll-target="#adding-a-new-data-filter"><span class="header-section-number">17.2</span> Adding a New Data Filter</a></li>
+  </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">18</span> References</a></li>
   </ul>
 </nav>
     </div>
@@ -493,16 +525,64 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="rhino-framework-overview" class="level2" data-number="1">
-<h2 data-number="1" class="anchored" data-anchor-id="rhino-framework-overview"><span class="header-section-number">1</span> Rhino Framework Overview</h2>
-<p>IMPACT-VIS is built on <strong>Rhino</strong>, an opinionated R package that provides a professional project structure for Shiny applications. Rhino enforces modularity, testing, and reproducibility.</p>
-<p><strong>Key Rhino Principles</strong>:</p>
+<section id="rhinoverse-architecture" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="rhinoverse-architecture"><span class="header-section-number">1</span> Rhinoverse Architecture</h2>
+<p>IMPACT-VIS is built using the <strong>Rhino framework</strong> developed by Appsilon. Rhino provides an opinionated, production-ready structure for R Shiny applications following the Rhinoverse philosophy: <em>scalable, modular, reproducible, and professionally-engineered</em>.</p>
+<section id="core-rhino-tenets" class="level3" data-number="1.1">
+<h3 data-number="1.1" class="anchored" data-anchor-id="core-rhino-tenets"><span class="header-section-number">1.1</span> Core Rhino Tenets</h3>
 <ol type="1">
-<li><strong>Modular Architecture</strong>: Code split into isolated, independently-testable modules</li>
-<li><strong>Convention-Based Structure</strong>: Standard directory layout (<code>app/</code>, <code>tests/</code>, <code>renv/</code>)</li>
-<li><strong>Box Module System</strong>: Each <code>.R</code> file is a Box module with explicit imports/exports</li>
-<li><strong>Dependency Management</strong>: <code>renv</code> ensures reproducible package versions</li>
+<li><strong>Modular Architecture</strong>: Code organized into self-contained, testable modules with clear boundaries</li>
+<li><strong>Box Module System</strong>: Explicit dependency management via <code>box::use()</code> (not <code>library()</code>)</li>
+<li><strong>Convention Over Configuration</strong>: Standardized directory structure (<code>app/</code>, <code>tests/</code>, <code>renv/</code>)</li>
+<li><strong>Reproducibility First</strong>: Environment locking via <code>renv</code> and <code>Dockerfile</code></li>
+<li><strong>Developer Experience</strong>: Integrated testing, hot-reloading, and IDE support</li>
 </ol>
+</section>
+<section id="rhino-vs.-traditional-shiny" class="level3" data-number="1.2">
+<h3 data-number="1.2" class="anchored" data-anchor-id="rhino-vs.-traditional-shiny"><span class="header-section-number">1.2</span> Rhino vs.&nbsp;Traditional Shiny</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 55%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspect</th>
+<th>Traditional Shiny</th>
+<th>Rhino</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Module System</strong></td>
+<td><code>shiny::moduleServer()</code> only</td>
+<td>Shiny + Box (R-level modules)</td>
+</tr>
+<tr class="even">
+<td><strong>Imports</strong></td>
+<td><code>library()</code>, implicit globals</td>
+<td><code>box::use()</code>, explicit dependencies</td>
+</tr>
+<tr class="odd">
+<td><strong>File Organization</strong></td>
+<td><code>ui.R</code>, <code>server.R</code>, misc files</td>
+<td>Strict <code>app/{view,logic,styles}/</code> structure</td>
+</tr>
+<tr class="even">
+<td><strong>Testing</strong></td>
+<td>Manual or framework-agnostic</td>
+<td>Built-in <code>testthat</code> integration</td>
+</tr>
+<tr class="odd">
+<td><strong>Dependency Lock</strong></td>
+<td>Manual or package-specific</td>
+<td><code>renv.lock</code> + <code>Dockerfile</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reference</strong>: <a href="https://appsilon.com/rhino/">Appsilon Rhino Documentation</a></p>
+</section>
 </section>
 <section id="project-structure" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="project-structure"><span class="header-section-number">2</span> Project Structure</h2>
@@ -566,54 +646,221 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="box-module-system" class="level2" data-number="3">
 <h2 data-number="3" class="anchored" data-anchor-id="box-module-system"><span class="header-section-number">3</span> Box Module System</h2>
-<p>IMPACT-VIS uses <strong>Box</strong> for modular R code management. Each <code>.R</code> file is a self-contained module with explicit imports and exports.</p>
-<section id="module-pattern" class="level3" data-number="3.1">
-<h3 data-number="3.1" class="anchored" data-anchor-id="module-pattern"><span class="header-section-number">3.1</span> Module Pattern</h3>
-<p>Every module follows this template:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/logic/my_module.R</span></span>
+<p>IMPACT-VIS uses <strong>Box</strong> for R-level modularity—think of it as an R package system embedded within your application. Each <code>.R</code> file is a self-contained module with explicit imports and exports, enabling true separation of concerns and preventing namespace pollution.</p>
+<section id="why-box-instead-of-library" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="why-box-instead-of-library"><span class="header-section-number">3.1</span> Why Box Instead of <code>library()</code>?</h3>
+<p><strong>Problems with <code>library()</code></strong>: - Pollutes global namespace with all functions - No explicit dependency declaration - Circular dependencies possible - IDE tooling limited</p>
+<p><strong>Box Benefits</strong>: - Only imported functions are available in scope - Dependencies explicitly declared at file top - Prevents naming conflicts - Full IDE support (autocomplete, go-to-definition) - Easier refactoring and dead-code elimination</p>
+</section>
+<section id="module-pattern-view-vs.-logic" class="level3" data-number="3.2">
+<h3 data-number="3.2" class="anchored" data-anchor-id="module-pattern-view-vs.-logic"><span class="header-section-number">3.2</span> Module Pattern: View vs.&nbsp;Logic</h3>
+<p>IMPACT-VIS strictly separates <strong>UI modules</strong> (<code>app/view/</code>) and <strong>logic modules</strong> (<code>app/logic/</code>). This separation is enforced by Rhino conventions.</p>
+<section id="logic-modules-applogic.r" class="level4" data-number="3.2.1">
+<h4 data-number="3.2.1" class="anchored" data-anchor-id="logic-modules-applogic.r"><span class="header-section-number">3.2.1</span> Logic Modules (<code>app/logic/*.R</code>)</h4>
+<p>These are <strong>pure business logic</strong> with no Shiny dependencies. They export functions for data processing, validation, and plotting.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/logic/data_manager.R</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  R_package_1[function1, function2],</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  R_package_2,</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>another_module[exported_fn],</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Private function (not exported)</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>private_function <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Internal logic</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>public_function <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">private_function</span>(x)</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Key Rules</strong>:</p>
-<ol type="1">
-<li><strong>Imports at Top</strong>: All <code>box::use()</code> statements at file start</li>
-<li><strong>Explicit Exports</strong>: Only functions with <code>#' @export</code> are accessible to other modules</li>
-<li><strong>No Global Assignment</strong>: Avoid <code>library()</code> and <code>&lt;&lt;-</code></li>
-<li><strong>Single Responsibility</strong>: Each module handles one logical concern</li>
-</ol>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  SeqArray,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  readr,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  fs,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>validators,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Private function (not exported)</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>.apply_gds_filters <span class="ot">&lt;-</span> <span class="cf">function</span>(gds, filters) {</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># On-disk filtering logic</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>load_gds_data <span class="ot">&lt;-</span> <span class="cf">function</span>(gds_path, <span class="at">num_variants =</span> <span class="dv">500</span>, <span class="at">filters =</span> <span class="fu">list</span>()) {</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  gds <span class="ot">&lt;-</span> SeqArray<span class="sc">$</span><span class="fu">seqOpen</span>(gds_path, <span class="at">allow.duplicate =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">on.exit</span>(SeqArray<span class="sc">$</span><span class="fu">seqClose</span>(gds), <span class="at">add =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  validation_result <span class="ot">&lt;-</span> validators<span class="sc">$</span><span class="fu">validate_gds_file</span>(gds_path)</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>validation_result<span class="sc">$</span>is_valid) {</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">warning</span>(<span class="st">"GDS validation failed"</span>)</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Apply on-disk filters</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">.apply_gds_filters</span>(gds, filters)</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Extract and return data</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Key Pattern</strong>: - All external functions are explicitly imported - Private functions prefixed with <code>.</code> - Only exported functions use <code>#' @export</code> - Functions are <strong>stateless</strong> (no side effects beyond return value) - Suitable for unit testing in isolation</p>
 </section>
-<section id="importing-modules" class="level3" data-number="3.2">
-<h3 data-number="3.2" class="anchored" data-anchor-id="importing-modules"><span class="header-section-number">3.2</span> Importing Modules</h3>
+<section id="ui-modules-appview.r" class="level4" data-number="3.2.2">
+<h4 data-number="3.2.2" class="anchored" data-anchor-id="ui-modules-appview.r"><span class="header-section-number">3.2.2</span> UI Modules (<code>app/view/*.R</code>)</h4>
+<p>These define the Shiny user interface and reactive server logic. Each exports <code>ui()</code> and <code>server()</code> functions following the Shiny <code>moduleServer</code> pattern.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/view/sample_input.R</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  shiny[moduleServer, NS, reactive, observeEvent],</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  shiny.fluent[Stack, Dropdown, PrimaryButton],</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>sample_loader,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>ui <span class="ot">&lt;-</span> <span class="cf">function</span>(id) {</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  ns <span class="ot">&lt;-</span> <span class="fu">NS</span>(id)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Stack</span>(</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">Dropdown.shinyInput</span>(</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>      <span class="at">id =</span> <span class="fu">ns</span>(<span class="st">"sample_picker"</span>),</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>      <span class="at">label =</span> <span class="st">"Select Sample"</span>,</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>      <span class="at">options =</span> <span class="fu">list</span>()</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">PrimaryButton.shinyInput</span>(</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">id =</span> <span class="fu">ns</span>(<span class="st">"load"</span>),</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">text =</span> <span class="st">"Load Sample"</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(id) {</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">moduleServer</span>(id, <span class="cf">function</span>(input, output, session) {</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Return reactive list for downstream modules</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">reactive</span>(<span class="fu">list</span>(</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>      <span class="at">selected_sample =</span> <span class="fu">reactive</span>(input<span class="sc">$</span>sample_picker),</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>      <span class="at">files =</span> <span class="fu">reactive</span>({</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>        sample_loader<span class="sc">$</span><span class="fu">expected_sample_paths</span>(input<span class="sc">$</span>sample_picker)</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>      })</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>    ))</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Key Pattern</strong>: - Both <code>ui()</code> and <code>server()</code> are exported - <code>server()</code> returns a reactive list or reactive value - Downstream modules receive this reactive output as input - UI depends on <strong>shiny.fluent</strong> (not base Shiny)</p>
+</section>
+</section>
+<section id="importing-modules" class="level3" data-number="3.3">
+<h3 data-number="3.3" class="anchored" data-anchor-id="importing-modules"><span class="header-section-number">3.3</span> Importing Modules</h3>
 <p><strong>Direct Import</strong> (for ≤8 functions):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>data_manager[load_gds_data, load_sv_data],</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Use as</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">load_gds_data</span>(path)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Module-Qualified Import</strong> (for &gt;8 functions):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>data_manager,</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Use as</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(path)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Preferred for small APIs</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>data_manager[load_gds_data, load_sv_data, load_cnv_data],</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Use directly</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">load_gds_data</span>(path)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Module-Qualified Import</strong> (for larger APIs):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Use when importing &gt;8 functions</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>data_manager,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Use with module prefix</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(path)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Current IMPACT-VIS Module APIs</strong>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>Functions</th>
+<th>Import Style</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>data_manager</code></td>
+<td>4 exported</td>
+<td>Module-qualified</td>
+</tr>
+<tr class="even">
+<td><code>plot_gds</code></td>
+<td>2-3 exported</td>
+<td>Module-qualified</td>
+</tr>
+<tr class="odd">
+<td><code>sample_loader</code></td>
+<td>4 exported</td>
+<td>Direct</td>
+</tr>
+<tr class="even">
+<td><code>validators</code></td>
+<td>4 exported</td>
+<td>Direct</td>
+</tr>
+<tr class="odd">
+<td><code>error_handler</code></td>
+<td>3 exported</td>
+<td>Direct</td>
+</tr>
+<tr class="even">
+<td><code>variant_modal_helpers</code></td>
+<td>1 fn + 1 constant</td>
+<td>Direct</td>
+</tr>
+<tr class="odd">
+<td><code>plot_combine</code></td>
+<td>1 exported</td>
+<td>Direct</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-structure-in-appmain.r" class="level3" data-number="3.4">
+<h3 data-number="3.4" class="anchored" data-anchor-id="module-structure-in-appmain.r"><span class="header-section-number">3.4</span> Module Structure in <code>app/main.R</code></h3>
+<p>The orchestration happens in <code>app/main.R</code>, which composes all UI and logic modules:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/main.R</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  shiny[reactive, observe, observeEvent],</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>view<span class="sc">/</span>sample_input,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>view<span class="sc">/</span>plot_settings,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>view<span class="sc">/</span>main_panel,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>view<span class="sc">/</span>variant_modal,</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>data_manager[load_gds_data],</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_gds,</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>error_handler,</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>ui <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Compose all UI modules</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tagList</span>(</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    sample_input<span class="sc">$</span><span class="fu">ui</span>(<span class="st">"sample_input"</span>),</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    plot_settings<span class="sc">$</span><span class="fu">ui</span>(<span class="st">"plot_settings"</span>),</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    main_panel<span class="sc">$</span><span class="fu">ui</span>(<span class="st">"main_panel"</span>),</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    variant_modal<span class="sc">$</span><span class="fu">ui</span>(<span class="st">"variant_modal"</span>)</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output, session) {</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Instantiate modules and wire reactives</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 1. Sample selection returns reactive list</span></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>  sample_api <span class="ot">&lt;-</span> sample_input<span class="sc">$</span><span class="fu">server</span>(<span class="st">"sample_input"</span>)</span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 2. Plot settings depends on sample selection</span></span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>  settings_api <span class="ot">&lt;-</span> plot_settings<span class="sc">$</span><span class="fu">server</span>(<span class="st">"plot_settings"</span>, sample_api)</span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 3. Main panel uses both above</span></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>  main_panel<span class="sc">$</span><span class="fu">server</span>(</span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>    <span class="st">"main_panel"</span>, </span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>    sample_api, </span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>    settings_api,</span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>    <span class="at">data_loader =</span> load_gds_data</span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 4. Variant modal depends on selected variant</span></span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>  variant_modal<span class="sc">$</span><span class="fu">server</span>(<span class="st">"variant_modal"</span>, main_panel_api)</span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Module Wiring Pattern</strong>: - Each module server returns a reactive object (list, value, or function) - Downstream modules receive upstream reactives as dependencies - Reactives automatically unwrap when used (no need for <code>()</code>) - Data flows unidirectionally: UI → Logic → Plotting → Display</p>
 </section>
 </section>
 <section id="dependency-graph" class="level2" data-number="4">
@@ -650,91 +897,124 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="reactive-pattern" class="level3" data-number="5.2">
 <h3 data-number="5.2" class="anchored" data-anchor-id="reactive-pattern"><span class="header-section-number">5.2</span> Reactive Pattern</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In app/main.R</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Input reactive from UI module</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>sample_data <span class="ot">&lt;-</span> sample_input<span class="sc">$</span><span class="fu">server</span>(<span class="st">"sample_input"</span>)  </span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns: reactive list {$gds_path, $sv_path, $cnv_path}</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Derived reactive (depends on sample)</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>plot_settings <span class="ot">&lt;-</span> plot_settings<span class="sc">$</span><span class="fu">server</span>(<span class="st">"plot_settings"</span>, sample_data)</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns: reactive list {$plot_type, $colors, $filters}</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Computed reactive (depends on both above)</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>filtered_data <span class="ot">&lt;-</span> <span class="fu">reactive</span>({</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">req</span>(sample_data<span class="sc">$</span><span class="fu">gds_path</span>())  <span class="co"># Ensure input is valid</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    sample_data<span class="sc">$</span><span class="fu">gds_path</span>(),</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">filters =</span> plot_settings<span class="sc">$</span><span class="fu">active_filters</span>(),</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">num_variants =</span> <span class="dv">500</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Observer (executes side effects)</span></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="fu">observe</span>({</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  data <span class="ot">&lt;-</span> <span class="fu">filtered_data</span>()  <span class="co"># Auto-triggers when dependencies change</span></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">is.null</span>(data)) {</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    error_handler<span class="sc">$</span><span class="fu">show_error</span>(<span class="st">"Failed to load data"</span>)</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    output<span class="sc">$</span>main_plot <span class="ot">&lt;-</span> <span class="fu">renderPlotly</span>({</span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>      plot_gds<span class="sc">$</span><span class="fu">plot_snv_scatter</span>(data)</span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    })</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In app/main.R</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Input reactive from UI module</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>sample_data <span class="ot">&lt;-</span> sample_input<span class="sc">$</span><span class="fu">server</span>(<span class="st">"sample_input"</span>)  </span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns: reactive list {$gds_path, $sv_path, $cnv_path}</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Derived reactive (depends on sample)</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>plot_settings <span class="ot">&lt;-</span> plot_settings<span class="sc">$</span><span class="fu">server</span>(<span class="st">"plot_settings"</span>, sample_data)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns: reactive list {$plot_type, $colors, $filters}</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Computed reactive (depends on both above)</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>filtered_data <span class="ot">&lt;-</span> <span class="fu">reactive</span>({</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">req</span>(sample_data<span class="sc">$</span><span class="fu">gds_path</span>())  <span class="co"># Ensure input is valid</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    sample_data<span class="sc">$</span><span class="fu">gds_path</span>(),</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">filters =</span> plot_settings<span class="sc">$</span><span class="fu">active_filters</span>(),</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">num_variants =</span> <span class="dv">500</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Observer (executes side effects)</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="fu">observe</span>({</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  data <span class="ot">&lt;-</span> <span class="fu">filtered_data</span>()  <span class="co"># Auto-triggers when dependencies change</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">is.null</span>(data)) {</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    error_handler<span class="sc">$</span><span class="fu">show_error</span>(<span class="st">"Failed to load data"</span>)</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    output<span class="sc">$</span>main_plot <span class="ot">&lt;-</span> <span class="fu">renderPlotly</span>({</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>      plot_gds<span class="sc">$</span><span class="fu">plot_snv_scatter</span>(data)</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
-<section id="module-responsibilities" class="level2" data-number="6">
-<h2 data-number="6" class="anchored" data-anchor-id="module-responsibilities"><span class="header-section-number">6</span> Module Responsibilities</h2>
+<section id="module-responsibilities-development-status" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="module-responsibilities-development-status"><span class="header-section-number">6</span> Module Responsibilities &amp; Development Status</h2>
 <section id="ui-layer-appview" class="level3" data-number="6.1">
 <h3 data-number="6.1" class="anchored" data-anchor-id="ui-layer-appview"><span class="header-section-number">6.1</span> UI Layer (<code>app/view/</code>)</h3>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 23%">
-<col style="width: 50%">
-<col style="width: 26%">
+<col style="width: 20%">
+<col style="width: 42%">
+<col style="width: 20%">
+<col style="width: 17%">
 </colgroup>
 <thead>
 <tr class="header">
 <th>Module</th>
 <th>Responsibility</th>
-<th>Returns</th>
+<th>Status</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>sample_input</code></td>
-<td>Sample selection, file upload</td>
-<td>reactive list of paths</td>
+<td>Sample selection, file discovery</td>
+<td>✅ Stable</td>
+<td>Core feature</td>
 </tr>
 <tr class="even">
 <td><code>plot_settings</code></td>
 <td>Plot customization controls</td>
-<td>reactive list of settings</td>
+<td>✅ Stable</td>
+<td>Core feature</td>
 </tr>
 <tr class="odd">
 <td><code>filters_ui</code></td>
 <td>Variant filter controls</td>
-<td>reactive list of filter values</td>
+<td>✅ Stable</td>
+<td>Core feature</td>
 </tr>
 <tr class="even">
 <td><code>main_panel</code></td>
 <td>Central plot display area</td>
-<td>HTML container</td>
+<td>✅ Stable</td>
+<td>Core feature</td>
 </tr>
 <tr class="odd">
 <td><code>variant_modal</code></td>
 <td>SNV detail modal</td>
-<td>HTML modal + server logic</td>
+<td>✅ Stable</td>
+<td>Core feature</td>
+</tr>
+<tr class="even">
+<td><code>sv_variant_modal</code></td>
+<td>SV detail modal</td>
+<td>✅ Stable</td>
+<td>Core feature</td>
+</tr>
+<tr class="odd">
+<td><code>cnv_variant_modal</code></td>
+<td>CNV detail modal</td>
+<td>✅ Stable</td>
+<td>Core feature</td>
 </tr>
 <tr class="even">
 <td><code>export_ui</code></td>
 <td>Export options</td>
-<td>HTML controls</td>
+<td>✅ Stable</td>
+<td>Core feature</td>
 </tr>
 <tr class="odd">
 <td><code>header_panel</code></td>
 <td>App header, title</td>
-<td>HTML header</td>
+<td>✅ Stable</td>
+<td>Core feature</td>
+</tr>
+<tr class="even">
+<td><code>tooltip_ui</code></td>
+<td>Hover tooltips</td>
+<td>✅ Stable</td>
+<td>Core feature</td>
+</tr>
+<tr class="odd">
+<td><code>react.R</code></td>
+<td>Reactive orchestration helpers</td>
+<td>🟡 Development</td>
+<td>Internal utilities</td>
 </tr>
 </tbody>
 </table>
@@ -742,51 +1022,111 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="logic-layer-applogic" class="level3" data-number="6.2">
 <h3 data-number="6.2" class="anchored" data-anchor-id="logic-layer-applogic"><span class="header-section-number">6.2</span> Logic Layer (<code>app/logic/</code>)</h3>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 31%">
+<col style="width: 14%">
+<col style="width: 25%">
+<col style="width: 12%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Module</th>
 <th>Responsibility</th>
+<th>Status</th>
+<th>Dependencies</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>data_manager</code></td>
-<td>Load GDS/TSV/TXT, apply filters on-disk</td>
+<td>Load GDS/TSV/TXT, on-disk filtering</td>
+<td>✅ Stable</td>
+<td>SeqArray, readr, validators</td>
+<td>Core data engine</td>
 </tr>
 <tr class="even">
 <td><code>plot_gds</code></td>
-<td>Generate SNV scatter/Manhattan plots</td>
+<td>SNV/Indel panel (bottom of IMPACT Plot)</td>
+<td>✅ Stable</td>
+<td>ggplot2, plotly</td>
+<td>High-frequency use</td>
 </tr>
 <tr class="odd">
 <td><code>plot_sv</code></td>
-<td>Generate SV arc/circos plots</td>
+<td>SV panel with 5 tracks (top of IMPACT Plot)</td>
+<td>✅ Stable</td>
+<td>ggplot2, plotly</td>
+<td>Conditional (SV data)</td>
 </tr>
 <tr class="even">
 <td><code>plot_cnv</code></td>
-<td>Generate CNV segment plots</td>
+<td>CNV track (middle of IMPACT Plot)</td>
+<td>✅ Stable</td>
+<td>ggplot2, plotly</td>
+<td>Conditional (CNV data)</td>
 </tr>
 <tr class="odd">
+<td><code>plot_combine</code></td>
+<td>IMPACT Plot 3-panel composition</td>
+<td>✅ Stable</td>
+<td>plotly</td>
+<td>Synchronizes all 3 panels</td>
+</tr>
+<tr class="even">
 <td><code>validators</code></td>
-<td>Validate file formats and data integrity</td>
-</tr>
-<tr class="even">
-<td><code>sample_loader</code></td>
-<td>Discover sample files, extract metadata</td>
+<td>File format validation</td>
+<td>✅ Stable</td>
+<td>SeqArray</td>
+<td>Upstream of data_manager</td>
 </tr>
 <tr class="odd">
-<td><code>error_handler</code></td>
-<td>Display errors/warnings/success messages</td>
+<td><code>sample_loader</code></td>
+<td>Sample discovery, file lookup</td>
+<td>✅ Stable</td>
+<td>fs, stringr, purrr</td>
+<td>Sample initialization</td>
 </tr>
 <tr class="even">
+<td><code>error_handler</code></td>
+<td>Error/warning/success messages</td>
+<td>✅ Stable</td>
+<td>shinyjs</td>
+<td>UI notifications</td>
+</tr>
+<tr class="odd">
 <td><code>variant_modal_helpers</code></td>
-<td>Fetch detailed variant annotations</td>
+<td>Variant annotation lookup</td>
+<td>✅ Stable</td>
+<td>dplyr</td>
+<td>Modal detail pages</td>
 </tr>
 </tbody>
 </table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Module Development Notes
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Under Active Development</strong> (<code>react.R</code>): Reactive orchestration utilities may change between releases. Do not depend on internal functions from this module.</p>
+<p><strong>Optional Data Types</strong>: Modules for SV (<code>plot_sv</code>) and CNV (<code>plot_cnv</code>) are optional—applications without corresponding data files function normally with graceful degradation.</p>
+<p><strong>Performance Critical</strong>: <code>data_manager$load_gds_data()</code> filters on-disk via SeqArray; changes here significantly impact startup time and memory usage.</p>
+</div>
+</div>
 </section>
 <section id="style-layer-appstyles" class="level3" data-number="6.3">
 <h3 data-number="6.3" class="anchored" data-anchor-id="style-layer-appstyles"><span class="header-section-number">6.3</span> Style Layer (<code>app/styles/</code>)</h3>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 32%">
+<col style="width: 68%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Module</th>
@@ -796,214 +1136,578 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td><code>layout</code></td>
-<td>Container styles, responsive layout</td>
+<td>Container styles, responsive layout, Fluent UI configuration</td>
 </tr>
 </tbody>
 </table>
 </section>
 </section>
-<section id="error-handling" class="level2" data-number="7">
-<h2 data-number="7" class="anchored" data-anchor-id="error-handling"><span class="header-section-number">7</span> Error Handling</h2>
+<section id="data-flow-diagram" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="data-flow-diagram"><span class="header-section-number">7</span> Data Flow Diagram</h2>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="reactive-module-wiring" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="reactive-module-wiring"><span class="header-section-number">8</span> Reactive Module Wiring</h2>
+<p>The reactive flow in <code>app/main.R</code> orchestrates all module interactions:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Core pattern: Each module returns reactives to downstream dependents</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output, session) {</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Level 1: Input modules (user selections)</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  sample_api <span class="ot">&lt;-</span> sample_input<span class="sc">$</span><span class="fu">server</span>(<span class="st">"sample_input"</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Returns: list(gds_path = reactive, sv_path = reactive, cnv_path = reactive)</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Level 2: Settings modules (depend on level 1)</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  settings_api <span class="ot">&lt;-</span> plot_settings<span class="sc">$</span><span class="fu">server</span>(<span class="st">"plot_settings"</span>, sample_api)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Returns: list(plot_type = reactive, filters = reactive, colors = reactive)</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Level 3: Data computation (depends on level 1 &amp; 2)</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  filtered_data <span class="ot">&lt;-</span> <span class="fu">reactive</span>({</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">req</span>(sample_api<span class="sc">$</span><span class="fu">gds_path</span>())</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>      sample_api<span class="sc">$</span><span class="fu">gds_path</span>(),</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>      <span class="at">filters =</span> settings_api<span class="sc">$</span><span class="fu">filters</span>(),</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>      <span class="at">num_variants =</span> <span class="dv">500</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Level 4: Plotting (depends on level 3)</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  plot_object <span class="ot">&lt;-</span> <span class="fu">reactive</span>({</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">req</span>(<span class="fu">filtered_data</span>())</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    plot_gds<span class="sc">$</span><span class="fu">plot_snv_scatter</span>(</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>      <span class="at">data =</span> <span class="fu">filtered_data</span>(),</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>      <span class="at">colors =</span> settings_api<span class="sc">$</span><span class="fu">colors</span>()</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Level 5: Display (depends on level 4)</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>  output<span class="sc">$</span>main_plot <span class="ot">&lt;-</span> <span class="fu">renderPlotly</span>(<span class="fu">plot_object</span>())</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Dependency Rules</strong>: - Each <code>reactive()</code> depends on upstream reactives - Reactives auto-unwrap in expressions (no <code>()</code> needed inside reactive context) - Use <code>req()</code> to short-circuit if dependencies are <code>NULL</code> - Avoid circular dependencies (detected at runtime)</p>
+</section>
+<section id="error-handling" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="error-handling"><span class="header-section-number">9</span> Error Handling</h2>
 <p>IMPACT-VIS implements <strong>layered error handling</strong>:</p>
 <p><strong>Layer 1: Validation</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In data_manager.R</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>validation_result <span class="ot">&lt;-</span> <span class="fu">validate_gds_file</span>(gds_path)</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span>validation_result<span class="sc">$</span>is_valid) {</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">warning</span>(<span class="st">"GDS validation failed: "</span>, validation_result<span class="sc">$</span>message)</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In data_manager.R</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>validation_result <span class="ot">&lt;-</span> <span class="fu">validate_gds_file</span>(gds_path)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span>validation_result<span class="sc">$</span>is_valid) {</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">warning</span>(<span class="st">"GDS validation failed: "</span>, validation_result<span class="sc">$</span>message)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Layer 2: Graceful Degradation</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In main_panel server</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">observe</span>({</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  data <span class="ot">&lt;-</span> <span class="fu">filtered_data</span>()  </span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">is.null</span>(data)) {</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Render error message instead of plot</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    output<span class="sc">$</span>main_plot <span class="ot">&lt;-</span> <span class="fu">renderUI</span>({</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>      <span class="fu">div</span>(<span class="at">class =</span> <span class="st">"alert alert-danger"</span>, <span class="st">"No data to display"</span>)</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    })</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    output<span class="sc">$</span>main_plot <span class="ot">&lt;-</span> <span class="fu">renderPlotly</span>({...})</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In main_panel server</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">observe</span>({</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  data <span class="ot">&lt;-</span> <span class="fu">filtered_data</span>()  </span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">is.null</span>(data)) {</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Render error message instead of plot</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    output<span class="sc">$</span>main_plot <span class="ot">&lt;-</span> <span class="fu">renderUI</span>({</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>      <span class="fu">div</span>(<span class="at">class =</span> <span class="st">"alert alert-danger"</span>, <span class="st">"No data to display"</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    output<span class="sc">$</span>main_plot <span class="ot">&lt;-</span> <span class="fu">renderPlotly</span>({...})</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Layer 3: User Notification</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In error_handler.R</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>show_error <span class="ot">&lt;-</span> <span class="cf">function</span>(message) {</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Render modal dialog with error</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  shinyjs<span class="sc">::</span><span class="fu">addClass</span>(<span class="st">"body"</span>, <span class="st">"modal-active"</span>)</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  session<span class="sc">$</span><span class="fu">sendCustomMessage</span>(<span class="st">"show_error"</span>, message)</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In error_handler.R</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>show_error <span class="ot">&lt;-</span> <span class="cf">function</span>(message) {</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Render modal dialog with error</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  shinyjs<span class="sc">::</span><span class="fu">addClass</span>(<span class="st">"body"</span>, <span class="st">"modal-active"</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  session<span class="sc">$</span><span class="fu">sendCustomMessage</span>(<span class="st">"show_error"</span>, message)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="testing-strategy" class="level2" data-number="8">
-<h2 data-number="8" class="anchored" data-anchor-id="testing-strategy"><span class="header-section-number">8</span> Testing Strategy</h2>
-<section id="unit-tests" class="level3" data-number="8.1">
-<h3 data-number="8.1" class="anchored" data-anchor-id="unit-tests"><span class="header-section-number">8.1</span> Unit Tests</h3>
-<p>Unit tests for Box modules in <code>tests/testthat/</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># tests/testthat/test-data-manager.R</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>data_manager,</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="fu">test_that</span>(<span class="st">"load_gds_data returns data frame"</span>, {</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  path <span class="ot">&lt;-</span> <span class="st">"tests/testthat/fixtures/sample.gds"</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  result <span class="ot">&lt;-</span> data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(path, <span class="at">num_variants =</span> <span class="dv">100</span>)</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expect_s3_class</span>(result, <span class="st">"data.frame"</span>)</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expect_true</span>(<span class="fu">nrow</span>(result) <span class="sc">&lt;=</span> <span class="dv">100</span>)</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="fu">test_that</span>(<span class="st">"load_gds_data returns NULL on invalid path"</span>, {</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  result <span class="ot">&lt;-</span> data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(<span class="st">"invalid_path.gds"</span>)</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expect_null</span>(result)</span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Testing Non-Exported Functions</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Get the internal namespace</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>impl <span class="ot">&lt;-</span> <span class="fu">attr</span>(data_manager, <span class="st">"namespace"</span>)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">test_that</span>(<span class="st">"apply_af_filter filters correctly"</span>, {</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Test private function</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expect_true</span>(impl<span class="sc">$</span><span class="fu">apply_af_filter</span>(...))</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="testing-box-modules" class="level2" data-number="10">
+<h2 data-number="10" class="anchored" data-anchor-id="testing-box-modules"><span class="header-section-number">10</span> Testing Box Modules</h2>
+<p>Rhino integrates <code>testthat</code> for unit testing of Box modules. Each logic module should have a corresponding test file in <code>tests/testthat/</code>.</p>
+<section id="testing-exported-functions" class="level3" data-number="10.1">
+<h3 data-number="10.1" class="anchored" data-anchor-id="testing-exported-functions"><span class="header-section-number">10.1</span> Testing Exported Functions</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># tests/testthat/test-data-manager.R</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>data_manager,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="fu">describe</span>(<span class="st">"data_manager$load_gds_data"</span>, {</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">it</span>(<span class="st">"loads GDS and returns data.frame"</span>, {</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    path <span class="ot">&lt;-</span> <span class="st">"tests/testthat/fixtures/sample001_SNV_IMPACT.gds"</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    result <span class="ot">&lt;-</span> data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(path, <span class="at">num_variants =</span> <span class="dv">100</span>)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">expect_s3_class</span>(result, <span class="st">"data.frame"</span>)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">expect_true</span>(<span class="fu">nrow</span>(result) <span class="sc">&lt;=</span> <span class="dv">100</span>)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">it</span>(<span class="st">"returns NULL for invalid path"</span>, {</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    result <span class="ot">&lt;-</span> data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(<span class="st">"nonexistent.gds"</span>)</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">expect_null</span>(result)</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">it</span>(<span class="st">"applies filters correctly"</span>, {</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    path <span class="ot">&lt;-</span> <span class="st">"tests/testthat/fixtures/sample001_SNV_IMPACT.gds"</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    unfiltered <span class="ot">&lt;-</span> data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(path)</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    filtered <span class="ot">&lt;-</span> data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>      path,</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>      <span class="at">filters =</span> <span class="fu">list</span>(<span class="at">consequence_tier =</span> <span class="st">"HIGH"</span>)</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">expect_true</span>(<span class="fu">nrow</span>(filtered) <span class="sc">&lt;=</span> <span class="fu">nrow</span>(unfiltered))</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="integration-tests" class="level3" data-number="8.2">
-<h3 data-number="8.2" class="anchored" data-anchor-id="integration-tests"><span class="header-section-number">8.2</span> Integration Tests</h3>
-<p>End-to-end tests via Cypress (<code>tests/cypress/</code>):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode javascript code-with-copy"><code class="sourceCode javascript"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">describe</span>(<span class="st">"IMPACT-VIS Integration"</span><span class="op">,</span> () <span class="kw">=&gt;</span> {</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">it</span>(<span class="st">"loads sample and displays plot"</span><span class="op">,</span> () <span class="kw">=&gt;</span> {</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    cy<span class="op">.</span><span class="fu">visit</span>(<span class="st">"/"</span>)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    cy<span class="op">.</span><span class="fu">get</span>(<span class="st">"[data-testid=sample-picker]"</span>)<span class="op">.</span><span class="fu">select</span>(<span class="st">"sample_1"</span>)</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    cy<span class="op">.</span><span class="fu">get</span>(<span class="st">"[data-testid=main-plot]"</span>)<span class="op">.</span><span class="fu">should</span>(<span class="st">"be.visible"</span>)</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="testing-non-exported-private-functions" class="level3" data-number="10.2">
+<h3 data-number="10.2" class="anchored" data-anchor-id="testing-non-exported-private-functions"><span class="header-section-number">10.2</span> Testing Non-Exported (Private) Functions</h3>
+<p>For testing internal functions (prefixed with <code>.</code>), access the module’s namespace:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># tests/testthat/test-validators.R</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>validators,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="fu">describe</span>(<span class="st">"validators internals"</span>, {</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">it</span>(<span class="st">"checks GDS structure correctly"</span>, {</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Get internal namespace</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    impl <span class="ot">&lt;-</span> <span class="fu">attr</span>(validators, <span class="st">"namespace"</span>)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    path <span class="ot">&lt;-</span> <span class="st">"tests/testthat/fixtures/sample001_SNV_IMPACT.gds"</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Test private function</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    result <span class="ot">&lt;-</span> impl<span class="sc">$</span><span class="fu">.check_gds_nodes</span>(path)</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">expect_true</span>(result<span class="sc">$</span>has_impact_annotation)</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
+<section id="running-tests" class="level3" data-number="10.3">
+<h3 data-number="10.3" class="anchored" data-anchor-id="running-tests"><span class="header-section-number">10.3</span> Running Tests</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run all tests</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"testthat::test_dir('tests/testthat')"</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Run specific test file</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"testthat::test_file('tests/testthat/test-data-manager.R')"</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Run with coverage report</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"covr::package_coverage()"</span> <span class="kw">|</span> <span class="fu">less</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="reproducibility" class="level2" data-number="9">
-<h2 data-number="9" class="anchored" data-anchor-id="reproducibility"><span class="header-section-number">9</span> Reproducibility</h2>
-<section id="dependency-versioning" class="level3" data-number="9.1">
-<h3 data-number="9.1" class="anchored" data-anchor-id="dependency-versioning"><span class="header-section-number">9.1</span> Dependency Versioning</h3>
-<p><code>renv.lock</code> pins exact versions of all R packages:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"R"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"Version"</span><span class="fu">:</span> <span class="st">"4.3.0"</span><span class="fu">,</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"Repositories"</span><span class="fu">:</span> <span class="ot">[</span><span class="er">...</span><span class="ot">]</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"Packages"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"ggplot2"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"Package"</span><span class="fu">:</span> <span class="st">"ggplot2"</span><span class="fu">,</span></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"Version"</span><span class="fu">:</span> <span class="st">"3.4.2"</span><span class="fu">,</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"Source"</span><span class="fu">:</span> <span class="st">"Repository"</span><span class="fu">,</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"Repository"</span><span class="fu">:</span> <span class="st">"CRAN"</span></span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">},</span></span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="er">...</span></span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Setup</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install exact versions</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"renv::restore(prompt = FALSE)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="docker-reproducibility" class="level3" data-number="9.2">
-<h3 data-number="9.2" class="anchored" data-anchor-id="docker-reproducibility"><span class="header-section-number">9.2</span> Docker Reproducibility</h3>
-<p><code>Dockerfile</code> encapsulates R, OS, and all dependencies:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode dockerfile code-with-copy"><code class="sourceCode dockerfile"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> r-base:4.3.0</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">RUN</span> <span class="ex">apt-get</span> update <span class="kw">&amp;&amp;</span> <span class="ex">apt-get</span> install <span class="at">-y</span> ...</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> . /app</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="kw">WORKDIR</span> /app</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="kw">RUN</span> <span class="ex">R</span> <span class="at">-e</span> <span class="st">"renv::restore(prompt = FALSE)"</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="kw">CMD</span> [<span class="st">"R"</span>, <span class="st">"-e"</span>, <span class="st">"shiny::runApp('app')"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Build &amp; Run</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-t</span> impact-vis:1.0.0 .</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 impact-vis:1.0.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-</section>
-<section id="performance-optimization" class="level2" data-number="10">
-<h2 data-number="10" class="anchored" data-anchor-id="performance-optimization"><span class="header-section-number">10</span> Performance Optimization</h2>
-<section id="memory-efficiency" class="level3" data-number="10.1">
-<h3 data-number="10.1" class="anchored" data-anchor-id="memory-efficiency"><span class="header-section-number">10.1</span> Memory Efficiency</h3>
-<ol type="1">
-<li><strong>On-Disk Filtering</strong>: SeqArray filters before loading to RAM</li>
-<li><strong>Lazy Evaluation</strong>: Data loaded only when needed</li>
-<li><strong>Garbage Collection</strong>: <code>gc()</code> after large operations</li>
-<li><strong>Minimal Reactivity</strong>: Only essential computations triggered</li>
-</ol>
-</section>
-<section id="execution-speed" class="level3" data-number="10.2">
-<h3 data-number="10.2" class="anchored" data-anchor-id="execution-speed"><span class="header-section-number">10.2</span> Execution Speed</h3>
-<ol type="1">
-<li><strong>Caching</strong>: Memoization for expensive operations</li>
-<li><strong>Batch Operations</strong>: Vectorized computations over loops</li>
-<li><strong>Index Usage</strong>: Genomic intervals indexed for fast queries</li>
-</ol>
+<section id="test-fixtures" class="level3" data-number="10.4">
+<h3 data-number="10.4" class="anchored" data-anchor-id="test-fixtures"><span class="header-section-number">10.4</span> Test Fixtures</h3>
+<p>Fixtures are stored in <code>tests/testthat/fixtures/</code> and represent realistic (but anonymized) sample data:</p>
+<ul>
+<li><code>sample001_SNV_IMPACT.gds</code> — Complete valid GDS file (~10k variants)</li>
+<li><code>sample001_SV_IMPACT.tsv</code> — AnnotSV-format SV file (~150 variants)</li>
+<li><code>sample001_CNV_IMPACT.txt</code> — SCIP-format CNV file (~200 segments)</li>
+</ul>
+<p>All fixtures are derived from actual IMPACT outputs but use generic sample IDs.</p>
 </section>
 </section>
-<section id="configuration-management" class="level2" data-number="11">
-<h2 data-number="11" class="anchored" data-anchor-id="configuration-management"><span class="header-section-number">11</span> Configuration Management</h2>
-<p><code>config.yml</code> controls application behavior:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">default</span><span class="kw">:</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">sample_dir</span><span class="kw">:</span><span class="at"> </span><span class="st">"app/data"</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">max_variants</span><span class="kw">:</span><span class="at"> </span><span class="dv">1000</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">log_level</span><span class="kw">:</span><span class="at"> </span><span class="st">"INFO"</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">bravo_threshold</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.01</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="fu">production</span><span class="kw">:</span></span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">sample_dir</span><span class="kw">:</span><span class="at"> </span><span class="st">"/data/samples"</span></span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">max_variants</span><span class="kw">:</span><span class="at"> </span><span class="dv">5000</span></span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">log_level</span><span class="kw">:</span><span class="at"> </span><span class="st">"WARN"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Access in R</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(config)</span>
+<section id="error-handling-resilience" class="level2" data-number="11">
+<h2 data-number="11" class="anchored" data-anchor-id="error-handling-resilience"><span class="header-section-number">11</span> Error Handling &amp; Resilience</h2>
+<p>IMPACT-VIS implements <strong>three-layer error handling</strong> to ensure graceful degradation and user-facing feedback:</p>
+<section id="layer-1-validation-prevention" class="level3" data-number="11.1">
+<h3 data-number="11.1" class="anchored" data-anchor-id="layer-1-validation-prevention"><span class="header-section-number">11.1</span> Layer 1: Validation (Prevention)</h3>
+<p>Validation occurs at data entry—files are validated before loading:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/logic/data_manager.R</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>load_gds_data <span class="ot">&lt;-</span> <span class="cf">function</span>(gds_path, ...) {</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Validate first</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  validation_result <span class="ot">&lt;-</span> validators<span class="sc">$</span><span class="fu">validate_gds_file</span>(gds_path)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>validation_result<span class="sc">$</span>is_valid) {</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">warning</span>(<span class="st">"GDS validation failed: "</span>, validation_result<span class="sc">$</span>message)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="cn">NULL</span>)  <span class="co"># Signal failure to caller</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Proceed only if valid</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  ...</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Contract</strong>: All loaders (<code>load_gds_data</code>, <code>load_sv_data</code>, <code>load_cnv_data</code>) return <code>NULL</code> with <code>warning()</code> on failure—never raise exceptions.</p>
+</section>
+<section id="layer-2-graceful-degradation-response" class="level3" data-number="11.2">
+<h3 data-number="11.2" class="anchored" data-anchor-id="layer-2-graceful-degradation-response"><span class="header-section-number">11.2</span> Layer 2: Graceful Degradation (Response)</h3>
+<p>If data fails to load, modules respond appropriately without crashing:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/view/main_panel.R</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(id, sample_api, settings_api) {</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">moduleServer</span>(id, <span class="cf">function</span>(input, output, session) {</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    filtered_data <span class="ot">&lt;-</span> <span class="fu">reactive</span>({</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>      data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(...)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Render error OR plot</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    output<span class="sc">$</span>main_plot <span class="ot">&lt;-</span> <span class="fu">renderPlotly</span>({</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>      data <span class="ot">&lt;-</span> <span class="fu">filtered_data</span>()</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="fu">is.null</span>(data)) {</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Render error message instead of crashing</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>        <span class="fu">plot_ly</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>          <span class="fu">add_text</span>(<span class="at">text =</span> <span class="st">"No data available for selected sample"</span>,</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>                   <span class="at">textposition =</span> <span class="st">"middle center"</span>,</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>                   <span class="at">showlegend =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>      } <span class="cf">else</span> {</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>        plot_gds<span class="sc">$</span><span class="fu">plot_snv_scatter</span>(data)</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="layer-3-user-notification-communication" class="level3" data-number="11.3">
+<h3 data-number="11.3" class="anchored" data-anchor-id="layer-3-user-notification-communication"><span class="header-section-number">11.3</span> Layer 3: User Notification (Communication)</h3>
+<p>Errors are communicated to users via the error handler:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/logic/error_handler.R</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>sample_dir <span class="ot">&lt;-</span> config<span class="sc">::</span><span class="fu">get</span>(<span class="st">"sample_dir"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>show_error <span class="ot">&lt;-</span> <span class="cf">function</span>(title, message) {</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Display modal with error details</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  shinyjs<span class="sc">::</span><span class="fu">runjs</span>(<span class="fu">sprintf</span>(</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"alert('%s: %s')"</span>, title, message</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>show_warning <span class="ot">&lt;-</span> <span class="cf">function</span>(message) {</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Display inline warning banner</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>show_success <span class="ot">&lt;-</span> <span class="cf">function</span>(message) {</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Display success toast</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Usage</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">observe</span>({</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  data <span class="ot">&lt;-</span> <span class="fu">filtered_data</span>()</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">is.null</span>(data)) {</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    error_handler<span class="sc">$</span><span class="fu">show_error</span>(</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Data Loading Failed"</span>,</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Unable to read GDS file. Check file permissions."</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    error_handler<span class="sc">$</span><span class="fu">show_success</span>(</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">paste</span>(<span class="st">"Loaded"</span>, <span class="fu">nrow</span>(data), <span class="st">"variants"</span>)</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="deployment" class="level2" data-number="12">
-<h2 data-number="12" class="anchored" data-anchor-id="deployment"><span class="header-section-number">12</span> Deployment</h2>
+<section id="file-access-constraints" class="level3" data-number="11.4">
+<h3 data-number="11.4" class="anchored" data-anchor-id="file-access-constraints"><span class="header-section-number">11.4</span> File Access Constraints</h3>
+<p>IMPACT-VIS restricts file access to <code>app/data/</code> for security:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/logic/sample_loader.R</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>get_sample_names <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">dir =</span> <span class="st">"app/data"</span>) {</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Enforce directory limit</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"^app/data/?$"</span>, dir)) {</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">warning</span>(<span class="st">"Access denied: can only read from app/data/"</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Scan for sample files</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>  ...</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="reproducibility-environments" class="level2" data-number="12">
+<h2 data-number="12" class="anchored" data-anchor-id="reproducibility-environments"><span class="header-section-number">12</span> Reproducibility &amp; Environments</h2>
 <section id="local-development" class="level3" data-number="12.1">
 <h3 data-number="12.1" class="anchored" data-anchor-id="local-development"><span class="header-section-number">12.1</span> Local Development</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"shiny::runApp('app')"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Setup</strong> (one-time):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> impact-dev</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"renv::restore(prompt = FALSE)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Run</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"shiny::runApp('app')"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Rationale</strong>: <code>renv::restore()</code> installs exact package versions from <code>renv.lock</code>, ensuring reproducibility across machines.</p>
 </section>
 <section id="docker-deployment" class="level3" data-number="12.2">
 <h3 data-number="12.2" class="anchored" data-anchor-id="docker-deployment"><span class="header-section-number">12.2</span> Docker Deployment</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 <span class="dt">\</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-e</span> SHINY_LOG_LEVEL=INFO <span class="dt">\</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  impact-vis:1.0.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Build</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-t</span> impact-vis:1.0.0 .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Run</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 <span class="dt">\</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-e</span> SHINY_LOG_LEVEL=INFO <span class="dt">\</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  impact-vis:1.0.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Dockerfile Structure</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode dockerfile code-with-copy"><code class="sourceCode dockerfile"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> r-base:4.3.0</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="kw">RUN</span> <span class="ex">apt-get</span> update <span class="kw">&amp;&amp;</span> <span class="ex">apt-get</span> install <span class="at">-y</span> <span class="dt">\</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    libgdal-dev libgeos-dev libproj-dev <span class="dt">\</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    pandoc-citeproc</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> renv.lock /app/renv.lock</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="kw">WORKDIR</span> /app</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="kw">RUN</span> <span class="ex">R</span> <span class="at">-e</span> <span class="st">"renv::restore(prompt = FALSE)"</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> . /app</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="kw">CMD</span> [<span class="st">"R"</span>, <span class="st">"-e"</span>, <span class="st">"shiny::runApp('app')"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Rationale</strong>: Docker encapsulates OS, system libraries, R version, and all R packages. Guarantees reproducibility across any host.</p>
 </section>
-<section id="cloud-deployment" class="level3" data-number="12.3">
-<h3 data-number="12.3" class="anchored" data-anchor-id="cloud-deployment"><span class="header-section-number">12.3</span> Cloud Deployment</h3>
-<p>Supported platforms: - <strong>Shiny Server Pro</strong>: Standard Shiny hosting - <strong>ShinyApps.io</strong>: Cloud-based deployment - <strong>Kubernetes</strong>: Container orchestration (via Docker)</p>
+<section id="dependency-versioning" class="level3" data-number="12.3">
+<h3 data-number="12.3" class="anchored" data-anchor-id="dependency-versioning"><span class="header-section-number">12.3</span> Dependency Versioning</h3>
+<p><code>renv.lock</code> is the source of truth for reproducibility:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"R"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"Version"</span><span class="fu">:</span> <span class="st">"4.3.0"</span><span class="fu">,</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"Repositories"</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">"Name"</span><span class="fu">:</span> <span class="st">"CRAN"</span><span class="fu">,</span> <span class="dt">"URL"</span><span class="fu">:</span> <span class="st">"..."</span><span class="fu">}</span><span class="ot">]</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"Packages"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"SeqArray"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"Package"</span><span class="fu">:</span> <span class="st">"SeqArray"</span><span class="fu">,</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"Version"</span><span class="fu">:</span> <span class="st">"1.42.0"</span><span class="fu">,</span></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"Source"</span><span class="fu">:</span> <span class="st">"Bioconductor"</span><span class="fu">,</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"Hash"</span><span class="fu">:</span> <span class="st">"..."</span></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">},</span></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>    <span class="er">...</span></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Update Workflow</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install new package</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"install.packages('new_package')"</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Update lock file</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"renv::snapshot()"</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Commit changes</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add renv.lock</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Update: added new_package v1.2.3"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="cicd-reproducibility" class="level3" data-number="12.4">
+<h3 data-number="12.4" class="anchored" data-anchor-id="cicd-reproducibility"><span class="header-section-number">12.4</span> CI/CD Reproducibility</h3>
+<p>GitHub Actions in <code>.github/workflows/rhino-test.yml</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">test</span><span class="kw">:</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">runs-on</span><span class="kw">:</span><span class="at"> ubuntu-latest</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> actions/checkout@v3</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> r-lib/actions/setup-r@v2</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">with</span><span class="kw">:</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">r-version</span><span class="kw">:</span><span class="at"> </span><span class="st">'4.3.0'</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">run</span><span class="kw">:</span><span class="at"> R -e "renv::restore(prompt = FALSE)"</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">run</span><span class="kw">:</span><span class="at"> R -e "testthat::test_dir('tests/testthat')"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Rationale</strong>: Every pull request runs in a clean environment with locked dependencies, ensuring changes don’t break reproducibility.</p>
 </section>
 </section>
-<section id="security-considerations" class="level2" data-number="13">
-<h2 data-number="13" class="anchored" data-anchor-id="security-considerations"><span class="header-section-number">13</span> Security Considerations</h2>
-<ol type="1">
-<li><strong>Input Validation</strong>: All user inputs validated before processing</li>
-<li><strong>File Access</strong>: Limited to <code>app/data/</code> directory</li>
-<li><strong>Resource Limits</strong>: Max upload size enforced</li>
-<li><strong>Session Timeouts</strong>: Automatic logout after inactivity</li>
-</ol>
+<section id="performance-optimization" class="level2" data-number="13">
+<h2 data-number="13" class="anchored" data-anchor-id="performance-optimization"><span class="header-section-number">13</span> Performance Optimization</h2>
+<section id="memory-efficiency-with-seqarray" class="level3" data-number="13.1">
+<h3 data-number="13.1" class="anchored" data-anchor-id="memory-efficiency-with-seqarray"><span class="header-section-number">13.1</span> Memory Efficiency with SeqArray</h3>
+<p>The critical performance bottleneck is loading large GDS files:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bad: Loads entire GDS into memory</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>gds <span class="ot">&lt;-</span> <span class="fu">seqOpen</span>(<span class="st">"file.gds"</span>)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>all_data <span class="ot">&lt;-</span> <span class="fu">seqGetData</span>(gds, <span class="st">""</span>)  <span class="co"># Everything!</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="fu">seqClose</span>(gds)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Good: Filter on-disk, then extract</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>gds <span class="ot">&lt;-</span> <span class="fu">seqOpen</span>(<span class="st">"file.gds"</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="fu">on.exit</span>(<span class="fu">seqClose</span>(gds), <span class="at">add =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Apply filters BEFORE extraction</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="fu">seqSetFilter</span>(gds, <span class="at">variant.sel =</span> which_variants, <span class="at">sample.sel =</span> which_samples)</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract only filtered data</span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">seqGetData</span>(gds, <span class="st">"genotype/@data"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>IMPACT-VIS Implementation</strong>: - <code>data_manager$load_gds_data()</code> filters on-disk via SeqArray - No intermediate matrices allocated - Memory usage scales with <em>results</em>, not input file size</p>
 </section>
-<section id="future-extensibility" class="level2" data-number="14">
-<h2 data-number="14" class="anchored" data-anchor-id="future-extensibility"><span class="header-section-number">14</span> Future Extensibility</h2>
-<section id="adding-new-variant-type" class="level3" data-number="14.1">
-<h3 data-number="14.1" class="anchored" data-anchor-id="adding-new-variant-type"><span class="header-section-number">14.1</span> Adding New Variant Type</h3>
-<ol type="1">
-<li>Create UI module: <code>app/view/new_variant_ui.R</code></li>
-<li>Create logic module: <code>app/logic/plot_new.R</code></li>
-<li>Add to <code>app/main.R</code> orchestration</li>
-<li>Write tests in <code>tests/testthat/test-new.R</code></li>
-</ol>
+<section id="lazy-reactivity" class="level3" data-number="13.2">
+<h3 data-number="13.2" class="anchored" data-anchor-id="lazy-reactivity"><span class="header-section-number">13.2</span> Lazy Reactivity</h3>
+<p>Computations trigger only when dependencies change:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># This doesn't execute until someone reads `filtered_data()`</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>filtered_data <span class="ot">&lt;-</span> <span class="fu">reactive</span>({</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(...)  <span class="co"># Expensive operation</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="co"># UI only subscribes to what it displays</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>output<span class="sc">$</span>main_plot <span class="ot">&lt;-</span> <span class="fu">renderPlotly</span>({</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filtered_data</span>()  <span class="co"># Now it executes</span></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="adding-new-visualization" class="level3" data-number="14.2">
-<h3 data-number="14.2" class="anchored" data-anchor-id="adding-new-visualization"><span class="header-section-number">14.2</span> Adding New Visualization</h3>
-<ol type="1">
-<li>Implement in plotting module with <code>#' @export</code></li>
-<li>Expose in UI via button/dropdown</li>
-<li>Wire in main reactive flow</li>
-<li>Document in <code>docs/methods/</code></li>
-</ol>
+<section id="vectorized-operations" class="level3" data-number="13.3">
+<h3 data-number="13.3" class="anchored" data-anchor-id="vectorized-operations"><span class="header-section-number">13.3</span> Vectorized Operations</h3>
+<p>All variants processed at once, never in loops:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bad: O(n) passes through data</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (variant <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(data)) {</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (data<span class="sc">$</span>impact[variant] <span class="sc">==</span> <span class="st">"HIGH"</span>) { ... }</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Good: Single vectorized operation</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>high_impact <span class="ot">&lt;-</span> data[data<span class="sc">$</span>impact <span class="sc">==</span> <span class="st">"HIGH"</span>, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="configuration-management" class="level2" data-number="14">
+<h2 data-number="14" class="anchored" data-anchor-id="configuration-management"><span class="header-section-number">14</span> Configuration Management</h2>
+<p><code>config.yml</code> provides environment-specific settings:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">default</span><span class="kw">:</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">sample_dir</span><span class="kw">:</span><span class="at"> </span><span class="st">"app/data"</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">max_variants</span><span class="kw">:</span><span class="at"> </span><span class="dv">1000</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">log_level</span><span class="kw">:</span><span class="at"> </span><span class="st">"INFO"</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">bravo_threshold</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.01</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="fu">development</span><span class="kw">:</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">log_level</span><span class="kw">:</span><span class="at"> </span><span class="st">"DEBUG"</span></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">max_variants</span><span class="kw">:</span><span class="at"> </span><span class="dv">500</span></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a><span class="fu">production</span><span class="kw">:</span></span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">sample_dir</span><span class="kw">:</span><span class="at"> </span><span class="st">"/data/samples"</span></span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">max_variants</span><span class="kw">:</span><span class="at"> </span><span class="dv">5000</span></span>
+<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">log_level</span><span class="kw">:</span><span class="at"> </span><span class="st">"WARN"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Access in R</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(config)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>sample_dir <span class="ot">&lt;-</span> config<span class="sc">::</span><span class="fu">get</span>(<span class="st">"sample_dir"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="deployment-strategies" class="level2" data-number="15">
+<h2 data-number="15" class="anchored" data-anchor-id="deployment-strategies"><span class="header-section-number">15</span> Deployment Strategies</h2>
+<section id="local-development-1" class="level3" data-number="15.1">
+<h3 data-number="15.1" class="anchored" data-anchor-id="local-development-1"><span class="header-section-number">15.1</span> Local Development</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One-time setup</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"renv::restore(prompt = FALSE)"</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Daily development</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"shiny::runApp('app')"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="docker-for-production" class="level3" data-number="15.2">
+<h3 data-number="15.2" class="anchored" data-anchor-id="docker-for-production"><span class="header-section-number">15.2</span> Docker for Production</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Build</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-t</span> impact-vis:1.0.0 .</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Run with volume mount</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 <span class="dt">\</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> /data/samples:/app/app/data <span class="dt">\</span></span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">-e</span> SHINY_LOG_LEVEL=INFO <span class="dt">\</span></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>  impact-vis:1.0.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="cloud-deployment" class="level3" data-number="15.3">
+<h3 data-number="15.3" class="anchored" data-anchor-id="cloud-deployment"><span class="header-section-number">15.3</span> Cloud Deployment</h3>
+<p>IMPACT-VIS can deploy to: - <strong>Shiny Server Pro</strong>: Enterprise self-hosted - <strong>ShinyApps.io</strong>: Rapid cloud deployment - <strong>Kubernetes</strong>: Scalable orchestration (via Docker)</p>
+</section>
+</section>
+<section id="security-access-control" class="level2" data-number="16">
+<h2 data-number="16" class="anchored" data-anchor-id="security-access-control"><span class="header-section-number">16</span> Security &amp; Access Control</h2>
+<section id="input-validation" class="level3" data-number="16.1">
+<h3 data-number="16.1" class="anchored" data-anchor-id="input-validation"><span class="header-section-number">16.1</span> Input Validation</h3>
+<p>All user inputs validated before processing: - File paths restricted to <code>app/data/</code> - File types validated by extension - GDS structure validated before opening - Sample IDs sanitized to prevent path traversal</p>
+</section>
+<section id="resource-limits" class="level3" data-number="16.2">
+<h3 data-number="16.2" class="anchored" data-anchor-id="resource-limits"><span class="header-section-number">16.2</span> Resource Limits</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In config.yml</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>default<span class="sc">:</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  max_upload_size_mb<span class="sc">:</span> <span class="dv">100</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  max_variants_per_query<span class="sc">:</span> <span class="dv">5000</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  session_timeout_minutes<span class="sc">:</span> <span class="dv">60</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="data-access" class="level3" data-number="16.3">
+<h3 data-number="16.3" class="anchored" data-anchor-id="data-access"><span class="header-section-number">16.3</span> Data Access</h3>
+<ul>
+<li><strong>Read-only</strong>: Application never modifies input files</li>
+<li><strong>Isolated</strong>: Each session operates on separate data copy</li>
+<li><strong>Logging</strong>: All file access logged to <code>app/data/IMPACT-VIS.log</code></li>
+</ul>
+</section>
+</section>
+<section id="extending-impact-vis" class="level2" data-number="17">
+<h2 data-number="17" class="anchored" data-anchor-id="extending-impact-vis"><span class="header-section-number">17</span> Extending IMPACT-VIS</h2>
+<section id="adding-a-new-plotting-function" class="level3" data-number="17.1">
+<h3 data-number="17.1" class="anchored" data-anchor-id="adding-a-new-plotting-function"><span class="header-section-number">17.1</span> Adding a New Plotting Function</h3>
+<p><strong>Step 1</strong>: Enhance a plotting module (example: improve SV track styling)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/logic/plot_sv.R (modify exported function)</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>plot_sv_tracks <span class="ot">&lt;-</span> <span class="cf">function</span>(data, chr_lengths, <span class="at">selected_chr =</span> <span class="st">"All"</span>, </span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>                          <span class="at">sv_types_to_show =</span> <span class="fu">c</span>(<span class="st">"DEL"</span>, <span class="st">"DUP"</span>, <span class="st">"INS"</span>, <span class="st">"INV"</span>, <span class="st">"BND"</span>)) {</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Filter by SV type</span></span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>  data <span class="ot">&lt;-</span> data <span class="sc">%&gt;%</span> <span class="fu">filter</span>(type <span class="sc">%in%</span> sv_types_to_show)</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Create five horizontal tracks with improved styling</span></span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(data, <span class="fu">aes</span>(<span class="at">x =</span> start, <span class="at">y =</span> track, <span class="at">color =</span> type)) <span class="sc">+</span></span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_segment</span>(<span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">sv_colors</span>()) <span class="sc">+</span></span>
+<span id="cb37-13"><a href="#cb37-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Structural Variants"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb37-14"><a href="#cb37-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplotly</span>()</span>
+<span id="cb37-15"><a href="#cb37-15" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Step 2</strong>: Update IMPACT Plot composition</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/view/main_panel.R (reactive that combines all panels)</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>impact_plot <span class="ot">&lt;-</span> <span class="fu">reactive</span>({</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">req</span>(<span class="fu">snv_data</span>(), <span class="fu">sv_data</span>(), <span class="fu">cnv_data</span>())</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>  snv_panel <span class="ot">&lt;-</span> plot_gds<span class="sc">$</span><span class="fu">plot_snv_scatter</span>(<span class="fu">snv_data</span>())</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>  sv_panel <span class="ot">&lt;-</span> plot_sv<span class="sc">$</span><span class="fu">plot_sv_tracks</span>(<span class="fu">sv_data</span>())</span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>  cnv_panel <span class="ot">&lt;-</span> plot_cnv<span class="sc">$</span><span class="fu">plot_cnv_track</span>(<span class="fu">cnv_data</span>())</span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>  plot_combine<span class="sc">$</span><span class="fu">combine_plots</span>(</span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">sv_plot =</span> sv_panel,</span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">cnv_plot =</span> cnv_panel,</span>
+<span id="cb38-13"><a href="#cb38-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">gds =</span> <span class="fu">list</span>(<span class="at">plot =</span> snv_panel, <span class="at">y_range =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span>)),</span>
+<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">selected_chr =</span> <span class="fu">selected_chromosome</span>()</span>
+<span id="cb38-15"><a href="#cb38-15" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb38-16"><a href="#cb38-16" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Step 3</strong>: Test the IMPACT Plot</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co"># tests/testthat/test-plot-combine.R</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="fu">test_that</span>(<span class="st">"IMPACT Plot renders all three panels"</span>, {</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  snv_data <span class="ot">&lt;-</span> <span class="fu">sample_gds_data</span>()</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>  sv_data <span class="ot">&lt;-</span> <span class="fu">sample_sv_data</span>()</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>  cnv_data <span class="ot">&lt;-</span> <span class="fu">sample_cnv_data</span>()</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>  snv_panel <span class="ot">&lt;-</span> plot_gds<span class="sc">$</span><span class="fu">plot_snv_scatter</span>(snv_data)</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>  sv_panel <span class="ot">&lt;-</span> plot_sv<span class="sc">$</span><span class="fu">plot_sv_tracks</span>(sv_data)</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>  cnv_panel <span class="ot">&lt;-</span> plot_cnv<span class="sc">$</span><span class="fu">plot_cnv_track</span>(cnv_data)</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>  result <span class="ot">&lt;-</span> plot_combine<span class="sc">$</span><span class="fu">combine_plots</span>(</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">sv_plot =</span> sv_panel,</span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">cnv_plot =</span> cnv_panel,</span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">gds =</span> <span class="fu">list</span>(<span class="at">plot =</span> snv_panel, <span class="at">y_range =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span>))</span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expect_s3_class</span>(result, <span class="st">"plotly"</span>)</span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="adding-a-new-data-filter" class="level3" data-number="17.2">
+<h3 data-number="17.2" class="anchored" data-anchor-id="adding-a-new-data-filter"><span class="header-section-number">17.2</span> Adding a New Data Filter</h3>
+<p><strong>Step 1</strong>: Implement in validators</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/logic/validators.R (add new filter function)</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>apply_transcript_filter <span class="ot">&lt;-</span> <span class="cf">function</span>(data, gene_list) {</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  data[data<span class="sc">$</span>gene <span class="sc">%in%</span> gene_list, ]</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Step 2</strong>: Wire in data_manager</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/logic/data_manager.R</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(filters<span class="sc">$</span>genes)) {</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  data <span class="ot">&lt;-</span> validators<span class="sc">$</span><span class="fu">apply_transcript_filter</span>(data, filters<span class="sc">$</span>genes)</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Step 3</strong>: Add UI control</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/view/filters_ui.R</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>ui <span class="ot">&lt;-</span> <span class="cf">function</span>(id) {</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  ns <span class="ot">&lt;-</span> <span class="fu">NS</span>(id)</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">TagList</span>(</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ComboBox.shinyInput</span>(</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">id =</span> <span class="fu">ns</span>(<span class="st">"genes"</span>),</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">label =</span> <span class="st">"Filter by Gene"</span>,</span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">multiSelect =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">options =</span> gene_options</span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="references" class="level2" data-number="18">
+<h2 data-number="18" class="anchored" data-anchor-id="references"><span class="header-section-number">18</span> References</h2>
+<ul>
+<li><a href="https://appsilon.com/rhino/">Appsilon Rhino</a></li>
+<li><a href="https://klmr.me/box/">Box Module System</a></li>
+<li><a href="https://bioconductor.org/packages/SeqArray/">SeqArray Documentation</a></li>
+<li><a href="https://shiny.rstudio.com/articles/app-formats.html">Shiny Best Practices</a></li>
+<li><a href="https://appsilon.github.io/shiny.fluent/">shiny.fluent</a></li>
+</ul>
 <hr>
 <p><strong>Document Version</strong>: 1.0.0<br>
 <strong>Last Updated</strong>: <code>r Sys.Date()</code></p>
 
 
-</section>
 </section>
 
 </main> <!-- /main -->

@@ -11,46 +11,56 @@ This page is under construction. Complete API documentation will be auto-generat
 
 ## Overview
 
-The `plot_sv.R` module provides arc and circos plot visualization for structural variants.
+The `plot_sv.R` module provides visualization for structural variants in the IMPACT Plot. SVs are displayed as five horizontal tracks (one per SV type) with color encoding for rapid visual differentiation.
 
 **Location**: `app/logic/plot_sv.R`
 
 ## Key Functions
 
-### `create_sv_arc_plot()`
+### `plot_sv_tracks()`
 
-Creates arc plot showing structural variant breakpoints.
-
-**Parameters**:
-- `data` (data.frame): SV data with coordinates
-- `highlight` (character): Optional variant IDs to highlight
-
-**Returns**: `plotly` object
-
-### `create_sv_circos_plot()`
-
-Creates circular genome view of structural variants.
+Creates the SV track panel showing five horizontal tracks, one for each structural variant type.
 
 **Parameters**:
-- `data` (data.frame): SV data
+- `data` (data.frame): SV data with coordinates, SV type, and breakpoint information
+- `chr_lengths` (numeric vector): Named vector of chromosome lengths for genomic coordinate scaling
+- `selected_chr` (character): "All" for genome-wide visualization or single chromosome (e.g., "5")
 
-**Returns**: `plotly` object
+**Returns**: `plotly` object (designed for integration into IMPACT Plot top panel via `combine_plots()`)
+
+**Details**: Generates the SV component of the IMPACT Plot with five horizontal tracks representing:
+1. **Deletions** (red): Loss of genomic sequence
+2. **Duplications** (blue): Duplication of genomic sequence
+3. **Insertions** (green): Insertion of sequence from elsewhere
+4. **Inversions** (orange): Reversal of sequence orientation
+5. **Translocations** (purple): Rearrangement between non-homologous chromosomes
+
+Each SV is represented as a horizontal bar segment at its breakpoint location(s). Color coding enables instant visual differentiation of SV types across the genome.
 
 ## Usage
 
 ```r
 box::use(
-  app/logic/plot_sv[create_sv_arc_plot]
+  app/logic/plot_sv[plot_sv_tracks]
 )
 
-# Create arc plot
-p <- create_sv_arc_plot(
+# Create SV track panel for IMPACT Plot
+p <- plot_sv_tracks(
   data = sv_data,
-  highlight = c("SV_001", "SV_042")
+  chr_lengths = chr_lengths,
+  selected_chr = "All"
 )
 ```
 
+## Interactivity
+
+All plots return `plotly` objects with hover tooltips, zoom, and pan capabilities:
+- **Hover Tooltips**: View detailed SV annotations (type, coordinates, genes affected, etc.)
+- **Zoom/Pan**: Synchronized with other IMPACT Plot panels
+- **Track Separation**: Five distinct horizontal tracks prevent visual overlap
+
 ## See Also
 
+- [Plot Combine: IMPACT Plot Composition](plot_combine.qmd)
 - [GDS Plotting](plot_gds.qmd)
 - [Methods: SV Processing](../methods/03-sv-processing.qmd)

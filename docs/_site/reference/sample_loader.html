@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="API reference for sample discovery and file path resolution">
+<meta name="description" content="API reference for sample discovery and file loading">
 
-<title>Sample Loader – IMPACT-VIS Documentation</title>
+<title>Sample Loader Module</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -66,7 +66,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../../app/static/js/IMPACT_LOGO.png" rel="icon" type="image/png">
+<link href="../static/IMPACT_transparent.png" rel="icon" type="image/png">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
@@ -79,9 +79,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -115,7 +115,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link rel="stylesheet" href="../styles/custom.scss">
 </head>
 
-<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -258,7 +258,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     };
     const authorPrefersDark = false;
-    const darkModeDefault = authorPrefersDark;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
       document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
       document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
     let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
@@ -271,6 +272,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
     };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
     // Switch to dark mode if need be
     if (hasAlternateSentinel()) {
       toggleColorMode(true);
@@ -285,11 +294,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="../index.html" class="navbar-brand navbar-brand-logo">
-    <img src="../../app/static/js/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
-    <img src="../../app/static/js/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
-    </a>
-    <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">IMPACT-VIS</span>
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -311,7 +317,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">Methods</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../reference/index.html"> 
+    <a class="nav-link active" href="../reference/index.html" aria-current="page"> 
 <span class="menu-text">API Reference</span></a>
   </li>  
 </ul>
@@ -328,27 +334,114 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
       </div> <!-- /container-fluid -->
     </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../reference/sample_loader.html">Sample Loader Module</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
 </header>
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">API Reference</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/data_manager.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data Manager Module</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/validators.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data Validators</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/error_handler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Error Handler</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/sample_loader.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Sample Loader Module</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/plot_gds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GDS Plotting Functions</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/plot_sv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SV Plotting Functions</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/plot_cnv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">CNV Plotting Functions</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/plot_combine.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Plot Combine Module</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/variant_modal_helpers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variant Modal Helpers Module</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#sample-loader" id="toc-sample-loader" class="nav-link active" data-scroll-target="#sample-loader"><span class="header-section-number">1</span> Sample Loader</a>
+  <li><a href="#sample-loader-module" id="toc-sample-loader-module" class="nav-link active" data-scroll-target="#sample-loader-module"><span class="header-section-number">1</span> Sample Loader Module</a>
   <ul class="collapse">
   <li><a href="#overview" id="toc-overview" class="nav-link" data-scroll-target="#overview"><span class="header-section-number">1.1</span> Overview</a></li>
-  <li><a href="#key-functions" id="toc-key-functions" class="nav-link" data-scroll-target="#key-functions"><span class="header-section-number">1.2</span> Key Functions</a>
+  <li><a href="#exported-functions" id="toc-exported-functions" class="nav-link" data-scroll-target="#exported-functions"><span class="header-section-number">1.2</span> Exported Functions</a>
   <ul class="collapse">
   <li><a href="#get_sample_names" id="toc-get_sample_names" class="nav-link" data-scroll-target="#get_sample_names"><span class="header-section-number">1.2.1</span> <code>get_sample_names()</code></a></li>
   <li><a href="#expected_sample_paths" id="toc-expected_sample_paths" class="nav-link" data-scroll-target="#expected_sample_paths"><span class="header-section-number">1.2.2</span> <code>expected_sample_paths()</code></a></li>
-  <li><a href="#validate_sample_files" id="toc-validate_sample_files" class="nav-link" data-scroll-target="#validate_sample_files"><span class="header-section-number">1.2.3</span> <code>validate_sample_files()</code></a></li>
+  <li><a href="#load_sample_files" id="toc-load_sample_files" class="nav-link" data-scroll-target="#load_sample_files"><span class="header-section-number">1.2.3</span> <code>load_sample_files()</code></a></li>
+  <li><a href="#close_gds_handle" id="toc-close_gds_handle" class="nav-link" data-scroll-target="#close_gds_handle"><span class="header-section-number">1.2.4</span> <code>close_gds_handle()</code></a></li>
   </ul></li>
-  <li><a href="#usage" id="toc-usage" class="nav-link" data-scroll-target="#usage"><span class="header-section-number">1.3</span> Usage</a></li>
-  <li><a href="#file-naming-convention" id="toc-file-naming-convention" class="nav-link" data-scroll-target="#file-naming-convention"><span class="header-section-number">1.4</span> File Naming Convention</a></li>
+  <li><a href="#implementation-details" id="toc-implementation-details" class="nav-link" data-scroll-target="#implementation-details"><span class="header-section-number">1.3</span> Implementation Details</a>
+  <ul class="collapse">
+  <li><a href="#sample-discovery-flow" id="toc-sample-discovery-flow" class="nav-link" data-scroll-target="#sample-discovery-flow"><span class="header-section-number">1.3.1</span> Sample Discovery Flow</a></li>
+  <li><a href="#file-naming-requirements" id="toc-file-naming-requirements" class="nav-link" data-scroll-target="#file-naming-requirements"><span class="header-section-number">1.3.2</span> File Naming Requirements</a></li>
+  <li><a href="#partial-failure-tolerance" id="toc-partial-failure-tolerance" class="nav-link" data-scroll-target="#partial-failure-tolerance"><span class="header-section-number">1.3.3</span> Partial Failure Tolerance</a></li>
+  </ul></li>
+  <li><a href="#common-workflows" id="toc-common-workflows" class="nav-link" data-scroll-target="#common-workflows"><span class="header-section-number">1.4</span> Common Workflows</a>
+  <ul class="collapse">
+  <li><a href="#workflow-1-populate-sample-dropdown" id="toc-workflow-1-populate-sample-dropdown" class="nav-link" data-scroll-target="#workflow-1-populate-sample-dropdown"><span class="header-section-number">1.4.1</span> Workflow 1: Populate Sample Dropdown</a></li>
+  <li><a href="#workflow-2-load-sample-on-selection-change" id="toc-workflow-2-load-sample-on-selection-change" class="nav-link" data-scroll-target="#workflow-2-load-sample-on-selection-change"><span class="header-section-number">1.4.2</span> Workflow 2: Load Sample on Selection Change</a></li>
+  </ul></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also"><span class="header-section-number">1.5</span> See Also</a></li>
   </ul></li>
   </ul>
@@ -360,12 +453,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Sample Loader</h1>
+<h1 class="title">Sample Loader Module</h1>
 </div>
 
 <div>
   <div class="description">
-    API reference for sample discovery and file path resolution
+    API reference for sample discovery and file loading
   </div>
 </div>
 
@@ -382,73 +475,156 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="sample-loader" class="level1" data-number="1">
-<h1 data-number="1"><span class="header-section-number">1</span> Sample Loader</h1>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.</p>
-</div>
-</div>
+<section id="sample-loader-module" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Sample Loader Module</h1>
 <section id="overview" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="overview"><span class="header-section-number">1.1</span> Overview</h2>
-<p>The <code>sample_loader.R</code> module provides sample discovery and file path utilities.</p>
+<p>The <code>sample_loader.R</code> module handles sample discovery and multi-file loading for IMPACT-VIS. It automatically discovers samples by scanning for GDS files and loads associated SV and CNV files with graceful partial-failure tolerance.</p>
 <p><strong>Location</strong>: <code>app/logic/sample_loader.R</code></p>
 </section>
-<section id="key-functions" class="level2" data-number="1.2">
-<h2 data-number="1.2" class="anchored" data-anchor-id="key-functions"><span class="header-section-number">1.2</span> Key Functions</h2>
+<section id="exported-functions" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="exported-functions"><span class="header-section-number">1.2</span> Exported Functions</h2>
 <section id="get_sample_names" class="level3" data-number="1.2.1">
 <h3 data-number="1.2.1" class="anchored" data-anchor-id="get_sample_names"><span class="header-section-number">1.2.1</span> <code>get_sample_names()</code></h3>
-<p>Discovers available sample directories.</p>
-<p><strong>Parameters</strong>: - <code>data_dir</code> (character): Path to data directory</p>
-<p><strong>Returns</strong>: <code>character</code> vector of sample IDs</p>
+<p>Discovers all available samples in a directory by scanning for <code>*_SNV_IMPACT.gds</code> files.</p>
+<p><strong>Parameters</strong>: - <code>dir</code> (character): Directory path to scan (e.g., “app/data”)</p>
+<p><strong>Returns</strong>: Character vector of sample IDs</p>
+<p><strong>Details</strong>: Searches directory for files matching pattern <code>*_SNV_IMPACT.gds</code>, extracts the sample ID by removing the <code>_SNV_IMPACT.gds</code> suffix. Used by the UI to populate the sample selector dropdown.</p>
+<p><strong>Example</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>sample_loader[get_sample_names])</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>samples <span class="ot">&lt;-</span> <span class="fu">get_sample_names</span>(<span class="st">"app/data"</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns: c("1113506", "1142012", "1357986", ...)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="expected_sample_paths" class="level3" data-number="1.2.2">
 <h3 data-number="1.2.2" class="anchored" data-anchor-id="expected_sample_paths"><span class="header-section-number">1.2.2</span> <code>expected_sample_paths()</code></h3>
-<p>Constructs expected file paths for a sample.</p>
-<p><strong>Parameters</strong>: - <code>sample_id</code> (character): Sample identifier - <code>data_dir</code> (character): Data directory path</p>
-<p><strong>Returns</strong>: Named list with <code>gds</code>, <code>sv</code>, <code>cnv</code> paths</p>
+<p>Constructs expected file paths for a given sample ID based on naming conventions.</p>
+<p><strong>Parameters</strong>: - <code>sample</code> (character): Sample ID (e.g., “1113506”) - <code>dir</code> (character): Directory path (e.g., “app/data”)</p>
+<p><strong>Returns</strong>: Named list with paths: - <code>$snv</code>: Path to GDS file (or NULL if doesn’t exist) - <code>$sv</code>: Path to SV TSV file (or NULL if doesn’t exist) - <code>$cnv</code>: Path to CNV TXT file (or NULL if doesn’t exist) - <code>$gda</code>: Path to GeneList.txt (or NULL if doesn’t exist)</p>
+<p><strong>Details</strong>: Constructs paths based on naming conventions: <code>{sample}_SNV_IMPACT.gds</code>, <code>{sample}_SV_IMPACT.tsv</code>, <code>{sample}_CNV_IMPACT.txt</code>. Returns NULL for paths that don’t exist on filesystem, allowing graceful handling of partial datasets.</p>
+<p><strong>Example</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>sample_loader[expected_sample_paths])</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>paths <span class="ot">&lt;-</span> <span class="fu">expected_sample_paths</span>(<span class="st">"1113506"</span>, <span class="st">"app/data"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns list with paths like:</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># $snv: "app/data/1113506_SNV_IMPACT.gds"</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># $sv: "app/data/1113506_SV_IMPACT.tsv"</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># $cnv: "app/data/1113506_CNV_IMPACT.txt"</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># $gda: NULL</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="validate_sample_files" class="level3" data-number="1.2.3">
-<h3 data-number="1.2.3" class="anchored" data-anchor-id="validate_sample_files"><span class="header-section-number">1.2.3</span> <code>validate_sample_files()</code></h3>
-<p>Checks if expected sample files exist.</p>
-<p><strong>Parameters</strong>: - <code>sample_id</code> (character): Sample identifier - <code>data_dir</code> (character): Data directory path</p>
-<p><strong>Returns</strong>: Named logical vector indicating file presence</p>
+<section id="load_sample_files" class="level3" data-number="1.2.3">
+<h3 data-number="1.2.3" class="anchored" data-anchor-id="load_sample_files"><span class="header-section-number">1.2.3</span> <code>load_sample_files()</code></h3>
+<p>Loads all available data files for a sample (GDS, SV, CNV) with partial-failure tolerance.</p>
+<p><strong>Parameters</strong>: - <code>sample</code> (character): Sample ID - <code>dir</code> (character): Directory path (default: “app/data”)</p>
+<p><strong>Returns</strong>: List with: - <code>$gds</code>: Loaded GDS data (data.frame) or NULL - <code>$sv</code>: Loaded SV data (data.frame) or NULL - <code>$cnv</code>: Loaded CNV data (data.frame) or NULL - <code>$errors</code>: Character vector of error messages - <code>$warnings</code>: Character vector of warnings - <code>$any_data_loaded</code>: Logical: TRUE if at least one file loaded successfully - <code>$partial_failure</code>: Logical: TRUE if some files loaded but others failed</p>
+<p><strong>Details</strong>: Attempts to load each file type independently. If one fails, others are still loaded. Returns structured result allowing the UI to: - Display successfully loaded data - Show warnings/errors for failed files - Function with partial data (e.g., show SNV but not SV if SV file missing)</p>
+<p><strong>Example</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>sample_loader[load_sample_files])</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">load_sample_files</span>(<span class="st">"1113506"</span>, <span class="st">"app/data"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (result<span class="sc">$</span>any_data_loaded) {</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Display SNV data if loaded</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(result<span class="sc">$</span>gds)) {</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">"Loaded"</span>, <span class="fu">nrow</span>(result<span class="sc">$</span>gds), <span class="st">"SNVs</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Show warnings for any partial failures</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (result<span class="sc">$</span>partial_failure) {</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">"Warnings:</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">paste</span>(result<span class="sc">$</span>errors, <span class="at">collapse=</span><span class="st">"</span><span class="sc">\n</span><span class="st">"</span>))</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"No data loaded. Errors:</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">paste</span>(result<span class="sc">$</span>errors, <span class="at">collapse=</span><span class="st">"</span><span class="sc">\n</span><span class="st">"</span>))</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="close_gds_handle" class="level3" data-number="1.2.4">
+<h3 data-number="1.2.4" class="anchored" data-anchor-id="close_gds_handle"><span class="header-section-number">1.2.4</span> <code>close_gds_handle()</code></h3>
+<p>Safely closes an open GDS file handle and clears reactive references.</p>
+<p><strong>Parameters</strong>: - <code>gds_handle</code> (reactive): Reactive object holding the GDS handle - <code>gds_path</code> (reactive): Reactive object holding the GDS path</p>
+<p><strong>Returns</strong>: NULL (invisibly)</p>
+<p><strong>Details</strong>: Used internally for cleanup when switching samples or closing the app. Safely closes SeqArray GDS handles without error, then clears reactive values to NULL.</p>
+<p><strong>Example</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>sample_loader[close_gds_handle])</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># In a Shiny module</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">close_gds_handle</span>(gds_handle_reactive, gds_path_reactive)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
-<section id="usage" class="level2" data-number="1.3">
-<h2 data-number="1.3" class="anchored" data-anchor-id="usage"><span class="header-section-number">1.3</span> Usage</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>sample_loader[get_sample_names, expected_sample_paths]</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Discover samples</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>samples <span class="ot">&lt;-</span> <span class="fu">get_sample_names</span>(<span class="st">"/path/to/data"</span>)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Get file paths</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>paths <span class="ot">&lt;-</span> <span class="fu">expected_sample_paths</span>(<span class="st">"1113506"</span>, <span class="st">"/path/to/data"</span>)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns: list(</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">#   gds = "/path/to/data/1113506_SNV_IMPACT.gds",</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">#   sv = "/path/to/data/1113506_SV_IMPACT.tsv",</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co">#   cnv = "/path/to/data/1113506_CNV_IMPACT.txt"</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># )</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="implementation-details" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="implementation-details"><span class="header-section-number">1.3</span> Implementation Details</h2>
+<section id="sample-discovery-flow" class="level3" data-number="1.3.1">
+<h3 data-number="1.3.1" class="anchored" data-anchor-id="sample-discovery-flow"><span class="header-section-number">1.3.1</span> Sample Discovery Flow</h3>
+<ol type="1">
+<li>User opens app → <code>get_sample_names("app/data")</code> → Find all available samples</li>
+<li>User selects sample from dropdown</li>
+<li><code>expected_sample_paths(sample, "app/data")</code> → Get expected file locations</li>
+<li><code>load_sample_files(sample, "app/data")</code> → Load all available file types</li>
+<li>Display loaded data (partial or complete)</li>
+</ol>
 </section>
-<section id="file-naming-convention" class="level2" data-number="1.4">
-<h2 data-number="1.4" class="anchored" data-anchor-id="file-naming-convention"><span class="header-section-number">1.4</span> File Naming Convention</h2>
-<p>Expected files for sample <code>&lt;ID&gt;</code>: - SNV: <code>&lt;ID&gt;_SNV_IMPACT.gds</code> - SV: <code>&lt;ID&gt;_SV_IMPACT.tsv</code> - CNV: <code>&lt;ID&gt;_CNV_IMPACT.txt</code></p>
+<section id="file-naming-requirements" class="level3" data-number="1.3.2">
+<h3 data-number="1.3.2" class="anchored" data-anchor-id="file-naming-requirements"><span class="header-section-number">1.3.2</span> File Naming Requirements</h3>
+<p>For sample “1113506”, expected files:</p>
+<pre><code>app/data/1113506_SNV_IMPACT.gds           (required for sample discovery)
+app/data/1113506_SV_IMPACT.tsv            (optional)
+app/data/1113506_CNV_IMPACT.txt           (optional)
+app/data/1113506_SNV_IMPACT.gds_variant_states.rds (optional, state persistence)</code></pre>
+</section>
+<section id="partial-failure-tolerance" class="level3" data-number="1.3.3">
+<h3 data-number="1.3.3" class="anchored" data-anchor-id="partial-failure-tolerance"><span class="header-section-number">1.3.3</span> Partial Failure Tolerance</h3>
+<p>The module is designed to handle incomplete datasets: - Missing SV file → SNV and CNV still load - Missing CNV file → SNV and SV still load - Missing SV and CNV → SNV alone displays - All files missing → Error returned with specific guidance</p>
+</section>
+</section>
+<section id="common-workflows" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="common-workflows"><span class="header-section-number">1.4</span> Common Workflows</h2>
+<section id="workflow-1-populate-sample-dropdown" class="level3" data-number="1.4.1">
+<h3 data-number="1.4.1" class="anchored" data-anchor-id="workflow-1-populate-sample-dropdown"><span class="header-section-number">1.4.1</span> Workflow 1: Populate Sample Dropdown</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>sample_loader[get_sample_names])</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># In UI</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">selectInput</span>(</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"sample_selector"</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Select Sample:"</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">choices =</span> <span class="fu">get_sample_names</span>(<span class="st">"app/data"</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="workflow-2-load-sample-on-selection-change" class="level3" data-number="1.4.2">
+<h3 data-number="1.4.2" class="anchored" data-anchor-id="workflow-2-load-sample-on-selection-change"><span class="header-section-number">1.4.2</span> Workflow 2: Load Sample on Selection Change</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>sample_loader[load_sample_files],</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>error_handler[show_error, show_warning]</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co"># In server</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">observeEvent</span>(input<span class="sc">$</span>sample_selector, {</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  sample_data <span class="ot">&lt;-</span> <span class="fu">load_sample_files</span>(input<span class="sc">$</span>sample_selector, <span class="st">"app/data"</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (sample_data<span class="sc">$</span>any_data_loaded) {</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Update reactive values with loaded data</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">snv_reactive</span>(sample_data<span class="sc">$</span>gds)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sv_reactive</span>(sample_data<span class="sc">$</span>sv)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cnv_reactive</span>(sample_data<span class="sc">$</span>cnv)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (sample_data<span class="sc">$</span>partial_failure) {</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">show_warning</span>(session, <span class="st">"Partial Data Load"</span>,</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>        <span class="fu">paste</span>(<span class="st">"Some files failed to load:"</span>, </span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>              <span class="fu">paste</span>(sample_data<span class="sc">$</span>errors, <span class="at">collapse=</span><span class="st">"; "</span>)))</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">show_error</span>(session, <span class="st">"Load Failed"</span>,</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Could not load any data for this sample"</span>,</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>      <span class="fu">paste</span>(sample_data<span class="sc">$</span>errors, <span class="at">collapse=</span><span class="st">"</span><span class="sc">\n</span><span class="st">"</span>))</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
 </section>
 <section id="see-also" class="level2" data-number="1.5">
 <h2 data-number="1.5" class="anchored" data-anchor-id="see-also"><span class="header-section-number">1.5</span> See Also</h2>
 <ul>
-<li><a href="../guides/02-data-preparation.html">Data Preparation Guide</a></li>
-<li><a href="../reference/data_manager.html">Data Manager</a></li>
+<li><a href="../reference/data_manager.html">Data Manager: File loading functions</a></li>
+<li><a href="../reference/validators.html">Validators: Data validation</a></li>
+<li><a href="../reference/error_handler.html">Error Handler: Error handling</a></li>
+<li><a href="../methods/01-overview.html">Methods: Data Loading Pipeline</a></li>
 </ul>
 
 

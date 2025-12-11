@@ -5,51 +5,122 @@ description: "API reference for copy number variant visualization"
 
 # CNV Plotting Functions
 
-::: {.callout-note}
-This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
-:::
-
 ## Overview
 
-The `plot_cnv.R` module provides segment plot visualization for copy number variants.
+The `plot_cnv.R` module provides visualization for copy number variants in the IMPACT Plot. CNVs are displayed as a single horizontal track with color encoding: red for deletions (loss of DNA), blue for duplications (gain of DNA).
 
 **Location**: `app/logic/plot_cnv.R`
 
-## Key Functions
+## Exported Functions
 
-### `create_cnv_segment_plot()`
+### `cnv_colors()`
 
-Creates segment plot showing copy number states across genome.
+Returns a named vector of colors for CNV types.
 
-**Parameters**:
-- `data` (data.frame): CNV data with chr, start, end, cn columns
-- `highlight_chr` (character): Optional chromosome to highlight
+**Parameters**: None
 
-**Returns**: `plotly` object
+**Returns**: Named character vector
+- `"Deletion"` → `"red"`
+- `"Duplication"` → `"blue"`
 
-### `create_cnv_genome_plot()`
-
-Creates whole-genome view of copy number alterations.
-
-**Parameters**:
-- `data` (data.frame): CNV data
-
-**Returns**: `plotly` object
-
-## Usage
-
+**Example**:
 ```r
-box::use(
-  app/logic/plot_cnv[create_cnv_segment_plot]
-)
+box::use(app/logic/plot_cnv[cnv_colors])
 
-# Create segment plot
-p <- create_cnv_segment_plot(
+colors <- cnv_colors()
+```
+
+### `plot_cnv_track()`
+
+Creates the CNV track panel showing a single horizontal track with color-coded segments representing deletions (red) and duplications (blue).
+
+**Parameters**:
+- `data` (data.frame): CNV data with coordinates and type (Deletion or Duplication)
+- `chr_lengths` (numeric vector): Named vector of chromosome lengths for genomic coordinate scaling
+- `selected_chr` (character): "All" for genome-wide visualization or single chromosome (e.g., "5")
+
+**Returns**: plotly object (designed for integration into IMPACT Plot middle panel via `combine_plots()`)
+
+**Details**: Generates the CNV component of the IMPACT Plot. Each CNV is represented as a colored horizontal segment at its genomic location:
+- **Red segments**: Deletions (copy number loss)
+- **Blue segments**: Duplications (copy number gain)
+
+Color encoding enables instant visual identification of CNV type and assessment of CNV burden across the genome.
+
+**Example**:
+```r
+box::use(app/logic/plot_cnv[plot_cnv_track])
+
+# Create CNV track panel for IMPACT Plot
+p <- plot_cnv_track(
   data = cnv_data,
-  highlight_chr = "chr17"
+  chr_lengths = chr_lengths,
+  selected_chr = "All"
 )
 ```
+
+### `baseline_cnv_plot()`
+
+Creates a baseline ggplot object configured for CNV visualization. This is a minimal ggplot with no data points, used as a starting point for building CNV plots.
+
+**Parameters**: None
+
+**Returns**: ggplot object (blank, ready for addition of CNV data)
+
+**Example**:
+```r
+box::use(app/logic/plot_cnv[baseline_cnv_plot])
+
+p <- baseline_cnv_plot()
+```
+
+### `baseline_cnv_plotly()`
+
+Converts the baseline CNV ggplot to an interactive plotly object.
+
+**Parameters**: None
+
+**Returns**: plotly object
+
+**Example**:
+```r
+box::use(app/logic/plot_cnv[baseline_cnv_plotly])
+
+p <- baseline_cnv_plotly()
+```
+
+### `load_cnv_data()`
+
+Loads CNV data from a file and prepares it for visualization. Parses CNV TXT files with tab-delimited format and extracts genomic coordinates.
+
+**Parameters**:
+- `cnv_path` (character): Path to CNV file
+
+**Returns**: data.frame or NULL on error
+
+**Details**: This function is also available in `data_manager.R`. It parses the CNV file format and returns a structured data frame with columns: ID, Sample, Chr, Start, End, Type, QC, Rationale, Notes, Midpoint, Size.
+
+**Example**:
+```r
+box::use(app/logic/plot_cnv[load_cnv_data])
+
+cnv_df <- load_cnv_data("sample_1_CNV_IMPACT.txt")
+```
+
+## Internal Functions
+
+The module contains internal helper functions for coordinate transformation and styling (not exported).
+
+## Development Status
+
+Future enhancements to `plot_cnv.R` may include:
+- Genome-wide CNV segment plots
+- Interactive CNV selection and highlighting
+- Copy number state annotations (DEL, DUP, amplifications)
+- Integration with CNV confidence metrics
 
 ## See Also
 
 - [Methods: CNV Processing](../methods/04-cnv-processing.qmd)
+- [Data Manager: load_cnv_data()](data_manager.qmd)
+- [Validators: validate_cnv_txt()](validators.qmd)

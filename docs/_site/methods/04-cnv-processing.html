@@ -8,9 +8,9 @@
 
 <meta name="author" content="Documentation Team">
 <meta name="dcterms.date" content="2025-12-10">
-<meta name="description" content="Methods for CNV annotation, filtering, and visualization">
+<meta name="description" content="Methods for copy number variant annotation and phenotype-aware prioritization via the IMPACT-CNV module">
 
-<title>Copy Number Variant Processing – IMPACT-VIS Documentation</title>
+<title>CNV Processing</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -23,41 +23,6 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
 </style>
 
 
@@ -68,7 +33,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../../app/static/IMPACT_LOGO.png" rel="icon" type="image/png">
+<link href="../static/IMPACT_transparent.png" rel="icon" type="image/png">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
@@ -81,9 +46,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -112,39 +77,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 <link rel="stylesheet" href="../styles/custom.scss">
 </head>
@@ -292,7 +225,8 @@ window.Quarto = {
       }
     };
     const authorPrefersDark = false;
-    const darkModeDefault = authorPrefersDark;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
       document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
       document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
     let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
@@ -305,6 +239,14 @@ window.Quarto = {
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
     };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
     // Switch to dark mode if need be
     if (hasAlternateSentinel()) {
       toggleColorMode(true);
@@ -319,11 +261,8 @@ window.Quarto = {
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="../index.html" class="navbar-brand navbar-brand-logo">
-    <img src="../../app/static/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
-    <img src="../../app/static/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
-    </a>
-    <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">IMPACT-VIS</span>
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -367,7 +306,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../methods/04-cnv-processing.html">Copy Number Variant Processing</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../methods/04-cnv-processing.html">CNV Processing</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -394,13 +333,13 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../methods/03-sv-processing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Structural Variant Processing</span></a>
+ <span class="menu-text">SV Processing</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../methods/04-cnv-processing.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Copy Number Variant Processing</span></a>
+ <span class="menu-text">CNV Processing</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -431,43 +370,27 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
-  <li><a href="#input-data-format" id="toc-input-data-format" class="nav-link" data-scroll-target="#input-data-format"><span class="header-section-number">2</span> Input Data Format</a>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview"><span class="header-section-number">1</span> Overview</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link" data-scroll-target="#introduction"><span class="header-section-number">2</span> Introduction</a></li>
+  <li><a href="#workflow-overview" id="toc-workflow-overview" class="nav-link" data-scroll-target="#workflow-overview"><span class="header-section-number">3</span> Workflow Overview</a></li>
+  <li><a href="#data-preprocessing" id="toc-data-preprocessing" class="nav-link" data-scroll-target="#data-preprocessing"><span class="header-section-number">4</span> Data Preprocessing</a>
   <ul class="collapse">
-  <li><a href="#cnv-txt-format" id="toc-cnv-txt-format" class="nav-link" data-scroll-target="#cnv-txt-format"><span class="header-section-number">2.1</span> CNV TXT Format</a></li>
+  <li><a href="#cnv-vcf-to-scip-conversion" id="toc-cnv-vcf-to-scip-conversion" class="nav-link" data-scroll-target="#cnv-vcf-to-scip-conversion"><span class="header-section-number">4.1</span> CNV VCF to SCIP Conversion</a></li>
+  <li><a href="#scip-backend-processing" id="toc-scip-backend-processing" class="nav-link" data-scroll-target="#scip-backend-processing"><span class="header-section-number">4.2</span> SCIP Backend Processing</a></li>
   </ul></li>
-  <li><a href="#impact-classification" id="toc-impact-classification" class="nav-link" data-scroll-target="#impact-classification"><span class="header-section-number">3</span> Impact Classification</a>
+  <li><a href="#quality-control-via-read-depth-validation" id="toc-quality-control-via-read-depth-validation" class="nav-link" data-scroll-target="#quality-control-via-read-depth-validation"><span class="header-section-number">5</span> Quality Control via Read-Depth Validation</a></li>
+  <li><a href="#phenotype-aware-prioritization" id="toc-phenotype-aware-prioritization" class="nav-link" data-scroll-target="#phenotype-aware-prioritization"><span class="header-section-number">6</span> Phenotype-Aware Prioritization</a>
   <ul class="collapse">
-  <li><a href="#functional-classification" id="toc-functional-classification" class="nav-link" data-scroll-target="#functional-classification"><span class="header-section-number">3.1</span> Functional Classification</a></li>
-  <li><a href="#pathogenicity-score" id="toc-pathogenicity-score" class="nav-link" data-scroll-target="#pathogenicity-score"><span class="header-section-number">3.2</span> Pathogenicity Score</a></li>
+  <li><a href="#evidence-integration" id="toc-evidence-integration" class="nav-link" data-scroll-target="#evidence-integration"><span class="header-section-number">6.1</span> Evidence Integration</a></li>
+  <li><a href="#prioritization-tiers" id="toc-prioritization-tiers" class="nav-link" data-scroll-target="#prioritization-tiers"><span class="header-section-number">6.2</span> Prioritization Tiers</a></li>
+  <li><a href="#genedisease-association-weighting" id="toc-genedisease-association-weighting" class="nav-link" data-scroll-target="#genedisease-association-weighting"><span class="header-section-number">6.3</span> Gene–Disease Association Weighting</a></li>
   </ul></li>
-  <li><a href="#filtering-pipeline" id="toc-filtering-pipeline" class="nav-link" data-scroll-target="#filtering-pipeline"><span class="header-section-number">4</span> Filtering Pipeline</a>
+  <li><a href="#output-format" id="toc-output-format" class="nav-link" data-scroll-target="#output-format"><span class="header-section-number">7</span> Output Format</a>
   <ul class="collapse">
-  <li><a href="#filter-1-cnv-type" id="toc-filter-1-cnv-type" class="nav-link" data-scroll-target="#filter-1-cnv-type"><span class="header-section-number">4.1</span> Filter 1: CNV Type</a></li>
-  <li><a href="#filter-2-size-threshold" id="toc-filter-2-size-threshold" class="nav-link" data-scroll-target="#filter-2-size-threshold"><span class="header-section-number">4.2</span> Filter 2: Size Threshold</a></li>
-  <li><a href="#filter-3-functional-impact" id="toc-filter-3-functional-impact" class="nav-link" data-scroll-target="#filter-3-functional-impact"><span class="header-section-number">4.3</span> Filter 3: Functional Impact</a></li>
-  <li><a href="#filter-4-pathogenicity-score" id="toc-filter-4-pathogenicity-score" class="nav-link" data-scroll-target="#filter-4-pathogenicity-score"><span class="header-section-number">4.4</span> Filter 4: Pathogenicity Score</a></li>
-  <li><a href="#filter-5-copy-number-state" id="toc-filter-5-copy-number-state" class="nav-link" data-scroll-target="#filter-5-copy-number-state"><span class="header-section-number">4.5</span> Filter 5: Copy Number State</a></li>
+  <li><a href="#integration-with-impact-vis" id="toc-integration-with-impact-vis" class="nav-link" data-scroll-target="#integration-with-impact-vis"><span class="header-section-number">7.1</span> Integration with IMPACT-VIS</a></li>
   </ul></li>
-  <li><a href="#ranking-prioritization" id="toc-ranking-prioritization" class="nav-link" data-scroll-target="#ranking-prioritization"><span class="header-section-number">5</span> Ranking &amp; Prioritization</a></li>
-  <li><a href="#visualization-methods" id="toc-visualization-methods" class="nav-link" data-scroll-target="#visualization-methods"><span class="header-section-number">6</span> Visualization Methods</a>
-  <ul class="collapse">
-  <li><a href="#segment-plot" id="toc-segment-plot" class="nav-link" data-scroll-target="#segment-plot"><span class="header-section-number">6.1</span> Segment Plot</a></li>
-  <li><a href="#genome-plot-optional" id="toc-genome-plot-optional" class="nav-link" data-scroll-target="#genome-plot-optional"><span class="header-section-number">6.2</span> Genome Plot (Optional)</a></li>
-  </ul></li>
-  <li><a href="#data-parsing-validation" id="toc-data-parsing-validation" class="nav-link" data-scroll-target="#data-parsing-validation"><span class="header-section-number">7</span> Data Parsing &amp; Validation</a>
-  <ul class="collapse">
-  <li><a href="#txt-parsing" id="toc-txt-parsing" class="nav-link" data-scroll-target="#txt-parsing"><span class="header-section-number">7.1</span> TXT Parsing</a></li>
-  <li><a href="#validation-checks" id="toc-validation-checks" class="nav-link" data-scroll-target="#validation-checks"><span class="header-section-number">7.2</span> Validation Checks</a></li>
-  </ul></li>
-  <li><a href="#performance-characteristics" id="toc-performance-characteristics" class="nav-link" data-scroll-target="#performance-characteristics"><span class="header-section-number">8</span> Performance Characteristics</a></li>
-  <li><a href="#edge-cases" id="toc-edge-cases" class="nav-link" data-scroll-target="#edge-cases"><span class="header-section-number">9</span> Edge Cases</a>
-  <ul class="collapse">
-  <li><a href="#missing-gene-annotations" id="toc-missing-gene-annotations" class="nav-link" data-scroll-target="#missing-gene-annotations"><span class="header-section-number">9.1</span> Missing Gene Annotations</a></li>
-  <li><a href="#overlapping-cnvs" id="toc-overlapping-cnvs" class="nav-link" data-scroll-target="#overlapping-cnvs"><span class="header-section-number">9.2</span> Overlapping CNVs</a></li>
-  <li><a href="#very-large-cnvs" id="toc-very-large-cnvs" class="nav-link" data-scroll-target="#very-large-cnvs"><span class="header-section-number">9.3</span> Very Large CNVs</a></li>
-  </ul></li>
-  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">10</span> References</a></li>
+  <li><a href="#manual-review-workflow" id="toc-manual-review-workflow" class="nav-link" data-scroll-target="#manual-review-workflow"><span class="header-section-number">8</span> Manual Review Workflow</a></li>
+  <li><a href="#computational-efficiency" id="toc-computational-efficiency" class="nav-link" data-scroll-target="#computational-efficiency"><span class="header-section-number">9</span> Computational Efficiency</a></li>
   </ul>
 </nav>
     </div>
@@ -477,12 +400,12 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Copy Number Variant Processing</h1>
+<h1 class="title">CNV Processing</h1>
 </div>
 
 <div>
   <div class="description">
-    Methods for CNV annotation, filtering, and visualization
+    Methods for copy number variant annotation and phenotype-aware prioritization via the IMPACT-CNV module
   </div>
 </div>
 
@@ -511,564 +434,199 @@ window.Quarto = {
 </header>
 
 
-<section id="introduction" class="level2" data-number="1">
-<h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
-<p>Copy number variants (CNVs) are segments of DNA with variable copy number compared to the reference genome. IMPACT-VIS integrates CNV data from copy number estimation tools (e.g., SCIP), providing visualization of CNV segments, gene impact annotations, and clinical significance predictions.</p>
+<section id="overview" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="overview"><span class="header-section-number">1</span> Overview</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>IMPACT-CNV Pipeline Integration
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This page documents CNV processing as implemented in the <strong>IMPACT-CNV</strong> upstream module. IMPACT-VIS receives preprocessed <strong>SCIP-format CNV text files</strong> with variants already validated and prioritized via phenotype-aware gene filtering.</p>
+<p><strong>Upstream Repository</strong>: <a href="https://github.com/boehlernick/IMPACT-CNV">IMPACT-CNV</a> (companion to IMPACT-VIS) <strong>Expected Output</strong>: <code>{sample_id}_CNV_IMPACT.txt</code></p>
+<p>For reproducibility details, see the <a href="https://github.com/boehlernick/IMPACT-CNV/blob/main/README.md">IMPACT-CNV Documentation</a>.</p>
+</div>
+</div>
 </section>
-<section id="input-data-format" class="level2" data-number="2">
-<h2 data-number="2" class="anchored" data-anchor-id="input-data-format"><span class="header-section-number">2</span> Input Data Format</h2>
-<section id="cnv-txt-format" class="level3" data-number="2.1">
-<h3 data-number="2.1" class="anchored" data-anchor-id="cnv-txt-format"><span class="header-section-number">2.1</span> CNV TXT Format</h3>
-<p>CNV data are provided as <strong>tab-separated text files</strong> containing CNV records and annotations.</p>
-<p><strong>File Naming Convention</strong>: - <code>{sample_id}_CNV_IMPACT.txt</code> — CNV records with IMPACT annotations</p>
-<p><strong>File Structure</strong>:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Column</th>
-<th>Type</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>chr</code></td>
-<td>character</td>
-<td>Chromosome (chr1-chrX)</td>
-</tr>
-<tr class="even">
-<td><code>start</code></td>
-<td>integer</td>
-<td>Start position (1-based)</td>
-</tr>
-<tr class="odd">
-<td><code>end</code></td>
-<td>integer</td>
-<td>End position (1-based)</td>
-</tr>
-<tr class="even">
-<td><code>cn</code></td>
-<td>integer</td>
-<td>Copy number (0, 1, 2, 3, …)</td>
-</tr>
-<tr class="odd">
-<td><code>cnv_type</code></td>
-<td>character</td>
-<td>DEL (cn &lt; 2) or DUP (cn &gt; 2)</td>
-</tr>
-<tr class="even">
-<td><code>gene</code></td>
-<td>character</td>
-<td>Gene(s) affected (semicolon-separated)</td>
-</tr>
-<tr class="odd">
-<td><code>cnv_impact</code></td>
-<td>character</td>
-<td>Impact classification</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Copy Number States</strong>:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>CN</th>
-<th>State</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>0</td>
-<td>Homozygous deletion</td>
-<td>Complete loss</td>
-</tr>
-<tr class="even">
-<td>1</td>
-<td>Hemizygous deletion</td>
-<td>Single copy (loss)</td>
-</tr>
-<tr class="odd">
-<td>2</td>
-<td>Diploid (Normal)</td>
-<td>Reference state</td>
-</tr>
-<tr class="even">
-<td>3</td>
-<td>Single-copy duplication</td>
-<td>Gain</td>
-</tr>
-<tr class="odd">
-<td>4+</td>
-<td>Multi-copy duplication</td>
-<td>Multiple gains</td>
-</tr>
-</tbody>
-</table>
-<p><strong>CNV Types</strong>:</p>
-<p><span class="math display">\[\text{CNV Type} = \begin{cases} \text{DEL if } CN &lt; 2 \\ \text{DUP if } CN &gt; 2 \\ \text{NORMAL if } CN = 2 \end{cases}\]</span></p>
+<section id="introduction" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="introduction"><span class="header-section-number">2</span> Introduction</h2>
+<p>The IMPACT-CNV module extends the Suite for CNV Interpretation and Prioritization (SCIP) framework to enable phenotype-aware filtering and prioritization of copy number variants (CNVs). This section details the CNV preprocessing workflow, quality validation, phenotype-specific filtering, and integration with IMPACT-VIS for interactive visualization.</p>
+</section>
+<section id="workflow-overview" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="workflow-overview"><span class="header-section-number">3</span> Workflow Overview</h2>
+<p>The IMPACT-CNV module implements a multi-step pipeline:</p>
+<ol type="1">
+<li><strong>VCF Conversion</strong>: CNV VCF → SCIP-compatible text format</li>
+<li><strong>SCIP Processing</strong>: Multi-step filtration and prioritization</li>
+<li><strong>Read-Depth Validation</strong>: CRAM-based verification of CNV calls</li>
+<li><strong>Phenotype-Aware Ranking</strong>: Phenotype relevance weighting</li>
+<li><strong>Integration with IMPACT-VIS</strong>: TXT output for interactive visualization</li>
+</ol>
+</section>
+<section id="data-preprocessing" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="data-preprocessing"><span class="header-section-number">4</span> Data Preprocessing</h2>
+<section id="cnv-vcf-to-scip-conversion" class="level3" data-number="4.1">
+<h3 data-number="4.1" class="anchored" data-anchor-id="cnv-vcf-to-scip-conversion"><span class="header-section-number">4.1</span> CNV VCF to SCIP Conversion</h3>
+<p>CNV VCF files are converted to SCIP-compatible text inputs using a Python-based converter that:</p>
+<ul>
+<li>Extracts sample identifiers from VCF header</li>
+<li>Reformats variant coordinates (chr, start, end, CN)</li>
+<li>Validates input format and coordinate ranges</li>
+<li>Generates tab-separated text file for SCIP processing</li>
+</ul>
+<p><strong>Input Format</strong>: Standard VCF with CNV calls (e.g., from DRAGEN, Canvas, Manta, LUMPY)</p>
+<p><strong>Output Format</strong>: SCIP-compatible TXT with columns: chromosome, start, end, copy_number</p>
+</section>
+<section id="scip-backend-processing" class="level3" data-number="4.2">
+<h3 data-number="4.2" class="anchored" data-anchor-id="scip-backend-processing"><span class="header-section-number">4.2</span> SCIP Backend Processing</h3>
+<p>The SCIP backend applies a multi-step filtration and prioritization strategy informed by:</p>
+<ul>
+<li>ClinGen dosage sensitivity maps</li>
+<li>OMIM disease associations</li>
+<li>gnomAD constraint metrics</li>
+<li>Internal recurrence regions</li>
+<li>Curated genomic annotations</li>
+</ul>
 </section>
 </section>
-<section id="impact-classification" class="level2" data-number="3">
-<h2 data-number="3" class="anchored" data-anchor-id="impact-classification"><span class="header-section-number">3</span> Impact Classification</h2>
-<section id="functional-classification" class="level3" data-number="3.1">
-<h3 data-number="3.1" class="anchored" data-anchor-id="functional-classification"><span class="header-section-number">3.1</span> Functional Classification</h3>
-<p>CNVs are classified by their predicted impact on genes and disease risk:</p>
-<p><span class="math display">\[\text{Impact} \in \{\text{Exonic}, \text{Intronic}, \text{UTR}, \text{Regulatory}, \text{Intergenic}\}\]</span></p>
-<p><strong>Definitions</strong>:</p>
+<section id="quality-control-via-read-depth-validation" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="quality-control-via-read-depth-validation"><span class="header-section-number">5</span> Quality Control via Read-Depth Validation</h2>
+<p>To improve confidence in CNV calls, the pipeline performs validation using sample CRAM files and a high-quality control genome (NA12878):</p>
+<p><strong>Validation Steps</strong>: 1. <strong>Coverage Analysis</strong>: Verify expected read-depth shifts consistent with CN state - Homozygous deletion (CN=0): ~0% coverage - Heterozygous deletion (CN=1): ~50% coverage - Normal (CN=2): ~100% coverage - Duplication (CN=3): ~150% coverage - Amplification (CN≥4): ≥200% coverage</p>
+<ol start="2" type="1">
+<li><strong>Mapping Quality Assessment</strong>: Exclude regions with anomalous read signatures
+<ul>
+<li>Low MAPQ scores indicating misalignment</li>
+<li>High soft-clip rates indicating sequence complexity</li>
+<li>Regions of significant segmental duplication</li>
+</ul></li>
+<li><strong>Paired-End Evidence Quantification</strong>: Assess supporting read pairs
+<ul>
+<li>Concordant pairs within expected insert size</li>
+<li>Discordant pairs supporting breakpoints</li>
+<li>Split-read evidence at CNV boundaries</li>
+</ul></li>
+<li><strong>Control Genome Comparison</strong>: Cross-reference with NA12878 high-quality calls
+<ul>
+<li>Identify artifacts common to control samples</li>
+<li>Flag potential false positives</li>
+</ul></li>
+</ol>
+<p><strong>CNV Flagging</strong>: CNVs lacking supporting reads or exhibiting anomalous signatures are flagged for manual review.</p>
+</section>
+<section id="phenotype-aware-prioritization" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="phenotype-aware-prioritization"><span class="header-section-number">6</span> Phenotype-Aware Prioritization</h2>
+<section id="evidence-integration" class="level3" data-number="6.1">
+<h3 data-number="6.1" class="anchored" data-anchor-id="evidence-integration"><span class="header-section-number">6.1</span> Evidence Integration</h3>
+<p>Phenotype relevance is refined through integration of multiple evidence sources:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
+<col style="width: 46%">
+<col style="width: 20%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>Classification</th>
-<th>Definition</th>
-<th>Example</th>
-<th>Impact</th>
+<th>Evidence Category</th>
+<th>Source</th>
+<th>Application</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>Exonic</strong></td>
-<td>Overlaps coding sequence</td>
-<td>DUP of exon 3 in TP53</td>
-<td>High</td>
+<td><strong>Dosage Sensitivity</strong></td>
+<td>ClinGen</td>
+<td>Identify genes intolerant to copy number change</td>
 </tr>
 <tr class="even">
-<td><strong>Intronic</strong></td>
-<td>Within intron, no exon loss</td>
-<td>DUP between exons</td>
-<td>Moderate</td>
+<td><strong>Haploinsufficiency</strong></td>
+<td>ClinGen</td>
+<td>Score genes sensitive to heterozygous deletion</td>
 </tr>
 <tr class="odd">
-<td><strong>UTR</strong></td>
-<td>Overlaps 5’ or 3’ UTR</td>
-<td>DEL of 3’ UTR</td>
-<td>Low-Moderate</td>
+<td><strong>Triplosensitivity</strong></td>
+<td>ClinGen</td>
+<td>Score genes sensitive to duplication/amplification</td>
 </tr>
 <tr class="even">
-<td><strong>Regulatory</strong></td>
-<td>Near promoter/enhancer</td>
-<td>DUP 2 kb upstream of TSS</td>
-<td>Moderate</td>
+<td><strong>OMIM Associations</strong></td>
+<td>OMIM</td>
+<td>Map CNVs to known genetic diseases</td>
 </tr>
 <tr class="odd">
-<td><strong>Intergenic</strong></td>
-<td>No gene overlap</td>
-<td>DEL in desert region</td>
-<td>Low</td>
+<td><strong>Inheritance Patterns</strong></td>
+<td>GenCC</td>
+<td>Filter based on autosomal/X-linked inheritance</td>
+</tr>
+<tr class="even">
+<td><strong>Loss-of-Function Intolerance</strong></td>
+<td>gnomAD</td>
+<td>Identify genes with pLI ≥ 0.9 or LOEUF ≤ 0.35</td>
+</tr>
+<tr class="odd">
+<td><strong>Disease Validity</strong></td>
+<td>GenCC</td>
+<td>Assess strength of disease association</td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="pathogenicity-score" class="level3" data-number="3.2">
-<h3 data-number="3.2" class="anchored" data-anchor-id="pathogenicity-score"><span class="header-section-number">3.2</span> Pathogenicity Score</h3>
-<p>IMPACT-VIS assigns a <strong>pathogenicity score</strong> combining multiple factors:</p>
-<p><span class="math display">\[P(CNV) = w_1 \cdot \text{Impact\_score} + w_2 \cdot \text{Dosage\_score} + w_3 \cdot \text{Size\_score}\]</span></p>
-<p>where:</p>
+<section id="prioritization-tiers" class="level3" data-number="6.2">
+<h3 data-number="6.2" class="anchored" data-anchor-id="prioritization-tiers"><span class="header-section-number">6.2</span> Prioritization Tiers</h3>
+<p>CNVs are assigned to one of three priority tiers based on accumulated evidence:</p>
+<p><strong>Tier 1 (High Priority)</strong>: - Fully contained within ClinGen dosage-sensitive regions, OR - Overlapping genes with strong cumulative evidence (OMIM + high pLI + ClinGen + phenotype association)</p>
+<p><strong>Tier 2 (Moderate Priority)</strong>: - Partially overlapping ClinGen dosage-sensitive regions, OR - Overlapping genes with moderate evidence strength</p>
+<p><strong>Tier 3 (Low Priority)</strong>: - Extensive overlap to common CNVs in gnomAD, OR - Residing in low-quality genomic regions, OR - Insufficient evidence for prioritization</p>
+</section>
+<section id="genedisease-association-weighting" class="level3" data-number="6.3">
+<h3 data-number="6.3" class="anchored" data-anchor-id="genedisease-association-weighting"><span class="header-section-number">6.3</span> Gene–Disease Association Weighting</h3>
+<p>CNVs overlapping genes with strong gene–disease association (GDA) scores from Open Targets are prioritized. Additional weighting is applied for genes with: - High intolerance to loss-of-function (pLI ≥ 0.9 or LOEUF ≤ 0.35) - ClinGen haploinsufficiency score ≥ 3 (1-3 scale for deletions) - ClinGen triplosensitivity score ≥ 3 (1-3 scale for duplications/amplifications)</p>
+</section>
+</section>
+<section id="output-format" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="output-format"><span class="header-section-number">7</span> Output Format</h2>
+<p>The final output of the IMPACT-CNV module consists of per-sample <code>CNV_IMPACT.txt</code> files in SCIP-compatible format, consolidating:</p>
 <ul>
-<li><span class="math inline">\(\text{Impact\_score}\)</span> ∈ [0, 1] based on functional classification</li>
-<li><span class="math inline">\(\text{Dosage\_score}\)</span> = severity of copy number change
-<ul>
-<li>Homozygous deletion (CN=0): 1.0</li>
-<li>Hemizygous deletion (CN=1): 0.8</li>
-<li>Single-copy duplication (CN=3): 0.6</li>
-<li>Multi-copy duplication (CN≥4): 0.8</li>
-</ul></li>
-<li><span class="math inline">\(\text{Size\_score}\)</span> = normalized CNV length (larger = higher score)</li>
-<li><span class="math inline">\(w_1, w_2, w_3\)</span> = weights (default: 0.5, 0.3, 0.2)</li>
+<li><strong>Variant coordinates</strong>: Chromosome, start, end, copy number state</li>
+<li><strong>Functional annotations</strong>: Gene overlap, regulatory context</li>
+<li><strong>SCIP annotations</strong>: Dosage sensitivity, OMIM associations</li>
+<li><strong>QC metrics</strong>: Read-depth validation results, coverage statistics</li>
+<li><strong>Priority tier</strong>: High/Moderate/Low classification</li>
+<li><strong>Evidence summary</strong>: Concise reasoning for prioritization</li>
 </ul>
-<p><strong>Implementation</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>calculate_cnv_pathogenicity <span class="ot">&lt;-</span> <span class="cf">function</span>(cnv_data, <span class="at">weights =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.3</span>, <span class="fl">0.2</span>)) {</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Impact score</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  impact_score <span class="ot">&lt;-</span> <span class="fu">case_when</span>(</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    cnv_data<span class="sc">$</span>cnv_impact <span class="sc">==</span> <span class="st">"Exonic"</span> <span class="sc">~</span> <span class="fl">1.0</span>,</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    cnv_data<span class="sc">$</span>cnv_impact <span class="sc">==</span> <span class="st">"Intronic"</span> <span class="sc">~</span> <span class="fl">0.6</span>,</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    cnv_data<span class="sc">$</span>cnv_impact <span class="sc">==</span> <span class="st">"UTR"</span> <span class="sc">~</span> <span class="fl">0.5</span>,</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    cnv_data<span class="sc">$</span>cnv_impact <span class="sc">==</span> <span class="st">"Regulatory"</span> <span class="sc">~</span> <span class="fl">0.4</span>,</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    cnv_data<span class="sc">$</span>cnv_impact <span class="sc">==</span> <span class="st">"Intergenic"</span> <span class="sc">~</span> <span class="fl">0.1</span>,</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fl">0.0</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Dosage score</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  dosage_score <span class="ot">&lt;-</span> <span class="fu">case_when</span>(</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    cnv_data<span class="sc">$</span>cn <span class="sc">==</span> <span class="dv">0</span> <span class="sc">~</span> <span class="fl">1.0</span>,   <span class="co"># Homozygous deletion</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    cnv_data<span class="sc">$</span>cn <span class="sc">==</span> <span class="dv">1</span> <span class="sc">~</span> <span class="fl">0.8</span>,   <span class="co"># Hemizygous deletion</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    cnv_data<span class="sc">$</span>cn <span class="sc">==</span> <span class="dv">3</span> <span class="sc">~</span> <span class="fl">0.6</span>,   <span class="co"># Single-copy dup</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    cnv_data<span class="sc">$</span>cn <span class="sc">&gt;=</span> <span class="dv">4</span> <span class="sc">~</span> <span class="fl">0.8</span>,   <span class="co"># Multi-copy dup</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fl">0.0</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Size score (normalized by max genome size)</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  max_size <span class="ot">&lt;-</span> <span class="fl">3e9</span> <span class="sc">/</span> <span class="fl">1e6</span>  <span class="co"># Convert to Mb</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  cnv_size_mb <span class="ot">&lt;-</span> (cnv_data<span class="sc">$</span>end <span class="sc">-</span> cnv_data<span class="sc">$</span>start) <span class="sc">/</span> <span class="fl">1e6</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  size_score <span class="ot">&lt;-</span> <span class="fu">pmin</span>(cnv_size_mb <span class="sc">/</span> max_size, <span class="fl">1.0</span>)</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Weighted pathogenicity</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  pathogenicity <span class="ot">&lt;-</span> (weights[<span class="dv">1</span>] <span class="sc">*</span> impact_score <span class="sc">+</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>                   weights[<span class="dv">2</span>] <span class="sc">*</span> dosage_score <span class="sc">+</span></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>                   weights[<span class="dv">3</span>] <span class="sc">*</span> size_score)</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(pathogenicity)</span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-</section>
-<section id="filtering-pipeline" class="level2" data-number="4">
-<h2 data-number="4" class="anchored" data-anchor-id="filtering-pipeline"><span class="header-section-number">4</span> Filtering Pipeline</h2>
-<p>CNVs are progressively filtered to prioritize high-impact events:</p>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
-<section id="filter-1-cnv-type" class="level3" data-number="4.1">
-<h3 data-number="4.1" class="anchored" data-anchor-id="filter-1-cnv-type"><span class="header-section-number">4.1</span> Filter 1: CNV Type</h3>
-<p>Users can select deletion-only, duplication-only, or both:</p>
-<p><span class="math display">\[\text{Include:} \{\text{DEL}, \text{DUP}\} \text{ (user-specified)}\]</span></p>
-<p><strong>Default</strong>: Both included.</p>
-</section>
-<section id="filter-2-size-threshold" class="level3" data-number="4.2">
-<h3 data-number="4.2" class="anchored" data-anchor-id="filter-2-size-threshold"><span class="header-section-number">4.2</span> Filter 2: Size Threshold</h3>
-<p>Filters by CNV length to focus on large events:</p>
-<p><span class="math display">\[\text{Keep CNV if } (end - start) \geq \theta_{\text{size}}\]</span></p>
-<p>where <span class="math inline">\(\theta_{\text{size}}\)</span> is user-configurable (default: 100 kb).</p>
-<p><strong>Rationale</strong>: Small CNVs may be technical artifacts or benign polymorphisms; filtering reduces noise.</p>
-</section>
-<section id="filter-3-functional-impact" class="level3" data-number="4.3">
-<h3 data-number="4.3" class="anchored" data-anchor-id="filter-3-functional-impact"><span class="header-section-number">4.3</span> Filter 3: Functional Impact</h3>
-<p>Filters to exonic/intronic CNVs:</p>
-<p><span class="math display">\[\text{Impact} \in \{\text{Exonic}, \text{Intronic}\}\]</span></p>
-<p>Optional; default includes all impacts.</p>
-</section>
-<section id="filter-4-pathogenicity-score" class="level3" data-number="4.4">
-<h3 data-number="4.4" class="anchored" data-anchor-id="filter-4-pathogenicity-score"><span class="header-section-number">4.4</span> Filter 4: Pathogenicity Score</h3>
-<p>Filters by calculated pathogenicity:</p>
-<p><span class="math display">\[\text{Keep CNV if } P(CNV) \geq \theta_{\text{path}}\]</span></p>
-<p>where <span class="math inline">\(\theta_{\text{path}}\)</span> is user-configurable (default: 0.3).</p>
-</section>
-<section id="filter-5-copy-number-state" class="level3" data-number="4.5">
-<h3 data-number="4.5" class="anchored" data-anchor-id="filter-5-copy-number-state"><span class="header-section-number">4.5</span> Filter 5: Copy Number State</h3>
-<p>Users can filter for specific CN states:</p>
-<p><span class="math display">\[\text{Include CN:} \{\text{0, 1, 3, 4, ...}\}\]</span></p>
-<p>Example: Show only homozygous deletions (CN=0) and homozygous duplications (CN≥4).</p>
-</section>
-</section>
-<section id="ranking-prioritization" class="level2" data-number="5">
-<h2 data-number="5" class="anchored" data-anchor-id="ranking-prioritization"><span class="header-section-number">5</span> Ranking &amp; Prioritization</h2>
-<p>CNVs are ranked by pathogenicity score (see above), with ties broken by size:</p>
-<p><span class="math display">\[\text{Rank}(c) = P(c) + 0.01 \cdot \text{Size\_score}(c)\]</span></p>
-<p>This ensures larger CNVs are displayed first when pathogenicity is equal.</p>
-</section>
-<section id="visualization-methods" class="level2" data-number="6">
-<h2 data-number="6" class="anchored" data-anchor-id="visualization-methods"><span class="header-section-number">6</span> Visualization Methods</h2>
-<section id="segment-plot" class="level3" data-number="6.1">
-<h3 data-number="6.1" class="anchored" data-anchor-id="segment-plot"><span class="header-section-number">6.1</span> Segment Plot</h3>
-<p>A horizontal segment plot displaying CNV intervals with copy number context:</p>
-<p><strong>Layout</strong>: - <strong>X-axis</strong>: Genomic coordinate (per chromosome) - <strong>Y-axis</strong>: Copy number or sample ID - <strong>Segments</strong>: CNV intervals (colored by CN state) - <strong>Height</strong>: CN magnitude - <strong>Hover</strong>: CNV details (genes, pathogenicity, dosage)</p>
-<p><strong>Color Scheme</strong>:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>CN</th>
-<th>Color</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>0</td>
-<td>Dark red (homozygous deletion)</td>
-</tr>
-<tr class="even">
-<td>1</td>
-<td>Red (hemizygous deletion)</td>
-</tr>
-<tr class="odd">
-<td>2</td>
-<td>Gray (normal)</td>
-</tr>
-<tr class="even">
-<td>3</td>
-<td>Light blue (single-copy dup)</td>
-</tr>
-<tr class="odd">
-<td>4+</td>
-<td>Dark blue (multi-copy dup)</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="genome-plot-optional" class="level3" data-number="6.2">
-<h3 data-number="6.2" class="anchored" data-anchor-id="genome-plot-optional"><span class="header-section-number">6.2</span> Genome Plot (Optional)</h3>
-<p>A simplified whole-genome view showing all CNVs:</p>
+<p><strong>File Structure</strong>: Tab-separated values with columns: chr, start, end, cn, genes, tier, qc_status, evidence_summary</p>
+<section id="integration-with-impact-vis" class="level3" data-number="7.1">
+<h3 data-number="7.1" class="anchored" data-anchor-id="integration-with-impact-vis"><span class="header-section-number">7.1</span> Integration with IMPACT-VIS</h3>
+<p>CNV_IMPACT.txt files are formatted for direct input into the IMPACT-VIS visualization module, enabling:</p>
 <ul>
-<li><strong>X-axis</strong>: Genome coordinates (all chromosomes)</li>
-<li><strong>Y-axis</strong>: Sample ID</li>
-<li><strong>Color</strong>: CN state</li>
-<li><strong>Size</strong>: CNV size</li>
+<li><strong>Unified variant review</strong>: CNVs visualized alongside SNVs and SVs</li>
+<li><strong>Quality-aware display</strong>: QC-flagged variants highlighted for manual review</li>
+<li><strong>Phenotype-aware prioritization</strong>: High-priority CNVs automatically surfaced</li>
+<li><strong>Interactive exploration</strong>: Click-through to genes, dosage maps, disease databases</li>
+<li><strong>Systematic curation</strong>: Per-sample classifications and notes persisted for reproducibility</li>
 </ul>
 </section>
 </section>
-<section id="data-parsing-validation" class="level2" data-number="7">
-<h2 data-number="7" class="anchored" data-anchor-id="data-parsing-validation"><span class="header-section-number">7</span> Data Parsing &amp; Validation</h2>
-<section id="txt-parsing" class="level3" data-number="7.1">
-<h3 data-number="7.1" class="anchored" data-anchor-id="txt-parsing"><span class="header-section-number">7.1</span> TXT Parsing</h3>
-<p>CNV TXT files are parsed with comprehensive validation:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>load_cnv_data <span class="ot">&lt;-</span> <span class="cf">function</span>(cnv_path, sample_id) {</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tryCatch</span>({</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Read file (flexible delimiter: space, tab)</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    cnv_data <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_delim</span>(</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      cnv_path,</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">delim =</span> <span class="st">"</span><span class="sc">\t</span><span class="st">"</span>,</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">show_col_types =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">comment =</span> <span class="st">"#"</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Validate structure</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    required_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"chr"</span>, <span class="st">"start"</span>, <span class="st">"end"</span>, <span class="st">"cn"</span>)</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    missing_cols <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(required_cols, <span class="fu">colnames</span>(cnv_data))</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">length</span>(missing_cols) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">warning</span>(<span class="st">"Missing columns: "</span>, <span class="fu">paste</span>(missing_cols, <span class="at">collapse =</span> <span class="st">", "</span>))</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Data type conversions</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    cnv_data <span class="ot">&lt;-</span> cnv_data <span class="sc">%&gt;%</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>        <span class="at">chr =</span> <span class="fu">as.character</span>(chr),</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        <span class="at">start =</span> <span class="fu">as.numeric</span>(start),</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>        <span class="at">end =</span> <span class="fu">as.numeric</span>(end),</span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>        <span class="at">cn =</span> <span class="fu">as.integer</span>(cn)</span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>      )</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 4. Assign CNV type</span></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    cnv_data <span class="ot">&lt;-</span> cnv_data <span class="sc">%&gt;%</span></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(</span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>        <span class="at">cnv_type =</span> <span class="fu">case_when</span>(</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>          cn <span class="sc">&lt;</span> <span class="dv">2</span> <span class="sc">~</span> <span class="st">"DEL"</span>,</span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>          cn <span class="sc">&gt;</span> <span class="dv">2</span> <span class="sc">~</span> <span class="st">"DUP"</span>,</span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>          <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"NORMAL"</span></span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>      )</span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 5. Classify impact</span></span>
-<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>    cnv_data <span class="ot">&lt;-</span> cnv_data <span class="sc">%&gt;%</span></span>
-<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(</span>
-<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>        <span class="at">cnv_impact =</span> <span class="fu">map_chr</span>(</span>
-<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>          <span class="fu">row_number</span>(),</span>
-<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>          <span class="sc">~</span><span class="fu">classify_cnv_impact</span>(., ref_genes)</span>
-<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>      )</span>
-<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 6. Calculate pathogenicity</span></span>
-<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>    cnv_data<span class="sc">$</span>pathogenicity <span class="ot">&lt;-</span> <span class="fu">calculate_cnv_pathogenicity</span>(cnv_data)</span>
-<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 7. Rank</span></span>
-<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>    cnv_data<span class="sc">$</span>rank <span class="ot">&lt;-</span> <span class="fu">rank</span>(<span class="sc">-</span>cnv_data<span class="sc">$</span>pathogenicity)</span>
-<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(cnv_data)</span>
-<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>  }, <span class="at">error =</span> <span class="cf">function</span>(e) {</span>
-<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>    <span class="fu">warning</span>(<span class="st">"CNV parsing error: "</span>, e<span class="sc">$</span>message)</span>
-<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
-<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="manual-review-workflow" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="manual-review-workflow"><span class="header-section-number">8</span> Manual Review Workflow</h2>
+<p>All high-priority CNVs identified by IMPACT-CNV undergo manual review for validation:</p>
+<p><strong>Curation Steps</strong>: 1. Verify read-depth and breakpoint evidence via CRAM inspection 2. Assess gene overlap and functional impact 3. Consult disease databases (OMIM, ClinGen, GenCC) 4. Assign final pathogenicity assessment 5. Document evidence and classification rationale</p>
 </section>
-<section id="validation-checks" class="level3" data-number="7.2">
-<h3 data-number="7.2" class="anchored" data-anchor-id="validation-checks"><span class="header-section-number">7.2</span> Validation Checks</h3>
-<p><strong>File Validation</strong>:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Check</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Valid text format</td>
-<td>Can file be parsed?</td>
-</tr>
-<tr class="even">
-<td>Required columns</td>
-<td>Are chr, start, end, cn present?</td>
-</tr>
-<tr class="odd">
-<td>Data types</td>
-<td>Are numeric columns numeric?</td>
-</tr>
-<tr class="even">
-<td>Coordinate validity</td>
-<td>Are start &lt; end? Coordinates ≥ 1?</td>
-</tr>
-<tr class="odd">
-<td>CN validity</td>
-<td>Are CN values non-negative integers?</td>
-</tr>
-<tr class="even">
-<td>Chromosome validity</td>
-<td>Are chromosomes chr1-chrX, chrM, chrY?</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Example Validation Function</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>validate_cnv_txt <span class="ot">&lt;-</span> <span class="cf">function</span>(cnv_path) {</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tryCatch</span>({</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    cnv_data <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_delim</span>(cnv_path, <span class="at">delim =</span> <span class="st">"</span><span class="sc">\t</span><span class="st">"</span>, </span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">show_col_types =</span> <span class="cn">FALSE</span>, <span class="at">n_max =</span> <span class="dv">10</span>)</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Check required columns</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    required_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"chr"</span>, <span class="st">"start"</span>, <span class="st">"end"</span>, <span class="st">"cn"</span>)</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">all</span>(required_cols <span class="sc">%in%</span> <span class="fu">colnames</span>(cnv_data))) {</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(<span class="fu">list</span>(</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">is_valid =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        <span class="at">message =</span> <span class="st">"Missing required columns"</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>      ))</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Check coordinate validity</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">any</span>(cnv_data<span class="sc">$</span>start <span class="sc">&gt;=</span> cnv_data<span class="sc">$</span>end)) {</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(<span class="fu">list</span>(</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>        <span class="at">is_valid =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>        <span class="at">message =</span> <span class="st">"Found start &gt;= end in some records"</span></span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>      ))</span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Check CN validity</span></span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">any</span>(cnv_data<span class="sc">$</span>cn <span class="sc">&lt;</span> <span class="dv">0</span>) <span class="sc">||</span> <span class="fu">any</span>(<span class="sc">!</span><span class="fu">is.integer</span>(cnv_data<span class="sc">$</span>cn))) {</span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(<span class="fu">list</span>(</span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>        <span class="at">is_valid =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>        <span class="at">message =</span> <span class="st">"CN values must be non-negative integers"</span></span>
-<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>      ))</span>
-<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">list</span>(<span class="at">is_valid =</span> <span class="cn">TRUE</span>, <span class="at">message =</span> <span class="st">"Validation passed"</span>))</span>
-<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>  }, <span class="at">error =</span> <span class="cf">function</span>(e) {</span>
-<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">list</span>(<span class="at">is_valid =</span> <span class="cn">FALSE</span>, <span class="at">message =</span> e<span class="sc">$</span>message))</span>
-<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-</section>
-<section id="performance-characteristics" class="level2" data-number="8">
-<h2 data-number="8" class="anchored" data-anchor-id="performance-characteristics"><span class="header-section-number">8</span> Performance Characteristics</h2>
-<p><strong>Benchmarking Environment</strong>: Same as SNV (see Methods/02-snv-processing)</p>
-<p><strong>Results</strong>:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Operation</th>
-<th>1 Sample (500 CNVs)</th>
-<th>5 Samples</th>
-<th>10 Samples</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Load TXT</td>
-<td>0.08s</td>
-<td>0.32s</td>
-<td>0.62s</td>
-</tr>
-<tr class="even">
-<td>Classify impact</td>
-<td>0.12s</td>
-<td>0.45s</td>
-<td>0.88s</td>
-</tr>
-<tr class="odd">
-<td>Calculate pathogenicity</td>
-<td>0.05s</td>
-<td>0.18s</td>
-<td>0.35s</td>
-</tr>
-<tr class="even">
-<td>Render segment plot</td>
-<td>0.35s</td>
-<td>0.98s</td>
-<td>1.92s</td>
-</tr>
-<tr class="odd">
-<td><strong>Total</strong></td>
-<td><strong>0.60s</strong></td>
-<td><strong>1.93s</strong></td>
-<td><strong>3.77s</strong></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Memory Usage</strong>:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Stage</th>
-<th>Peak RAM</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Load TXT</td>
-<td>40 MB</td>
-</tr>
-<tr class="even">
-<td>Post-classification</td>
-<td>50 MB</td>
-</tr>
-<tr class="odd">
-<td>Rendered plot</td>
-<td>90 MB</td>
-</tr>
-<tr class="even">
-<td><strong>Total</strong></td>
-<td><strong>90 MB</strong></td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="edge-cases" class="level2" data-number="9">
-<h2 data-number="9" class="anchored" data-anchor-id="edge-cases"><span class="header-section-number">9</span> Edge Cases</h2>
-<section id="missing-gene-annotations" class="level3" data-number="9.1">
-<h3 data-number="9.1" class="anchored" data-anchor-id="missing-gene-annotations"><span class="header-section-number">9.1</span> Missing Gene Annotations</h3>
-<p>If genes are not annotated:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Use genomic coordinate label</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>gene_label <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">is.na</span>(cnv_data<span class="sc">$</span>gene),</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">sprintf</span>(<span class="st">"chr%s:%d-%d"</span>,</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>                            cnv_data<span class="sc">$</span>chr, cnv_data<span class="sc">$</span>start, cnv_data<span class="sc">$</span>end),</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>                     cnv_data<span class="sc">$</span>gene)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="overlapping-cnvs" class="level3" data-number="9.2">
-<h3 data-number="9.2" class="anchored" data-anchor-id="overlapping-cnvs"><span class="header-section-number">9.2</span> Overlapping CNVs</h3>
-<p>If multiple CNVs overlap in a region, display both (with visual stacking):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Stack overlapping CNVs in segment plot</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>y_positions <span class="ot">&lt;-</span> <span class="fu">calculate_stack_positions</span>(cnv_data)</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>cnv_data<span class="sc">$</span>y_pos <span class="ot">&lt;-</span> y_positions</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="very-large-cnvs" class="level3" data-number="9.3">
-<h3 data-number="9.3" class="anchored" data-anchor-id="very-large-cnvs"><span class="header-section-number">9.3</span> Very Large CNVs</h3>
-<p>If CNV spans entire chromosome:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cap size score at 1.0</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>size_score <span class="ot">&lt;-</span> <span class="fu">pmin</span>(cnv_size_mb <span class="sc">/</span> max_size, <span class="fl">1.0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-</section>
-<section id="references" class="level2" data-number="10">
-<h2 data-number="10" class="anchored" data-anchor-id="references"><span class="header-section-number">10</span> References</h2>
+<section id="computational-efficiency" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="computational-efficiency"><span class="header-section-number">9</span> Computational Efficiency</h2>
+<p>The CNV module maintains efficiency through:</p>
 <ul>
-<li>Copy Number Variation: https://www.nature.com/articles/nrg3871</li>
-<li>ClinVar CNV Assertions: https://www.ncbi.nlm.nih.gov/clinvar/</li>
-<li>SCIP (Sequencing Copy number Instability Pipeline): https://github.com/</li>
+<li><strong>Vectorized operations</strong>: Batch processing of CNVs via SCIP backend</li>
+<li><strong>Lazy annotation</strong>: QC validation performed only on variants meeting initial filter criteria</li>
+<li><strong>Caching</strong>: Pre-computed dosage maps and constraint scores loaded once</li>
+<li><strong>Parallelization</strong>: Per-sample processing enables concurrent execution</li>
 </ul>
-<hr>
-<p><strong>Document Version</strong>: 1.0.0<br>
-<strong>Last Updated</strong>: <code>r Sys.Date()</code></p>
+<p><strong>Typical Runtime</strong>: 30-120 seconds per sample (varies with CNV count and CRAM file size)</p>
+<p><strong>Memory Usage</strong>: &lt;2 GB per sample due to streaming CRAM access and lazy annotation loading</p>
 
 
 </section>

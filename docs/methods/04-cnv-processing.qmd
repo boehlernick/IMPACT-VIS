@@ -5,6 +5,19 @@ author: "Documentation Team"
 date: last-modified
 ---
 
+## Overview
+
+::: {.callout-note}
+## IMPACT-CNV Pipeline Integration
+
+This page documents CNV processing as implemented in the **IMPACT-CNV** upstream module. IMPACT-VIS receives preprocessed **SCIP-format CNV text files** with variants already validated and prioritized via phenotype-aware gene filtering.
+
+**Upstream Repository**: [IMPACT-CNV](https://github.com/boehlernick/IMPACT-CNV) (companion to IMPACT-VIS)
+**Expected Output**: `{sample_id}_CNV_IMPACT.txt`
+
+For reproducibility details, see the [IMPACT-CNV Documentation](https://github.com/boehlernick/IMPACT-CNV/blob/main/README.md).
+:::
+
 ## Introduction
 
 The IMPACT-CNV module extends the Suite for CNV Interpretation and Prioritization (SCIP) framework to enable phenotype-aware filtering and prioritization of copy number variants (CNVs). This section details the CNV preprocessing workflow, quality validation, phenotype-specific filtering, and integration with IMPACT-VIS for interactive visualization.

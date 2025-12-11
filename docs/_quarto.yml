@@ -1,6 +1,6 @@
 project:
   type: website
-  title: "IMPACT-VIS: Interactive Multi-Platform Analysis for Cancer Genomics"
+  title: ""
   output-dir: _site
   execute-dir: project
   render:
@@ -8,13 +8,13 @@ project:
     - "!*.md"
 
 website:
-  title: "IMPACT-VIS Documentation"
-  favicon: ../app/static/IMPACT_LOGO.png
+  title: ""
+  favicon: static/IMPACT_transparent.png
   
   navbar:
-    logo: ../app/static/IMPACT_LOGO.png
+    logo: static/IMPACT_transparent.png
     logo-alt: "IMPACT-VIS Logo"
-    title: "IMPACT-VIS"
+    title: ""
     search: true
     left:
       - text: "Home"
@@ -34,7 +34,7 @@ website:
     - id: user_guide
       title: "User Guide"
       contents:
-        - file: guides/01-quick-start.qmd
+        - file: guides/01-quick-start.qmdinteractive
           title: "Quick Start"
         - file: guides/02-data-preparation.qmd
           title: "Data Preparation"
@@ -72,16 +72,22 @@ website:
           title: "Overview"
         - file: reference/data_manager.qmd
           title: "Data Manager"
+        - file: reference/validators.qmd
+          title: "Data Validators"
+        - file: reference/error_handler.qmd
+          title: "Error Handling"
+        - file: reference/sample_loader.qmd
+          title: "Sample Loader"
         - file: reference/plot_gds.qmd
           title: "GDS Plotting"
         - file: reference/plot_sv.qmd
           title: "SV Plotting"
         - file: reference/plot_cnv.qmd
           title: "CNV Plotting"
-        - file: reference/validators.qmd
-          title: "Data Validators"
-        - file: reference/error_handler.qmd
-          title: "Error Handling"
+        - file: reference/plot_combine.qmd
+          title: "Plot Composition"
+        - file: reference/variant_modal_helpers.qmd
+          title: "Variant Modal Helpers"
     
     - id: schemas
       title: "Input Specifications"
@@ -99,9 +105,10 @@ website:
 
 format:
   html:
+    respect-user-color-scheme: true
     theme:
-      light: cosmo
-      dark: darkly
+      light: cerulean
+      dark: journal
     css: styles/custom.scss
     toc: true
     toc-depth: 3

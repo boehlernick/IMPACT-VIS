@@ -10,7 +10,7 @@
 <meta name="dcterms.date" content="2025-12-10">
 <meta name="description" content="High-level architecture and data flow of IMPACT-VIS">
 
-<title>System Overview – IMPACT-VIS Documentation</title>
+<title>System Overview</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -68,7 +68,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../../app/static/IMPACT_LOGO.png" rel="icon" type="image/png">
+<link href="../static/IMPACT_transparent.png" rel="icon" type="image/png">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
@@ -81,9 +81,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-6cb881e64aadd84d249c74b35fdbea24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -263,7 +263,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     };
     const authorPrefersDark = false;
-    const darkModeDefault = authorPrefersDark;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
       document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
       document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
     let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
@@ -276,6 +277,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
     };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
     // Switch to dark mode if need be
     if (hasAlternateSentinel()) {
       toggleColorMode(true);
@@ -290,11 +299,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="../index.html" class="navbar-brand navbar-brand-logo">
-    <img src="../../app/static/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
-    <img src="../../app/static/IMPACT_LOGO.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
-    </a>
-    <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">IMPACT-VIS</span>
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo light-content">
+    <img src="../static/IMPACT_transparent.png" alt="IMPACT-VIS Logo" class="navbar-logo dark-content">
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -365,13 +371,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../methods/03-sv-processing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Structural Variant Processing</span></a>
+ <span class="menu-text">SV Processing</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../methods/04-cnv-processing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Copy Number Variant Processing</span></a>
+ <span class="menu-text">CNV Processing</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -477,7 +483,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="introduction" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
-<p>IMPACT-VIS is an R Shiny application implemented following Rhinoverse guidelines for modularity and reproducibility. It serves as the visualization component of the IMPACT pipeline, supporting both local and cloud-based deployment for real-time variant interpretation across diverse computing environments. This section provides a comprehensive overview of the system’s architecture, design philosophy, and data flow.</p>
+<p>IMPACT-VIS is an R Shiny application implemented following Rhinoverse guidelines for modularity and reproducibility. It serves as the visualization and curation component of the broader IMPACT pipeline, supporting interactive interpretation of preprocessed genomic variants.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>System Scope &amp; Boundaries
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>IMPACT-VIS Responsibilities</strong> (This Application): - Load and validate preprocessed variant files (GDS, AnnotSV TSV, CNV TXT) - Apply user-requested filtering and sorting on loaded variants - Render the interactive IMPACT Plot with unified genome visualization - Enable variant-level curation and annotation - Export filtered variant sets for publication</p>
+<p><strong>Upstream IMPACT Modules</strong> (Separate Pipelines): - <strong>IMPACT-SNV</strong>: VCF normalization → GDS conversion → FAVOR annotation → IMPACT scoring - <strong>IMPACT-SV</strong>: SV VCF → AnnotSV annotation → Phenotype-aware filtering → ACMG classification - <strong>IMPACT-CNV</strong>: CNV VCF → SCIP processing → Read-depth validation → Phenotype prioritization</p>
+<p><strong>Key Point</strong>: IMPACT-VIS assumes all input files are already processed and scored by upstream modules. It does NOT re-process raw VCF files, perform annotation, or apply scoring. See <a href="../methods/02-snv-processing.html">SNV/Indel Processing</a>, <a href="../methods/03-sv-processing.html">SV Processing</a>, and <a href="../methods/04-cnv-processing.html">CNV Processing</a> for upstream pipeline details.</p>
+</div>
+</div>
 <section id="motivation" class="level3" data-number="1.1">
 <h3 data-number="1.1" class="anchored" data-anchor-id="motivation"><span class="header-section-number">1.1</span> Motivation</h3>
 <p>The IMPACT workflow produces comprehensive preprocessed variant files (SNVs, SVs, CNVs) with phenotype-specific prioritization. IMPACT-VIS was developed to enable intuitive exploration of these outputs through interactive visualization and annotation:</p>
@@ -599,6 +620,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 data-number="4.2" class="anchored" data-anchor-id="logic-layer-applogic"><span class="header-section-number">4.2</span> 2. Logic Layer (<code>app/logic/</code>)</h3>
 <p>The logic layer contains all computational workflows:</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 66%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Module</th>
@@ -612,29 +637,33 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="even">
 <td><code>plot_gds.R</code></td>
-<td>SNV/Indel visualization (scatter, Manhattan)</td>
+<td>SNV/Indel visualization (bottom panel of IMPACT Plot)</td>
 </tr>
 <tr class="odd">
 <td><code>plot_sv.R</code></td>
-<td>SV visualization (arc plots, circos)</td>
+<td>SV visualization (top panel of IMPACT Plot: 5 SV type tracks)</td>
 </tr>
 <tr class="even">
 <td><code>plot_cnv.R</code></td>
-<td>CNV visualization (segment plots)</td>
+<td>CNV visualization (middle panel of IMPACT Plot)</td>
 </tr>
 <tr class="odd">
+<td><code>plot_combine.R</code></td>
+<td>Multi-panel composition and synchronized interaction</td>
+</tr>
+<tr class="even">
 <td><code>validators.R</code></td>
 <td>File validation for each format</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>sample_loader.R</code></td>
 <td>Sample discovery &amp; metadata</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>error_handler.R</code></td>
 <td>Consistent error/warning/success messaging</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>variant_modal_helpers.R</code></td>
 <td>Variant detail retrieval</td>
 </tr>

@@ -38,7 +38,8 @@ data <- data_manager$load_gds_data(path)
 **Responsibility**: Load GDS, AnnotSV, and CNV files with on-disk filtering
 
 **Key Functions**:
-- `load_gds_data()` — Load SNV/Indel data from GDS
+- `load_gds_data()` — Load SNV/Indel data from GDS with optional filtering
+- `apply_gds_filters()` — Apply in-place filters to GDS handle
 - `load_sv_data()` — Load structural variants from AnnotSV TSV
 - `load_cnv_data()` — Load copy number variants from TXT
 
@@ -60,8 +61,10 @@ See: [validators Reference](validators.qmd)
 **Responsibility**: Generate SNV/Indel visualizations
 
 **Key Functions**:
-- `plot_snv_scatter()` — Scatter plot of SNVs
-- `plot_snv_manhattan()` — Manhattan plot across genome
+- `tier_colors()` — Color mapping for variant tiers
+- `chr_lengths()` — Chromosome coordinates for genome layout
+- `baseline_gds_plot()` — Base ggplot for SNV plots
+- `default_label_map()` — Default tooltip labels
 
 See: [plot_gds Reference](plot_gds.qmd)
 
@@ -70,8 +73,7 @@ See: [plot_gds Reference](plot_gds.qmd)
 **Responsibility**: Generate structural variant visualizations
 
 **Key Functions**:
-- `plot_sv_arc()` — Arc plot connecting SV breakpoints
-- `plot_sv_circos()` — Circos plot of all SVs
+- SV arc and circos plotting (details in reference page)
 
 See: [plot_sv Reference](plot_sv.qmd)
 
@@ -80,40 +82,52 @@ See: [plot_sv Reference](plot_sv.qmd)
 **Responsibility**: Generate copy number visualizations
 
 **Key Functions**:
-- `plot_cnv_segments()` — Segment plot of CNVs
-- `plot_cnv_genome()` — Genome-wide CNV view
+- `cnv_colors()` — Color mapping for CNV types
+- `baseline_cnv_plot()` — Base ggplot for CNV plots
+- `baseline_cnv_plotly()` — Interactive plotly baseline
 
 See: [plot_cnv Reference](plot_cnv.qmd)
+
+### Plot Combination (`app/logic/plot_combine`)
+
+**Responsibility**: Compose multi-panel plots with shared axes
+
+**Key Functions**:
+- `combine_plots()` — Create 3-row SNV/SV/CNV panel layout
+
+See: [plot_combine Reference](plot_combine.qmd)
 
 ### Error Handling (`app/logic/error_handler`)
 
 **Responsibility**: Display user-friendly errors and notifications
 
 **Key Functions**:
-- `show_error()` — Display error modal
-- `show_warning()` — Display warning toast
+- `show_error()` — Display error notification
+- `show_warning()` — Display warning notification
 - `show_success()` — Display success notification
+- `load_with_fallback()` — Load file with graceful error handling
 
 See: [error_handler Reference](error_handler.qmd)
 
 ### Sample Management (`app/logic/sample_loader`)
 
-**Responsibility**: Discover samples and extract metadata
+**Responsibility**: Discover samples and load multi-file datasets
 
 **Key Functions**:
-- `get_sample_names()` — List available samples
-- `expected_sample_paths()` — Check expected file locations
+- `get_sample_names()` — Discover available samples
+- `expected_sample_paths()` — Construct file paths by naming convention
+- `load_sample_files()` — Load all files for a sample with partial-failure tolerance
+- `close_gds_handle()` — Safely close GDS handles
 
 See: [sample_loader Reference](sample_loader.qmd)
 
-### Variant Details (`app/logic/variant_modal_helpers`)
+### Variant Detail Helpers (`app/logic/variant_modal_helpers`)
 
-**Responsibility**: Fetch detailed annotations for modals
+**Responsibility**: Extract and display variant details in modals
 
 **Key Functions**:
-- `get_snv_details()` — Retrieve SNV full annotation
-- `get_sv_details()` — Retrieve SV details
-- `get_cnv_details()` — Retrieve CNV details
+- `tooltip_labels` — Standard field labels for variant modals
+- `get_field_value()` — Flexible label-to-column matching
 
 See: [variant_modal_helpers Reference](variant_modal_helpers.qmd)
 
@@ -124,22 +138,20 @@ See: [variant_modal_helpers Reference](variant_modal_helpers.qmd)
 ```r
 box::use(
   app/logic/data_manager[load_gds_data],
-  app/logic/plot_gds[plot_snv_scatter],
+  app/logic/plot_gds[baseline_gds_plot],
+  app/logic/plot_combine[combine_plots]
 )
 
 # Load data
 snv_data <- load_gds_data(
-  gds_path = "app/data/sample_1/sample_1_SNV_IMPACT.gds",
+  gds_path = "app/data/sample001_SNV_IMPACT.gds",
   num_variants = 500,
-  filters = list(
-    clinvar = "Pathogenic",
-    af_threshold = 0.01
-  )
+  filters = list(tier = c("1", "2"))
 )
 
 # Plot
-if (!is.null(snv_data)) {
-  plot_obj <- plot_snv_scatter(snv_data)
+if (!is.null(snv_data) && nrow(snv_data) > 0) {
+  plot_obj <- baseline_gds_plot(snv_data)
   print(plot_obj)
 }
 ```
@@ -152,7 +164,7 @@ box::use(
 )
 
 # Check file validity
-validation <- validate_gds_file("sample.gds")
+validation <- validate_gds_file("app/data/sample001_SNV_IMPACT.gds")
 
 if (validation$is_valid) {
   print("GDS file is valid, proceeding with analysis")
@@ -161,10 +173,36 @@ if (validation$is_valid) {
 }
 ```
 
-### Workflow 3: Error Handling Pattern
+### Workflow 3: Load Full Sample with Error Handling
 
 ```r
 box::use(
+  app/logic/sample_loader[load_sample_files],
+  app/logic/error_handler[show_error, show_warning]
+)
+
+# Load all available files for a sample
+result <- load_sample_files("sample001", "app/data")
+
+if (result$any_data_loaded) {
+  # Process loaded data
+  if (!is.null(result$gds)) cat("SNV data loaded\n")
+  if (!is.null(result$sv)) cat("SV data loaded\n")
+  if (!is.null(result$cnv)) cat("CNV data loaded\n")
+  
+  # Show warnings if partial failure
+  if (result$partial_failure) {
+    show_warning(session, "Partial Load",
+      paste("Some files failed:", paste(result$errors, collapse="; ")))
+  }
+} else {
+  show_error(session, "Load Failed",
+    "Could not load sample data",
+    paste(result$errors, collapse="\n"))
+}
+```
+
+### Workflow 4: Error Handling Pattern
   app/logic/data_manager[load_gds_data],
   app/logic/error_handler[show_error, show_success],
 )
