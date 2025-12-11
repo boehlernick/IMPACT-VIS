@@ -1,7 +1,12 @@
 ---
 title: "Reproducibility & Computational Standards"
 description: "Reproducibility protocols, versioning, and computational standards"
-author: "Documentation Team"
+author:
+   - name: Nicholas Boehler
+     affiliation:
+      - University of Toronto Mississauga
+   - name: Hai-Ying Mary Cheng
+     affiliation: University of Toronto Mississauga
 date: last-modified
 ---
 
@@ -498,4 +503,4 @@ docker build --no-cache -t impact-vis:latest .
 ---
 
 **Document Version**: 1.0.0  
-**Last Updated**: `r Sys.Date()`
+**Last Updated**: 2025-12-10

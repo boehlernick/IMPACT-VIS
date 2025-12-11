@@ -1,7 +1,12 @@
 ---
 title: "SV Processing"
 description: "Methods for structural variant annotation and phenotype-aware prioritization via the IMPACT-SV module"
-author: "Documentation Team"
+author:
+   - name: Nicholas Boehler
+     affiliation:
+      - University of Toronto Mississauga
+   - name: Hai-Ying Mary Cheng
+     affiliation: University of Toronto Mississauga
 date: last-modified
 ---
 

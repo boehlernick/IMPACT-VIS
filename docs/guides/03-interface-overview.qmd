@@ -1,7 +1,12 @@
 ---
 title: "Interface Overview"
 description: "Tour of the IMPACT-VIS user interface and controls"
-author: "Documentation Team"
+author:
+   - name: Nicholas Boehler
+     affiliation:
+      - University of Toronto Mississauga
+   - name: Hai-Ying Mary Cheng
+     affiliation: University of Toronto Mississauga
 date: last-modified
 ---
 
@@ -336,9 +341,9 @@ Switch via Settings → Theme
 ### External Resources
 - **Documentation**: https://boehlernick.github.io/impact-dev
 - **GitHub Issues**: Report bugs
-- **Email**: Contact maintainer
+- **Email**: nick.boehler@mail.utoronto.ca
 
 ---
 
 **Document Version**: 1.0.0  
-**Last Updated**: `r Sys.Date()`
+**Last Updated**: 2025-12-10

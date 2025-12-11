@@ -7,7 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Nicholas Boehler">
-<meta name="dcterms.date" content="2025-12-10">
+<meta name="author" content="Hai-Ying Mary Cheng">
+<meta name="dcterms.date" content="2025-12-11">
 <meta name="description" content="Running IMPACT-VIS with synthetic test data">
 
 <title>User Guide</title>
@@ -352,8 +353,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#installation-methods" id="toc-installation-methods" class="nav-link" data-scroll-target="#installation-methods"><span class="header-section-number">4</span> Installation Methods</a>
   <ul class="collapse">
   <li><a href="#method-1-local-development-recommended-for-first-time-users" id="toc-method-1-local-development-recommended-for-first-time-users" class="nav-link" data-scroll-target="#method-1-local-development-recommended-for-first-time-users"><span class="header-section-number">4.1</span> Method 1: Local Development (Recommended for First-Time Users)</a></li>
-  <li><a href="#method-2-docker-recommended-for-production" id="toc-method-2-docker-recommended-for-production" class="nav-link" data-scroll-target="#method-2-docker-recommended-for-production"><span class="header-section-number">4.2</span> Method 2: Docker (Recommended for Production)</a></li>
-  <li><a href="#method-3-rstudio-alternative-for-development" id="toc-method-3-rstudio-alternative-for-development" class="nav-link" data-scroll-target="#method-3-rstudio-alternative-for-development"><span class="header-section-number">4.3</span> Method 3: RStudio (Alternative for Development)</a></li>
+  <li><a href="#method-2-docker" id="toc-method-2-docker" class="nav-link" data-scroll-target="#method-2-docker"><span class="header-section-number">4.2</span> Method 2: Docker</a></li>
+  <li><a href="#method-3-rstudio" id="toc-method-3-rstudio" class="nav-link" data-scroll-target="#method-3-rstudio"><span class="header-section-number">4.3</span> Method 3: RStudio</a></li>
   </ul></li>
   <li><a href="#first-analysis-5-steps" id="toc-first-analysis-5-steps" class="nav-link" data-scroll-target="#first-analysis-5-steps"><span class="header-section-number">5</span> First Analysis: 5 Steps</a>
   <ul class="collapse">
@@ -415,20 +416,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </div>
 </div>
 
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Authors</div>
+  <div class="quarto-title-meta-heading">Affiliation</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Nicholas Boehler </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            University of Toronto Mississauga
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
+    <p class="author">Hai-Ying Mary Cheng </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            University of Toronto Mississauga
+          </p>
+      </div>
+  </div>
 
 <div class="quarto-title-meta">
 
-    <div>
-    <div class="quarto-title-meta-heading">Author</div>
-    <div class="quarto-title-meta-contents">
-             <p>Nicholas Boehler </p>
-          </div>
-  </div>
-    
+      
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2025</p>
+      <p class="date">December 11, 2025</p>
     </div>
   </div>
   
@@ -511,8 +527,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Troubleshooting</strong>: If port 3838 is already in use, specify a different port:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"shiny::runApp('app', port = 3839)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="method-2-docker-recommended-for-production" class="level3" data-number="4.2">
-<h3 data-number="4.2" class="anchored" data-anchor-id="method-2-docker-recommended-for-production"><span class="header-section-number">4.2</span> Method 2: Docker (Recommended for Production)</h3>
+<section id="method-2-docker" class="level3" data-number="4.2">
+<h3 data-number="4.2" class="anchored" data-anchor-id="method-2-docker"><span class="header-section-number">4.2</span> Method 2: Docker</h3>
 <p>Encapsulates all dependencies; consistent across all systems.</p>
 <p><strong>Step 1: Build Image</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/boehlernick/impact-dev</span>
@@ -528,8 +544,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> /path/to/your/data:/app/data:ro <span class="dt">\</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  impact-vis:latest</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="method-3-rstudio-alternative-for-development" class="level3" data-number="4.3">
-<h3 data-number="4.3" class="anchored" data-anchor-id="method-3-rstudio-alternative-for-development"><span class="header-section-number">4.3</span> Method 3: RStudio (Alternative for Development)</h3>
+<section id="method-3-rstudio" class="level3" data-number="4.3">
+<h3 data-number="4.3" class="anchored" data-anchor-id="method-3-rstudio"><span class="header-section-number">4.3</span> Method 3: RStudio</h3>
 <p>If you use RStudio IDE:</p>
 <ol type="1">
 <li>Open <code>impact-dev/app/main.R</code></li>
@@ -924,13 +940,13 @@ Important
 <ul>
 <li><strong>Documentation</strong>: https://boehlernick.github.io/impact-dev</li>
 <li><strong>GitHub Issues</strong>: https://github.com/boehlernick/impact-dev/issues</li>
-<li><strong>Email</strong>: nicholas@example.com (contact maintainer)</li>
+<li><strong>Email</strong>: nick.boehler@mail.utoronto.ca (contact maintainer)</li>
 </ul>
 <hr>
 <p><strong>Next</strong>: Ready to load your own data? → <a href="../guides/02-data-preparation.html">Data Preparation</a></p>
 <hr>
 <p><strong>Document Version</strong>: 1.0.0<br>
-<strong>Last Updated</strong>: <code>r Sys.Date()</code></p>
+<strong>Last Updated</strong>: 2025-12-10</p>
 
 
 </section>

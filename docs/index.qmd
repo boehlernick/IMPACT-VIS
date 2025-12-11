@@ -1,7 +1,12 @@
 ---
 title: "IMPACT-VIS"
 subtitle: "Integrated Mapping of Phenotype-Associated Candidate Targets (IMPACT) For Interactive Interpretation and Prioritization of Genomic Variants"
-author: "Nicholas Boehler and Hai-Ying Mary Cheng"
+author:
+   - name: Nicholas Boehler
+     affiliation:
+      - University of Toronto Mississauga
+   - name: Hai-Ying Mary Cheng
+     affiliation: University of Toronto Mississauga
 date: last-modified
 ---
 
@@ -24,7 +29,7 @@ This documentation is designed for genomics researchers and computational biolog
 ## Quick Navigation
 
 ### For First-Time Users
-Start with the **[Quick Start Guide](guides/01-quick-start.qmd)** (5 minutes) to install IMPACT-VIS and run your first analysis.
+Start with the **[Quick Start Guide](guides/01-quick-start.qmd)** to install IMPACT-VIS and run your first analysis.
 
 ### For Data Preparation
 Review **[Data Preparation](guides/02-data-preparation.qmd)** to learn how to format and validate your IMPACT workflow outputs.
@@ -42,13 +47,13 @@ Explore the **[Interface Overview](guides/03-interface-overview.qmd)** for a com
 IMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) is an open-source, modular framework for phenotype-configurable interpretation of variant data derived from whole-genome sequencing (WGS) experiments across all major variant classes. IMPACT-VIS was developed as an interactive visualization module to enable intuitive exploration of IMPACT-preprocessed variants. Key motivations include:
 
 1. **Unified Interface**: Single application for exploring SNVs/Indels, SVs, and CNVs alongside phenotype-relevant prioritization
-2. **Reproducibility**: Computational workflows with versioned dependencies and containerization support
-3. **Publication Integration**: Interactive supplementary materials aligned with Genome Biology journal standards
+2. **Reproducibility**: Versioned dependencies and containerization support for reproducible analyses
+3. **High-Quality Dynamic Plotting**: Publication-ready interactive visualizations for exploratory genomic analysis
 4. **Phenotype-Aware Prioritization**: Variant filtering and ranking reflect disease relevance via Open Targets gene associations
 
 ## About This Documentation
 
-This site serves as the primary reference for IMPACT-VIS users, developers, and publication reviewers. It is structured in five main sections:
+This site serves as the primary reference for IMPACT-VIS users and developers. It is structured in five main sections:
 
 ### 📖 User Guide
 Practical tutorials and walkthroughs for researchers using IMPACT-VIS.
@@ -57,23 +62,23 @@ Practical tutorials and walkthroughs for researchers using IMPACT-VIS.
 Technical documentation of algorithms, system design, performance characteristics, and reproducibility protocols.
 
 ### 🔧 API Reference
-Auto-generated documentation of all public functions and modules in the IMPACT-VIS codebase.
+Auto-generated documentation extracted from roxygen2 comments within the IMPACT-VIS Box modules. This reference covers all public functions and internal structures within the codebase.
 
 ### 📋 Input Specifications
-Detailed schemas and validation rules for input file formats (GDS, AnnotSV, CNV).
+Detailed schemas and validation rules for input file formats (FAVOR-annotated GDS, AnnotSV-annotated TSV, and SCIP-annotated TXT).
 
 ## Getting Started: Three Paths
 
-### Path 1: The 5-Minute Demo (Recommended First-Time)
+### Path 1: The Demo (Recommended First-Time)
 ```bash
-# Install and run IMPACT-VIS with demo data
+# Install and run IMPACT-VIS with demo data (Unix/Linux/macOS/WSL)
 R -e "renv::restore(); shiny::runApp('app')"
 ```
 Then follow the [Quick Start Guide](guides/01-quick-start.qmd) to load sample data and create your first plot.
 
 ### Path 2: Prepare Your Own Data
-1. Read [Data Preparation](guides/02-data-preparation.qmd) to understand file requirements
-2. Validate your files using the checklist provided
+1. Use the upstream IMPACT preprocessing modules (IMPACT-SNV, IMPACT-SV, IMPACT-CNV) to generate formatted variant files
+2. Read [Data Preparation](guides/02-data-preparation.qmd) to understand file requirements and validation procedures
 3. Launch IMPACT-VIS and load your samples
 4. Follow the [Interface Overview](guides/03-interface-overview.qmd) to explore results
 
@@ -143,6 +148,6 @@ IMPACT-VIS builds upon the upstream IMPACT pipeline modules (IMPACT-SNV, IMPACT-
 
 ---
 
-**Last Updated**: `r Sys.Date()`  
+**Last Updated**: 2025-12-10  
 **Version**: 1.0.0  
 **Repository**: [github.com/boehlernick/impact-dev](https://github.com/boehlernick/impact-dev)

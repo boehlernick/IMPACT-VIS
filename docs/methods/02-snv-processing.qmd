@@ -1,7 +1,12 @@
 ---
 title: "SNV/Indel Processing"
 description: "Methods for SNV and indel preprocessing, annotation, and prioritization via the IMPACT-SNV module"
-author: "Documentation Team"
+author:
+   - name: Nicholas Boehler
+     affiliation:
+      - University of Toronto Mississauga
+   - name: Hai-Ying Mary Cheng
+     affiliation: University of Toronto Mississauga
 date: last-modified
 ---
 

@@ -1,7 +1,12 @@
 ---
 title: "User Guide"
 description: "Running IMPACT-VIS with synthetic test data"
-author: "Nicholas Boehler"
+author:
+   - name: Nicholas Boehler
+     affiliation:
+      - University of Toronto Mississauga
+   - name: Hai-Ying Mary Cheng
+     affiliation: University of Toronto Mississauga
 date: last-modified
 ---
 
@@ -98,7 +103,7 @@ Navigate to http://localhost:3838 in your web browser.
 R -e "shiny::runApp('app', port = 3839)"
 ```
 
-### Method 2: Docker (Recommended for Production)
+### Method 2: Docker
 
 Encapsulates all dependencies; consistent across all systems.
 
@@ -130,7 +135,7 @@ docker run -p 3838:3838 \
   impact-vis:latest
 ```
 
-### Method 3: RStudio (Alternative for Development)
+### Method 3: RStudio
 
 If you use RStudio IDE:
 
@@ -464,7 +469,7 @@ docker build --progress=plain -t impact-vis:latest .
 
 - **Documentation**: https://boehlernick.github.io/impact-dev
 - **GitHub Issues**: https://github.com/boehlernick/impact-dev/issues
-- **Email**: nicholas@example.com (contact maintainer)
+- **Email**: nick.boehler@mail.utoronto.ca (contact maintainer)
 
 ---
 
@@ -473,4 +478,4 @@ docker build --progress=plain -t impact-vis:latest .
 ---
 
 **Document Version**: 1.0.0  
-**Last Updated**: `r Sys.Date()`
+**Last Updated**: 2025-12-10
