@@ -296,12 +296,31 @@ server <- function(id, sample_input_data = NULL) {
 
     gene_query <- reactive(tolower(input$gene_query %||% "")) %>% debounce(250)
 
+
     gene_opts <- reactive({
       gl <- gene_list
+
+      # If gene_list is NULL or not a data.frame, return no options safely
+      if (is.null(gl) || !is.data.frame(gl) || nrow(gl) == 0) {
+        return(list())  # empty options; dropdown renders but with no entries
+      }
+
       q <- gene_query()
-      if (nzchar(q)) gl <- gl[grepl(q, tolower(gl$symbol), fixed = TRUE), , drop = FALSE]
+      if (nzchar(q)) {
+        # guard symbol column existence before subsetting
+        if (!"symbol" %in% names(gl)) return(list())
+        gl <- gl[grepl(q, tolower(gl$symbol), fixed = TRUE), , drop = FALSE]
+      }
+
+      if (nrow(gl) == 0) return(list())
+
       lapply(seq_len(nrow(gl)), function(i) {
-        list(key = gl$symbol[i], text = sprintf("%s (%.2f)", gl$symbol[i], gl$globalScore[i]))
+        # guard globalScore column existence
+        score <- if ("globalScore" %in% names(gl)) gl$globalScore[i] else NA_real_
+        list(
+          key  = gl$symbol[i],
+          text = sprintf("%s (%.2f)", gl$symbol[i], score)
+        )
       })
     })
 
