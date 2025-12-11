@@ -1,0 +1,11 @@
+*.gds
+*.tsv
+*.txt
+*.rds
+deaf/
+
+# Whitelist test_sample files for testing and demo purposes
+!test_sample_*.gds
+!test_sample_*.gds_variant_states.rds
+!test_sample_*.tsv
+!test_sample_*.txt

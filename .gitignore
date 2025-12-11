@@ -55,15 +55,19 @@ node_modules/
 
 # Large data files (do not keep raw sample files in repo)
 # Keep a small `app/data/fixtures/` directory for minimal example data (use ! to whitelist)
+# Also whitelist test_sample_* files for testing and demo purposes
 /app/data/*
 !/app/data/fixtures/
 !/app/data/fixtures/*
 !/app/data/test_sample_*
+!/app/data/.gitignore
 
-# Ignore large binary bioinformatics files; use Git LFS instead
+# Ignore large binary bioinformatics files EXCEPT test samples; use Git LFS instead
 *.gds
 *.gds_variant_states.rds
 *.gds_index
+!test_sample_*.gds
+!test_sample_*.gds_variant_states.rds
 *.bam
 *.cram
 *.bcf
