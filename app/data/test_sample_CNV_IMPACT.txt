@@ -1,0 +1,40 @@
+1752094007.21964	test_sample.12.8863035.8865835.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:46:47Z	nboehler
+1752090473.13987	test_sample.16.3256156.3262200.DEL	Failed	Ruled Out - Incorrect Boundary, Fully Intronic	NA	2025-07-09T15:47:53Z	nboehler
+1752093256.64864	test_sample.3.165032921.165035920.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:34:16Z	nboehler
+1752091490.34396	test_sample.12.8863035.8865835.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:04:50Z	nboehler
+1752083778.13068	test_sample.7.44226203.44228220.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T13:56:18Z	nboehler
+1752006991.14028	test_sample.12.7844087.7971371.DEL	Passed	Further Review - Not Likely Reportable	Likely heterozygous deletion. No documented link to epilepsy.	2025-07-08T16:36:31Z	nboehler
+1752005723.12633	test_sample.22.22556675.22558698.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-08T16:15:23Z	nboehler
+1752094136.72197	test_sample.12.8861431.8865835.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:48:56Z	nboehler
+1752083778.13068	test_sample.7.44226203.44228220.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T13:56:18Z	nboehler
+1752092239.12654	test_sample.12.2051740.2054739.DEL	Passed	Further Review - Potentially Reportable	Het DEL of CACNA1C. Further Review needed	2025-07-09T16:17:19Z	nboehler
+1752091645.91913	test_sample.5.76790253.76840052.DUP	Passed	Further Review - Potentially Reportable	DUP of F2RL1. Further Review needed.	2025-07-09T16:07:25Z	nboehler
+1752001766.3666	test_sample.1.59531418.59583448.DEL	Passed	Further Review - Not Likely Reportable	Incorrect Breakpoint. Rare het deletion of FGG3	2025-07-08T15:09:26Z	nboehler
+1752064027.97974	test_sample.13.95284463.95330150.DUP	Passed	Further Review - Not Likely Reportable	DUP of ABCC4. No clear pathogenicity.	2025-07-09T08:27:07Z	nboehler
+1752064027.97974	test_sample.13.95284463.95330150.DUP	Passed	Further Review - Not Likely Reportable	DUP of ABCC4. No clear pathogenicity.	2025-07-09T08:27:07Z	nboehler
+1752090436.3769	test_sample.2.238000455.238006514.DUP	Passed	Further Review - Potentially Reportable	DUP of UBE2F. No clear pathogenicity.	2025-07-09T15:47:16Z	nboehler
+1752063247.57834	test_sample.12.8863035.8865835.DEL	Failed	Not Evaluated	NA	2025-07-09T08:14:07Z	nboehler
+1752093878.37281	test_sample.14.102947683.102948682.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:44:38Z	nboehler
+1752092118.08577	test_sample.20.58888117.58893116.DEL	Passed	Ruled Out - Population Variation	Ruled Out - Population Variation	2025-07-09T16:15:18Z	nboehler
+1752094071.32335	test_sample.7.44226203.44228220.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:47:51Z	nboehler
+1752062920.41666	test_sample.7.33090339.33148281.DUP	Passed	Further Review - Potentially Reportable	DUP overlaps BBS9, RP9. No clear pathogenicity known.	2025-07-09T08:08:40Z	nboehler
+1752065205.4845	test_sample.2.102351137.102353493.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T08:46:45Z	nboehler
+1752094215.7553	test_sample.3.158570606.158573660.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:50:15Z	nboehler
+1752090353.8017	test_sample.16.15029975.15053143.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T15:45:53Z	nboehler
+1752093426.32732	test_sample.3.11702680.11851539.DUP	Passed	Further Review - Potentially Reportable	DUP of TAMM41. Further review needed	2025-07-09T16:37:06Z	nboehler
+1752070032.01788	test_sample.12.8863035.8865835.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T10:07:12Z	nboehler
+1752091913.14861	test_sample.12.8863035.8865835.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:11:53Z	nboehler
+1752090824.7048	test_sample.14.102947683.102948682.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T15:53:44Z	nboehler
+1752093864.93983	test_sample.7.44226203.44228220.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:44:24Z	nboehler
+1752083248.54525	test_sample.3.158571606.158575978.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T13:47:28Z	nboehler
+1752093018.59942	test_sample.18.52925102.52927226.DEL	Passed	Ruled Out - Incorrect Boundary, Fully Intronic	Boundaries incorrect. Does not overlap exonic region of DCC. Further review required	2025-07-09T16:30:18Z	nboehler
+1752092258.82026	test_sample.12.8863035.8865835.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:17:38Z	nboehler
+1752094136.72197	test_sample.12.8861431.8865835.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:48:56Z	nboehler
+1752094515.08919	test_sample.1.17347514.17351838.DEL	Failed	Ruled Out - Incorrect Boundary, Fully Intronic	NA	2025-07-09T16:55:15Z	nboehler
+1752094079.70781	test_sample.14.102947683.102948682.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:47:59Z	nboehler
+1752093850.88062	test_sample.11.397220.400979.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:44:10Z	nboehler
+1752090788.86098	test_sample.2.127269370.127278906.DUP	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T15:53:08Z	nboehler
+1752090798.37942	test_sample.6.33062486.33068822.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T15:53:18Z	nboehler
+1752093433.52717	test_sample.6.33057537.33068822.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:37:13Z	nboehler
+1752094124.47063	test_sample.14.102947683.102948682.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:48:44Z	nboehler
+1752092416.61272	test_sample.22.18142022.18146738.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:20:16Z	nboehler
