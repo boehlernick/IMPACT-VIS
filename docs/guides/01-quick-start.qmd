@@ -1,11 +1,11 @@
 ---
-title: "Quick Start Guide"
-description: "Get IMPACT-VIS running in 5 minutes with demo data"
-author: "Documentation Team"
+title: "User Guide"
+description: "Running IMPACT-VIS with synthetic test data"
+author: "Nicholas Boehler"
 date: last-modified
 ---
 
-## TL;DR (Two Minute Version)
+## Quick Start
 
 ```bash
 # 1. Clone the repository
@@ -33,16 +33,14 @@ Done! You should see the IMPACT-VIS interface with demo sample data already load
 IMPACT-VIS is the **visualization and curation** layer of the broader IMPACT genomic interpretation pipeline.
 
 **Upstream Modules** (Preprocessing):
-- **IMPACT-SNV**: Converts raw SNV VCF → annotated GDS files with IMPACT scoring
-- **IMPACT-SV**: Converts raw SV VCF → AnnotSV-annotated TSV files with phenotype filtering
-- **IMPACT-CNV**: Converts raw CNV VCF → SCIP-annotated TXT files with read-depth validation
+
+- **[IMPACT-SNV](https://github.com/boehlernick/IMPACT-SNV)**: Converts raw SNV VCF → annotated GDS files with IMPACT scoring
+
+- **[IMPACT-SV](https://github.com/boehlernick/IMPACT-SV)**: Converts raw SV VCF → AnnotSV-annotated TSV files with phenotype filtering
+
+- **[IMPACT-CNV](https://github.com/boehlernick/IMPACT-CNV)**: Converts raw CNV VCF → SCIP-annotated TXT files with read-depth validation
 
 **This Guide**: Setting up IMPACT-VIS to visualize outputs from upstream modules.
-
-For preprocessing your own data, see the companion repositories:
-- [IMPACT-SNV](https://github.com/boehlernick/IMPACT-SNV)
-- [IMPACT-SV](https://github.com/boehlernick/IMPACT-SV)
-- [IMPACT-CNV](https://github.com/boehlernick/IMPACT-CNV)
 
 This quick-start uses **demo data** that has already been preprocessed by IMPACT modules.
 :::

@@ -6,11 +6,11 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Documentation Team">
+<meta name="author" content="Nicholas Boehler">
 <meta name="dcterms.date" content="2025-12-10">
-<meta name="description" content="Get IMPACT-VIS running in 5 minutes with demo data">
+<meta name="description" content="Running IMPACT-VIS with synthetic test data">
 
-<title>Quick Start Guide</title>
+<title>User Guide</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -82,7 +82,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-5b0481c8ffde14c53e8de46452d8f448.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
@@ -346,7 +346,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#tldr-two-minute-version" id="toc-tldr-two-minute-version" class="nav-link active" data-scroll-target="#tldr-two-minute-version"><span class="header-section-number">1</span> TL;DR (Two Minute Version)</a></li>
+  <li><a href="#quick-start" id="toc-quick-start" class="nav-link active" data-scroll-target="#quick-start"><span class="header-section-number">1</span> Quick Start</a></li>
   <li><a href="#system-overview" id="toc-system-overview" class="nav-link" data-scroll-target="#system-overview"><span class="header-section-number">2</span> System Overview</a></li>
   <li><a href="#prerequisites" id="toc-prerequisites" class="nav-link" data-scroll-target="#prerequisites"><span class="header-section-number">3</span> Prerequisites</a></li>
   <li><a href="#installation-methods" id="toc-installation-methods" class="nav-link" data-scroll-target="#installation-methods"><span class="header-section-number">4</span> Installation Methods</a>
@@ -406,12 +406,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Quick Start Guide</h1>
+<h1 class="title">User Guide</h1>
 </div>
 
 <div>
   <div class="description">
-    Get IMPACT-VIS running in 5 minutes with demo data
+    Running IMPACT-VIS with synthetic test data
   </div>
 </div>
 
@@ -421,7 +421,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Author</div>
     <div class="quarto-title-meta-contents">
-             <p>Documentation Team </p>
+             <p>Nicholas Boehler </p>
           </div>
   </div>
     
@@ -440,8 +440,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="tldr-two-minute-version" class="level2" data-number="1">
-<h2 data-number="1" class="anchored" data-anchor-id="tldr-two-minute-version"><span class="header-section-number">1</span> TL;DR (Two Minute Version)</h2>
+<section id="quick-start" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="quick-start"><span class="header-section-number">1</span> Quick Start</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Clone the repository</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/boehlernick/impact-dev</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> impact-dev</span>
@@ -469,9 +469,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-body-container callout-body">
 <p>IMPACT-VIS is the <strong>visualization and curation</strong> layer of the broader IMPACT genomic interpretation pipeline.</p>
-<p><strong>Upstream Modules</strong> (Preprocessing): - <strong>IMPACT-SNV</strong>: Converts raw SNV VCF → annotated GDS files with IMPACT scoring - <strong>IMPACT-SV</strong>: Converts raw SV VCF → AnnotSV-annotated TSV files with phenotype filtering - <strong>IMPACT-CNV</strong>: Converts raw CNV VCF → SCIP-annotated TXT files with read-depth validation</p>
+<p><strong>Upstream Modules</strong> (Preprocessing):</p>
+<ul>
+<li><p><strong><a href="https://github.com/boehlernick/IMPACT-SNV">IMPACT-SNV</a></strong>: Converts raw SNV VCF → annotated GDS files with IMPACT scoring</p></li>
+<li><p><strong><a href="https://github.com/boehlernick/IMPACT-SV">IMPACT-SV</a></strong>: Converts raw SV VCF → AnnotSV-annotated TSV files with phenotype filtering</p></li>
+<li><p><strong><a href="https://github.com/boehlernick/IMPACT-CNV">IMPACT-CNV</a></strong>: Converts raw CNV VCF → SCIP-annotated TXT files with read-depth validation</p></li>
+</ul>
 <p><strong>This Guide</strong>: Setting up IMPACT-VIS to visualize outputs from upstream modules.</p>
-<p>For preprocessing your own data, see the companion repositories: - <a href="https://github.com/boehlernick/IMPACT-SNV">IMPACT-SNV</a> - <a href="https://github.com/boehlernick/IMPACT-SV">IMPACT-SV</a> - <a href="https://github.com/boehlernick/IMPACT-CNV">IMPACT-CNV</a></p>
 <p>This quick-start uses <strong>demo data</strong> that has already been preprocessed by IMPACT modules.</p>
 </div>
 </div>

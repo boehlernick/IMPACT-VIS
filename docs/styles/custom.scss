@@ -137,6 +137,12 @@ a:visited {
   font-size: 1.2rem;
 }
 
+/* Navbar logo sizing - increased by 200% */
+.navbar-brand img {
+  max-height: 60px;
+  width: auto;
+}
+
 /* Sidebar navigation */
 .sidebar-nav {
   padding-left: 0.5rem;

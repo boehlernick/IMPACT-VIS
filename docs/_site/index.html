@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-5b0481c8ffde14c53e8de46452d8f448.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <link href="site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
@@ -354,7 +354,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#for-interface-guidance" id="toc-for-interface-guidance" class="nav-link" data-scroll-target="#for-interface-guidance"><span class="header-section-number">3.3</span> For Interface Guidance</a></li>
   <li><a href="#for-advanced-usage" id="toc-for-advanced-usage" class="nav-link" data-scroll-target="#for-advanced-usage"><span class="header-section-number">3.4</span> For Advanced Usage</a></li>
   </ul></li>
-  <li><a href="#scientific-background" id="toc-scientific-background" class="nav-link" data-scroll-target="#scientific-background"><span class="header-section-number">4</span> Scientific Background</a></li>
+  <li><a href="#background" id="toc-background" class="nav-link" data-scroll-target="#background"><span class="header-section-number">4</span> Background</a></li>
   <li><a href="#about-this-documentation" id="toc-about-this-documentation" class="nav-link" data-scroll-target="#about-this-documentation"><span class="header-section-number">5</span> About This Documentation</a>
   <ul class="collapse">
   <li><a href="#user-guide" id="toc-user-guide" class="nav-link" data-scroll-target="#user-guide"><span class="header-section-number">5.1</span> 📖 User Guide</a></li>
@@ -426,7 +426,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This documentation is designed for researchers in cancer genomics and computational biologists seeking to analyze IMPACT workflow outputs. For developers and software engineers, see the <a href="./methods/05-architecture.html">Architecture &amp; Design</a> and <a href="./reference/index.html">API Reference</a> sections.</p>
+<p>This documentation is designed for genomics researchers and computational biologists seeking to analyze IMPACT workflow outputs. For developers and software engineers, see the <a href="./methods/05-architecture.html">Architecture &amp; Design</a> and <a href="./reference/index.html">API Reference</a> sections.</p>
 </div>
 </div>
 </section>
@@ -457,15 +457,15 @@ Note
 <section id="for-advanced-usage" class="level3" data-number="3.4">
 <h3 data-number="3.4" class="anchored" data-anchor-id="for-advanced-usage"><span class="header-section-number">3.4</span> For Advanced Usage</h3>
 <ul>
-<li><strong><a href="./guides/04-variant-filtering.html">Variant Filtering</a></strong>: Master filtering syntax and best practices</li>
+<li><strong><a href="./guides/04-variant-filtering.html">Variant Filtering</a></strong>: Explore filtering syntax and advanced filtering options</li>
 <li><strong><a href="./guides/05-export-annotations.html">Export &amp; Annotations</a></strong>: Export results and manage persistent annotations</li>
 <li><strong><a href="./guides/06-troubleshooting.html">Troubleshooting</a></strong>: Common issues and solutions</li>
 </ul>
 </section>
 </section>
-<section id="scientific-background" class="level2" data-number="4">
-<h2 data-number="4" class="anchored" data-anchor-id="scientific-background"><span class="header-section-number">4</span> Scientific Background</h2>
-<p>IMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) is an open-source, modular framework for phenotype-configurable interpretation of whole-genome sequencing (WGS) data across all major variant classes. IMPACT-VIS was developed as an interactive visualization module to enable intuitive exploration of IMPACT-preprocessed variants. Key motivations include:</p>
+<section id="background" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="background"><span class="header-section-number">4</span> Background</h2>
+<p>IMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) is an open-source, modular framework for phenotype-configurable interpretation of variant data derived from whole-genome sequencing (WGS) experiments across all major variant classes. IMPACT-VIS was developed as an interactive visualization module to enable intuitive exploration of IMPACT-preprocessed variants. Key motivations include:</p>
 <ol type="1">
 <li><strong>Unified Interface</strong>: Single application for exploring SNVs/Indels, SVs, and CNVs alongside phenotype-relevant prioritization</li>
 <li><strong>Reproducibility</strong>: Computational workflows with versioned dependencies and containerization support</li>
@@ -518,11 +518,11 @@ Note
 <section id="citation" class="level2" data-number="7">
 <h2 data-number="7" class="anchored" data-anchor-id="citation"><span class="header-section-number">7</span> Citation</h2>
 <p>If you use IMPACT-VIS in your research, please cite:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bibtex code-with-copy"><code class="sourceCode bibtex"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">@article</span>{<span class="ot">impact</span>-<span class="ot">vis</span>-<span class="ot">2025</span>,</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bibtex code-with-copy"><code class="sourceCode bibtex"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">@article</span>{<span class="ot">impact</span>-<span class="ot">TBA</span>,</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span>={Integrated Mapping of Phenotype-Associated Candidate Targets for interpretation and prioritization of genomic variants},</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">authors</span>={Boehler, N. and Cheng, H. Y. M.},</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">journal</span>={TBA},</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>={2026},</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>={TBA},</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">volume</span>={XX},</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">pages</span>={XX}</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
