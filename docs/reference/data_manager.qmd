@@ -18,12 +18,14 @@ The `data_manager.R` module provides core data loading functionality for GDS, SV
 Loads SNV/Indel data from GDS files with optional filtering and ranking by IMPACT score. Uses on-disk filtering via SeqArray to minimize memory usage.
 
 **Parameters**:
+
 - `gds_path` (character): Path to GDS file
 - `num_variants` (integer): Maximum number of variants to return (default: 1000)
 - `filters` (named list): Optional filters with keys: `clinvar`, `tier`, `genes`, `genotype` (default: `list()`)
 - `bravo_thresh` (numeric): Optional threshold for BRAVO allele frequency (variants with AF ≤ threshold retained)
 
 **Returns**: 
+
 - data.frame containing top N variants with annotations, or
 - empty data.frame() if no variants match filters
 - NULL with warning if file validation fails
@@ -154,49 +156,7 @@ cnv_all <- load_cnv_data(
 
 **Error Handling**: Returns NULL and emits warning if file validation fails.
 
-## Common Workflows
 
-### Workflow 1: Load and Display GDS Variants
-
-```r
-box::use(
-  app/logic/data_manager[load_gds_data],
-  app/logic/plot_gds[build_gds_plotly]
-)
-
-snv_data <- load_gds_data(
-  gds_path = "app/data/sample_1_SNV_IMPACT.gds",
-  num_variants = 500,
-  filters = list(tier = c("1", "2"))
-)
-
-if (!is.null(snv_data) && nrow(snv_data) > 0) {
-  res <- build_gds_plotly(snv_data, selected_chr = "All")
-  res$plot
-}
-```
-
-### Workflow 2: Load All Data Types for a Sample
-
-```r
-box::use(
-  app/logic/sample_loader[load_sample_files]
-)
-
-sample_data <- load_sample_files(
-  sample = "test_sample",
-  dir = "app/data"
-)
-
-# sample_data contains:
-# - $gds: SNV data or NULL
-# - $sv: SV data or NULL
-# - $cnv: CNV data or NULL
-# - $errors: character vector of caught errors
-# - $warnings: character vector (currently unused by the loader)
-# - $any_data_loaded: logical
-# - $partial_failure: logical
-```
 
 ## See Also
 

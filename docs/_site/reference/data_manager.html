@@ -431,12 +431,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#load_sv_data" id="toc-load_sv_data" class="nav-link" data-scroll-target="#load_sv_data"><span class="header-section-number">1.2.3</span> <code>load_sv_data()</code></a></li>
   <li><a href="#load_cnv_data" id="toc-load_cnv_data" class="nav-link" data-scroll-target="#load_cnv_data"><span class="header-section-number">1.2.4</span> <code>load_cnv_data()</code></a></li>
   </ul></li>
-  <li><a href="#common-workflows" id="toc-common-workflows" class="nav-link" data-scroll-target="#common-workflows"><span class="header-section-number">1.3</span> Common Workflows</a>
-  <ul class="collapse">
-  <li><a href="#workflow-1-load-and-display-gds-variants" id="toc-workflow-1-load-and-display-gds-variants" class="nav-link" data-scroll-target="#workflow-1-load-and-display-gds-variants"><span class="header-section-number">1.3.1</span> Workflow 1: Load and Display GDS Variants</a></li>
-  <li><a href="#workflow-2-load-all-data-types-for-a-sample" id="toc-workflow-2-load-all-data-types-for-a-sample" class="nav-link" data-scroll-target="#workflow-2-load-all-data-types-for-a-sample"><span class="header-section-number">1.3.2</span> Workflow 2: Load All Data Types for a Sample</a></li>
-  </ul></li>
-  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also"><span class="header-section-number">1.4</span> See Also</a></li>
+  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also"><span class="header-section-number">1.3</span> See Also</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -481,8 +476,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="load_gds_data" class="level3" data-number="1.2.1">
 <h3 data-number="1.2.1" class="anchored" data-anchor-id="load_gds_data"><span class="header-section-number">1.2.1</span> <code>load_gds_data()</code></h3>
 <p>Loads SNV/Indel data from GDS files with optional filtering and ranking by IMPACT score. Uses on-disk filtering via SeqArray to minimize memory usage.</p>
-<p><strong>Parameters</strong>: - <code>gds_path</code> (character): Path to GDS file - <code>num_variants</code> (integer): Maximum number of variants to return (default: 1000) - <code>filters</code> (named list): Optional filters with keys: <code>clinvar</code>, <code>tier</code>, <code>genes</code>, <code>genotype</code> (default: <code>list()</code>) - <code>bravo_thresh</code> (numeric): Optional threshold for BRAVO allele frequency (variants with AF ≤ threshold retained)</p>
-<p><strong>Returns</strong>: - data.frame containing top N variants with annotations, or - empty data.frame() if no variants match filters - NULL with warning if file validation fails</p>
+<p><strong>Parameters</strong>:</p>
+<ul>
+<li><code>gds_path</code> (character): Path to GDS file</li>
+<li><code>num_variants</code> (integer): Maximum number of variants to return (default: 1000)</li>
+<li><code>filters</code> (named list): Optional filters with keys: <code>clinvar</code>, <code>tier</code>, <code>genes</code>, <code>genotype</code> (default: <code>list()</code>)</li>
+<li><code>bravo_thresh</code> (numeric): Optional threshold for BRAVO allele frequency (variants with AF ≤ threshold retained)</li>
+</ul>
+<p><strong>Returns</strong>:</p>
+<ul>
+<li>data.frame containing top N variants with annotations, or</li>
+<li>empty data.frame() if no variants match filters</li>
+<li>NULL with warning if file validation fails</li>
+</ul>
 <p><strong>Details</strong>: Applies filters on the GDS handle (on-disk), ranks by <code>annotation/info/impact_score</code> (descending; NAs last), then retrieves top N variants and extracts a fixed set of annotations.</p>
 <p>The returned <code>data.frame</code> includes (at least) the following columns:</p>
 <ul>
@@ -570,49 +576,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Error Handling</strong>: Returns NULL and emits warning if file validation fails.</p>
 </section>
 </section>
-<section id="common-workflows" class="level2" data-number="1.3">
-<h2 data-number="1.3" class="anchored" data-anchor-id="common-workflows"><span class="header-section-number">1.3</span> Common Workflows</h2>
-<section id="workflow-1-load-and-display-gds-variants" class="level3" data-number="1.3.1">
-<h3 data-number="1.3.1" class="anchored" data-anchor-id="workflow-1-load-and-display-gds-variants"><span class="header-section-number">1.3.1</span> Workflow 1: Load and Display GDS Variants</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>data_manager[load_gds_data],</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_gds[build_gds_plotly]</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>snv_data <span class="ot">&lt;-</span> <span class="fu">load_gds_data</span>(</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">gds_path =</span> <span class="st">"app/data/sample_1_SNV_IMPACT.gds"</span>,</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">num_variants =</span> <span class="dv">500</span>,</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">filters =</span> <span class="fu">list</span>(<span class="at">tier =</span> <span class="fu">c</span>(<span class="st">"1"</span>, <span class="st">"2"</span>))</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(snv_data) <span class="sc">&amp;&amp;</span> <span class="fu">nrow</span>(snv_data) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">build_gds_plotly</span>(snv_data, <span class="at">selected_chr =</span> <span class="st">"All"</span>)</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  res<span class="sc">$</span>plot</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="workflow-2-load-all-data-types-for-a-sample" class="level3" data-number="1.3.2">
-<h3 data-number="1.3.2" class="anchored" data-anchor-id="workflow-2-load-all-data-types-for-a-sample"><span class="header-section-number">1.3.2</span> Workflow 2: Load All Data Types for a Sample</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>sample_loader[load_sample_files]</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>sample_data <span class="ot">&lt;-</span> <span class="fu">load_sample_files</span>(</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample =</span> <span class="st">"test_sample"</span>,</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">dir =</span> <span class="st">"app/data"</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># sample_data contains:</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co"># - $gds: SNV data or NULL</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co"># - $sv: SV data or NULL</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co"># - $cnv: CNV data or NULL</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># - $errors: character vector of caught errors</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="co"># - $warnings: character vector (currently unused by the loader)</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co"># - $any_data_loaded: logical</span></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="co"># - $partial_failure: logical</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-</section>
-<section id="see-also" class="level2" data-number="1.4">
-<h2 data-number="1.4" class="anchored" data-anchor-id="see-also"><span class="header-section-number">1.4</span> See Also</h2>
+<section id="see-also" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="see-also"><span class="header-section-number">1.3</span> See Also</h2>
 <ul>
 <li><p><a href="../reference/validators.html">Validators: Data validation functions</a></p></li>
 <li><p><a href="../reference/error_handler.html">Error Handler: Error handling utilities</a></p></li>
