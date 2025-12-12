@@ -428,7 +428,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#validate_gds_file" id="toc-validate_gds_file" class="nav-link" data-scroll-target="#validate_gds_file"><span class="header-section-number">1.2.1</span> <code>validate_gds_file()</code></a></li>
   <li><a href="#validate_sv_tsv" id="toc-validate_sv_tsv" class="nav-link" data-scroll-target="#validate_sv_tsv"><span class="header-section-number">1.2.2</span> <code>validate_sv_tsv()</code></a></li>
-  <li><a href="#validate_cnv_file" id="toc-validate_cnv_file" class="nav-link" data-scroll-target="#validate_cnv_file"><span class="header-section-number">1.2.3</span> <code>validate_cnv_file()</code></a></li>
+  <li><a href="#validate_cnv_txt" id="toc-validate_cnv_txt" class="nav-link" data-scroll-target="#validate_cnv_txt"><span class="header-section-number">1.2.3</span> <code>validate_cnv_txt()</code></a></li>
   </ul></li>
   <li><a href="#usage" id="toc-usage" class="nav-link" data-scroll-target="#usage"><span class="header-section-number">1.3</span> Usage</a></li>
   <li><a href="#validation-rules" id="toc-validation-rules" class="nav-link" data-scroll-target="#validation-rules"><span class="header-section-number">1.4</span> Validation Rules</a></li>
@@ -477,7 +477,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.</p>
+<p>This reference is curated against the current <code>app/logic/validators.R</code> implementation. All validator functions return a 2-field list: <code>list(is_valid = &lt;logical&gt;, message = &lt;character&gt;)</code>.</p>
 </div>
 </div>
 <section id="overview" class="level2" data-number="1.1">
@@ -491,19 +491,19 @@ Note
 <h3 data-number="1.2.1" class="anchored" data-anchor-id="validate_gds_file"><span class="header-section-number">1.2.1</span> <code>validate_gds_file()</code></h3>
 <p>Validates GDS file structure and required annotations.</p>
 <p><strong>Parameters</strong>: - <code>gds_path</code> (character): Path to GDS file</p>
-<p><strong>Returns</strong>: <code>logical</code> indicating validity</p>
+<p><strong>Returns</strong>: <code>list(is_valid = &lt;logical&gt;, message = &lt;character&gt;)</code></p>
 </section>
 <section id="validate_sv_tsv" class="level3" data-number="1.2.2">
 <h3 data-number="1.2.2" class="anchored" data-anchor-id="validate_sv_tsv"><span class="header-section-number">1.2.2</span> <code>validate_sv_tsv()</code></h3>
 <p>Validates AnnotSV TSV file structure and required columns.</p>
-<p><strong>Parameters</strong>: - <code>sv_path</code> (character): Path to SV TSV file</p>
-<p><strong>Returns</strong>: <code>logical</code> indicating validity</p>
+<p><strong>Parameters</strong>: - <code>tsv_path</code> (character): Path to SV TSV file</p>
+<p><strong>Returns</strong>: <code>list(is_valid = &lt;logical&gt;, message = &lt;character&gt;)</code></p>
 </section>
-<section id="validate_cnv_file" class="level3" data-number="1.2.3">
-<h3 data-number="1.2.3" class="anchored" data-anchor-id="validate_cnv_file"><span class="header-section-number">1.2.3</span> <code>validate_cnv_file()</code></h3>
+<section id="validate_cnv_txt" class="level3" data-number="1.2.3">
+<h3 data-number="1.2.3" class="anchored" data-anchor-id="validate_cnv_txt"><span class="header-section-number">1.2.3</span> <code>validate_cnv_txt()</code></h3>
 <p>Validates CNV TXT file structure.</p>
 <p><strong>Parameters</strong>: - <code>cnv_path</code> (character): Path to CNV TXT file</p>
-<p><strong>Returns</strong>: <code>logical</code> indicating validity</p>
+<p><strong>Returns</strong>: <code>list(is_valid = &lt;logical&gt;, message = &lt;character&gt;)</code></p>
 </section>
 </section>
 <section id="usage" class="level2" data-number="1.3">
@@ -512,9 +512,10 @@ Note
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>validators[validate_gds_file, validate_sv_tsv]</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">validate_gds_file</span>(<span class="st">"sample_SNV_IMPACT.gds"</span>)) {</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Proceed with loading</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">validate_gds_file</span>(<span class="st">"sample_SNV_IMPACT.gds"</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">isTRUE</span>(res<span class="sc">$</span>is_valid)) {</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Proceed with loading</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="validation-rules" class="level2" data-number="1.4">
 <h2 data-number="1.4" class="anchored" data-anchor-id="validation-rules"><span class="header-section-number">1.4</span> Validation Rules</h2>

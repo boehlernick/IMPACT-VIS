@@ -23,9 +23,18 @@ WORKDIR /srv/shiny-server
 # Copy repository
 COPY . /srv/shiny-server
 
-# Install renv and restore packages
-RUN R -e "install.packages('renv', repos='https://cloud.r-project.org')"
-RUN R -e "renv::restore(prompt = FALSE)"
+
+# Use curl for downloads (more reliable in Docker)
+ENV RENV_DOWNLOAD_FILE_METHOD=curl
+
+
+# Install renv and BiocManager, set Bioconductor repos to 3.22, then restore
+RUN R -e "install.packages(c('renv','BiocManager'), repos='https://cloud.r-project.org'); \
+          options(repos = BiocManager::repositories(version = '3.22')); \
+          renv::settings$bioconductor.version('3.22'); \
+          renv::restore(prompt = FALSE)"
+
+
 
 EXPOSE 3838
 

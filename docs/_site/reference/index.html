@@ -8,7 +8,7 @@
 
 <meta name="author" content="Nicholas Boehler">
 <meta name="author" content="Hai-Ying Mary Cheng">
-<meta name="dcterms.date" content="2025-12-11">
+<meta name="dcterms.date" content="2025-12-12">
 <meta name="description" content="Complete API documentation for IMPACT-VIS Box modules">
 
 <title>API Reference</title>
@@ -428,39 +428,45 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview"><span class="header-section-number">0.1</span> Overview</a>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview"><span class="header-section-number">1</span> Overview</a>
   <ul class="collapse">
-  <li><a href="#import-syntax" id="toc-import-syntax" class="nav-link" data-scroll-target="#import-syntax"><span class="header-section-number">0.1.1</span> Import Syntax</a></li>
+  <li><a href="#import-syntax" id="toc-import-syntax" class="nav-link" data-scroll-target="#import-syntax"><span class="header-section-number">1.1</span> Import Syntax</a></li>
   </ul></li>
-  <li><a href="#modules-overview" id="toc-modules-overview" class="nav-link" data-scroll-target="#modules-overview"><span class="header-section-number">0.2</span> Modules Overview</a>
+  <li><a href="#modules-overview" id="toc-modules-overview" class="nav-link" data-scroll-target="#modules-overview"><span class="header-section-number">2</span> Modules Overview</a>
   <ul class="collapse">
-  <li><a href="#core-data-loading-applogicdata_manager" id="toc-core-data-loading-applogicdata_manager" class="nav-link" data-scroll-target="#core-data-loading-applogicdata_manager"><span class="header-section-number">0.2.1</span> Core Data Loading (<code>app/logic/data_manager</code>)</a></li>
-  <li><a href="#validation-applogicvalidators" id="toc-validation-applogicvalidators" class="nav-link" data-scroll-target="#validation-applogicvalidators"><span class="header-section-number">0.2.2</span> Validation (<code>app/logic/validators</code>)</a></li>
-  <li><a href="#plotting---snv-applogicplot_gds" id="toc-plotting---snv-applogicplot_gds" class="nav-link" data-scroll-target="#plotting---snv-applogicplot_gds"><span class="header-section-number">0.2.3</span> Plotting - SNV (<code>app/logic/plot_gds</code>)</a></li>
-  <li><a href="#plotting---sv-applogicplot_sv" id="toc-plotting---sv-applogicplot_sv" class="nav-link" data-scroll-target="#plotting---sv-applogicplot_sv"><span class="header-section-number">0.2.4</span> Plotting - SV (<code>app/logic/plot_sv</code>)</a></li>
-  <li><a href="#plotting---cnv-applogicplot_cnv" id="toc-plotting---cnv-applogicplot_cnv" class="nav-link" data-scroll-target="#plotting---cnv-applogicplot_cnv"><span class="header-section-number">0.2.5</span> Plotting - CNV (<code>app/logic/plot_cnv</code>)</a></li>
-  <li><a href="#plot-combination-applogicplot_combine" id="toc-plot-combination-applogicplot_combine" class="nav-link" data-scroll-target="#plot-combination-applogicplot_combine"><span class="header-section-number">0.2.6</span> Plot Combination (<code>app/logic/plot_combine</code>)</a></li>
-  <li><a href="#error-handling-applogicerror_handler" id="toc-error-handling-applogicerror_handler" class="nav-link" data-scroll-target="#error-handling-applogicerror_handler"><span class="header-section-number">0.2.7</span> Error Handling (<code>app/logic/error_handler</code>)</a></li>
-  <li><a href="#sample-management-applogicsample_loader" id="toc-sample-management-applogicsample_loader" class="nav-link" data-scroll-target="#sample-management-applogicsample_loader"><span class="header-section-number">0.2.8</span> Sample Management (<code>app/logic/sample_loader</code>)</a></li>
-  <li><a href="#variant-detail-helpers-applogicvariant_modal_helpers" id="toc-variant-detail-helpers-applogicvariant_modal_helpers" class="nav-link" data-scroll-target="#variant-detail-helpers-applogicvariant_modal_helpers"><span class="header-section-number">0.2.9</span> Variant Detail Helpers (<code>app/logic/variant_modal_helpers</code>)</a></li>
+  <li><a href="#core-data-loading-applogicdata_manager" id="toc-core-data-loading-applogicdata_manager" class="nav-link" data-scroll-target="#core-data-loading-applogicdata_manager"><span class="header-section-number">2.1</span> Core Data Loading (<code>app/logic/data_manager</code>)</a></li>
+  <li><a href="#validation-applogicvalidators" id="toc-validation-applogicvalidators" class="nav-link" data-scroll-target="#validation-applogicvalidators"><span class="header-section-number">2.2</span> Validation (<code>app/logic/validators</code>)</a></li>
+  <li><a href="#plotting---snv-applogicplot_gds" id="toc-plotting---snv-applogicplot_gds" class="nav-link" data-scroll-target="#plotting---snv-applogicplot_gds"><span class="header-section-number">2.3</span> Plotting - SNV (<code>app/logic/plot_gds</code>)</a></li>
+  <li><a href="#plotting---sv-applogicplot_sv" id="toc-plotting---sv-applogicplot_sv" class="nav-link" data-scroll-target="#plotting---sv-applogicplot_sv"><span class="header-section-number">2.4</span> Plotting - SV (<code>app/logic/plot_sv</code>)</a></li>
+  <li><a href="#plotting---cnv-applogicplot_cnv" id="toc-plotting---cnv-applogicplot_cnv" class="nav-link" data-scroll-target="#plotting---cnv-applogicplot_cnv"><span class="header-section-number">2.5</span> Plotting - CNV (<code>app/logic/plot_cnv</code>)</a></li>
+  <li><a href="#plot-combination-applogicplot_combine" id="toc-plot-combination-applogicplot_combine" class="nav-link" data-scroll-target="#plot-combination-applogicplot_combine"><span class="header-section-number">2.6</span> Plot Combination (<code>app/logic/plot_combine</code>)</a></li>
+  <li><a href="#error-handling-applogicerror_handler" id="toc-error-handling-applogicerror_handler" class="nav-link" data-scroll-target="#error-handling-applogicerror_handler"><span class="header-section-number">2.7</span> Error Handling (<code>app/logic/error_handler</code>)</a></li>
+  <li><a href="#sample-management-applogicsample_loader" id="toc-sample-management-applogicsample_loader" class="nav-link" data-scroll-target="#sample-management-applogicsample_loader"><span class="header-section-number">2.8</span> Sample Management (<code>app/logic/sample_loader</code>)</a></li>
+  <li><a href="#variant-detail-helpers-applogicvariant_modal_helpers" id="toc-variant-detail-helpers-applogicvariant_modal_helpers" class="nav-link" data-scroll-target="#variant-detail-helpers-applogicvariant_modal_helpers"><span class="header-section-number">2.9</span> Variant Detail Helpers (<code>app/logic/variant_modal_helpers</code>)</a></li>
   </ul></li>
-  <li><a href="#common-workflows" id="toc-common-workflows" class="nav-link" data-scroll-target="#common-workflows"><span class="header-section-number">0.3</span> Common Workflows</a>
+  <li><a href="#common-workflows" id="toc-common-workflows" class="nav-link" data-scroll-target="#common-workflows"><span class="header-section-number">3</span> Common Workflows</a>
   <ul class="collapse">
-  <li><a href="#workflow-1-load-and-display-snvs" id="toc-workflow-1-load-and-display-snvs" class="nav-link" data-scroll-target="#workflow-1-load-and-display-snvs"><span class="header-section-number">0.3.1</span> Workflow 1: Load and Display SNVs</a></li>
-  <li><a href="#workflow-2-validate-data-before-loading" id="toc-workflow-2-validate-data-before-loading" class="nav-link" data-scroll-target="#workflow-2-validate-data-before-loading"><span class="header-section-number">0.3.2</span> Workflow 2: Validate Data Before Loading</a></li>
-  <li><a href="#workflow-3-load-full-sample-with-error-handling" id="toc-workflow-3-load-full-sample-with-error-handling" class="nav-link" data-scroll-target="#workflow-3-load-full-sample-with-error-handling"><span class="header-section-number">0.3.3</span> Workflow 3: Load Full Sample with Error Handling</a></li>
-  <li><a href="#workflow-4-error-handling-pattern" id="toc-workflow-4-error-handling-pattern" class="nav-link" data-scroll-target="#workflow-4-error-handling-pattern"><span class="header-section-number">0.3.4</span> Workflow 4: Error Handling Pattern</a></li>
+  <li><a href="#workflow-1-load-and-display-snvs" id="toc-workflow-1-load-and-display-snvs" class="nav-link" data-scroll-target="#workflow-1-load-and-display-snvs"><span class="header-section-number">3.1</span> Workflow 1: Load and Display SNVs</a></li>
+  <li><a href="#workflow-2-validate-data-before-loading" id="toc-workflow-2-validate-data-before-loading" class="nav-link" data-scroll-target="#workflow-2-validate-data-before-loading"><span class="header-section-number">3.2</span> Workflow 2: Validate Data Before Loading</a></li>
+  <li><a href="#workflow-3-load-full-sample-with-error-handling" id="toc-workflow-3-load-full-sample-with-error-handling" class="nav-link" data-scroll-target="#workflow-3-load-full-sample-with-error-handling"><span class="header-section-number">3.3</span> Workflow 3: Load Full Sample with Error Handling</a></li>
+  <li><a href="#workflow-4-error-handling-pattern" id="toc-workflow-4-error-handling-pattern" class="nav-link" data-scroll-target="#workflow-4-error-handling-pattern"><span class="header-section-number">3.4</span> Workflow 4: Error Handling Pattern</a></li>
   </ul></li>
-  <li><a href="#load-with-error-handling" id="toc-load-with-error-handling" class="nav-link" data-scroll-target="#load-with-error-handling"><span class="header-section-number">1</span> Load with error handling</a>
+  <li><a href="#function-signature-reference" id="toc-function-signature-reference" class="nav-link" data-scroll-target="#function-signature-reference"><span class="header-section-number">4</span> Function Signature Reference</a>
   <ul class="collapse">
-  <li><a href="#performance-characteristics" id="toc-performance-characteristics" class="nav-link" data-scroll-target="#performance-characteristics"><span class="header-section-number">1.1</span> Performance Characteristics</a></li>
-  <li><a href="#module-dependencies" id="toc-module-dependencies" class="nav-link" data-scroll-target="#module-dependencies"><span class="header-section-number">1.2</span> Module Dependencies</a></li>
-  <li><a href="#api-stability" id="toc-api-stability" class="nav-link" data-scroll-target="#api-stability"><span class="header-section-number">1.3</span> API Stability</a></li>
-  <li><a href="#extending-impact-vis" id="toc-extending-impact-vis" class="nav-link" data-scroll-target="#extending-impact-vis"><span class="header-section-number">1.4</span> Extending IMPACT-VIS</a>
-  <ul class="collapse">
-  <li><a href="#adding-a-new-export-format" id="toc-adding-a-new-export-format" class="nav-link" data-scroll-target="#adding-a-new-export-format"><span class="header-section-number">1.4.1</span> Adding a New Export Format</a></li>
-  <li><a href="#adding-a-new-variant-type" id="toc-adding-a-new-variant-type" class="nav-link" data-scroll-target="#adding-a-new-variant-type"><span class="header-section-number">1.4.2</span> Adding a New Variant Type</a></li>
+  <li><a href="#standard-parameter-types" id="toc-standard-parameter-types" class="nav-link" data-scroll-target="#standard-parameter-types"><span class="header-section-number">4.1</span> Standard Parameter Types</a></li>
+  <li><a href="#return-value-conventions" id="toc-return-value-conventions" class="nav-link" data-scroll-target="#return-value-conventions"><span class="header-section-number">4.2</span> Return Value Conventions</a></li>
   </ul></li>
+  <li><a href="#testing" id="toc-testing" class="nav-link" data-scroll-target="#testing"><span class="header-section-number">5</span> Testing</a>
+  <ul class="collapse">
+  <li><a href="#unit-test-pattern" id="toc-unit-test-pattern" class="nav-link" data-scroll-target="#unit-test-pattern"><span class="header-section-number">5.1</span> Unit Test Pattern</a></li>
+  </ul></li>
+  <li><a href="#performance-characteristics" id="toc-performance-characteristics" class="nav-link" data-scroll-target="#performance-characteristics"><span class="header-section-number">6</span> Performance Characteristics</a></li>
+  <li><a href="#module-dependencies" id="toc-module-dependencies" class="nav-link" data-scroll-target="#module-dependencies"><span class="header-section-number">7</span> Module Dependencies</a></li>
+  <li><a href="#api-stability" id="toc-api-stability" class="nav-link" data-scroll-target="#api-stability"><span class="header-section-number">8</span> API Stability</a></li>
+  <li><a href="#extending-impact-vis" id="toc-extending-impact-vis" class="nav-link" data-scroll-target="#extending-impact-vis"><span class="header-section-number">9</span> Extending IMPACT-VIS</a>
+  <ul class="collapse">
+  <li><a href="#adding-a-new-export-format" id="toc-adding-a-new-export-format" class="nav-link" data-scroll-target="#adding-a-new-export-format"><span class="header-section-number">9.1</span> Adding a New Export Format</a></li>
+  <li><a href="#adding-a-new-variant-type" id="toc-adding-a-new-variant-type" class="nav-link" data-scroll-target="#adding-a-new-variant-type"><span class="header-section-number">9.2</span> Adding a New Variant Type</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -508,7 +514,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 11, 2025</p>
+      <p class="date">December 12, 2025</p>
     </div>
   </div>
   
@@ -520,11 +526,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="overview" class="level2" data-number="0.1">
-<h2 data-number="0.1" class="anchored" data-anchor-id="overview"><span class="header-section-number">0.1</span> Overview</h2>
+<section id="overview" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="overview"><span class="header-section-number">1</span> Overview</h2>
 <p>This section documents all public functions and modules in IMPACT-VIS. The API follows the <strong>Box module system</strong>, where each R file is a self-contained module with explicit imports and exports.</p>
-<section id="import-syntax" class="level3" data-number="0.1.1">
-<h3 data-number="0.1.1" class="anchored" data-anchor-id="import-syntax"><span class="header-section-number">0.1.1</span> Import Syntax</h3>
+<section id="import-syntax" class="level3" data-number="1.1">
+<h3 data-number="1.1" class="anchored" data-anchor-id="import-syntax"><span class="header-section-number">1.1</span> Import Syntax</h3>
 <p><strong>Direct import</strong> (for ≤8 functions):</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>data_manager[load_gds_data, load_sv_data],</span>
@@ -541,200 +547,266 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(path)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
-<section id="modules-overview" class="level2" data-number="0.2">
-<h2 data-number="0.2" class="anchored" data-anchor-id="modules-overview"><span class="header-section-number">0.2</span> Modules Overview</h2>
-<section id="core-data-loading-applogicdata_manager" class="level3" data-number="0.2.1">
-<h3 data-number="0.2.1" class="anchored" data-anchor-id="core-data-loading-applogicdata_manager"><span class="header-section-number">0.2.1</span> Core Data Loading (<code>app/logic/data_manager</code>)</h3>
+<section id="modules-overview" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="modules-overview"><span class="header-section-number">2</span> Modules Overview</h2>
+<section id="core-data-loading-applogicdata_manager" class="level3" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="core-data-loading-applogicdata_manager"><span class="header-section-number">2.1</span> Core Data Loading (<code>app/logic/data_manager</code>)</h3>
 <p><strong>Responsibility</strong>: Load GDS, AnnotSV, and CNV files with on-disk filtering</p>
 <p><strong>Key Functions</strong>:</p>
-<pre><code>- `load_gds_data()` — Load SNV/Indel data from GDS with optional filtering
-- `apply_gds_filters()` — Apply in-place filters to GDS handle
-- `load_sv_data()` — Load structural variants from AnnotSV TSV
-- `load_cnv_data()` — Load copy number variants from TXT</code></pre>
+<ul>
+<li><code>load_gds_data()</code> — Load SNV/Indel data from GDS with optional filtering</li>
+<li><code>apply_gds_filters()</code> — Apply in-place filters to GDS handle</li>
+<li><code>load_sv_data()</code> — Load structural variants from AnnotSV TSV</li>
+<li><code>load_cnv_data()</code> — Load copy number variants from TXT</li>
+</ul>
 <p>See: <a href="../reference/data_manager.html">data_manager Reference</a></p>
 </section>
-<section id="validation-applogicvalidators" class="level3" data-number="0.2.2">
-<h3 data-number="0.2.2" class="anchored" data-anchor-id="validation-applogicvalidators"><span class="header-section-number">0.2.2</span> Validation (<code>app/logic/validators</code>)</h3>
+<section id="validation-applogicvalidators" class="level3" data-number="2.2">
+<h3 data-number="2.2" class="anchored" data-anchor-id="validation-applogicvalidators"><span class="header-section-number">2.2</span> Validation (<code>app/logic/validators</code>)</h3>
 <p><strong>Responsibility</strong>: Validate file formats and data integrity</p>
 <p><strong>Key Functions</strong>:</p>
-<pre><code>- `validate_gds_file()` — Check GDS schema and integrity
-- `validate_sv_tsv()` — Check AnnotSV TSV structure
-- `validate_cnv_txt()` — Check CNV TXT format</code></pre>
+<ul>
+<li><code>validate_gds_file()</code> — Check GDS schema and integrity</li>
+<li><code>validate_sv_tsv()</code> — Check AnnotSV TSV structure</li>
+<li><code>validate_cnv_txt()</code> — Check CNV TXT format</li>
+</ul>
 <p>See: <a href="../reference/validators.html">validators Reference</a></p>
 </section>
-<section id="plotting---snv-applogicplot_gds" class="level3" data-number="0.2.3">
-<h3 data-number="0.2.3" class="anchored" data-anchor-id="plotting---snv-applogicplot_gds"><span class="header-section-number">0.2.3</span> Plotting - SNV (<code>app/logic/plot_gds</code>)</h3>
+<section id="plotting---snv-applogicplot_gds" class="level3" data-number="2.3">
+<h3 data-number="2.3" class="anchored" data-anchor-id="plotting---snv-applogicplot_gds"><span class="header-section-number">2.3</span> Plotting - SNV (<code>app/logic/plot_gds</code>)</h3>
 <p><strong>Responsibility</strong>: Generate SNV/Indel visualizations</p>
 <p><strong>Key Functions</strong>:</p>
-<pre><code>- `tier_colors()` — Color mapping for variant tiers
-- `chr_lengths()` — Chromosome coordinates for genome layout
-- `baseline_gds_plot()` — Base ggplot for SNV plots
-- `default_label_map()` — Default tooltip labels</code></pre>
+<ul>
+<li><code>tier_colors()</code> — Color mapping for variant tiers</li>
+<li><code>chr_lengths()</code> — Chromosome coordinates for genome layout</li>
+<li><code>baseline_gds_plot()</code> — Base ggplot for SNV plots</li>
+<li><code>default_label_map()</code> — Default tooltip labels</li>
+</ul>
 <p>See: <a href="../reference/plot_gds.html">plot_gds Reference</a></p>
 </section>
-<section id="plotting---sv-applogicplot_sv" class="level3" data-number="0.2.4">
-<h3 data-number="0.2.4" class="anchored" data-anchor-id="plotting---sv-applogicplot_sv"><span class="header-section-number">0.2.4</span> Plotting - SV (<code>app/logic/plot_sv</code>)</h3>
+<section id="plotting---sv-applogicplot_sv" class="level3" data-number="2.4">
+<h3 data-number="2.4" class="anchored" data-anchor-id="plotting---sv-applogicplot_sv"><span class="header-section-number">2.4</span> Plotting - SV (<code>app/logic/plot_sv</code>)</h3>
 <p><strong>Responsibility</strong>: Generate structural variant visualizations</p>
 <p><strong>Key Functions</strong>:</p>
-<pre><code>- SV arc and circos plotting (details in reference page)</code></pre>
+<ul>
+<li><code>sv_colors()</code> — Color mapping for SV types</li>
+<li><code>baseline_sv_plot()</code> — Base ggplot for SV plots</li>
+<li><code>baseline_sv_plotly()</code> — Interactive plotly baseline</li>
+<li><code>load_sv_data()</code> — Load and normalize AnnotSV TSV</li>
+</ul>
 <p>See: <a href="../reference/plot_sv.html">plot_sv Reference</a></p>
 </section>
-<section id="plotting---cnv-applogicplot_cnv" class="level3" data-number="0.2.5">
-<h3 data-number="0.2.5" class="anchored" data-anchor-id="plotting---cnv-applogicplot_cnv"><span class="header-section-number">0.2.5</span> Plotting - CNV (<code>app/logic/plot_cnv</code>)</h3>
+<section id="plotting---cnv-applogicplot_cnv" class="level3" data-number="2.5">
+<h3 data-number="2.5" class="anchored" data-anchor-id="plotting---cnv-applogicplot_cnv"><span class="header-section-number">2.5</span> Plotting - CNV (<code>app/logic/plot_cnv</code>)</h3>
 <p><strong>Responsibility</strong>: Generate copy number visualizations</p>
 <p><strong>Key Functions</strong>:</p>
-<pre><code>- `cnv_colors()` — Color mapping for CNV types
-- `baseline_cnv_plot()` — Base ggplot for CNV plots
-- `baseline_cnv_plotly()` — Interactive plotly baseline</code></pre>
+<ul>
+<li><code>cnv_colors()</code> — Color mapping for CNV types</li>
+<li><code>baseline_cnv_plot()</code> — Base ggplot for CNV plots</li>
+<li><code>baseline_cnv_plotly()</code> — Interactive plotly baseline</li>
+</ul>
 <p>See: <a href="../reference/plot_cnv.html">plot_cnv Reference</a></p>
 </section>
-<section id="plot-combination-applogicplot_combine" class="level3" data-number="0.2.6">
-<h3 data-number="0.2.6" class="anchored" data-anchor-id="plot-combination-applogicplot_combine"><span class="header-section-number">0.2.6</span> Plot Combination (<code>app/logic/plot_combine</code>)</h3>
+<section id="plot-combination-applogicplot_combine" class="level3" data-number="2.6">
+<h3 data-number="2.6" class="anchored" data-anchor-id="plot-combination-applogicplot_combine"><span class="header-section-number">2.6</span> Plot Combination (<code>app/logic/plot_combine</code>)</h3>
 <p><strong>Responsibility</strong>: Compose multi-panel plots with shared axes</p>
 <p><strong>Key Functions</strong>:</p>
-<pre><code>- `combine_plots()` — Create 3-row SNV/SV/CNV panel layout</code></pre>
+<ul>
+<li><code>combine_plots()</code> — Create 3-row SNV/SV/CNV panel layout</li>
+</ul>
 <p>See: <a href="../reference/plot_combine.html">plot_combine Reference</a></p>
 </section>
-<section id="error-handling-applogicerror_handler" class="level3" data-number="0.2.7">
-<h3 data-number="0.2.7" class="anchored" data-anchor-id="error-handling-applogicerror_handler"><span class="header-section-number">0.2.7</span> Error Handling (<code>app/logic/error_handler</code>)</h3>
+<section id="error-handling-applogicerror_handler" class="level3" data-number="2.7">
+<h3 data-number="2.7" class="anchored" data-anchor-id="error-handling-applogicerror_handler"><span class="header-section-number">2.7</span> Error Handling (<code>app/logic/error_handler</code>)</h3>
 <p><strong>Responsibility</strong>: Display user-friendly errors and notifications</p>
 <p><strong>Key Functions</strong>:</p>
-<pre><code>- `show_error()` — Display error notification
-- `show_warning()` — Display warning notification
-- `show_success()` — Display success notification
-- `load_with_fallback()` — Load file with graceful error handling</code></pre>
+<ul>
+<li><code>show_error()</code> — Display error notification</li>
+<li><code>show_warning()</code> — Display warning notification</li>
+<li><code>show_success()</code> — Display success notification</li>
+<li><code>load_with_fallback()</code> — Validate+load helper returning structured result</li>
+<li><code>load_all_files_with_fallback()</code> — Load GDS/SV/CNV with partial-failure tolerance</li>
+</ul>
 <p>See: <a href="../reference/error_handler.html">error_handler Reference</a></p>
 </section>
-<section id="sample-management-applogicsample_loader" class="level3" data-number="0.2.8">
-<h3 data-number="0.2.8" class="anchored" data-anchor-id="sample-management-applogicsample_loader"><span class="header-section-number">0.2.8</span> Sample Management (<code>app/logic/sample_loader</code>)</h3>
+<section id="sample-management-applogicsample_loader" class="level3" data-number="2.8">
+<h3 data-number="2.8" class="anchored" data-anchor-id="sample-management-applogicsample_loader"><span class="header-section-number">2.8</span> Sample Management (<code>app/logic/sample_loader</code>)</h3>
 <p><strong>Responsibility</strong>: Discover samples and load multi-file datasets</p>
 <p><strong>Key Functions</strong>:</p>
-<pre><code>- `get_sample_names()` — Discover available samples
-- `expected_sample_paths()` — Construct file paths by naming convention
-- `load_sample_files()` — Load all files for a sample with partial-failure tolerance
-- `close_gds_handle()` — Safely close GDS handles</code></pre>
+<ul>
+<li><code>get_sample_names()</code> — Discover available samples</li>
+<li><code>expected_sample_paths()</code> — Construct file paths by naming convention</li>
+<li><code>load_sample_files()</code> — Load all files for a sample with partial-failure tolerance</li>
+<li><code>close_gds_handle()</code> — Safely close GDS handles</li>
+</ul>
 <p>See: <a href="../reference/sample_loader.html">sample_loader Reference</a></p>
 </section>
-<section id="variant-detail-helpers-applogicvariant_modal_helpers" class="level3" data-number="0.2.9">
-<h3 data-number="0.2.9" class="anchored" data-anchor-id="variant-detail-helpers-applogicvariant_modal_helpers"><span class="header-section-number">0.2.9</span> Variant Detail Helpers (<code>app/logic/variant_modal_helpers</code>)</h3>
+<section id="variant-detail-helpers-applogicvariant_modal_helpers" class="level3" data-number="2.9">
+<h3 data-number="2.9" class="anchored" data-anchor-id="variant-detail-helpers-applogicvariant_modal_helpers"><span class="header-section-number">2.9</span> Variant Detail Helpers (<code>app/logic/variant_modal_helpers</code>)</h3>
 <p><strong>Responsibility</strong>: Extract and display variant details in modals</p>
 <p><strong>Key Functions</strong>:</p>
-<pre><code>- `tooltip_labels` — Standard field labels for variant modals
-- `get_field_value()` — Flexible label-to-column matching</code></pre>
+<ul>
+<li><code>tooltip_labels</code> — Standard field labels for variant modals</li>
+<li><code>get_field_value()</code> — Flexible label-to-column matching</li>
+</ul>
 <p>See: <a href="../reference/variant_modal_helpers.html">variant_modal_helpers Reference</a></p>
 </section>
 </section>
-<section id="common-workflows" class="level2" data-number="0.3">
-<h2 data-number="0.3" class="anchored" data-anchor-id="common-workflows"><span class="header-section-number">0.3</span> Common Workflows</h2>
-<section id="workflow-1-load-and-display-snvs" class="level3" data-number="0.3.1">
-<h3 data-number="0.3.1" class="anchored" data-anchor-id="workflow-1-load-and-display-snvs"><span class="header-section-number">0.3.1</span> Workflow 1: Load and Display SNVs</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>data_manager[load_gds_data],</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_gds[baseline_gds_plot],</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_combine[combine_plots]</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Load data</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>snv_data <span class="ot">&lt;-</span> <span class="fu">load_gds_data</span>(</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">gds_path =</span> <span class="st">"app/data/sample001_SNV_IMPACT.gds"</span>,</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">num_variants =</span> <span class="dv">500</span>,</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">filters =</span> <span class="fu">list</span>(<span class="at">tier =</span> <span class="fu">c</span>(<span class="st">"1"</span>, <span class="st">"2"</span>))</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot</span></span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(snv_data) <span class="sc">&amp;&amp;</span> <span class="fu">nrow</span>(snv_data) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>  plot_obj <span class="ot">&lt;-</span> <span class="fu">baseline_gds_plot</span>(snv_data)</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(plot_obj)</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="common-workflows" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="common-workflows"><span class="header-section-number">3</span> Common Workflows</h2>
+<section id="workflow-1-load-and-display-snvs" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="workflow-1-load-and-display-snvs"><span class="header-section-number">3.1</span> Workflow 1: Load and Display SNVs</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>data_manager[load_gds_data],</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_gds[baseline_gds_plot],</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_combine[combine_plots]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Load data</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>snv_data <span class="ot">&lt;-</span> <span class="fu">load_gds_data</span>(</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">gds_path =</span> <span class="st">"app/data/sample001_SNV_IMPACT.gds"</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">num_variants =</span> <span class="dv">500</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">filters =</span> <span class="fu">list</span>(<span class="at">tier =</span> <span class="fu">c</span>(<span class="st">"1"</span>, <span class="st">"2"</span>))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(snv_data) <span class="sc">&amp;&amp;</span> <span class="fu">nrow</span>(snv_data) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  plot_obj <span class="ot">&lt;-</span> <span class="fu">baseline_gds_plot</span>(snv_data)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(plot_obj)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="workflow-2-validate-data-before-loading" class="level3" data-number="0.3.2">
-<h3 data-number="0.3.2" class="anchored" data-anchor-id="workflow-2-validate-data-before-loading"><span class="header-section-number">0.3.2</span> Workflow 2: Validate Data Before Loading</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>validators[validate_gds_file],</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Check file validity</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>validation <span class="ot">&lt;-</span> <span class="fu">validate_gds_file</span>(<span class="st">"app/data/sample001_SNV_IMPACT.gds"</span>)</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (validation<span class="sc">$</span>is_valid) {</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="st">"GDS file is valid, proceeding with analysis"</span>)</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">"Validation failed:"</span>, validation<span class="sc">$</span>message))</span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="workflow-2-validate-data-before-loading" class="level3" data-number="3.2">
+<h3 data-number="3.2" class="anchored" data-anchor-id="workflow-2-validate-data-before-loading"><span class="header-section-number">3.2</span> Workflow 2: Validate Data Before Loading</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>validators[validate_gds_file],</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Check file validity</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>validation <span class="ot">&lt;-</span> <span class="fu">validate_gds_file</span>(<span class="st">"app/data/sample001_SNV_IMPACT.gds"</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">isTRUE</span>(validation<span class="sc">$</span>is_valid)) {</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="st">"GDS file is valid, proceeding with analysis"</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">"Validation failed:"</span>, validation<span class="sc">$</span>message))</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="workflow-3-load-full-sample-with-error-handling" class="level3" data-number="0.3.3">
-<h3 data-number="0.3.3" class="anchored" data-anchor-id="workflow-3-load-full-sample-with-error-handling"><span class="header-section-number">0.3.3</span> Workflow 3: Load Full Sample with Error Handling</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>sample_loader[load_sample_files],</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>error_handler[show_error, show_warning]</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Load all available files for a sample</span></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">load_sample_files</span>(<span class="st">"sample001"</span>, <span class="st">"app/data"</span>)</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (result<span class="sc">$</span>any_data_loaded) {</span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Process loaded data</span></span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(result<span class="sc">$</span>gds)) <span class="fu">cat</span>(<span class="st">"SNV data loaded</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(result<span class="sc">$</span>sv)) <span class="fu">cat</span>(<span class="st">"SV data loaded</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(result<span class="sc">$</span>cnv)) <span class="fu">cat</span>(<span class="st">"CNV data loaded</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Show warnings if partial failure</span></span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (result<span class="sc">$</span>partial_failure) {</span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">show_warning</span>(session, <span class="st">"Partial Load"</span>,</span>
-<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>      <span class="fu">paste</span>(<span class="st">"Some files failed:"</span>, <span class="fu">paste</span>(result<span class="sc">$</span>errors, <span class="at">collapse=</span><span class="st">"; "</span>)))</span>
-<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
-<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_error</span>(session, <span class="st">"Load Failed"</span>,</span>
-<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Could not load sample data"</span>,</span>
-<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(result<span class="sc">$</span>errors, <span class="at">collapse=</span><span class="st">"</span><span class="sc">\n</span><span class="st">"</span>))</span>
-<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="workflow-3-load-full-sample-with-error-handling" class="level3" data-number="3.3">
+<h3 data-number="3.3" class="anchored" data-anchor-id="workflow-3-load-full-sample-with-error-handling"><span class="header-section-number">3.3</span> Workflow 3: Load Full Sample with Error Handling</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>sample_loader[load_sample_files],</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>error_handler[show_error, show_warning]</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Load all available files for a sample</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">load_sample_files</span>(<span class="st">"sample001"</span>, <span class="st">"app/data"</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (result<span class="sc">$</span>any_data_loaded) {</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Process loaded data</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(result<span class="sc">$</span>gds)) <span class="fu">cat</span>(<span class="st">"SNV data loaded</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(result<span class="sc">$</span>sv)) <span class="fu">cat</span>(<span class="st">"SV data loaded</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(result<span class="sc">$</span>cnv)) <span class="fu">cat</span>(<span class="st">"CNV data loaded</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Show warnings if partial failure</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (result<span class="sc">$</span>partial_failure) {</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">show_warning</span>(session, <span class="st">"Partial Load"</span>,</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>      <span class="fu">paste</span>(<span class="st">"Some files failed:"</span>, <span class="fu">paste</span>(result<span class="sc">$</span>errors, <span class="at">collapse=</span><span class="st">"; "</span>)))</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_error</span>(session, <span class="st">"Load Failed"</span>,</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Could not load sample data"</span>,</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(result<span class="sc">$</span>errors, <span class="at">collapse=</span><span class="st">"</span><span class="sc">\n</span><span class="st">"</span>))</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="workflow-4-error-handling-pattern" class="level3" data-number="0.3.4">
-<h3 data-number="0.3.4" class="anchored" data-anchor-id="workflow-4-error-handling-pattern"><span class="header-section-number">0.3.4</span> Workflow 4: Error Handling Pattern</h3>
-<p>app/logic/data_manager[load_gds_data], app/logic/error_handler[show_error, show_success], )</p>
+<section id="workflow-4-error-handling-pattern" class="level3" data-number="3.4">
+<h3 data-number="3.4" class="anchored" data-anchor-id="workflow-4-error-handling-pattern"><span class="header-section-number">3.4</span> Workflow 4: Error Handling Pattern</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>data_manager[load_gds_data],</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>error_handler[show_error, show_success]</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Load with error handling</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">load_gds_data</span>(gds_path)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">is.null</span>(data)) {</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_error</span>(session, <span class="st">"Load failed"</span>, <span class="st">"Failed to load GDS file. Check file format."</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_success</span>(session, <span class="st">"Loaded"</span>, <span class="fu">paste</span>(<span class="st">"Loaded"</span>, <span class="fu">nrow</span>(data), <span class="st">"variants"</span>))</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
-<section id="load-with-error-handling" class="level1" data-number="1">
-<h1 data-number="1"><span class="header-section-number">1</span> Load with error handling</h1>
-<p>data &lt;- load_gds_data(gds_path)</p>
-<p>if (is.null(data)) { show_error(“Failed to load GDS file. Check file format.”) } else { show_success(paste(“Loaded”, nrow(data), “variants”)) }</p>
-<pre><code>
-## Function Signature Reference
-
-### Standard Parameter Types
-
-| Type | Example | Description |
-|------|---------|-------------|
-| `character` | `"sample_1"` | String path or identifier |
-| `numeric` | `0.01` | Floating-point number |
-| `integer` | `500` | Whole number |
-| `list` | `list(a = 1, b = 2)` | Named list |
-| `data.frame` | `tibble(...)` | Tabular data |
-| `logical` | `TRUE` | Boolean |
-
-### Return Value Conventions
-
-- **Success**: Returns data object (data.frame, list, plot)
-- **Failure**: Returns `NULL` with `warning()` message
-- **No data**: Returns empty data.frame with same structure
-
-## Testing
-
-### Unit Test Pattern
-
-```r
-box::use(app/logic/data_manager)
-
-test_that("load_gds_data returns data.frame", {
-  path &lt;- "tests/testthat/fixtures/sample.gds"
-  result &lt;- data_manager$load_gds_data(path, num_variants = 100)
-  
-  expect_s3_class(result, "data.frame")
-  expect_true(nrow(result) &lt;= 100)
-})</code></pre>
+<section id="function-signature-reference" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="function-signature-reference"><span class="header-section-number">4</span> Function Signature Reference</h2>
+<section id="standard-parameter-types" class="level3" data-number="4.1">
+<h3 data-number="4.1" class="anchored" data-anchor-id="standard-parameter-types"><span class="header-section-number">4.1</span> Standard Parameter Types</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Example</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>character</code></td>
+<td><code>"sample_1"</code></td>
+<td>String path or identifier</td>
+</tr>
+<tr class="even">
+<td><code>numeric</code></td>
+<td><code>0.01</code></td>
+<td>Floating-point number</td>
+</tr>
+<tr class="odd">
+<td><code>integer</code></td>
+<td><code>500</code></td>
+<td>Whole number</td>
+</tr>
+<tr class="even">
+<td><code>list</code></td>
+<td><code>list(a = 1, b = 2)</code></td>
+<td>Named list</td>
+</tr>
+<tr class="odd">
+<td><code>data.frame</code></td>
+<td><code>tibble(...)</code></td>
+<td>Tabular data</td>
+</tr>
+<tr class="even">
+<td><code>logical</code></td>
+<td><code>TRUE</code></td>
+<td>Boolean</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="return-value-conventions" class="level3" data-number="4.2">
+<h3 data-number="4.2" class="anchored" data-anchor-id="return-value-conventions"><span class="header-section-number">4.2</span> Return Value Conventions</h3>
+<ul>
+<li><strong>Success</strong>: Returns data object (data.frame, list, plot)</li>
+<li><strong>Failure</strong>: Returns <code>NULL</code> with <code>warning()</code> message</li>
+<li><strong>No data</strong>: Returns empty data.frame with same structure</li>
+</ul>
+</section>
+</section>
+<section id="testing" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="testing"><span class="header-section-number">5</span> Testing</h2>
+<section id="unit-test-pattern" class="level3" data-number="5.1">
+<h3 data-number="5.1" class="anchored" data-anchor-id="unit-test-pattern"><span class="header-section-number">5.1</span> Unit Test Pattern</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>data_manager)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">test_that</span>(<span class="st">"load_gds_data returns data.frame"</span>, {</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  path <span class="ot">&lt;-</span> <span class="st">"tests/testthat/fixtures/sample.gds"</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  result <span class="ot">&lt;-</span> data_manager<span class="sc">$</span><span class="fu">load_gds_data</span>(path, <span class="at">num_variants =</span> <span class="dv">100</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expect_s3_class</span>(result, <span class="st">"data.frame"</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expect_true</span>(<span class="fu">nrow</span>(result) <span class="sc">&lt;=</span> <span class="dv">100</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>See <code>tests/testthat/</code> for all test files.</p>
-<section id="performance-characteristics" class="level2" data-number="1.1">
-<h2 data-number="1.1" class="anchored" data-anchor-id="performance-characteristics"><span class="header-section-number">1.1</span> Performance Characteristics</h2>
+</section>
+</section>
+<section id="performance-characteristics" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="performance-characteristics"><span class="header-section-number">6</span> Performance Characteristics</h2>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -767,8 +839,8 @@ test_that("load_gds_data returns data.frame", {
 </tbody>
 </table>
 </section>
-<section id="module-dependencies" class="level2" data-number="1.2">
-<h2 data-number="1.2" class="anchored" data-anchor-id="module-dependencies"><span class="header-section-number">1.2</span> Module Dependencies</h2>
+<section id="module-dependencies" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="module-dependencies"><span class="header-section-number">7</span> Module Dependencies</h2>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>
@@ -803,22 +875,22 @@ test_that("load_gds_data returns data.frame", {
 </div>
 </div>
 </section>
-<section id="api-stability" class="level2" data-number="1.3">
-<h2 data-number="1.3" class="anchored" data-anchor-id="api-stability"><span class="header-section-number">1.3</span> API Stability</h2>
+<section id="api-stability" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="api-stability"><span class="header-section-number">8</span> API Stability</h2>
 <p><strong>Semantic Versioning</strong>: - <strong>v1.x</strong>: Stable API (no breaking changes within major version) - Functions marked <code>#' @export</code> are part of public API - Private functions (no <span class="citation" data-cites="export">@export</span>) may change without notice</p>
 <p><strong>Deprecation Policy</strong>: Functions deprecated in v1.2 will be removed in v2.0.</p>
 <p>Example:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">#' @note Deprecated: Use load_gds_data() instead</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>load_gds <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">warning</span>(<span class="st">"load_gds() is deprecated; use load_gds_data()"</span>)</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ... implementation ...</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">#' @note Deprecated: Use load_gds_data() instead</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>load_gds <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">warning</span>(<span class="st">"load_gds() is deprecated; use load_gds_data()"</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ... implementation ...</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="extending-impact-vis" class="level2" data-number="1.4">
-<h2 data-number="1.4" class="anchored" data-anchor-id="extending-impact-vis"><span class="header-section-number">1.4</span> Extending IMPACT-VIS</h2>
-<section id="adding-a-new-export-format" class="level3" data-number="1.4.1">
-<h3 data-number="1.4.1" class="anchored" data-anchor-id="adding-a-new-export-format"><span class="header-section-number">1.4.1</span> Adding a New Export Format</h3>
+<section id="extending-impact-vis" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="extending-impact-vis"><span class="header-section-number">9</span> Extending IMPACT-VIS</h2>
+<section id="adding-a-new-export-format" class="level3" data-number="9.1">
+<h3 data-number="9.1" class="anchored" data-anchor-id="adding-a-new-export-format"><span class="header-section-number">9.1</span> Adding a New Export Format</h3>
 <ol type="1">
 <li>Create function in appropriate module (e.g., <code>plot_gds.R</code>)</li>
 <li>Export via <code>#' @export</code></li>
@@ -826,14 +898,14 @@ test_that("load_gds_data returns data.frame", {
 <li>Add tests in <code>tests/testthat/</code></li>
 </ol>
 <p>Example:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In app/logic/plot_gds.R</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>export_plot_ggsave <span class="ot">&lt;-</span> <span class="cf">function</span>(plot_obj, filename) {</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">ggsave</span>(filename, plot_obj, ...)</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In app/logic/plot_gds.R</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>export_plot_ggsave <span class="ot">&lt;-</span> <span class="cf">function</span>(plot_obj, filename) {</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">ggsave</span>(filename, plot_obj, ...)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="adding-a-new-variant-type" class="level3" data-number="1.4.2">
-<h3 data-number="1.4.2" class="anchored" data-anchor-id="adding-a-new-variant-type"><span class="header-section-number">1.4.2</span> Adding a New Variant Type</h3>
+<section id="adding-a-new-variant-type" class="level3" data-number="9.2">
+<h3 data-number="9.2" class="anchored" data-anchor-id="adding-a-new-variant-type"><span class="header-section-number">9.2</span> Adding a New Variant Type</h3>
 <ol type="1">
 <li>Create logic module: <code>app/logic/plot_new_type.R</code></li>
 <li>Create UI module: <code>app/view/new_type_modal.R</code></li>
@@ -845,7 +917,6 @@ test_that("load_gds_data returns data.frame", {
 <strong>Last Updated</strong>: 2025-12-10</p>
 
 
-</section>
 </section>
 </section>
 

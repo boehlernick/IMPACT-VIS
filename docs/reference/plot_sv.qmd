@@ -6,51 +6,57 @@ description: "API reference for structural variant visualization"
 # SV Plotting Functions
 
 ::: {.callout-note}
-This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
+This reference is curated against the current `app/logic/plot_sv.R` implementation.
+The primary plotting entry point is `sv_plotly()` (not `plot_sv_tracks()`).
 :::
 
 ## Overview
 
-The `plot_sv.R` module provides visualization for structural variants in the IMPACT Plot. SVs are displayed as five horizontal tracks (one per SV type) with color encoding for rapid visual differentiation.
+The `plot_sv.R` module provides visualization for structural variants in the IMPACT Plot. SVs are displayed as horizontal segments positioned by genomic coordinates, separated by SV type along the y-axis.
 
 **Location**: `app/logic/plot_sv.R`
 
 ## Key Functions
 
-### `plot_sv_tracks()`
+### `sv_plotly()`
 
-Creates the SV track panel showing five horizontal tracks, one for each structural variant type.
+Builds the SV plot as a `plotly` widget from an AnnotSV TSV **file path**.
 
 **Parameters**:
-- `data` (data.frame): SV data with coordinates, SV type, and breakpoint information
-- `chr_lengths` (numeric vector): Named vector of chromosome lengths for genomic coordinate scaling
-- `selected_chr` (character): "All" for genome-wide visualization or single chromosome (e.g., "5")
+- `sv_path` (character|NULL): Path to SV TSV file. If missing/invalid, returns `baseline_sv_plotly()`.
+- `selected_chr` (character): `"All"` or chromosome string.
+- `variant_states` (list|data.frame|NULL): Optional per-variant annotations keyed by `AnnotSV_ID` (or `SV_<AnnotSV_ID>`).
+- `show_failed_qc` (logical): If `FALSE`, filters out SVs failing `READ_SUPPORT_FILTERING`.
+- `acmg_filter` (character|NULL): Optional subset of allowed `ACMG_class` values.
+- `sv_genotype` (character|NULL): Optional allowed genotype set (normalized to `0/1`, `1/1`, etc.).
 
-**Returns**: `plotly` object (designed for integration into IMPACT Plot top panel via `combine_plots()`)
+**Returns**: `plotly` object
 
-**Details**: Generates the SV component of the IMPACT Plot with five horizontal tracks representing:
-1. **Deletions** (red): Loss of genomic sequence
-2. **Duplications** (blue): Duplication of genomic sequence
-3. **Insertions** (green): Insertion of sequence from elsewhere
-4. **Inversions** (orange): Reversal of sequence orientation
-5. **Translocations** (purple): Rearrangement between non-homologous chromosomes
-
-Each SV is represented as a horizontal bar segment at its breakpoint location(s). Color coding enables instant visual differentiation of SV types across the genome.
+**Details**:
+- Coordinates are computed in Mb; in genome-wide mode, cumulative chromosome offsets from `plot_gds$chr_lengths()` are applied.
+- Y-axis categories are SV types (Deletion/Duplication/Insertion/Inversion/Translocation).
+- Point shape is derived from genotype (`diamond` for `1/1`, otherwise `circle`) when genotype fields are available.
 
 ## Usage
 
 ```r
 box::use(
-  app/logic/plot_sv[plot_sv_tracks]
+  app/logic/plot_sv[sv_plotly]
 )
 
-# Create SV track panel for IMPACT Plot
-p <- plot_sv_tracks(
-  data = sv_data,
-  chr_lengths = chr_lengths,
-  selected_chr = "All"
+# Create SV panel for IMPACT Plot
+p <- sv_plotly(
+  sv_path = "app/data/sample_1_SV_IMPACT.tsv",
+  selected_chr = "All",
+  show_failed_qc = FALSE
 )
 ```
+
+## Supporting helpers (exported)
+
+- `sv_colors()`: named vector mapping SV types to colors.
+- `baseline_sv_plot()` / `baseline_sv_plotly()`: empty placeholders used when no data is available.
+- `load_sv_data(sv_path)`: permissive file reader + light AnnotSV column normalization used internally by `sv_plotly()`.
 
 ## Interactivity
 

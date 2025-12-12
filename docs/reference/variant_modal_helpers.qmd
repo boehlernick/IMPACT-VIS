@@ -54,13 +54,14 @@ Retrieves a field value from a data frame row using tolerant label-to-column nam
 - Character representation of field value, or
 - Empty string ("") if field not found
 
-**Details**: 
+**Details**:
 Attempts multiple column name variations to find a match:
-1. Exact match (e.g., "IMPACT Score")
-2. Underscore-separated (e.g., "IMPACT_Score")
-3. Dot-separated (e.g., "IMPACT.Score")
-4. No-space version (e.g., "IMPACTScore")
-5. Case-insensitive fallback
+
+1. Exact match (e.g., `"IMPACT Score"`)
+2. Space→underscore (e.g., `"IMPACT_Score"`)
+3. Space→dot (e.g., `"IMPACT.Score"`)
+4. Remove spaces (e.g., `"IMPACTScore"`)
+5. Case-insensitive fallback: matches `tolower(lbl)` against `tolower(names(row))`
 
 This flexibility accommodates variations in naming between data sources and display labels.
 
@@ -105,8 +106,8 @@ custom_labels <- c("Gene", "ClinVar Significance", "Position Mb")
 
 for (label in custom_labels) {
   value <- get_field_value(label, variant_row)
-  # Even if data has "genecode_comprehensive_info" or "clnsig",
-  # get_field_value finds it through flexible matching
+  # Note: matching is based on column-name variants of `label`.
+  # It does not currently implement domain-specific synonyms.
 }
 ```
 
@@ -124,35 +125,17 @@ This approach tolerates minor naming inconsistencies between upstream processing
 - Display often uses spaces for readability
 - User data may have custom naming
 
-## Integration with Modal Views
+## Integration notes
 
-These helpers are used by view modules:
-- `app/view/variant_modal.R` — SNV/Indel variant details
-- `app/view/sv_variant_modal.R` — SV variant details (if implemented)
-- `app/view/cnv_variant_modal.R` — CNV variant details (if implemented)
+These helpers are designed for use in modal rendering code that presents label/value rows.
+They are purely string/column matching utilities and do not depend on Shiny directly.
 
 ## See Also
 
 - [Data Manager: Data loading](data_manager.qmd)
-- [View Module Pattern](../methods/05-architecture.qmd#box-module-system)
-
-# In module server
-variant_modal$server(
-  "variant_modal",
-  sample_id = reactive(input$sample),
-  data_dir = reactive(config$data_dir)
-)
+- [Architecture](../methods/05-architecture.qmd)
 ```
 
-## Modal Content
+## Scope
 
-Each modal displays:
-- Variant coordinates
-- Impact scores
-- Annotation details
-- External database links (dbSNP, ClinVar, etc.)
-- User notes and flags
-
-## See Also
-
-- [Interface Overview](../guides/03-interface-overview.qmd#variant-modals)
+This module does not define modal UI; it only supports field extraction for display.

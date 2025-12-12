@@ -8,7 +8,7 @@
 
 <meta name="author" content="Nicholas Boehler">
 <meta name="author" content="Hai-Ying Mary Cheng">
-<meta name="dcterms.date" content="2025-12-11">
+<meta name="dcterms.date" content="2025-12-12">
 <meta name="description" content="Tour of the IMPACT-VIS user interface and controls">
 
 <title>Interface Overview</title>
@@ -409,7 +409,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 11, 2025</p>
+      <p class="date">December 12, 2025</p>
     </div>
   </div>
   
@@ -446,15 +446,19 @@ ul.task-list li input[type="checkbox"] {
 │  app/data directory)            │
 └─────────────────────────────────┘</code></pre>
 <p><strong>How it works</strong>:</p>
-<pre><code>- Sample list is **automatically populated** from properly-named files in the `app/data/` directory
-- Expected file naming pattern per sample:
-    - `{SAMPLE_ID}_SNV_IMPACT.gds`
-    - `{SAMPLE_ID}_SNV_IMPACT.gds_variant_states.rds`
-    - `{SAMPLE_ID}_SV_IMPACT.tsv`
-    - `{SAMPLE_ID}_CNV_IMPACT.txt`
-- **Default sample**: Set via `config.yml` (`default_sample_id`); `test_sample` shown in example
-- **Refresh samples**: Browser page refresh (`F5`) will reload the sample list from disk
-- No manual data upload button; samples must be pre-loaded in `app/data/`</code></pre>
+<ul>
+<li>Sample list is <strong>automatically populated</strong> from properly-named files in the <code>app/data/</code> directory</li>
+<li>Expected file naming pattern per sample:
+<ul>
+<li><code>{SAMPLE_ID}_SNV_IMPACT.gds</code></li>
+<li><code>{SAMPLE_ID}_SNV_IMPACT.gds_variant_states.rds</code></li>
+<li><code>{SAMPLE_ID}_SV_IMPACT.tsv</code></li>
+<li><code>{SAMPLE_ID}_CNV_IMPACT.txt</code></li>
+<li><strong>Default sample</strong>: Set via <code>config.yml</code> (<code>default_sample_id</code>); <code>test_sample</code> shown in example</li>
+<li><strong>Refresh samples</strong>: Browser page refresh (<code>F5</code>) will reload the sample list from disk</li>
+<li>No manual data upload button; samples must be pre-loaded in <code>app/data/</code></li>
+</ul></li>
+</ul>
 </section>
 <section id="panel-2-plot-display" class="level3" data-number="2.2">
 <h3 data-number="2.2" class="anchored" data-anchor-id="panel-2-plot-display"><span class="header-section-number">2.2</span> Panel 2: Plot Display</h3>
@@ -481,26 +485,36 @@ ul.task-list li input[type="checkbox"] {
 └─────────────────────────────────┘</code></pre>
 <p><strong>Control Descriptions</strong>:</p>
 <p><strong>Select Chromosome</strong></p>
-<pre><code>- Dropdown to filter variants to a specific chromosome or all chromosomes
-- Options: "All", "1", "2", ..., "22"
-- Default: "All" (displays whole-genome view)</code></pre>
+<ul>
+<li>Dropdown to filter variants to a specific chromosome or all chromosomes</li>
+<li>Options: “All”, “1”, “2”, …, “22”</li>
+<li>Default: “All” (displays whole-genome view)</li>
+</ul>
 <p><strong>Top IMPACT Score SNV/Indels</strong></p>
-<pre><code>- Slider limiting the maximum number of SNV/Indel variants displayed (GDS subplot)
-- Default: **1000 variants** (reasonable balance between detail and performance)
-- Range: 0–2000
-- **Note**: Values &gt; 2000 may cause the application to hang due to rendering overhead</code></pre>
+<ul>
+<li>Slider limiting the maximum number of SNV/Indel variants displayed (GDS subplot)</li>
+<li>Default: <strong>1000 variants</strong> (reasonable balance between detail and performance)</li>
+<li>Range: 0–2000</li>
+<li><strong>Note</strong>: Values &gt; 2000 may cause the application to hang due to rendering overhead</li>
+</ul>
 <p><strong>Override maximum number plotted</strong></p>
-<pre><code>- Checkbox enabling manual increase beyond the slider maximum
-- Use with caution: larger datasets increase rendering time significantly
-- When enabled, slider max updates to reflect total variants in the current sample's GDS file</code></pre>
+<ul>
+<li>Checkbox enabling manual increase beyond the slider maximum</li>
+<li>Use with caution: larger datasets increase rendering time significantly</li>
+<li>When enabled, slider max updates to reflect total variants in the current sample’s GDS file</li>
+</ul>
 <p><strong>Dynamic Y-axis scaling</strong> ✓ (enabled by default)</p>
-<pre><code>- When **ON**: Y-axis automatically scales to fit displayed data
-- When **OFF**: Y-axis uses fixed scale (useful for comparing across sessions)</code></pre>
+<ul>
+<li>When <strong>ON</strong>: Y-axis automatically scales to fit displayed data</li>
+<li>When <strong>OFF</strong>: Y-axis uses fixed scale (useful for comparing across sessions)</li>
+</ul>
 <p><strong>Jitter Height</strong></p>
-<pre><code>- Controls vertical jitter (random vertical offset) applied to variant points
-- **Purpose**: Allows users to resolve overlapping variants with similar IMPACT scores
-- Default: **0.5** (small jitter; variants appear separated for visual clarity)
-- Range: 0–5 (0 = no jitter, 5 = maximum spread)</code></pre>
+<ul>
+<li>Controls vertical jitter (random vertical offset) applied to variant points</li>
+<li><strong>Purpose</strong>: Allows users to resolve overlapping variants with similar IMPACT scores</li>
+<li>Default: <strong>0.5</strong> (small jitter; variants appear separated for visual clarity)</li>
+<li>Range: 0–5 (0 = no jitter, 5 = maximum spread)</li>
+</ul>
 </section>
 <section id="panel-3-variant-filtering" class="level3" data-number="2.3">
 <h3 data-number="2.3" class="anchored" data-anchor-id="panel-3-variant-filtering"><span class="header-section-number">2.3</span> Panel 3: Variant Filtering</h3>
@@ -523,17 +537,23 @@ ul.task-list li input[type="checkbox"] {
 <section id="quick-filters-tab-default" class="level4" data-number="2.3.1">
 <h4 data-number="2.3.1" class="anchored" data-anchor-id="quick-filters-tab-default"><span class="header-section-number">2.3.1</span> Quick Filters Tab (Default)</h4>
 <p><strong>Preset Filter Buttons</strong>:</p>
-<pre><code>- **Remove All Filters**: Clears all active filters; displays all variants
-- **IMPACT Step 1**: Pre-configured ClinVar and ACMG-based filtering
-    - ClinVar terms: Pathogenic, Likely pathogenic, and low-penetrance variants
-    - ACMG Class: 4–5 (predicted pathogenic)
-    - Bravo AF: ≤ 1.0 (all frequencies)
-- **IMPACT Step 2, 3, 4**: Additional pre-configured filter sets per IMPACT methodology</code></pre>
+<ul>
+<li><p><strong>Remove All Filters</strong>: Clears all active filters; displays all variants</p></li>
+<li><p><strong>IMPACT Step 1</strong>: Pre-configured ClinVar and ACMG-based filtering</p>
+<ul>
+<li>ClinVar terms: Pathogenic, Likely pathogenic</li>
+<li>ACMG Class: 4–5 (predicted pathogenic)</li>
+<li>Bravo AF: ≤ 1.0 (all frequencies)</li>
+</ul></li>
+<li><p><strong>IMPACT Step 2, 3, 4</strong>: Additional pre-configured filter sets per IMPACT methodology</p></li>
+</ul>
 <p><strong>Bravo Allele Frequency Slider</strong>:</p>
-<pre><code>- Adjusts maximum population frequency threshold
-- Default: 0.05 (5%)
-- Range: 0.001–1.0
-- Filters in real-time as slider moves</code></pre>
+<ul>
+<li>Adjusts maximum population frequency threshold</li>
+<li>Default: 0.05 (5%)</li>
+<li>Range: 0.001–1.0</li>
+<li>Filters in real-time as slider moves</li>
+</ul>
 </section>
 <section id="advanced-filters-tab" class="level4" data-number="2.3.2">
 <h4 data-number="2.3.2" class="anchored" data-anchor-id="advanced-filters-tab"><span class="header-section-number">2.3.2</span> Advanced Filters Tab</h4>
@@ -554,24 +574,35 @@ ul.task-list li input[type="checkbox"] {
 │ ☐ Show user-selected variants           │
 └─────────────────────────────────────────┘</code></pre>
 <p><strong>Filter Categories</strong> (Dropdown):</p>
-<pre><code>- ClinVar
-- Bravo AF
-- Genotype
-- Tier
-- VarInfo
-- Genes
-- ACMG Class
-- Gene-Disease Association</code></pre>
+<ul>
+<li>ClinVar</li>
+<li>Bravo AF</li>
+<li>Genotype</li>
+<li>Tier</li>
+<li>VarInfo</li>
+<li>Genes</li>
+<li>ACMG Class</li>
+<li>Gene-Disease Association</li>
+</ul>
 <p><strong>Dynamic Filter UI</strong>:</p>
-<pre><code>- Changes based on selected category
-- Example: ClinVar category shows checkboxes for pathogenicity classifications</code></pre>
+<ul>
+<li>Changes based on selected category</li>
+<li>Example: ClinVar category shows checkboxes for pathogenicity classifications</li>
+</ul>
 <p><strong>Active Filters Display</strong>:</p>
-<pre><code>- Shows currently applied filters in a readable format
-- Allows quick review without switching tabs</code></pre>
+<ul>
+<li>Shows currently applied filters in a readable format</li>
+<li>Allows quick review without switching tabs</li>
+</ul>
 <p><strong>Additional Options</strong>:</p>
-<pre><code>- **Show variants failing QC**: Include variants that failed quality control checks
-- **Show user-selected variants**: Include variants manually flagged by the user in previous sessions</code></pre>
-<p><strong>Clear Filters Button</strong>: - Resets all advanced filters to defaults</p>
+<ul>
+<li><strong>Show variants failing QC</strong>: Include variants that failed quality control checks</li>
+<li><strong>Show user-selected variants</strong>: Include variants manually flagged by the user in previous sessions</li>
+</ul>
+<p><strong>Clear Filters Button</strong>:</p>
+<ul>
+<li>Resets all advanced filters to defaults</li>
+</ul>
 </section>
 </section>
 <section id="panel-4-tooltip-variables" class="level3" data-number="2.4">

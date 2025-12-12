@@ -30,32 +30,30 @@ box::use(app/logic/plot_cnv[cnv_colors])
 colors <- cnv_colors()
 ```
 
-### `plot_cnv_track()`
+### `cnv_plotly()`
 
-Creates the CNV track panel showing a single horizontal track with color-coded segments representing deletions (red) and duplications (blue).
+Builds the CNV plot as a `plotly` widget from a CNV **file path**.
 
 **Parameters**:
-- `data` (data.frame): CNV data with coordinates and type (Deletion or Duplication)
-- `chr_lengths` (numeric vector): Named vector of chromosome lengths for genomic coordinate scaling
-- `selected_chr` (character): "All" for genome-wide visualization or single chromosome (e.g., "5")
+- `cnv_path` (character|NULL): Path to CNV TXT file. If missing/invalid, returns `baseline_cnv_plotly()`.
+- `selected_chr` (character): `"All"` or chromosome string.
+- `variant_states` (list|data.frame|NULL): Optional per-variant annotations keyed by `ID` or `CNV_<ID>`.
+- `show_failed_qc` (logical): If `FALSE`, filters out CNVs where `QC != "Passed"`.
 
-**Returns**: plotly object (designed for integration into IMPACT Plot middle panel via `combine_plots()`)
+**Returns**: `plotly` object
 
-**Details**: Generates the CNV component of the IMPACT Plot. Each CNV is represented as a colored horizontal segment at its genomic location:
-- **Red segments**: Deletions (copy number loss)
-- **Blue segments**: Duplications (copy number gain)
-
-Color encoding enables instant visual identification of CNV type and assessment of CNV burden across the genome.
+**Details**:
+- Coordinates are computed in Mb; in genome-wide mode, cumulative chromosome offsets from `plot_gds$chr_lengths()` are applied.
+- `Type` values are normalized (`DEL`→Deletion, `DUP`→Duplication) when present.
 
 **Example**:
 ```r
-box::use(app/logic/plot_cnv[plot_cnv_track])
+box::use(app/logic/plot_cnv[cnv_plotly])
 
-# Create CNV track panel for IMPACT Plot
-p <- plot_cnv_track(
-  data = cnv_data,
-  chr_lengths = chr_lengths,
-  selected_chr = "All"
+p <- cnv_plotly(
+  cnv_path = "app/data/sample_1_CNV_IMPACT.txt",
+  selected_chr = "All",
+  show_failed_qc = FALSE
 )
 ```
 
@@ -91,21 +89,12 @@ p <- baseline_cnv_plotly()
 
 ### `load_cnv_data()`
 
-Loads CNV data from a file and prepares it for visualization. Parses CNV TXT files with tab-delimited format and extracts genomic coordinates.
+Loads and parses the CNV TXT file for plotting. Note this is a **separate function** from `data_manager$load_cnv_data()` and returns a different column set tailored for plotting.
 
 **Parameters**:
 - `cnv_path` (character): Path to CNV file
 
-**Returns**: data.frame or NULL on error
-
-**Details**: This function is also available in `data_manager.R`. It parses the CNV file format and returns a structured data frame with columns: ID, Sample, Chr, Start, End, Type, QC, Rationale, Notes, Midpoint, Size.
-
-**Example**:
-```r
-box::use(app/logic/plot_cnv[load_cnv_data])
-
-cnv_df <- load_cnv_data("sample_1_CNV_IMPACT.txt")
-```
+**Returns**: `data.frame` or `NULL`
 
 ## Internal Functions
 

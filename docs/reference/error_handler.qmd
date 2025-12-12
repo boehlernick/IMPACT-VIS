@@ -6,7 +6,8 @@ description: "API reference for error reporting and user notifications"
 # Error Handler
 
 ::: {.callout-note}
-This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
+This reference is curated against the current `app/logic/error_handler.R` implementation.
+Only functions that are explicitly exported should be treated as stable API.
 :::
 
 ## Overview
@@ -22,8 +23,10 @@ The `error_handler.R` module provides consistent error, warning, and success not
 Displays error notification to user.
 
 **Parameters**:
-- `message` (character): Error message
 - `session` (shiny session): Shiny session object
+- `title` (character): Short title shown in bold
+- `message` (character): Error message
+- `details` (character|NULL): Optional detail string appended in smaller text
 
 **Returns**: None (side effect: shows notification)
 
@@ -32,8 +35,9 @@ Displays error notification to user.
 Displays warning notification to user.
 
 **Parameters**:
-- `message` (character): Warning message
 - `session` (shiny session): Shiny session object
+- `title` (character): Short title shown in bold
+- `message` (character): Warning message
 
 **Returns**: None
 
@@ -42,8 +46,22 @@ Displays warning notification to user.
 Displays success notification to user.
 
 **Parameters**:
-- `message` (character): Success message
 - `session` (shiny session): Shiny session object
+- `title` (character): Short title shown in bold
+- `message` (character): Success message
+
+### `load_with_fallback()`
+
+Attempts to validate and load a file; returns a structured result on success or failure.
+
+**Parameters**:
+- `file_path` (character): Path to the file
+- `file_type` (character): Type label (e.g., `"gds"`, `"sv"`, `"cnv"`)
+- `validation_fn` (function): Validator returning `list(is_valid, message)`
+- `load_fn` (function): Loader called iff validation passes
+- `fallback_value` (any): Value returned in `$data` on failure (default: `NULL`)
+
+**Returns**: `list(success, data, error, file_type)`
 
 **Returns**: None
 
@@ -55,17 +73,17 @@ box::use(
 )
 
 # In module server function
-if (!validate_gds_file(path)) {
-  show_error("Invalid GDS file format", session)
+if (!isTRUE(validate_gds_file(path)$is_valid)) {
+  show_error(session, "Invalid GDS file format", "Validation failed")
   return(NULL)
 }
 
-show_success("Data loaded successfully", session)
+show_success(session, "Loaded", "Data loaded successfully")
 ```
 
 ## Notification Styling
 
-All notifications use `shiny.fluent` styling for consistency with the UI.
+Notifications are implemented via `shiny::showNotification()` and formatted using `shiny::HTML()`.
 
 ## See Also
 
