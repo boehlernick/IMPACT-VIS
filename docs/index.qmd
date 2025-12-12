@@ -37,9 +37,6 @@ Review **[Data Preparation](guides/02-data-preparation.qmd)** to learn how to fo
 ### For Interface Guidance
 Explore the **[Interface Overview](guides/03-interface-overview.qmd)** for a comprehensive tour of the user interface and controls.
 
-### Help
-**[Troubleshooting](guides/06-troubleshooting.qmd)**: Common issues and solutions
-
 ## Background
 
 IMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) is an open-source, modular framework for phenotype-configurable interpretation of variant data derived from whole-genome sequencing (WGS) experiments across all major variant classes. IMPACT-VIS was developed as an interactive visualization module to enable intuitive exploration of IMPACT-preprocessed variants. Key motivations include:

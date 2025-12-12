@@ -44,10 +44,10 @@ data <- data_manager$load_gds_data(path)
 
 **Key Functions**:
 
-    - `load_gds_data()` — Load SNV/Indel data from GDS with optional filtering
-    - `apply_gds_filters()` — Apply in-place filters to GDS handle
-    - `load_sv_data()` — Load structural variants from AnnotSV TSV
-    - `load_cnv_data()` — Load copy number variants from TXT
+  - `load_gds_data()` — Load SNV/Indel data from GDS with optional filtering
+  - `apply_gds_filters()` — Apply in-place filters to GDS handle
+  - `load_sv_data()` — Load structural variants from AnnotSV TSV
+  - `load_cnv_data()` — Load copy number variants from TXT
 
 See: [data_manager Reference](data_manager.qmd)
 
@@ -57,9 +57,9 @@ See: [data_manager Reference](data_manager.qmd)
 
 **Key Functions**:
 
-    - `validate_gds_file()` — Check GDS schema and integrity
-    - `validate_sv_tsv()` — Check AnnotSV TSV structure
-    - `validate_cnv_txt()` — Check CNV TXT format
+  - `validate_gds_file()` — Check GDS schema and integrity
+  - `validate_sv_tsv()` — Check AnnotSV TSV structure
+  - `validate_cnv_txt()` — Check CNV TXT format
 
 See: [validators Reference](validators.qmd)
 
@@ -69,10 +69,10 @@ See: [validators Reference](validators.qmd)
 
 **Key Functions**:
 
-    - `tier_colors()` — Color mapping for variant tiers
-    - `chr_lengths()` — Chromosome coordinates for genome layout
-    - `baseline_gds_plot()` — Base ggplot for SNV plots
-    - `default_label_map()` — Default tooltip labels
+  - `tier_colors()` — Color mapping for variant tiers
+  - `chr_lengths()` — Chromosome coordinates for genome layout
+  - `baseline_gds_plot()` — Base ggplot for SNV plots
+  - `default_label_map()` — Default tooltip labels
 
 See: [plot_gds Reference](plot_gds.qmd)
 
@@ -82,7 +82,10 @@ See: [plot_gds Reference](plot_gds.qmd)
 
 **Key Functions**:
 
-    - SV arc and circos plotting (details in reference page)
+  - `sv_colors()` — Color mapping for SV types
+  - `baseline_sv_plot()` — Base ggplot for SV plots
+  - `baseline_sv_plotly()` — Interactive plotly baseline
+  - `load_sv_data()` — Load and normalize AnnotSV TSV
 
 See: [plot_sv Reference](plot_sv.qmd)
 
@@ -92,9 +95,9 @@ See: [plot_sv Reference](plot_sv.qmd)
 
 **Key Functions**:
 
-    - `cnv_colors()` — Color mapping for CNV types
-    - `baseline_cnv_plot()` — Base ggplot for CNV plots
-    - `baseline_cnv_plotly()` — Interactive plotly baseline
+  - `cnv_colors()` — Color mapping for CNV types
+  - `baseline_cnv_plot()` — Base ggplot for CNV plots
+  - `baseline_cnv_plotly()` — Interactive plotly baseline
 
 See: [plot_cnv Reference](plot_cnv.qmd)
 
@@ -104,7 +107,7 @@ See: [plot_cnv Reference](plot_cnv.qmd)
 
 **Key Functions**:
 
-    - `combine_plots()` — Create 3-row SNV/SV/CNV panel layout
+  - `combine_plots()` — Create 3-row SNV/SV/CNV panel layout
 
 See: [plot_combine Reference](plot_combine.qmd)
 
@@ -114,10 +117,11 @@ See: [plot_combine Reference](plot_combine.qmd)
 
 **Key Functions**:
 
-    - `show_error()` — Display error notification
-    - `show_warning()` — Display warning notification
-    - `show_success()` — Display success notification
-    - `load_with_fallback()` — Load file with graceful error handling
+  - `show_error()` — Display error notification
+  - `show_warning()` — Display warning notification
+  - `show_success()` — Display success notification
+  - `load_with_fallback()` — Validate+load helper returning structured result
+  - `load_all_files_with_fallback()` — Load GDS/SV/CNV with partial-failure tolerance
 
 See: [error_handler Reference](error_handler.qmd)
 
@@ -127,10 +131,10 @@ See: [error_handler Reference](error_handler.qmd)
 
 **Key Functions**:
 
-    - `get_sample_names()` — Discover available samples
-    - `expected_sample_paths()` — Construct file paths by naming convention
-    - `load_sample_files()` — Load all files for a sample with partial-failure tolerance
-    - `close_gds_handle()` — Safely close GDS handles
+  - `get_sample_names()` — Discover available samples
+  - `expected_sample_paths()` — Construct file paths by naming convention
+  - `load_sample_files()` — Load all files for a sample with partial-failure tolerance
+  - `close_gds_handle()` — Safely close GDS handles
 
 See: [sample_loader Reference](sample_loader.qmd)
 
@@ -140,8 +144,8 @@ See: [sample_loader Reference](sample_loader.qmd)
 
 **Key Functions**:
 
-    - `tooltip_labels` — Standard field labels for variant modals
-    - `get_field_value()` — Flexible label-to-column matching
+  - `tooltip_labels` — Standard field labels for variant modals
+  - `get_field_value()` — Flexible label-to-column matching
 
 See: [variant_modal_helpers Reference](variant_modal_helpers.qmd)
 
@@ -180,7 +184,7 @@ box::use(
 # Check file validity
 validation <- validate_gds_file("app/data/sample001_SNV_IMPACT.gds")
 
-if (validation$is_valid) {
+if (isTRUE(validation$is_valid)) {
   print("GDS file is valid, proceeding with analysis")
 } else {
   print(paste("Validation failed:", validation$message))
@@ -217,17 +221,20 @@ if (result$any_data_loaded) {
 ```
 
 ### Workflow 4: Error Handling Pattern
+
+```r
+box::use(
   app/logic/data_manager[load_gds_data],
-  app/logic/error_handler[show_error, show_success],
+  app/logic/error_handler[show_error, show_success]
 )
 
 # Load with error handling
 data <- load_gds_data(gds_path)
 
 if (is.null(data)) {
-  show_error("Failed to load GDS file. Check file format.")
+  show_error(session, "Load failed", "Failed to load GDS file. Check file format.")
 } else {
-  show_success(paste("Loaded", nrow(data), "variants"))
+  show_success(session, "Loaded", paste("Loaded", nrow(data), "variants"))
 }
 ```
 

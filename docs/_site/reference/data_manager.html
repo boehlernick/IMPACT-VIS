@@ -473,7 +473,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 data-number="1"><span class="header-section-number">1</span> Data Manager Module</h1>
 <section id="overview" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="overview"><span class="header-section-number">1.1</span> Overview</h2>
-<p>The <code>data_manager.R</code> module provides core data loading functionality for GDS, SV, and CNV files with integrated validation and on-disk filtering. All loading functions include pre-load validation and graceful error handling.</p>
+<p>The <code>data_manager.R</code> module provides core data loading functionality for GDS, SV, and CNV inputs with pre-load validation and on-disk filtering (SeqArray). Loaders return <code>NULL</code> on validation failure (with a warning); otherwise they return a <code>data.frame</code> (potentially empty).</p>
 <p><strong>Location</strong>: <code>app/logic/data_manager.R</code></p>
 </section>
 <section id="exported-functions" class="level2" data-number="1.2">
@@ -481,9 +481,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="load_gds_data" class="level3" data-number="1.2.1">
 <h3 data-number="1.2.1" class="anchored" data-anchor-id="load_gds_data"><span class="header-section-number">1.2.1</span> <code>load_gds_data()</code></h3>
 <p>Loads SNV/Indel data from GDS files with optional filtering and ranking by IMPACT score. Uses on-disk filtering via SeqArray to minimize memory usage.</p>
-<p><strong>Parameters</strong>: - <code>gds_path</code> (character): Path to GDS file - <code>num_variants</code> (integer): Maximum number of variants to return (default: 1000) - <code>filters</code> (named list): Optional filters with keys: <code>clinvar</code>, <code>tier</code>, <code>genes</code>, <code>genotype</code>, or NULL - <code>bravo_thresh</code> (numeric): Optional threshold for BRAVO allele frequency (variants with AF ≤ threshold retained)</p>
+<p><strong>Parameters</strong>: - <code>gds_path</code> (character): Path to GDS file - <code>num_variants</code> (integer): Maximum number of variants to return (default: 1000) - <code>filters</code> (named list): Optional filters with keys: <code>clinvar</code>, <code>tier</code>, <code>genes</code>, <code>genotype</code> (default: <code>list()</code>) - <code>bravo_thresh</code> (numeric): Optional threshold for BRAVO allele frequency (variants with AF ≤ threshold retained)</p>
 <p><strong>Returns</strong>: - data.frame containing top N variants with annotations, or - empty data.frame() if no variants match filters - NULL with warning if file validation fails</p>
-<p><strong>Details</strong>: Applies filters on the GDS handle (on-disk), ranks by impact_score, then retrieves top N variants. Returns columns: Chromosome, Position, IMPACT_Score, VarInfo, Genes, Tier, ClinVar, ClinVar_Disease, REF, ALT, Bravo_AF, ALoFT_Prediction, ALoFT_Score, and others.</p>
+<p><strong>Details</strong>: Applies filters on the GDS handle (on-disk), ranks by <code>annotation/info/impact_score</code> (descending; NAs last), then retrieves top N variants and extracts a fixed set of annotations.</p>
+<p>The returned <code>data.frame</code> includes (at least) the following columns:</p>
+<ul>
+<li><code>Chromosome</code>, <code>Position</code></li>
+<li><code>IMPACT_Score</code>, <code>IMPACT_Calc</code></li>
+<li><code>VarInfo</code>, <code>Genes</code>, <code>Tier</code></li>
+<li><code>ClinVar</code>, <code>ClinVar_Disease</code></li>
+<li><code>REF</code>, <code>ALT</code>, <code>Shape</code></li>
+<li><code>Bravo_AF</code>, <code>ALoFT_Prediction</code>, <code>ALoFT_Score</code></li>
+</ul>
 <p><strong>Example</strong>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>data_manager[load_gds_data])</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -508,6 +517,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Parameters</strong>: - <code>gds_h</code> (SeqArray GDS object): Open GDS file handle - <code>filters</code> (named list): Filter criteria with optional keys: - <code>clinvar</code>: Character vector of ClinVar terms to match (e.g., “Pathogenic”) - <code>tier</code>: Character vector of tier values (e.g., c(“1”, “2”)) - <code>genes</code>: Character vector of gene names to filter by - <code>genotype</code>: One of “alt1” (heterozygous) or “alt_ge2” (homozygous/compound) - <code>bravo_thresh</code> (numeric): BRAVO AF upper threshold</p>
 <p><strong>Returns</strong>: NULL (invisibly). Modifies GDS filter in-place.</p>
 <p><strong>Details</strong>: Applies filters sequentially with logical AND. ClinVar terms are normalized for matching (case-insensitive, punctuation-tolerant). This is an internal function typically used by load_gds_data().</p>
+<p><strong>Filter semantics</strong>:</p>
+<ul>
+<li><code>filters$clinvar</code>: splits each variant’s ClinVar string on common separators (pipe/comma/whitespace), normalizes terms, and matches if <strong>any</strong> term equals any selected normalized term.</li>
+<li><code>filters$tier</code>: keeps variants where <code>annotation/info/tier</code> is in the provided tier set.</li>
+<li><code>filters$genes</code>: uses regex matching against <code>annotation/info/FunctionalAnnotation/genecode_comprehensive_info</code>.</li>
+<li><code>filters$genotype</code>: supports <code>"alt1"</code> for heterozygous (<code>$dosage_alt == 1</code>) and <code>"alt_ge2"</code> for homozygous/compound (<code>$dosage_alt &gt;= 2</code>) using an efficient subset filter.</li>
+<li><code>bravo_thresh</code>: keeps variants with missing Bravo AF, or <code>bravo_af &lt;= bravo_thresh</code>.</li>
+</ul>
 <p><strong>Example</strong>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>data_manager[apply_gds_filters])</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(SeqArray[seqOpen, seqClose])</span>
@@ -526,6 +543,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Parameters</strong>: - <code>sv_path</code> (character): Path to AnnotSV TSV file</p>
 <p><strong>Returns</strong>: - data.frame containing SV annotations, or - NULL if validation fails</p>
 <p><strong>Details</strong>: Validates TSV structure before loading. Expects AnnotSV format with standard columns: AnnotSV_ID, SV_chrom, SV_start, SV_end, SV_type, Samples_ID, and 150+ additional annotation columns.</p>
+<p><strong>Notes</strong>: The loader is permissive beyond validation: it reads the TSV via <code>readr::read_tsv(..., na = c(".", ""))</code> and returns the resulting <code>data.frame</code>.</p>
 <p><strong>Example</strong>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>data_manager[load_sv_data])</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -558,7 +576,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 data-number="1.3.1" class="anchored" data-anchor-id="workflow-1-load-and-display-gds-variants"><span class="header-section-number">1.3.1</span> Workflow 1: Load and Display GDS Variants</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>data_manager[load_gds_data],</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_gds[plot_snv_scatter]</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_gds[build_gds_plotly]</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>snv_data <span class="ot">&lt;-</span> <span class="fu">load_gds_data</span>(</span>
@@ -568,8 +586,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(snv_data) <span class="sc">&amp;&amp;</span> <span class="fu">nrow</span>(snv_data) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  plot_obj <span class="ot">&lt;-</span> <span class="fu">plot_snv_scatter</span>(snv_data)</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(plot_obj)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">build_gds_plotly</span>(snv_data, <span class="at">selected_chr =</span> <span class="st">"All"</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  res<span class="sc">$</span>plot</span>
 <span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="workflow-2-load-all-data-types-for-a-sample" class="level3" data-number="1.3.2">
@@ -587,8 +605,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co"># - $gds: SNV data or NULL</span></span>
 <span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co"># - $sv: SV data or NULL</span></span>
 <span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co"># - $cnv: CNV data or NULL</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># - $errors: error messages</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="co"># - $any_data_loaded: logical</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># - $errors: character vector of caught errors</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="co"># - $warnings: character vector (currently unused by the loader)</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co"># - $any_data_loaded: logical</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="co"># - $partial_failure: logical</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
 <section id="see-also" class="level2" data-number="1.4">

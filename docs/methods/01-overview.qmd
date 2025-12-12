@@ -204,38 +204,147 @@ observe({
 
 ## Module Dependency Graph
 
+The following diagram illustrates the complete module dependency structure of IMPACT-VIS, organized by layer.
+
 ```{mermaid}
-graph TD
-    A["main.R<br/>(orchestration)"]
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#fff3e0', 'primaryBorderColor': '#ff9800', 'secondaryColor': '#e8f5e9', 'tertiaryColor': '#e1f5ff'}, 'flowchart': { 'nodeSpacing': 25, 'rankSpacing': 50, 'useMaxWidth': false }}}%%
+flowchart TB
+    subgraph orchestration["<b>Orchestration Layer</b>"]
+        direction LR
+        main["<b>main.R</b><br/><i>Application Entry Point</i>"]
+    end
+
+    subgraph views["<b>View Layer</b> <i>(app/view/)</i>"]
+        direction LR
+        header["header_panel"]
+        sample["sample_input"]
+        settings["plot_settings"]
+        filters["filters_ui"]
+        tooltip["tooltip_ui"]
+        export["export_ui"]
+        mainpanel["<b>main_panel</b><br/><i>Central Visualization</i>"]
+        
+        subgraph modals["Variant Modals"]
+            direction LR
+            vm["variant_modal<br/><i>(SNV)</i>"]
+            svm["sv_variant_modal<br/><i>(SV)</i>"]
+            cvm["cnv_variant_modal<br/><i>(CNV)</i>"]
+        end
+        
+        react["react<br/><i>(ToggleSection)</i>"]
+    end
+
+    subgraph logic["<b>Logic Layer</b> <i>(app/logic/)</i>"]
+        direction LR
+        
+        subgraph dataproc["Data Processing"]
+            dm["<b>data_manager</b><br/><i>Load & Filter</i>"]
+            sl["sample_loader<br/><i>File Discovery</i>"]
+            val["validators<br/><i>Schema Validation</i>"]
+        end
+        
+        subgraph plotting["Visualization"]
+            direction LR
+            pgds["plot_gds<br/><i>(SNV/Indel)</i>"]
+            psv["plot_sv<br/><i>(Structural Variants)</i>"]
+            pcnv["plot_cnv<br/><i>(Copy Number)</i>"]
+            pcomb["plot_combine<br/><i>(Multi-Panel)</i>"]
+        end
+        
+        subgraph helpers["Helpers"]
+            direction LR
+            err["error_handler<br/><i>UI Notifications</i>"]
+            vmh["variant_modal_helpers<br/><i>Field Extraction</i>"]
+        end
+    end
+
+    %% Orchestration → View connections
+    main --> header
+    main --> sample
+    main --> settings
+    main --> filters
+    main --> tooltip
+    main --> export
+    main --> mainpanel
+
+    %% View internal connections
+    settings -.->|uses| react
+    filters -.->|uses| react
+    tooltip -.->|uses| react
+    mainpanel --> vm
+    mainpanel --> svm
+    mainpanel --> cvm
+
+    %% View → Logic connections
+    sample --->|loads samples| sl
+    filters -->|reads metadata| dm
+    filters -->|file paths| sl
+    mainpanel -->|loads data| dm
+    mainpanel -->|renders| pgds
+    mainpanel -->|renders| psv
+    mainpanel -->|renders| pcnv
+    mainpanel -->|composes| pcomb
+    mainpanel -->|notifications| err
+
+    %% Modal → Helper connections
+    vm -->|field utils| vmh
+    svm -->|field utils| vmh
+    cvm -->|field utils| vmh
+
+    %% Logic internal connections
+    sl -->|calls loaders| dm
+    dm -->|validates| val
+    dm -->|error handling| err
+    pcomb -->|chr_lengths| pgds
+    psv -->|chr_lengths| pgds
+    pcnv -->|chr_lengths| pgds
+
+    %% Styling
+    style main fill:#fff3e0,stroke:#ff9800,stroke-width:3px
+    style mainpanel fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+    style dm fill:#fff3e0,stroke:#ff9800,stroke-width:2px
     
-    A -->|uses| B["sample_input"]
-    A -->|uses| C["plot_settings"]
-    A -->|uses| D["filters_ui"]
-    A -->|uses| E["main_panel"]
+    style header fill:#e8f5e9,stroke:#4caf50
+    style sample fill:#e8f5e9,stroke:#4caf50
+    style settings fill:#e8f5e9,stroke:#4caf50
+    style filters fill:#e8f5e9,stroke:#4caf50
+    style tooltip fill:#e8f5e9,stroke:#4caf50
+    style export fill:#e8f5e9,stroke:#4caf50
+    style react fill:#c8e6c9,stroke:#388e3c
     
-    E -->|depends on| F["data_manager"]
-    E -->|depends on| G["plot_gds"]
-    E -->|depends on| H["plot_sv"]
-    E -->|depends on| I["plot_cnv"]
+    style vm fill:#e3f2fd,stroke:#1976d2
+    style svm fill:#e3f2fd,stroke:#1976d2
+    style cvm fill:#e3f2fd,stroke:#1976d2
     
-    F -->|validates| J["validators"]
-    F -->|loads| K["sample_loader"]
-    
-    E -->|displays errors| L["error_handler"]
-    
-    style A fill:#fff3e0
-    style B fill:#e8f5e9
-    style C fill:#e8f5e9
-    style D fill:#e8f5e9
-    style E fill:#fff3e0
-    style F fill:#fff3e0
-    style G fill:#fff3e0
-    style H fill:#fff3e0
-    style I fill:#fff3e0
-    style J fill:#e1f5ff
-    style K fill:#e1f5ff
-    style L fill:#ffebee
+    style sl fill:#e1f5ff,stroke:#0288d1
+    style val fill:#e1f5ff,stroke:#0288d1
+    style pgds fill:#f3e5f5,stroke:#7b1fa2
+    style psv fill:#f3e5f5,stroke:#7b1fa2
+    style pcnv fill:#f3e5f5,stroke:#7b1fa2
+    style pcomb fill:#f3e5f5,stroke:#7b1fa2
+    style err fill:#ffebee,stroke:#c62828
+    style vmh fill:#fff8e1,stroke:#f9a825
+
+    style orchestration fill:#fafafa,stroke:#9e9e9e,stroke-dasharray: 5 5
+    style views fill:#f1f8e9,stroke:#689f38,stroke-dasharray: 5 5
+    style logic fill:#e8eaf6,stroke:#3f51b5,stroke-dasharray: 5 5
+    style modals fill:#e3f2fd,stroke:#1976d2,stroke-dasharray: 3 3
+    style dataproc fill:#e0f7fa,stroke:#00838f,stroke-dasharray: 3 3
+    style plotting fill:#fce4ec,stroke:#c2185b,stroke-dasharray: 3 3
+    style helpers fill:#fff8e1,stroke:#fbc02d,stroke-dasharray: 3 3
 ```
+
+### Dependency Legend
+
+| Color | Layer | Description |
+|-------|-------|-------------|
+| 🟠 Orange fill | Core modules | `main.R`, `main_panel`, `data_manager` — primary control flow |
+| 🟢 Green fill | View modules | UI components in `app/view/` |
+| 🔵 Blue fill | Modal dialogs | Variant detail inspectors |
+| 🟣 Purple fill | Plot modules | Visualization generators |
+| 🔴 Red fill | Error handling | User notification system |
+| 🟡 Yellow fill | Helpers | Utility functions |
+| ⬜ Cyan fill | Data utilities | Validators and file discovery |
 
 ## Error Handling Strategy
 

@@ -18,16 +18,11 @@ The `plot_combine.R` module provides utilities for composing the **IMPACT Plot**
 Composes the IMPACT Plot: a 3-panel visualization with shared x-axis (genomic position) showing SNV/Indel variants (bottom), CNVs (middle), and SVs (top).
 
 **Parameters**:
-- `sv_plot` (plotly): Structural variant plot showing five horizontal tracks (top panel, 20% height):
-  - Track 1: Deletions (red)
-  - Track 2: Duplications (blue)
-  - Track 3: Insertions (green)
-  - Track 4: Inversions (orange)
-  - Track 5: Translocations (purple)
-- `cnv_plot` (plotly): Copy number variant plot showing a single horizontal track (middle panel, 10% height) with color encoding (red = deletion, blue = duplication)
+- `sv_plot` (plotly): Structural variant plotly object (typically from `plot_sv$sv_plotly()`)
+- `cnv_plot` (plotly): CNV plotly object (typically from `plot_cnv$cnv_plotly()`)
 - `gds` (list): GDS plot information with:
-  - `$plot` (plotly): SNV/Indel scatter plot stratified by IMPACT score on y-axis (bottom panel, 70% height)
-  - `$y_range` (numeric vector, length 2): Y-axis range for SNV plot (IMPACT score range)
+  - `$plot` (plotly): SNV/Indel plotly object (typically `plot_gds$build_gds_plotly(...)$plot`)
+  - `$y_range` (numeric vector, length 2): y-axis range used for the SNV panel
 - `selected_chr` (character): "All" for genome-wide view, or single chromosome (default: "All")
 - `source` (character): Optional plotly source ID for event registration (default: NULL)
 
@@ -35,9 +30,9 @@ Composes the IMPACT Plot: a 3-panel visualization with shared x-axis (genomic po
 
 **Details**: 
 Creates the IMPACT Plot visualization:
-- **Top Panel (20% height)**: SV tracks — Five horizontal tracks (one per SV type) with color-coded variants for quick visual differentiation
-- **Middle Panel (10% height)**: CNV track — Single horizontal track with color encoding (red deletions, blue duplications) representing copy number segments
-- **Bottom Panel (70% height)**: SNV/Indel scatter — Variants stratified by IMPACT score (y-axis, pre-computed during IMPACT-SNV preprocessing)
+- **Top Panel (20% height)**: SV panel
+- **Middle Panel (10% height)**: CNV panel
+- **Bottom Panel (70% height)**: SNV/Indel panel
 
 All three panels share a synchronized x-axis representing genomic position, enabling instant visual correlation of variant types across the genome. The plot is fully dynamic and interactive:
 - **Zoom**: Click and drag to zoom into any genomic region
@@ -51,29 +46,29 @@ When `selected_chr = "All"`:
 - Shared x-axis across all three plots
 
 When `selected_chr` is a single chromosome:
-- X-axis shows genomic position (Mb) within that chromosome
-- Chromosome boundaries hidden
-- IMPACT Score range adjusts to fit selected chromosome's variants
+- X-axis title becomes "Position (Mb)" (plotly auto-range is used)
+- Chromosome boundary markers are not added
+- The SNV y-axis range is still taken from `gds$y_range`
 
 **Example**:
 ```r
 box::use(
   app/logic/plot_combine[combine_plots],
-  app/logic/plot_gds[plot_snv_scatter, chr_lengths],
-  app/logic/plot_sv[plot_sv_arc],
-  app/logic/plot_cnv[baseline_cnv_plotly]
+  app/logic/plot_gds[build_gds_plotly],
+  app/logic/plot_sv[sv_plotly],
+  app/logic/plot_cnv[cnv_plotly]
 )
 
 # Prepare individual plots
-snv_plot <- plot_snv_scatter(snv_data)
-sv_plot <- plot_sv_arc(sv_data)
-cnv_plot <- baseline_cnv_plotly()
+gds <- build_gds_plotly(snv_data, selected_chr = "All")
+sv_plot <- sv_plotly("app/data/sample_1_SV_IMPACT.tsv", selected_chr = "All")
+cnv_plot <- cnv_plotly("app/data/sample_1_CNV_IMPACT.txt", selected_chr = "All")
 
 # Combine into IMPACT Plot layout
 impact_plot <- combine_plots(
   sv_plot = sv_plot,
   cnv_plot = cnv_plot,
-  gds = list(plot = snv_plot, y_range = c(0, 100)),
+  gds = gds,
   selected_chr = "All"
 )
 ```
@@ -135,9 +130,9 @@ Uses `plotly::subplot()` with:
 ```r
 box::use(
   app/logic/plot_combine[combine_plots],
-  app/logic/plot_gds[plot_snv_scatter, chr_lengths],
-  app/logic/plot_sv[plot_sv_arc],
-  app/logic/plot_cnv[baseline_cnv_plotly]
+  app/logic/plot_gds[build_gds_plotly],
+  app/logic/plot_sv[sv_plotly],
+  app/logic/plot_cnv[cnv_plotly]
 )
 
 # In reactive rendering:
@@ -145,26 +140,15 @@ output$multi_panel_plot <- renderPlotly({
   if (is.null(snv_data())) return(NULL)
   
   # Generate component plots
-  snv_plt <- plot_snv_scatter(snv_data())
-  sv_plt <- if (!is.null(sv_data())) {
-    plot_sv_arc(sv_data())
-  } else {
-    plotly::plot_ly() # Empty placeholder
-  }
-  cnv_plt <- if (!is.null(cnv_data())) {
-    plot_cnv_plotly(cnv_data())
-  } else {
-    baseline_cnv_plotly()
-  }
+  gds <- build_gds_plotly(snv_data(), selected_chr = input$chr_selector)
+  sv_plt <- sv_plotly(sv_path = sv_data_path(), selected_chr = input$chr_selector)
+  cnv_plt <- cnv_plotly(cnv_path = cnv_data_path(), selected_chr = input$chr_selector)
   
   # Combine with selected chromosome
   combine_plots(
     sv_plot = sv_plt,
     cnv_plot = cnv_plt,
-    gds = list(
-      plot = snv_plt,
-      y_range = c(0, 100)  # IMPACT score range
-    ),
+    gds = gds,
     selected_chr = input$chr_selector,
     source = "multi_panel_click"
   )

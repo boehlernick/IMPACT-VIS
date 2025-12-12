@@ -485,30 +485,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="combine_plots" class="level3" data-number="1.2.1">
 <h3 data-number="1.2.1" class="anchored" data-anchor-id="combine_plots"><span class="header-section-number">1.2.1</span> <code>combine_plots()</code></h3>
 <p>Composes the IMPACT Plot: a 3-panel visualization with shared x-axis (genomic position) showing SNV/Indel variants (bottom), CNVs (middle), and SVs (top).</p>
-<p><strong>Parameters</strong>: - <code>sv_plot</code> (plotly): Structural variant plot showing five horizontal tracks (top panel, 20% height): - Track 1: Deletions (red) - Track 2: Duplications (blue) - Track 3: Insertions (green) - Track 4: Inversions (orange) - Track 5: Translocations (purple) - <code>cnv_plot</code> (plotly): Copy number variant plot showing a single horizontal track (middle panel, 10% height) with color encoding (red = deletion, blue = duplication) - <code>gds</code> (list): GDS plot information with: - <code>$plot</code> (plotly): SNV/Indel scatter plot stratified by IMPACT score on y-axis (bottom panel, 70% height) - <code>$y_range</code> (numeric vector, length 2): Y-axis range for SNV plot (IMPACT score range) - <code>selected_chr</code> (character): “All” for genome-wide view, or single chromosome (default: “All”) - <code>source</code> (character): Optional plotly source ID for event registration (default: NULL)</p>
+<p><strong>Parameters</strong>: - <code>sv_plot</code> (plotly): Structural variant plotly object (typically from <code>plot_sv$sv_plotly()</code>) - <code>cnv_plot</code> (plotly): CNV plotly object (typically from <code>plot_cnv$cnv_plotly()</code>) - <code>gds</code> (list): GDS plot information with: - <code>$plot</code> (plotly): SNV/Indel plotly object (typically <code>plot_gds$build_gds_plotly(...)$plot</code>) - <code>$y_range</code> (numeric vector, length 2): y-axis range used for the SNV panel - <code>selected_chr</code> (character): “All” for genome-wide view, or single chromosome (default: “All”) - <code>source</code> (character): Optional plotly source ID for event registration (default: NULL)</p>
 <p><strong>Returns</strong>: plotly object with 3-panel IMPACT Plot layout</p>
-<p><strong>Details</strong>: Creates the IMPACT Plot visualization: - <strong>Top Panel (20% height)</strong>: SV tracks — Five horizontal tracks (one per SV type) with color-coded variants for quick visual differentiation - <strong>Middle Panel (10% height)</strong>: CNV track — Single horizontal track with color encoding (red deletions, blue duplications) representing copy number segments - <strong>Bottom Panel (70% height)</strong>: SNV/Indel scatter — Variants stratified by IMPACT score (y-axis, pre-computed during IMPACT-SNV preprocessing)</p>
+<p><strong>Details</strong>: Creates the IMPACT Plot visualization: - <strong>Top Panel (20% height)</strong>: SV panel - <strong>Middle Panel (10% height)</strong>: CNV panel - <strong>Bottom Panel (70% height)</strong>: SNV/Indel panel</p>
 <p>All three panels share a synchronized x-axis representing genomic position, enabling instant visual correlation of variant types across the genome. The plot is fully dynamic and interactive: - <strong>Zoom</strong>: Click and drag to zoom into any genomic region - <strong>Filter</strong>: Use filter controls to show only variants meeting specified criteria - <strong>Hover Tooltips</strong>: Hover over variants to view detailed annotations (position, allele frequency, impact scores, etc.) - <strong>Pan</strong>: Click and drag the plot area to navigate along the x-axis</p>
 <p>When <code>selected_chr = "All"</code>: - X-axis shows chromosome positions with cumulative coordinates - Vertical dashed lines mark chromosome boundaries - Shared x-axis across all three plots</p>
-<p>When <code>selected_chr</code> is a single chromosome: - X-axis shows genomic position (Mb) within that chromosome - Chromosome boundaries hidden - IMPACT Score range adjusts to fit selected chromosome’s variants</p>
+<p>When <code>selected_chr</code> is a single chromosome: - X-axis title becomes “Position (Mb)” (plotly auto-range is used) - Chromosome boundary markers are not added - The SNV y-axis range is still taken from <code>gds$y_range</code></p>
 <p><strong>Example</strong>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_combine[combine_plots],</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_gds[plot_snv_scatter, chr_lengths],</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_sv[plot_sv_arc],</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_cnv[baseline_cnv_plotly]</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_gds[build_gds_plotly],</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_sv[sv_plotly],</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_cnv[cnv_plotly]</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Prepare individual plots</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>snv_plot <span class="ot">&lt;-</span> <span class="fu">plot_snv_scatter</span>(snv_data)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>sv_plot <span class="ot">&lt;-</span> <span class="fu">plot_sv_arc</span>(sv_data)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>cnv_plot <span class="ot">&lt;-</span> <span class="fu">baseline_cnv_plotly</span>()</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>gds <span class="ot">&lt;-</span> <span class="fu">build_gds_plotly</span>(snv_data, <span class="at">selected_chr =</span> <span class="st">"All"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>sv_plot <span class="ot">&lt;-</span> <span class="fu">sv_plotly</span>(<span class="st">"app/data/sample_1_SV_IMPACT.tsv"</span>, <span class="at">selected_chr =</span> <span class="st">"All"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>cnv_plot <span class="ot">&lt;-</span> <span class="fu">cnv_plotly</span>(<span class="st">"app/data/sample_1_CNV_IMPACT.txt"</span>, <span class="at">selected_chr =</span> <span class="st">"All"</span>)</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine into IMPACT Plot layout</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>impact_plot <span class="ot">&lt;-</span> <span class="fu">combine_plots</span>(</span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">sv_plot =</span> sv_plot,</span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">cnv_plot =</span> cnv_plot,</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">gds =</span> <span class="fu">list</span>(<span class="at">plot =</span> snv_plot, <span class="at">y_range =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span>)),</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">gds =</span> gds,</span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">selected_chr =</span> <span class="st">"All"</span></span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
@@ -552,9 +552,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 data-number="1.4.1" class="anchored" data-anchor-id="workflow-1-create-full-multi-variant-view"><span class="header-section-number">1.4.1</span> Workflow 1: Create Full Multi-Variant View</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_combine[combine_plots],</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_gds[plot_snv_scatter, chr_lengths],</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_sv[plot_sv_arc],</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_cnv[baseline_cnv_plotly]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_gds[build_gds_plotly],</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_sv[sv_plotly],</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_cnv[cnv_plotly]</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># In reactive rendering:</span></span>
@@ -562,30 +562,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">is.null</span>(<span class="fu">snv_data</span>())) <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  </span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Generate component plots</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  snv_plt <span class="ot">&lt;-</span> <span class="fu">plot_snv_scatter</span>(<span class="fu">snv_data</span>())</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  sv_plt <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(<span class="fu">sv_data</span>())) {</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">plot_sv_arc</span>(<span class="fu">sv_data</span>())</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    plotly<span class="sc">::</span><span class="fu">plot_ly</span>() <span class="co"># Empty placeholder</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  cnv_plt <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(<span class="fu">cnv_data</span>())) {</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">plot_cnv_plotly</span>(<span class="fu">cnv_data</span>())</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">baseline_cnv_plotly</span>()</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Combine with selected chromosome</span></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">combine_plots</span>(</span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">sv_plot =</span> sv_plt,</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">cnv_plot =</span> cnv_plt,</span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">gds =</span> <span class="fu">list</span>(</span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>      <span class="at">plot =</span> snv_plt,</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>      <span class="at">y_range =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span>)  <span class="co"># IMPACT score range</span></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">selected_chr =</span> input<span class="sc">$</span>chr_selector,</span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">source =</span> <span class="st">"multi_panel_click"</span></span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  gds <span class="ot">&lt;-</span> <span class="fu">build_gds_plotly</span>(<span class="fu">snv_data</span>(), <span class="at">selected_chr =</span> input<span class="sc">$</span>chr_selector)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  sv_plt <span class="ot">&lt;-</span> <span class="fu">sv_plotly</span>(<span class="at">sv_path =</span> <span class="fu">sv_data_path</span>(), <span class="at">selected_chr =</span> input<span class="sc">$</span>chr_selector)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  cnv_plt <span class="ot">&lt;-</span> <span class="fu">cnv_plotly</span>(<span class="at">cnv_path =</span> <span class="fu">cnv_data_path</span>(), <span class="at">selected_chr =</span> input<span class="sc">$</span>chr_selector)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Combine with selected chromosome</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">combine_plots</span>(</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">sv_plot =</span> sv_plt,</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">cnv_plot =</span> cnv_plt,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">gds =</span> gds,</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">selected_chr =</span> input<span class="sc">$</span>chr_selector,</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">source =</span> <span class="st">"multi_panel_click"</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="workflow-2-chromosome-specific-view" class="level3" data-number="1.4.2">
 <h3 data-number="1.4.2" class="anchored" data-anchor-id="workflow-2-chromosome-specific-view"><span class="header-section-number">1.4.2</span> Workflow 2: Chromosome-Specific View</h3>

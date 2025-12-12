@@ -427,7 +427,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#exported-functions" id="toc-exported-functions" class="nav-link" data-scroll-target="#exported-functions"><span class="header-section-number">1.2</span> Exported Functions</a>
   <ul class="collapse">
   <li><a href="#cnv_colors" id="toc-cnv_colors" class="nav-link" data-scroll-target="#cnv_colors"><span class="header-section-number">1.2.1</span> <code>cnv_colors()</code></a></li>
-  <li><a href="#plot_cnv_track" id="toc-plot_cnv_track" class="nav-link" data-scroll-target="#plot_cnv_track"><span class="header-section-number">1.2.2</span> <code>plot_cnv_track()</code></a></li>
+  <li><a href="#cnv_plotly" id="toc-cnv_plotly" class="nav-link" data-scroll-target="#cnv_plotly"><span class="header-section-number">1.2.2</span> <code>cnv_plotly()</code></a></li>
   <li><a href="#baseline_cnv_plot" id="toc-baseline_cnv_plot" class="nav-link" data-scroll-target="#baseline_cnv_plot"><span class="header-section-number">1.2.3</span> <code>baseline_cnv_plot()</code></a></li>
   <li><a href="#baseline_cnv_plotly" id="toc-baseline_cnv_plotly" class="nav-link" data-scroll-target="#baseline_cnv_plotly"><span class="header-section-number">1.2.4</span> <code>baseline_cnv_plotly()</code></a></li>
   <li><a href="#load_cnv_data" id="toc-load_cnv_data" class="nav-link" data-scroll-target="#load_cnv_data"><span class="header-section-number">1.2.5</span> <code>load_cnv_data()</code></a></li>
@@ -486,22 +486,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>colors <span class="ot">&lt;-</span> <span class="fu">cnv_colors</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="plot_cnv_track" class="level3" data-number="1.2.2">
-<h3 data-number="1.2.2" class="anchored" data-anchor-id="plot_cnv_track"><span class="header-section-number">1.2.2</span> <code>plot_cnv_track()</code></h3>
-<p>Creates the CNV track panel showing a single horizontal track with color-coded segments representing deletions (red) and duplications (blue).</p>
-<p><strong>Parameters</strong>: - <code>data</code> (data.frame): CNV data with coordinates and type (Deletion or Duplication) - <code>chr_lengths</code> (numeric vector): Named vector of chromosome lengths for genomic coordinate scaling - <code>selected_chr</code> (character): “All” for genome-wide visualization or single chromosome (e.g., “5”)</p>
-<p><strong>Returns</strong>: plotly object (designed for integration into IMPACT Plot middle panel via <code>combine_plots()</code>)</p>
-<p><strong>Details</strong>: Generates the CNV component of the IMPACT Plot. Each CNV is represented as a colored horizontal segment at its genomic location: - <strong>Red segments</strong>: Deletions (copy number loss) - <strong>Blue segments</strong>: Duplications (copy number gain)</p>
-<p>Color encoding enables instant visual identification of CNV type and assessment of CNV burden across the genome.</p>
+<section id="cnv_plotly" class="level3" data-number="1.2.2">
+<h3 data-number="1.2.2" class="anchored" data-anchor-id="cnv_plotly"><span class="header-section-number">1.2.2</span> <code>cnv_plotly()</code></h3>
+<p>Builds the CNV plot as a <code>plotly</code> widget from a CNV <strong>file path</strong>.</p>
+<p><strong>Parameters</strong>: - <code>cnv_path</code> (character|NULL): Path to CNV TXT file. If missing/invalid, returns <code>baseline_cnv_plotly()</code>. - <code>selected_chr</code> (character): <code>"All"</code> or chromosome string. - <code>variant_states</code> (list|data.frame|NULL): Optional per-variant annotations keyed by <code>ID</code> or <code>CNV_&lt;ID&gt;</code>. - <code>show_failed_qc</code> (logical): If <code>FALSE</code>, filters out CNVs where <code>QC != "Passed"</code>.</p>
+<p><strong>Returns</strong>: <code>plotly</code> object</p>
+<p><strong>Details</strong>: - Coordinates are computed in Mb; in genome-wide mode, cumulative chromosome offsets from <code>plot_gds$chr_lengths()</code> are applied. - <code>Type</code> values are normalized (<code>DEL</code>→Deletion, <code>DUP</code>→Duplication) when present.</p>
 <p><strong>Example</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>plot_cnv[plot_cnv_track])</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>plot_cnv[cnv_plotly])</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Create CNV track panel for IMPACT Plot</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">plot_cnv_track</span>(</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> cnv_data,</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">chr_lengths =</span> chr_lengths,</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">selected_chr =</span> <span class="st">"All"</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">cnv_plotly</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">cnv_path =</span> <span class="st">"app/data/sample_1_CNV_IMPACT.txt"</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">selected_chr =</span> <span class="st">"All"</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_failed_qc =</span> <span class="cn">FALSE</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="baseline_cnv_plot" class="level3" data-number="1.2.3">
 <h3 data-number="1.2.3" class="anchored" data-anchor-id="baseline_cnv_plot"><span class="header-section-number">1.2.3</span> <code>baseline_cnv_plot()</code></h3>
@@ -525,14 +523,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="load_cnv_data" class="level3" data-number="1.2.5">
 <h3 data-number="1.2.5" class="anchored" data-anchor-id="load_cnv_data"><span class="header-section-number">1.2.5</span> <code>load_cnv_data()</code></h3>
-<p>Loads CNV data from a file and prepares it for visualization. Parses CNV TXT files with tab-delimited format and extracts genomic coordinates.</p>
+<p>Loads and parses the CNV TXT file for plotting. Note this is a <strong>separate function</strong> from <code>data_manager$load_cnv_data()</code> and returns a different column set tailored for plotting.</p>
 <p><strong>Parameters</strong>: - <code>cnv_path</code> (character): Path to CNV file</p>
-<p><strong>Returns</strong>: data.frame or NULL on error</p>
-<p><strong>Details</strong>: This function is also available in <code>data_manager.R</code>. It parses the CNV file format and returns a structured data frame with columns: ID, Sample, Chr, Start, End, Type, QC, Rationale, Notes, Midpoint, Size.</p>
-<p><strong>Example</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>plot_cnv[load_cnv_data])</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>cnv_df <span class="ot">&lt;-</span> <span class="fu">load_cnv_data</span>(<span class="st">"sample_1_CNV_IMPACT.txt"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Returns</strong>: <code>data.frame</code> or <code>NULL</code></p>
 </section>
 </section>
 <section id="internal-functions" class="level2" data-number="1.3">

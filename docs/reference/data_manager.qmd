@@ -7,7 +7,7 @@ description: "API reference for data loading and management functions"
 
 ## Overview
 
-The `data_manager.R` module provides core data loading functionality for GDS, SV, and CNV files with integrated validation and on-disk filtering. All loading functions include pre-load validation and graceful error handling.
+The `data_manager.R` module provides core data loading functionality for GDS, SV, and CNV inputs with pre-load validation and on-disk filtering (SeqArray). Loaders return `NULL` on validation failure (with a warning); otherwise they return a `data.frame` (potentially empty).
 
 **Location**: `app/logic/data_manager.R`
 
@@ -20,7 +20,7 @@ Loads SNV/Indel data from GDS files with optional filtering and ranking by IMPAC
 **Parameters**:
 - `gds_path` (character): Path to GDS file
 - `num_variants` (integer): Maximum number of variants to return (default: 1000)
-- `filters` (named list): Optional filters with keys: `clinvar`, `tier`, `genes`, `genotype`, or NULL
+- `filters` (named list): Optional filters with keys: `clinvar`, `tier`, `genes`, `genotype` (default: `list()`)
 - `bravo_thresh` (numeric): Optional threshold for BRAVO allele frequency (variants with AF ≤ threshold retained)
 
 **Returns**: 
@@ -29,7 +29,16 @@ Loads SNV/Indel data from GDS files with optional filtering and ranking by IMPAC
 - NULL with warning if file validation fails
 
 **Details**: 
-Applies filters on the GDS handle (on-disk), ranks by impact_score, then retrieves top N variants. Returns columns: Chromosome, Position, IMPACT_Score, VarInfo, Genes, Tier, ClinVar, ClinVar_Disease, REF, ALT, Bravo_AF, ALoFT_Prediction, ALoFT_Score, and others.
+Applies filters on the GDS handle (on-disk), ranks by `annotation/info/impact_score` (descending; NAs last), then retrieves top N variants and extracts a fixed set of annotations.
+
+The returned `data.frame` includes (at least) the following columns:
+
+- `Chromosome`, `Position`
+- `IMPACT_Score`, `IMPACT_Calc`
+- `VarInfo`, `Genes`, `Tier`
+- `ClinVar`, `ClinVar_Disease`
+- `REF`, `ALT`, `Shape`
+- `Bravo_AF`, `ALoFT_Prediction`, `ALoFT_Score`
 
 **Example**:
 ```r
@@ -69,6 +78,14 @@ Applies filter criteria to an open GDS file handle in-place. Modifies the GDS fi
 
 **Details**: Applies filters sequentially with logical AND. ClinVar terms are normalized for matching (case-insensitive, punctuation-tolerant). This is an internal function typically used by load_gds_data().
 
+**Filter semantics**:
+
+- `filters$clinvar`: splits each variant's ClinVar string on common separators (pipe/comma/whitespace), normalizes terms, and matches if **any** term equals any selected normalized term.
+- `filters$tier`: keeps variants where `annotation/info/tier` is in the provided tier set.
+- `filters$genes`: uses regex matching against `annotation/info/FunctionalAnnotation/genecode_comprehensive_info`.
+- `filters$genotype`: supports `"alt1"` for heterozygous (`$dosage_alt == 1`) and `"alt_ge2"` for homozygous/compound (`$dosage_alt >= 2`) using an efficient subset filter.
+- `bravo_thresh`: keeps variants with missing Bravo AF, or `bravo_af <= bravo_thresh`.
+
 **Example**:
 ```r
 box::use(app/logic/data_manager[apply_gds_filters])
@@ -95,6 +112,8 @@ Loads structural variant data from AnnotSV TSV files with validation.
 - NULL if validation fails
 
 **Details**: Validates TSV structure before loading. Expects AnnotSV format with standard columns: AnnotSV_ID, SV_chrom, SV_start, SV_end, SV_type, Samples_ID, and 150+ additional annotation columns.
+
+**Notes**: The loader is permissive beyond validation: it reads the TSV via `readr::read_tsv(..., na = c(".", ""))` and returns the resulting `data.frame`.
 
 **Example**:
 ```r
@@ -142,7 +161,7 @@ cnv_all <- load_cnv_data(
 ```r
 box::use(
   app/logic/data_manager[load_gds_data],
-  app/logic/plot_gds[plot_snv_scatter]
+  app/logic/plot_gds[build_gds_plotly]
 )
 
 snv_data <- load_gds_data(
@@ -152,8 +171,8 @@ snv_data <- load_gds_data(
 )
 
 if (!is.null(snv_data) && nrow(snv_data) > 0) {
-  plot_obj <- plot_snv_scatter(snv_data)
-  print(plot_obj)
+  res <- build_gds_plotly(snv_data, selected_chr = "All")
+  res$plot
 }
 ```
 
@@ -173,8 +192,10 @@ sample_data <- load_sample_files(
 # - $gds: SNV data or NULL
 # - $sv: SV data or NULL
 # - $cnv: CNV data or NULL
-# - $errors: error messages
+# - $errors: character vector of caught errors
+# - $warnings: character vector (currently unused by the loader)
 # - $any_data_loaded: logical
+# - $partial_failure: logical
 ```
 
 ## See Also

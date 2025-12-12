@@ -111,35 +111,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 <link rel="stylesheet" href="../styles/custom.scss">
 </head>
@@ -467,13 +438,9 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#column-name-matching-algorithm" id="toc-column-name-matching-algorithm" class="nav-link" data-scroll-target="#column-name-matching-algorithm"><span class="header-section-number">1.4.1</span> Column Name Matching Algorithm</a></li>
   </ul></li>
-  <li><a href="#integration-with-modal-views" id="toc-integration-with-modal-views" class="nav-link" data-scroll-target="#integration-with-modal-views"><span class="header-section-number">1.5</span> Integration with Modal Views</a></li>
+  <li><a href="#integration-notes" id="toc-integration-notes" class="nav-link" data-scroll-target="#integration-notes"><span class="header-section-number">1.5</span> Integration notes</a></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also"><span class="header-section-number">1.6</span> See Also</a></li>
-  </ul></li>
-  <li><a href="#in-module-server" id="toc-in-module-server" class="nav-link" data-scroll-target="#in-module-server"><span class="header-section-number">2</span> In module server</a>
-  <ul class="collapse">
-  <li><a href="#modal-content" id="toc-modal-content" class="nav-link" data-scroll-target="#modal-content"><span class="header-section-number">2.1</span> Modal Content</a></li>
-  <li><a href="#see-also-1" id="toc-see-also-1" class="nav-link" data-scroll-target="#see-also-1"><span class="header-section-number">2.2</span> See Also</a></li>
+  <li><a href="#scope" id="toc-scope" class="nav-link" data-scroll-target="#scope"><span class="header-section-number">1.7</span> Scope</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -540,7 +507,14 @@ window.Quarto = {
 <p>Retrieves a field value from a data frame row using tolerant label-to-column name matching.</p>
 <p><strong>Parameters</strong>: - <code>lbl</code> (character): Display label (e.g., “IMPACT Score”) - <code>row</code> (data.frame, one row): Row containing field values</p>
 <p><strong>Returns</strong>: - Character representation of field value, or - Empty string (““) if field not found</p>
-<p><strong>Details</strong>: Attempts multiple column name variations to find a match: 1. Exact match (e.g., “IMPACT Score”) 2. Underscore-separated (e.g., “IMPACT_Score”) 3. Dot-separated (e.g., “IMPACT.Score”) 4. No-space version (e.g., “IMPACTScore”) 5. Case-insensitive fallback</p>
+<p><strong>Details</strong>: Attempts multiple column name variations to find a match:</p>
+<ol type="1">
+<li>Exact match (e.g., <code>"IMPACT Score"</code>)</li>
+<li>Space→underscore (e.g., <code>"IMPACT_Score"</code>)</li>
+<li>Space→dot (e.g., <code>"IMPACT.Score"</code>)</li>
+<li>Remove spaces (e.g., <code>"IMPACTScore"</code>)</li>
+<li>Case-insensitive fallback: matches <code>tolower(lbl)</code> against <code>tolower(names(row))</code></li>
+</ol>
 <p>This flexibility accommodates variations in naming between data sources and display labels.</p>
 <p><strong>Example</strong>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>variant_modal_helpers[get_field_value])</span>
@@ -579,8 +553,8 @@ window.Quarto = {
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (label <span class="cf">in</span> custom_labels) {</span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  value <span class="ot">&lt;-</span> <span class="fu">get_field_value</span>(label, variant_row)</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Even if data has "genecode_comprehensive_info" or "clnsig",</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># get_field_value finds it through flexible matching</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Note: matching is based on column-name variants of `label`.</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># It does not currently implement domain-specific synonyms.</span></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
@@ -592,32 +566,20 @@ window.Quarto = {
 <p>This approach tolerates minor naming inconsistencies between upstream processing and visualization: - GDS annotation nodes use underscores/dots - Display often uses spaces for readability - User data may have custom naming</p>
 </section>
 </section>
-<section id="integration-with-modal-views" class="level2" data-number="1.5">
-<h2 data-number="1.5" class="anchored" data-anchor-id="integration-with-modal-views"><span class="header-section-number">1.5</span> Integration with Modal Views</h2>
-<p>These helpers are used by view modules: - <code>app/view/variant_modal.R</code> — SNV/Indel variant details - <code>app/view/sv_variant_modal.R</code> — SV variant details (if implemented) - <code>app/view/cnv_variant_modal.R</code> — CNV variant details (if implemented)</p>
+<section id="integration-notes" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="integration-notes"><span class="header-section-number">1.5</span> Integration notes</h2>
+<p>These helpers are designed for use in modal rendering code that presents label/value rows. They are purely string/column matching utilities and do not depend on Shiny directly.</p>
 </section>
 <section id="see-also" class="level2" data-number="1.6">
 <h2 data-number="1.6" class="anchored" data-anchor-id="see-also"><span class="header-section-number">1.6</span> See Also</h2>
 <ul>
 <li><a href="../reference/data_manager.html">Data Manager: Data loading</a></li>
-<li><a href="../methods/05-architecture.html#box-module-system">View Module Pattern</a></li>
+<li><a href="../methods/05-architecture.html">Architecture</a> ```</li>
 </ul>
 </section>
-</section>
-<section id="in-module-server" class="level1" data-number="2">
-<h1 data-number="2"><span class="header-section-number">2</span> In module server</h1>
-<p>variant_modal<span class="math inline">\(server(
-  "variant_modal",
-  sample_id = reactive(input\)</span>sample), data_dir = reactive(config$data_dir) ) ```</p>
-<section id="modal-content" class="level2" data-number="2.1">
-<h2 data-number="2.1" class="anchored" data-anchor-id="modal-content"><span class="header-section-number">2.1</span> Modal Content</h2>
-<p>Each modal displays: - Variant coordinates - Impact scores - Annotation details - External database links (dbSNP, ClinVar, etc.) - User notes and flags</p>
-</section>
-<section id="see-also-1" class="level2" data-number="2.2">
-<h2 data-number="2.2" class="anchored" data-anchor-id="see-also-1"><span class="header-section-number">2.2</span> See Also</h2>
-<ul>
-<li><a href="../guides/03-interface-overview.html#variant-modals">Interface Overview</a></li>
-</ul>
+<section id="scope" class="level2" data-number="1.7">
+<h2 data-number="1.7" class="anchored" data-anchor-id="scope"><span class="header-section-number">1.7</span> Scope</h2>
+<p>This module does not define modal UI; it only supports field extraction for display.</p>
 
 
 </section>

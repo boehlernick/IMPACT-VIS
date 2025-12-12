@@ -5,9 +5,6 @@ description: "API reference for SNV/Indel visualization"
 
 # GDS Plotting Functions
 
-::: {.callout-note}
-This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.
-:::
 
 ## Overview
 
@@ -17,37 +14,56 @@ The `plot_gds.R` module provides ggplot2-based visualization for SNV/Indel data.
 
 ## Key Functions
 
-### `plot_snv_scatter()`
+### `build_gds_plotly()`
 
-Creates interactive scatter plot of SNV/Indel variants stratified by IMPACT score.
+Builds the SNV/indel scatter plot as a `plotly` widget and returns both the plot and the y-axis range.
 
 **Parameters**:
-- `data` (data.frame): Filtered SNV/Indel variant data with chromosomal coordinates and IMPACT score
-- `chr_lengths` (numeric vector): Named vector of chromosome lengths for genomic coordinate scaling
-- `selected_chr` (character): "All" for genome-wide visualization or single chromosome (e.g., "5")
 
-**Returns**: `plotly` object (designed for integration into IMPACT Plot via `combine_plots()`)
+- `df` (data.frame): SNV/indel data, typically from `data_manager$load_gds_data()`. Must include `Chromosome`, `Position`, `IMPACT_Score`, and `Tier`.
+- `selected_chr` (character): `"All"` for genome-wide view; otherwise a single chromosome (e.g., `"5"`).
+- `dynamic_y` (logical): If `TRUE`, sets y-range based on observed scores (clamped to [0, 100]); otherwise uses `[0, 100]`.
+- `jitter_height` (numeric): Vertical jitter height.
+- `fields` (character|NULL): Optional set of hover labels; defaults are provided.
+- `source` (character|NULL): Optional plotly source ID (used for `event_data(..., source=...)`).
+- `variant_states` (list|data.frame|NULL): Optional persisted annotations keyed by variant.
 
-**Details**: Generates the SNV/Indel component of the IMPACT Plot. Variants are positioned along the x-axis by genomic position and stratified vertically by IMPACT score. This function handles coordinate transformation for both genome-wide (cumulative chromosome coordinates) and single-chromosome views. The y-axis range is preserved across interactions to maintain consistent IMPACT score scaling.
+**Returns**: `list(plot = <plotly>, y_range = c(y_min, y_max))`
+
+**Details**:
+
+- The x-axis is in Mb; in genome-wide mode, chromosome offsets from `chr_lengths()` are applied to create a cumulative coordinate.
+- Hover tooltips are constructed via `build_hover_text()` and the mapping in `default_label_map()`.
 
 ## Usage
 
 ```r
 box::use(
-  app/logic/plot_gds[plot_snv_scatter]
+  app/logic/plot_gds[build_gds_plotly]
 )
 
 # Create SNV scatter plot for IMPACT Plot
-p <- plot_snv_scatter(
-  data = snv_data,
-  chr_lengths = chr_lengths,
-  selected_chr = "All"
+res <- build_gds_plotly(
+  df = snv_data,
+  selected_chr = "All",
+  source = "snv_panel"
 )
+res$plot
+
+### Supporting helpers (exported)
+
+- `tier_colors()`: returns a named vector mapping tiers (`"1"`-`"4"`) to colors.
+- `chr_lengths()`: returns a data.frame of chromosome lengths and cumulative offsets (Mb).
+- `baseline_gds_plot(chr_len_df, selected_chr)`: builds an empty ggplot canvas configured for the current view.
+- `default_label_map()`: default label → column mapping for hover text.
+- `truncate_smart(x, max_chars, suffix)`: truncates long fields at item boundaries.
+- `build_hover_text(df, fields, label_map, truncate_map, trunc_suffix)`: produces HTML hover strings.
 ```
 
 ## Interactivity
 
 All plots return `plotly` objects with hover tooltips, zoom, and pan capabilities. The IMPACT Plot enables:
+
 - **Zoom**: Click and drag to zoom into any genomic region
 - **Hover Tooltips**: View detailed variant annotations (position, AF, IMPACT score, etc.)
 - **Pan**: Navigate along the x-axis to explore variants across the genome

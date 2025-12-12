@@ -34,14 +34,12 @@ website:
     - id: user_guide
       title: "User Guide"
       contents:
-        - file: guides/01-quick-start.qmdinteractive
+        - file: guides/01-quick-start.qmd
           title: "Quick Start"
         - file: guides/02-data-preparation.qmd
           title: "Data Preparation"
         - file: guides/03-interface-overview.qmd
           title: "Interface Overview"
-        - file: guides/06-troubleshooting.qmd
-          title: "Troubleshooting"
     
     - id: methods
       title: "Methods & Architecture"

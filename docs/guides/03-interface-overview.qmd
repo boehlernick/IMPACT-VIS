@@ -42,12 +42,12 @@ date: last-modified
 
 **How it works**:
 
-    - Sample list is **automatically populated** from properly-named files in the `app/data/` directory
-    - Expected file naming pattern per sample:
-        - `{SAMPLE_ID}_SNV_IMPACT.gds`
-        - `{SAMPLE_ID}_SNV_IMPACT.gds_variant_states.rds`
-        - `{SAMPLE_ID}_SV_IMPACT.tsv`
-        - `{SAMPLE_ID}_CNV_IMPACT.txt`
+  - Sample list is **automatically populated** from properly-named files in the `app/data/` directory
+  - Expected file naming pattern per sample:
+    - `{SAMPLE_ID}_SNV_IMPACT.gds`
+    - `{SAMPLE_ID}_SNV_IMPACT.gds_variant_states.rds`
+    - `{SAMPLE_ID}_SV_IMPACT.tsv`
+    - `{SAMPLE_ID}_CNV_IMPACT.txt`
     - **Default sample**: Set via `config.yml` (`default_sample_id`); `test_sample` shown in example
     - **Refresh samples**: Browser page refresh (`F5`) will reload the sample list from disk
     - No manual data upload button; samples must be pre-loaded in `app/data/`
@@ -83,34 +83,34 @@ date: last-modified
 
 **Select Chromosome**
 
-    - Dropdown to filter variants to a specific chromosome or all chromosomes
-    - Options: "All", "1", "2", ..., "22"
-    - Default: "All" (displays whole-genome view)
+- Dropdown to filter variants to a specific chromosome or all chromosomes
+- Options: "All", "1", "2", ..., "22"
+- Default: "All" (displays whole-genome view)
 
 **Top IMPACT Score SNV/Indels**
 
-    - Slider limiting the maximum number of SNV/Indel variants displayed (GDS subplot)
-    - Default: **1000 variants** (reasonable balance between detail and performance)
-    - Range: 0–2000
-    - **Note**: Values > 2000 may cause the application to hang due to rendering overhead
+- Slider limiting the maximum number of SNV/Indel variants displayed (GDS subplot)
+- Default: **1000 variants** (reasonable balance between detail and performance)
+- Range: 0–2000
+- **Note**: Values > 2000 may cause the application to hang due to rendering overhead
 
 **Override maximum number plotted**
 
-    - Checkbox enabling manual increase beyond the slider maximum
-    - Use with caution: larger datasets increase rendering time significantly
-    - When enabled, slider max updates to reflect total variants in the current sample's GDS file
+- Checkbox enabling manual increase beyond the slider maximum
+- Use with caution: larger datasets increase rendering time significantly
+- When enabled, slider max updates to reflect total variants in the current sample's GDS file
 
 **Dynamic Y-axis scaling** ✓ (enabled by default)
 
-    - When **ON**: Y-axis automatically scales to fit displayed data
-    - When **OFF**: Y-axis uses fixed scale (useful for comparing across sessions)
+- When **ON**: Y-axis automatically scales to fit displayed data
+- When **OFF**: Y-axis uses fixed scale (useful for comparing across sessions)
 
 **Jitter Height**
 
-    - Controls vertical jitter (random vertical offset) applied to variant points
-    - **Purpose**: Allows users to resolve overlapping variants with similar IMPACT scores
-    - Default: **0.5** (small jitter; variants appear separated for visual clarity)
-    - Range: 0–5 (0 = no jitter, 5 = maximum spread)
+- Controls vertical jitter (random vertical offset) applied to variant points
+- **Purpose**: Allows users to resolve overlapping variants with similar IMPACT scores
+- Default: **0.5** (small jitter; variants appear separated for visual clarity)
+- Range: 0–5 (0 = no jitter, 5 = maximum spread)
 
 ### Panel 3: Variant Filtering
 
@@ -138,19 +138,21 @@ date: last-modified
 
 **Preset Filter Buttons**:
 
-    - **Remove All Filters**: Clears all active filters; displays all variants
-    - **IMPACT Step 1**: Pre-configured ClinVar and ACMG-based filtering
-        - ClinVar terms: Pathogenic, Likely pathogenic, and low-penetrance variants
-        - ACMG Class: 4–5 (predicted pathogenic)
-        - Bravo AF: ≤ 1.0 (all frequencies)
-    - **IMPACT Step 2, 3, 4**: Additional pre-configured filter sets per IMPACT methodology
+- **Remove All Filters**: Clears all active filters; displays all variants
+- **IMPACT Step 1**: Pre-configured ClinVar and ACMG-based filtering
+
+    - ClinVar terms: Pathogenic, Likely pathogenic
+    - ACMG Class: 4–5 (predicted pathogenic)
+    - Bravo AF: ≤ 1.0 (all frequencies)
+
+- **IMPACT Step 2, 3, 4**: Additional pre-configured filter sets per IMPACT methodology
 
 **Bravo Allele Frequency Slider**:
 
-    - Adjusts maximum population frequency threshold
-    - Default: 0.05 (5%)
-    - Range: 0.001–1.0
-    - Filters in real-time as slider moves
+- Adjusts maximum population frequency threshold
+- Default: 0.05 (5%)
+- Range: 0.001–1.0
+- Filters in real-time as slider moves
 
 #### Advanced Filters Tab
 
@@ -175,31 +177,32 @@ date: last-modified
 
 **Filter Categories** (Dropdown):
 
-    - ClinVar
-    - Bravo AF
-    - Genotype
-    - Tier
-    - VarInfo
-    - Genes
-    - ACMG Class
-    - Gene-Disease Association
+- ClinVar
+- Bravo AF
+- Genotype
+- Tier
+- VarInfo
+- Genes
+- ACMG Class
+- Gene-Disease Association
 
 **Dynamic Filter UI**:
 
-    - Changes based on selected category
-    - Example: ClinVar category shows checkboxes for pathogenicity classifications
+- Changes based on selected category
+- Example: ClinVar category shows checkboxes for pathogenicity classifications
 
 **Active Filters Display**:
 
-    - Shows currently applied filters in a readable format
-    - Allows quick review without switching tabs
+- Shows currently applied filters in a readable format
+- Allows quick review without switching tabs
 
 **Additional Options**:
 
-    - **Show variants failing QC**: Include variants that failed quality control checks
-    - **Show user-selected variants**: Include variants manually flagged by the user in previous sessions
+- **Show variants failing QC**: Include variants that failed quality control checks
+- **Show user-selected variants**: Include variants manually flagged by the user in previous sessions
 
 **Clear Filters Button**:
+
 - Resets all advanced filters to defaults
 
 ### Panel 4: Tooltip Variables
