@@ -277,8 +277,6 @@ See `tests/testthat/` for all test files.
 | Plot (ggplot2 → plotly) | 1.2s | 80 MB |
 | Export CSV | 0.3s | 20 MB |
 
-For detailed benchmarks, see [Performance](../methods/06-performance.qmd).
-
 ## Module Dependencies
 
 ```{mermaid}

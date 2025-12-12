@@ -394,32 +394,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#cnv-file-format-specification" id="toc-cnv-file-format-specification" class="nav-link active" data-scroll-target="#cnv-file-format-specification"><span class="header-section-number">1</span> CNV File Format Specification</a>
   <ul class="collapse">
   <li><a href="#overview" id="toc-overview" class="nav-link" data-scroll-target="#overview"><span class="header-section-number">1.1</span> Overview</a></li>
-  <li><a href="#required-columns" id="toc-required-columns" class="nav-link" data-scroll-target="#required-columns"><span class="header-section-number">1.2</span> Required Columns</a>
-  <ul class="collapse">
-  <li><a href="#coordinate-columns" id="toc-coordinate-columns" class="nav-link" data-scroll-target="#coordinate-columns"><span class="header-section-number">1.2.1</span> Coordinate Columns</a></li>
-  <li><a href="#copy-number-state" id="toc-copy-number-state" class="nav-link" data-scroll-target="#copy-number-state"><span class="header-section-number">1.2.2</span> Copy Number State</a></li>
-  </ul></li>
-  <li><a href="#optional-columns" id="toc-optional-columns" class="nav-link" data-scroll-target="#optional-columns"><span class="header-section-number">1.3</span> Optional Columns</a></li>
+  <li><a href="#column-structure" id="toc-column-structure" class="nav-link" data-scroll-target="#column-structure"><span class="header-section-number">1.2</span> Column Structure</a></li>
+  <li><a href="#classification-values" id="toc-classification-values" class="nav-link" data-scroll-target="#classification-values"><span class="header-section-number">1.3</span> Classification Values</a></li>
   <li><a href="#file-example" id="toc-file-example" class="nav-link" data-scroll-target="#file-example"><span class="header-section-number">1.4</span> File Example</a></li>
   <li><a href="#validation-rules" id="toc-validation-rules" class="nav-link" data-scroll-target="#validation-rules"><span class="header-section-number">1.5</span> Validation Rules</a></li>
-  <li><a href="#copy-number-states-explained" id="toc-copy-number-states-explained" class="nav-link" data-scroll-target="#copy-number-states-explained"><span class="header-section-number">1.6</span> Copy Number States Explained</a>
+  <li><a href="#sample_interval-parsing" id="toc-sample_interval-parsing" class="nav-link" data-scroll-target="#sample_interval-parsing"><span class="header-section-number">1.6</span> Sample_Interval Parsing</a></li>
+  <li><a href="#qc-status-classification" id="toc-qc-status-classification" class="nav-link" data-scroll-target="#qc-status-classification"><span class="header-section-number">1.7</span> QC Status &amp; Classification</a></li>
+  <li><a href="#creating-and-curating-cnv-files" id="toc-creating-and-curating-cnv-files" class="nav-link" data-scroll-target="#creating-and-curating-cnv-files"><span class="header-section-number">1.8</span> Creating and Curating CNV Files</a>
   <ul class="collapse">
-  <li><a href="#loss-of-heterozygosity-loh" id="toc-loss-of-heterozygosity-loh" class="nav-link" data-scroll-target="#loss-of-heterozygosity-loh"><span class="header-section-number">1.6.1</span> Loss of Heterozygosity (LOH)</a></li>
-  <li><a href="#gains-and-amplifications" id="toc-gains-and-amplifications" class="nav-link" data-scroll-target="#gains-and-amplifications"><span class="header-section-number">1.6.2</span> Gains and Amplifications</a></li>
+  <li><a href="#cnv-file-generation-workflow" id="toc-cnv-file-generation-workflow" class="nav-link" data-scroll-target="#cnv-file-generation-workflow"><span class="header-section-number">1.8.1</span> CNV File Generation Workflow</a></li>
+  <li><a href="#manual-curation-in-impact-vis" id="toc-manual-curation-in-impact-vis" class="nav-link" data-scroll-target="#manual-curation-in-impact-vis"><span class="header-section-number">1.8.2</span> Manual Curation in IMPACT-VIS</a></li>
+  <li><a href="#example-curation-workflow" id="toc-example-curation-workflow" class="nav-link" data-scroll-target="#example-curation-workflow"><span class="header-section-number">1.8.3</span> Example Curation Workflow</a></li>
   </ul></li>
-  <li><a href="#creating-cnv-files" id="toc-creating-cnv-files" class="nav-link" data-scroll-target="#creating-cnv-files"><span class="header-section-number">1.7</span> Creating CNV Files</a>
+  <li><a href="#file-size-considerations" id="toc-file-size-considerations" class="nav-link" data-scroll-target="#file-size-considerations"><span class="header-section-number">1.9</span> File Size Considerations</a></li>
+  <li><a href="#performance-tips" id="toc-performance-tips" class="nav-link" data-scroll-target="#performance-tips"><span class="header-section-number">1.10</span> Performance Tips</a></li>
+  <li><a href="#clinical-interpretation" id="toc-clinical-interpretation" class="nav-link" data-scroll-target="#clinical-interpretation"><span class="header-section-number">1.11</span> Clinical Interpretation</a>
   <ul class="collapse">
-  <li><a href="#from-sequencing-data" id="toc-from-sequencing-data" class="nav-link" data-scroll-target="#from-sequencing-data"><span class="header-section-number">1.7.1</span> From Sequencing Data</a></li>
-  <li><a href="#from-array-data" id="toc-from-array-data" class="nav-link" data-scroll-target="#from-array-data"><span class="header-section-number">1.7.2</span> From Array Data</a></li>
+  <li><a href="#pathogenic-cnvs" id="toc-pathogenic-cnvs" class="nav-link" data-scroll-target="#pathogenic-cnvs"><span class="header-section-number">1.11.1</span> Pathogenic CNVs</a></li>
+  <li><a href="#common-artifacts" id="toc-common-artifacts" class="nav-link" data-scroll-target="#common-artifacts"><span class="header-section-number">1.11.2</span> Common Artifacts</a></li>
   </ul></li>
-  <li><a href="#file-size-considerations" id="toc-file-size-considerations" class="nav-link" data-scroll-target="#file-size-considerations"><span class="header-section-number">1.8</span> File Size Considerations</a></li>
-  <li><a href="#performance-tips" id="toc-performance-tips" class="nav-link" data-scroll-target="#performance-tips"><span class="header-section-number">1.9</span> Performance Tips</a></li>
-  <li><a href="#clinical-interpretation" id="toc-clinical-interpretation" class="nav-link" data-scroll-target="#clinical-interpretation"><span class="header-section-number">1.10</span> Clinical Interpretation</a>
-  <ul class="collapse">
-  <li><a href="#pathogenic-cnvs" id="toc-pathogenic-cnvs" class="nav-link" data-scroll-target="#pathogenic-cnvs"><span class="header-section-number">1.10.1</span> Pathogenic CNVs</a></li>
-  <li><a href="#common-artifacts" id="toc-common-artifacts" class="nav-link" data-scroll-target="#common-artifacts"><span class="header-section-number">1.10.2</span> Common Artifacts</a></li>
-  </ul></li>
-  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also"><span class="header-section-number">1.11</span> See Also</a></li>
+  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also"><span class="header-section-number">1.12</span> See Also</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -469,17 +463,24 @@ Note
 </div>
 <section id="overview" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="overview"><span class="header-section-number">1.1</span> Overview</h2>
-<p>Copy number variant data uses SCIP output format (space-delimited TXT).</p>
-<p><strong>Format</strong>: Space-delimited text <strong>Extension</strong>: <code>.txt</code> <strong>Tool</strong>: SCIP or compatible CNV caller</p>
+<p>Copy number variant data uses a <strong>tab-delimited curation format</strong> (TXT, no header). This format persists per-sample CNV annotations and classifications generated during the IMPACT-CNV preprocessing and manual review workflow.</p>
+<p><strong>Format</strong>: Tab-delimited text (no header row) <strong>Extension</strong>: <code>.txt</code> <strong>Delimiter</strong>: Tab (<code>\t</code>) <strong>Source</strong>: IMPACT-CNV output, curated via IMPACT-VIS interface</p>
 </section>
-<section id="required-columns" class="level2" data-number="1.2">
-<h2 data-number="1.2" class="anchored" data-anchor-id="required-columns"><span class="header-section-number">1.2</span> Required Columns</h2>
-<section id="coordinate-columns" class="level3" data-number="1.2.1">
-<h3 data-number="1.2.1" class="anchored" data-anchor-id="coordinate-columns"><span class="header-section-number">1.2.1</span> Coordinate Columns</h3>
+<section id="column-structure" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="column-structure"><span class="header-section-number">1.2</span> Column Structure</h2>
+<p>The CNV file contains exactly <strong>7 tab-separated columns</strong> (no header):</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 22%">
+<col style="width: 12%">
+<col style="width: 26%">
+<col style="width: 20%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>Column</th>
+<th>Column #</th>
+<th>Field Name</th>
 <th>Type</th>
 <th>Description</th>
 <th>Example</th>
@@ -487,90 +488,113 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>chr</code></td>
-<td>character</td>
-<td>Chromosome</td>
-<td><code>chr1</code>, <code>chr2</code>, …, <code>chrX</code></td>
+<td>1</td>
+<td><code>Timestamp</code></td>
+<td>numeric</td>
+<td>Unix timestamp of record creation</td>
+<td><code>1752094007.21964</code></td>
 </tr>
 <tr class="even">
-<td><code>start</code></td>
-<td>integer</td>
-<td>Start position (1-based)</td>
-<td><code>12345678</code></td>
+<td>2</td>
+<td><code>Sample_Interval</code></td>
+<td>character</td>
+<td>Variant identifier: <code>sample.chr.start.end.type</code></td>
+<td><code>test_sample.12.8863035.8865835.DEL</code></td>
 </tr>
 <tr class="odd">
-<td><code>end</code></td>
-<td>integer</td>
-<td>End position</td>
-<td><code>12456789</code></td>
+<td>3</td>
+<td><code>Interpretation</code></td>
+<td>character</td>
+<td>QC result: <code>Passed</code> or <code>Failed</code></td>
+<td><code>Passed</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><code>Classification</code></td>
+<td>character</td>
+<td>Curation classification (see below)</td>
+<td><code>Further Review - Potentially Reportable</code></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><code>Evidence</code></td>
+<td>character</td>
+<td>Curated evidence summary or <code>NA</code></td>
+<td><code>Het DEL of CACNA1C. Further Review needed</code></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><code>Date_Time</code></td>
+<td>character</td>
+<td>Last modification timestamp (ISO 8601)</td>
+<td><code>2025-07-09T16:17:19Z</code></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><code>Username</code></td>
+<td>character</td>
+<td>Curator username</td>
+<td><code>nboehler</code></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="copy-number-state" class="level3" data-number="1.2.2">
-<h3 data-number="1.2.2" class="anchored" data-anchor-id="copy-number-state"><span class="header-section-number">1.2.2</span> Copy Number State</h3>
+<section id="classification-values" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="classification-values"><span class="header-section-number">1.3</span> Classification Values</h2>
+<p>The <code>Classification</code> column (column 4) contains curation classifications:</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>Column</th>
-<th>Type</th>
+<th>Classification</th>
 <th>Description</th>
-<th>Values</th>
+<th>QC Status</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>cn</code></td>
-<td>integer</td>
-<td>Copy number state</td>
-<td><code>0, 1, 2, 3, 4+</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Copy Number Interpretation</strong>: - <code>0</code>: Homozygous deletion (complete loss) - <code>1</code>: Heterozygous deletion (loss) - <code>2</code>: Normal diploid - <code>3</code>: Single copy gain - <code>4+</code>: Multi-copy amplification</p>
-</section>
-</section>
-<section id="optional-columns" class="level2" data-number="1.3">
-<h2 data-number="1.3" class="anchored" data-anchor-id="optional-columns"><span class="header-section-number">1.3</span> Optional Columns</h2>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Column</th>
-<th>Type</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>gene</code></td>
-<td>character</td>
-<td>Overlapping gene(s)</td>
+<td><code>Ruled Out - Quality Inadequate / Difficult to Assess</code></td>
+<td>CNV failed quality checks</td>
+<td>Failed</td>
 </tr>
 <tr class="even">
-<td><code>segment_mean</code></td>
-<td>numeric</td>
-<td>Log2 ratio</td>
+<td><code>Ruled Out - Incorrect Boundary, Fully Intronic</code></td>
+<td>Breakpoints incorrect, no exonic overlap</td>
+<td>Failed</td>
 </tr>
 <tr class="odd">
-<td><code>num_probes</code></td>
-<td>integer</td>
-<td>Number of supporting probes</td>
+<td><code>Ruled Out - Population Variation</code></td>
+<td>Common CNV in gnomAD or similar database</td>
+<td>Passed</td>
 </tr>
 <tr class="even">
-<td><code>quality</code></td>
-<td>numeric</td>
-<td>Segment quality score</td>
+<td><code>Further Review - Not Likely Reportable</code></td>
+<td>Likely benign; documented for completeness</td>
+<td>Passed</td>
+</tr>
+<tr class="odd">
+<td><code>Further Review - Potentially Reportable</code></td>
+<td>Requires additional review; possible pathogenicity</td>
+<td>Passed</td>
+</tr>
+<tr class="even">
+<td><code>Not Evaluated</code></td>
+<td>CNV not yet curated</td>
+<td>Failed</td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="file-example" class="level2" data-number="1.4">
 <h2 data-number="1.4" class="anchored" data-anchor-id="file-example"><span class="header-section-number">1.4</span> File Example</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode txt code-with-copy"><code class="sourceCode default"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>chr start end cn gene segment_mean num_probes</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>chr1 12345678 12456789 1 TP53 -0.45 125</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>chr2 23456789 23567890 3 MYCN 0.58 89</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>chr17 41196311 41277500 0 BRCA1 -2.15 67</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>chr8 128748315 128753680 4 MYC 1.23 156</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode txt code-with-copy"><code class="sourceCode default"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>1752094007.21964    test_sample.12.8863035.8865835.DEL  Failed  Ruled Out - Quality Inadequate / Difficult to Assess    NA  2025-07-09T16:46:47Z    nboehler</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>1752092239.12654    test_sample.12.2051740.2054739.DEL  Passed  Further Review - Potentially Reportable Het DEL of CACNA1C. Further Review needed   2025-07-09T16:17:19Z    nboehler</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>1752091645.91913    test_sample.5.76790253.76840052.DUP Passed  Further Review - Potentially Reportable DUP of F2RL1. Further Review needed.    2025-07-09T16:07:25Z    nboehler</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>1752062920.41666    test_sample.7.33090339.33148281.DUP Passed  Further Review - Potentially Reportable DUP overlaps BBS9, RP9. No clear pathogenicity known.   2025-07-09T08:08:40Z    nboehler</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="validation-rules" class="level2" data-number="1.5">
 <h2 data-number="1.5" class="anchored" data-anchor-id="validation-rules"><span class="header-section-number">1.5</span> Validation Rules</h2>
@@ -588,114 +612,83 @@ Important
 </div>
 </div>
 <ol type="1">
-<li><strong>Required Columns</strong>: chr, start, end, cn present</li>
-<li><strong>Header</strong>: First line contains column names</li>
-<li><strong>Data Types</strong>: start/end are integers, cn is integer</li>
-<li><strong>Coordinate Validity</strong>: Start &lt; End, positions &gt; 0</li>
-<li><strong>Copy Number</strong>: cn is non-negative integer (0-9 typical range)</li>
-<li><strong>Chromosome Format</strong>: Standard naming (chr1-22, chrX, chrY)</li>
-<li><strong>Sorting</strong>: Rows sorted by chr, then start (recommended)</li>
+<li><strong>Column Count</strong>: Exactly 7 tab-separated columns (no header)</li>
+<li><strong>Delimiter</strong>: Tab character (<code>\t</code>) separating all fields</li>
+<li><strong>No Header Row</strong>: First row is data, not column names</li>
+<li><strong>Timestamp Format</strong>: Column 1 is Unix timestamp (numeric)</li>
+<li><strong>Sample_Interval Format</strong>: Column 2 must match <code>sample.chr.start.end.type</code>
+<ul>
+<li><code>sample</code>: Sample ID (must match filename prefix)</li>
+<li><code>chr</code>: Chromosome (1-22, X, Y)</li>
+<li><code>start</code>, <code>end</code>: Integer genomic coordinates</li>
+<li><code>type</code>: CNV type (DEL, DUP, etc.)</li>
+</ul></li>
+<li><strong>Interpretation</strong>: Column 3 is <code>Passed</code> or <code>Failed</code></li>
+<li><strong>Data Types</strong>:
+<ul>
+<li>Column 1 (Timestamp): Numeric (Unix time)</li>
+<li>Columns 2-7: Character/string</li>
+</ul></li>
+<li><strong>Sample Consistency</strong>: All records should belong to same sample (extracted from filename)</li>
 </ol>
 </section>
-<section id="copy-number-states-explained" class="level2" data-number="1.6">
-<h2 data-number="1.6" class="anchored" data-anchor-id="copy-number-states-explained"><span class="header-section-number">1.6</span> Copy Number States Explained</h2>
-<section id="loss-of-heterozygosity-loh" class="level3" data-number="1.6.1">
-<h3 data-number="1.6.1" class="anchored" data-anchor-id="loss-of-heterozygosity-loh"><span class="header-section-number">1.6.1</span> Loss of Heterozygosity (LOH)</h3>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>State</th>
-<th>Description</th>
-<th>Clinical Significance</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>cn=0</code></td>
-<td>Homozygous deletion</td>
-<td>High - complete gene loss</td>
-</tr>
-<tr class="even">
-<td><code>cn=1</code></td>
-<td>Heterozygous deletion</td>
-<td>Moderate - haploinsufficiency</td>
-</tr>
-</tbody>
-</table>
+<section id="sample_interval-parsing" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="sample_interval-parsing"><span class="header-section-number">1.6</span> Sample_Interval Parsing</h2>
+<p>The <code>Sample_Interval</code> field (column 2) encodes genomic and variant information:</p>
+<pre><code>sample_id.chr.start.end.type
+
+├─ sample_id: Matches filename prefix (e.g., "test_sample")
+├─ chr: Chromosome (1, 2, ..., 22, X, Y)
+├─ start: Start position (1-based, integer)
+├─ end: End position (1-based, integer)
+└─ type: Variant type (DEL for deletion, DUP for duplication)</code></pre>
+<p><strong>Parsing Example</strong>:</p>
+<pre><code>test_sample.12.8863035.8865835.DEL
+        ↓      ↓   ↓        ↓      ↓
+   sample     chr  start    end   type</code></pre>
+<p>This encoding allows IMPACT-VIS to extract genomic coordinates and determine variant classification without requiring separate coordinate columns.</p>
 </section>
-<section id="gains-and-amplifications" class="level3" data-number="1.6.2">
-<h3 data-number="1.6.2" class="anchored" data-anchor-id="gains-and-amplifications"><span class="header-section-number">1.6.2</span> Gains and Amplifications</h3>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>State</th>
-<th>Description</th>
-<th>Clinical Significance</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>cn=3</code></td>
-<td>Single copy gain</td>
-<td>Low-moderate - increased dosage</td>
-</tr>
-<tr class="even">
-<td><code>cn=4</code></td>
-<td>Duplication</td>
-<td>Moderate - gene amplification</td>
-</tr>
-<tr class="odd">
-<td><code>cn=5+</code></td>
-<td>High-level amplification</td>
-<td>High - oncogene amplification</td>
-</tr>
-</tbody>
-</table>
+<section id="qc-status-classification" class="level2" data-number="1.7">
+<h2 data-number="1.7" class="anchored" data-anchor-id="qc-status-classification"><span class="header-section-number">1.7</span> QC Status &amp; Classification</h2>
+<p>The <code>Interpretation</code> field indicates QC pass/fail status: - <strong>Passed</strong>: CNV passed quality checks; may still be ruled out by curation - <strong>Failed</strong>: CNV failed quality checks; flagged for manual review or exclusion</p>
+<p>The <code>Classification</code> field provides detailed curation reasoning (see table above).</p>
 </section>
+<section id="creating-and-curating-cnv-files" class="level2" data-number="1.8">
+<h2 data-number="1.8" class="anchored" data-anchor-id="creating-and-curating-cnv-files"><span class="header-section-number">1.8</span> Creating and Curating CNV Files</h2>
+<section id="cnv-file-generation-workflow" class="level3" data-number="1.8.1">
+<h3 data-number="1.8.1" class="anchored" data-anchor-id="cnv-file-generation-workflow"><span class="header-section-number">1.8.1</span> CNV File Generation Workflow</h3>
+<p>CNV files are generated by the <strong>IMPACT-CNV</strong> preprocessing module:</p>
+<ol type="1">
+<li><strong>VCF to SCIP Conversion</strong>: CNV VCF → SCIP-compatible coordinates (chr, start, end, CN)</li>
+<li><strong>Quality Validation</strong>: Read-depth verification via CRAM inspection</li>
+<li><strong>Phenotype-Aware Prioritization</strong>: SCIP backend filtering and ranking</li>
+<li><strong>Output Generation</strong>: Initial CNV_IMPACT.txt with Passed/Failed QC status</li>
+</ol>
+<p>See <a href="https://github.com/boehlernick/IMPACT-CNV">IMPACT-CNV Documentation</a> for preprocessing details.</p>
 </section>
-<section id="creating-cnv-files" class="level2" data-number="1.7">
-<h2 data-number="1.7" class="anchored" data-anchor-id="creating-cnv-files"><span class="header-section-number">1.7</span> Creating CNV Files</h2>
-<section id="from-sequencing-data" class="level3" data-number="1.7.1">
-<h3 data-number="1.7.1" class="anchored" data-anchor-id="from-sequencing-data"><span class="header-section-number">1.7.1</span> From Sequencing Data</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Example using CNVkit</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">cnvkit.py</span> batch <span class="dt">\</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  sample.bam <span class="dt">\</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-r</span> reference.cnn <span class="dt">\</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> output_dir</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert to IMPACT format</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="ex">cnvkit.py</span> export seg <span class="dt">\</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  sample.cns <span class="dt">\</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> sample_CNV_IMPACT.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="manual-curation-in-impact-vis" class="level3" data-number="1.8.2">
+<h3 data-number="1.8.2" class="anchored" data-anchor-id="manual-curation-in-impact-vis"><span class="header-section-number">1.8.2</span> Manual Curation in IMPACT-VIS</h3>
+<p>Once CNV files are loaded into IMPACT-VIS:</p>
+<ol type="1">
+<li><strong>Interactive Review</strong>: Users inspect each CNV in the CNV panel</li>
+<li><strong>Classification</strong>: Assign curation classification (Ruled Out, Further Review, etc.)</li>
+<li><strong>Evidence Entry</strong>: Document reasoning and supporting evidence</li>
+<li><strong>Persistence</strong>: Classifications saved to RDS state files (one per sample)</li>
+<li><strong>Export</strong>: Final curated CNV_IMPACT.txt files (with updated timestamps and classifications) exported for downstream analysis</li>
+</ol>
+<p><strong>File Format Note</strong>: The CNV_IMPACT.txt file is a <strong>curation record</strong>, not raw variant data. Each row represents one curator action (QC pass/fail, classification assignment) with timestamp and curator name for audit trail.</p>
 </section>
-<section id="from-array-data" class="level3" data-number="1.7.2">
-<h3 data-number="1.7.2" class="anchored" data-anchor-id="from-array-data"><span class="header-section-number">1.7.2</span> From Array Data</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Example using DNAcopy</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(DNAcopy)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Run segmentation</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>CNA_object <span class="ot">&lt;-</span> <span class="fu">CNA</span>(</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">genomdat =</span> log2_ratios,</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">chrom =</span> chromosomes,</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">maploc =</span> positions,</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">data.type =</span> <span class="st">"logratio"</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>smoothed <span class="ot">&lt;-</span> <span class="fu">smooth.CNA</span>(CNA_object)</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>segments <span class="ot">&lt;-</span> <span class="fu">segment</span>(smoothed, <span class="at">verbose =</span> <span class="dv">1</span>)</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Export to file</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="fu">write.table</span>(</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  segments<span class="sc">$</span>output,</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">file =</span> <span class="st">"sample_CNV_IMPACT.txt"</span>,</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">sep =</span> <span class="st">" "</span>,</span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">quote =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="example-curation-workflow" class="level3" data-number="1.8.3">
+<h3 data-number="1.8.3" class="anchored" data-anchor-id="example-curation-workflow"><span class="header-section-number">1.8.3</span> Example Curation Workflow</h3>
+<pre><code>Original QC Output (from IMPACT-CNV):
+1751234567.00000    test_sample.1.12345678.12456789.DEL Failed  QC Review Pending   NA  2025-01-01T00:00:00Z    system
+
+After Curator Review &amp; Classification:
+1752094007.21964    test_sample.1.12345678.12456789.DEL Passed  Ruled Out - Population Variation    Common in gnomAD; benign    2025-07-09T16:46:47Z    curator_name</code></pre>
 </section>
 </section>
-<section id="file-size-considerations" class="level2" data-number="1.8">
-<h2 data-number="1.8" class="anchored" data-anchor-id="file-size-considerations"><span class="header-section-number">1.8</span> File Size Considerations</h2>
+<section id="file-size-considerations" class="level2" data-number="1.9">
+<h2 data-number="1.9" class="anchored" data-anchor-id="file-size-considerations"><span class="header-section-number">1.9</span> File Size Considerations</h2>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -720,8 +713,8 @@ Important
 </table>
 <p>CNV files are typically much smaller than SNV/SV files.</p>
 </section>
-<section id="performance-tips" class="level2" data-number="1.9">
-<h2 data-number="1.9" class="anchored" data-anchor-id="performance-tips"><span class="header-section-number">1.9</span> Performance Tips</h2>
+<section id="performance-tips" class="level2" data-number="1.10">
+<h2 data-number="1.10" class="anchored" data-anchor-id="performance-tips"><span class="header-section-number">1.10</span> Performance Tips</h2>
 <ol type="1">
 <li><strong>Merging</strong>: Merge adjacent segments with same CN for smaller files</li>
 <li><strong>Filtering</strong>: Remove segments with cn=2 (normal) to reduce size</li>
@@ -729,19 +722,19 @@ Important
 <li><strong>Sorting</strong>: Sort by chr/start for efficient loading</li>
 </ol>
 </section>
-<section id="clinical-interpretation" class="level2" data-number="1.10">
-<h2 data-number="1.10" class="anchored" data-anchor-id="clinical-interpretation"><span class="header-section-number">1.10</span> Clinical Interpretation</h2>
-<section id="pathogenic-cnvs" class="level3" data-number="1.10.1">
-<h3 data-number="1.10.1" class="anchored" data-anchor-id="pathogenic-cnvs"><span class="header-section-number">1.10.1</span> Pathogenic CNVs</h3>
+<section id="clinical-interpretation" class="level2" data-number="1.11">
+<h2 data-number="1.11" class="anchored" data-anchor-id="clinical-interpretation"><span class="header-section-number">1.11</span> Clinical Interpretation</h2>
+<section id="pathogenic-cnvs" class="level3" data-number="1.11.1">
+<h3 data-number="1.11.1" class="anchored" data-anchor-id="pathogenic-cnvs"><span class="header-section-number">1.11.1</span> Pathogenic CNVs</h3>
 <p>Focus on: - <strong>Deletions (cn=0,1)</strong> in tumor suppressor genes - <strong>Amplifications (cn≥4)</strong> in oncogenes - <strong>Large segments (&gt;1 Mb)</strong> affecting multiple genes</p>
 </section>
-<section id="common-artifacts" class="level3" data-number="1.10.2">
-<h3 data-number="1.10.2" class="anchored" data-anchor-id="common-artifacts"><span class="header-section-number">1.10.2</span> Common Artifacts</h3>
+<section id="common-artifacts" class="level3" data-number="1.11.2">
+<h3 data-number="1.11.2" class="anchored" data-anchor-id="common-artifacts"><span class="header-section-number">1.11.2</span> Common Artifacts</h3>
 <p>Watch for: - Centromeric/telomeric regions (often noisy) - Short segments (&lt;10 KB, may be false positives) - Segments with very few probes (&lt;10)</p>
 </section>
 </section>
-<section id="see-also" class="level2" data-number="1.11">
-<h2 data-number="1.11" class="anchored" data-anchor-id="see-also"><span class="header-section-number">1.11</span> See Also</h2>
+<section id="see-also" class="level2" data-number="1.12">
+<h2 data-number="1.12" class="anchored" data-anchor-id="see-also"><span class="header-section-number">1.12</span> See Also</h2>
 <ul>
 <li><a href="../methods/04-cnv-processing.html">CNV Processing Methods</a></li>
 <li><a href="../guides/02-data-preparation.html">Data Preparation Guide</a></li>

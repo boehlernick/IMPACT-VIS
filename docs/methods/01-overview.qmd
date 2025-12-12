@@ -273,8 +273,6 @@ if (is.null(result)) {
 | Render scatter plot (5K) | 1.2s | 3.5s | 0.5 GB |
 | Export CSV | 0.3s | 1.2s | 0.2 GB |
 
-See [Performance & Benchmarks](06-performance.qmd) for detailed benchmarking methodology.
-
 ## Reproducibility & Versioning
 
 IMPACT-VIS ensures reproducibility through:
@@ -284,8 +282,6 @@ IMPACT-VIS ensures reproducibility through:
 3. **Docker Containerization**: Full OS + R environment encapsulated
 4. **Test Fixtures**: Sample data included in `tests/testthat/fixtures/`
 5. **CI/CD Testing**: GitHub Actions runs full test suite on every push
-
-See [Reproducibility](07-reproducibility.qmd) for implementation details.
 
 ## Design Principles
 
@@ -330,7 +326,6 @@ For detailed exploration of each subsystem:
 2. **For SV Processing**: See [SV Processing](03-sv-processing.qmd)
 3. **For CNV Processing**: See [CNV Processing](04-cnv-processing.qmd)
 4. **For Architecture Deep Dive**: See [Architecture & Design](05-architecture.qmd)
-5. **For Performance Details**: See [Performance & Benchmarks](06-performance.qmd)
 
 ---
 

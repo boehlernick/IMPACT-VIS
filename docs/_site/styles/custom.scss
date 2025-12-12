@@ -194,6 +194,21 @@ tbody tr:hover {
   background-color: rgba(46, 80, 144, 0.03);
 }
 
+/* Special handling for tables with long code fields */
+table td:first-child code,
+table th:first-child {
+  max-width: 300px;
+  display: inline-block;
+  word-break: break-all;
+  white-space: normal;
+}
+
+table td:first-child {
+  max-width: 350px;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
 /* ========================================================================
    Callouts (Quarto)
    ======================================================================== */

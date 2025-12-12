@@ -212,13 +212,6 @@ app/data/
 
  - A small subset of randomly selected variants from UK Biobank whole-genome sequencing samples. All identifying features have been stripped from the variants and genotypes were programatically assigned. Therefore, while these variants have been identified in real samples, the configurations may not be real and should not be interpreted as such. The purpose of the test_sample is to allow users to quickly interact with IMPACT-VIS.
 
-### Using Your Own Data
-
-See [Data Preparation](02-data-preparation.qmd) for instructions on:
-
-- Formatting GDS files
-- AnnotSV TSV structure
-- CNV TXT format
 
 ---
 
@@ -307,7 +300,7 @@ cd impact-dev
 Too many variants to display.
 
 **Solution**:
-Lower `num_variants` displayed (see [Performance](../methods/06-performance.qmd))
+Reduce the number of variants displayed using the "Top IMPACT Score SNV/Indels" slider in the Plot Settings panel.
 
 ### Docker image won't build
 
