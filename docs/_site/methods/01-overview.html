@@ -801,15 +801,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#fff3e0', 'primaryBorderColor': '#ff9800', 'secondaryColor': '#e8f5e9', 'tertiaryColor': '#e1f5ff'}, 'flowchart': { 'nodeSpacing': 25, 'rankSpacing': 50, 'useMaxWidth': false }}}%%
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#fff3e0', 'primaryBorderColor': '#ff9800', 'secondaryColor': '#e8f5e9', 'tertiaryColor': '#e1f5ff'}, 'flowchart': { 'nodeSpacing': 40, 'rankSpacing': 50, 'useMaxWidth': false}}}%%
 flowchart TB
     subgraph orchestration["&lt;b&gt;Orchestration Layer&lt;/b&gt;"]
-        direction LR
+        direction TB
         main["&lt;b&gt;main.R&lt;/b&gt;&lt;br/&gt;&lt;i&gt;Application Entry Point&lt;/i&gt;"]
     end
 
     subgraph views["&lt;b&gt;View Layer&lt;/b&gt; &lt;i&gt;(app/view/)&lt;/i&gt;"]
-        direction LR
+        direction TB
         header["header_panel"]
         sample["sample_input"]
         settings["plot_settings"]
@@ -829,7 +829,7 @@ flowchart TB
     end
 
     subgraph logic["&lt;b&gt;Logic Layer&lt;/b&gt; &lt;i&gt;(app/logic/)&lt;/i&gt;"]
-        direction LR
+        direction TB
         
         subgraph dataproc["Data Processing"]
             dm["&lt;b&gt;data_manager&lt;/b&gt;&lt;br/&gt;&lt;i&gt;Load &amp; Filter&lt;/i&gt;"]

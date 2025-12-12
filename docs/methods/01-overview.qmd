@@ -207,15 +207,15 @@ observe({
 The following diagram illustrates the complete module dependency structure of IMPACT-VIS, organized by layer.
 
 ```{mermaid}
-%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#fff3e0', 'primaryBorderColor': '#ff9800', 'secondaryColor': '#e8f5e9', 'tertiaryColor': '#e1f5ff'}, 'flowchart': { 'nodeSpacing': 25, 'rankSpacing': 50, 'useMaxWidth': false }}}%%
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#fff3e0', 'primaryBorderColor': '#ff9800', 'secondaryColor': '#e8f5e9', 'tertiaryColor': '#e1f5ff'}, 'flowchart': { 'nodeSpacing': 40, 'rankSpacing': 50, 'useMaxWidth': false}}}%%
 flowchart TB
     subgraph orchestration["<b>Orchestration Layer</b>"]
-        direction LR
+        direction TB
         main["<b>main.R</b><br/><i>Application Entry Point</i>"]
     end
 
     subgraph views["<b>View Layer</b> <i>(app/view/)</i>"]
-        direction LR
+        direction TB
         header["header_panel"]
         sample["sample_input"]
         settings["plot_settings"]
@@ -235,7 +235,7 @@ flowchart TB
     end
 
     subgraph logic["<b>Logic Layer</b> <i>(app/logic/)</i>"]
-        direction LR
+        direction TB
         
         subgraph dataproc["Data Processing"]
             dm["<b>data_manager</b><br/><i>Load & Filter</i>"]

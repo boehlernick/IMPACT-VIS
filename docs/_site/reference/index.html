@@ -9,7 +9,7 @@
 <meta name="author" content="Nicholas Boehler">
 <meta name="author" content="Hai-Ying Mary Cheng">
 <meta name="dcterms.date" content="2025-12-12">
-<meta name="description" content="Complete API documentation for IMPACT-VIS Box modules">
+<meta name="description" content="API documentation for IMPACT-VIS Box modules">
 
 <title>API Reference</title>
 <style>
@@ -113,10 +113,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<meta name="mermaid-theme" content="neutral">
-<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../styles/custom.scss">
@@ -451,23 +447,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#workflow-3-load-full-sample-with-error-handling" id="toc-workflow-3-load-full-sample-with-error-handling" class="nav-link" data-scroll-target="#workflow-3-load-full-sample-with-error-handling"><span class="header-section-number">3.3</span> Workflow 3: Load Full Sample with Error Handling</a></li>
   <li><a href="#workflow-4-error-handling-pattern" id="toc-workflow-4-error-handling-pattern" class="nav-link" data-scroll-target="#workflow-4-error-handling-pattern"><span class="header-section-number">3.4</span> Workflow 4: Error Handling Pattern</a></li>
   </ul></li>
-  <li><a href="#function-signature-reference" id="toc-function-signature-reference" class="nav-link" data-scroll-target="#function-signature-reference"><span class="header-section-number">4</span> Function Signature Reference</a>
+  <li><a href="#testing" id="toc-testing" class="nav-link" data-scroll-target="#testing"><span class="header-section-number">4</span> Testing</a>
   <ul class="collapse">
-  <li><a href="#standard-parameter-types" id="toc-standard-parameter-types" class="nav-link" data-scroll-target="#standard-parameter-types"><span class="header-section-number">4.1</span> Standard Parameter Types</a></li>
-  <li><a href="#return-value-conventions" id="toc-return-value-conventions" class="nav-link" data-scroll-target="#return-value-conventions"><span class="header-section-number">4.2</span> Return Value Conventions</a></li>
+  <li><a href="#unit-test-pattern" id="toc-unit-test-pattern" class="nav-link" data-scroll-target="#unit-test-pattern"><span class="header-section-number">4.1</span> Unit Test Pattern</a></li>
   </ul></li>
-  <li><a href="#testing" id="toc-testing" class="nav-link" data-scroll-target="#testing"><span class="header-section-number">5</span> Testing</a>
-  <ul class="collapse">
-  <li><a href="#unit-test-pattern" id="toc-unit-test-pattern" class="nav-link" data-scroll-target="#unit-test-pattern"><span class="header-section-number">5.1</span> Unit Test Pattern</a></li>
-  </ul></li>
-  <li><a href="#performance-characteristics" id="toc-performance-characteristics" class="nav-link" data-scroll-target="#performance-characteristics"><span class="header-section-number">6</span> Performance Characteristics</a></li>
-  <li><a href="#module-dependencies" id="toc-module-dependencies" class="nav-link" data-scroll-target="#module-dependencies"><span class="header-section-number">7</span> Module Dependencies</a></li>
-  <li><a href="#api-stability" id="toc-api-stability" class="nav-link" data-scroll-target="#api-stability"><span class="header-section-number">8</span> API Stability</a></li>
-  <li><a href="#extending-impact-vis" id="toc-extending-impact-vis" class="nav-link" data-scroll-target="#extending-impact-vis"><span class="header-section-number">9</span> Extending IMPACT-VIS</a>
-  <ul class="collapse">
-  <li><a href="#adding-a-new-export-format" id="toc-adding-a-new-export-format" class="nav-link" data-scroll-target="#adding-a-new-export-format"><span class="header-section-number">9.1</span> Adding a New Export Format</a></li>
-  <li><a href="#adding-a-new-variant-type" id="toc-adding-a-new-variant-type" class="nav-link" data-scroll-target="#adding-a-new-variant-type"><span class="header-section-number">9.2</span> Adding a New Variant Type</a></li>
-  </ul></li>
+  <li><a href="#api-stability" id="toc-api-stability" class="nav-link" data-scroll-target="#api-stability"><span class="header-section-number">5</span> API Stability</a></li>
   </ul>
 </nav>
     </div>
@@ -482,7 +466,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    Complete API documentation for IMPACT-VIS Box modules
+    API documentation for IMPACT-VIS Box modules
   </div>
 </div>
 
@@ -734,65 +718,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
-<section id="function-signature-reference" class="level2" data-number="4">
-<h2 data-number="4" class="anchored" data-anchor-id="function-signature-reference"><span class="header-section-number">4</span> Function Signature Reference</h2>
-<section id="standard-parameter-types" class="level3" data-number="4.1">
-<h3 data-number="4.1" class="anchored" data-anchor-id="standard-parameter-types"><span class="header-section-number">4.1</span> Standard Parameter Types</h3>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Type</th>
-<th>Example</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>character</code></td>
-<td><code>"sample_1"</code></td>
-<td>String path or identifier</td>
-</tr>
-<tr class="even">
-<td><code>numeric</code></td>
-<td><code>0.01</code></td>
-<td>Floating-point number</td>
-</tr>
-<tr class="odd">
-<td><code>integer</code></td>
-<td><code>500</code></td>
-<td>Whole number</td>
-</tr>
-<tr class="even">
-<td><code>list</code></td>
-<td><code>list(a = 1, b = 2)</code></td>
-<td>Named list</td>
-</tr>
-<tr class="odd">
-<td><code>data.frame</code></td>
-<td><code>tibble(...)</code></td>
-<td>Tabular data</td>
-</tr>
-<tr class="even">
-<td><code>logical</code></td>
-<td><code>TRUE</code></td>
-<td>Boolean</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="return-value-conventions" class="level3" data-number="4.2">
-<h3 data-number="4.2" class="anchored" data-anchor-id="return-value-conventions"><span class="header-section-number">4.2</span> Return Value Conventions</h3>
-<ul>
-<li><strong>Success</strong>: Returns data object (data.frame, list, plot)</li>
-<li><strong>Failure</strong>: Returns <code>NULL</code> with <code>warning()</code> message</li>
-<li><strong>No data</strong>: Returns empty data.frame with same structure</li>
-</ul>
-</section>
-</section>
-<section id="testing" class="level2" data-number="5">
-<h2 data-number="5" class="anchored" data-anchor-id="testing"><span class="header-section-number">5</span> Testing</h2>
-<section id="unit-test-pattern" class="level3" data-number="5.1">
-<h3 data-number="5.1" class="anchored" data-anchor-id="unit-test-pattern"><span class="header-section-number">5.1</span> Unit Test Pattern</h3>
+<section id="testing" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="testing"><span class="header-section-number">4</span> Testing</h2>
+<section id="unit-test-pattern" class="level3" data-number="4.1">
+<h3 data-number="4.1" class="anchored" data-anchor-id="unit-test-pattern"><span class="header-section-number">4.1</span> Unit Test Pattern</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(app<span class="sc">/</span>logic<span class="sc">/</span>data_manager)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">test_that</span>(<span class="st">"load_gds_data returns data.frame"</span>, {</span>
@@ -802,81 +731,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expect_s3_class</span>(result, <span class="st">"data.frame"</span>)</span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expect_true</span>(<span class="fu">nrow</span>(result) <span class="sc">&lt;=</span> <span class="dv">100</span>)</span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>See <code>tests/testthat/</code> for all test files.</p>
 </section>
 </section>
-<section id="performance-characteristics" class="level2" data-number="6">
-<h2 data-number="6" class="anchored" data-anchor-id="performance-characteristics"><span class="header-section-number">6</span> Performance Characteristics</h2>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Operation</th>
-<th>Time (1 Sample)</th>
-<th>Memory</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Load GDS (50K vars)</td>
-<td>0.5s</td>
-<td>150 MB</td>
-</tr>
-<tr class="even">
-<td>Validate GDS</td>
-<td>0.1s</td>
-<td>10 MB</td>
-</tr>
-<tr class="odd">
-<td>Plot (ggplot2 → plotly)</td>
-<td>1.2s</td>
-<td>80 MB</td>
-</tr>
-<tr class="even">
-<td>Export CSV</td>
-<td>0.3s</td>
-<td>20 MB</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="module-dependencies" class="level2" data-number="7">
-<h2 data-number="7" class="anchored" data-anchor-id="module-dependencies"><span class="header-section-number">7</span> Module Dependencies</h2>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-<pre class="mermaid mermaid-js">graph TD
-    A["data_manager"]
-    B["plot_gds"]
-    C["plot_sv"]
-    D["plot_cnv"]
-    E["validators"]
-    F["error_handler"]
-    G["sample_loader"]
-    
-    A --&gt;|uses| E
-    A --&gt;|uses| G
-    B --&gt;|uses| F
-    C --&gt;|uses| F
-    D --&gt;|uses| F
-    
-    style A fill:#fff3e0
-    style B fill:#e8f5e9
-    style C fill:#e8f5e9
-    style D fill:#e8f5e9
-    style E fill:#e1f5ff
-    style F fill:#ffebee
-    style G fill:#e1f5ff
-</pre>
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
-</section>
-<section id="api-stability" class="level2" data-number="8">
-<h2 data-number="8" class="anchored" data-anchor-id="api-stability"><span class="header-section-number">8</span> API Stability</h2>
+<section id="api-stability" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="api-stability"><span class="header-section-number">5</span> API Stability</h2>
 <p><strong>Semantic Versioning</strong>: - <strong>v1.x</strong>: Stable API (no breaking changes within major version) - Functions marked <code>#' @export</code> are part of public API - Private functions (no <span class="citation" data-cites="export">@export</span>) may change without notice</p>
 <p><strong>Deprecation Policy</strong>: Functions deprecated in v1.2 will be removed in v2.0.</p>
 <p>Example:</p>
@@ -886,38 +744,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">warning</span>(<span class="st">"load_gds() is deprecated; use load_gds_data()"</span>)</span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ... implementation ...</span></span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="extending-impact-vis" class="level2" data-number="9">
-<h2 data-number="9" class="anchored" data-anchor-id="extending-impact-vis"><span class="header-section-number">9</span> Extending IMPACT-VIS</h2>
-<section id="adding-a-new-export-format" class="level3" data-number="9.1">
-<h3 data-number="9.1" class="anchored" data-anchor-id="adding-a-new-export-format"><span class="header-section-number">9.1</span> Adding a New Export Format</h3>
-<ol type="1">
-<li>Create function in appropriate module (e.g., <code>plot_gds.R</code>)</li>
-<li>Export via <code>#' @export</code></li>
-<li>Call from UI module via <code>box::use()</code></li>
-<li>Add tests in <code>tests/testthat/</code></li>
-</ol>
-<p>Example:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In app/logic/plot_gds.R</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>export_plot_ggsave <span class="ot">&lt;-</span> <span class="cf">function</span>(plot_obj, filename) {</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">ggsave</span>(filename, plot_obj, ...)</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="adding-a-new-variant-type" class="level3" data-number="9.2">
-<h3 data-number="9.2" class="anchored" data-anchor-id="adding-a-new-variant-type"><span class="header-section-number">9.2</span> Adding a New Variant Type</h3>
-<ol type="1">
-<li>Create logic module: <code>app/logic/plot_new_type.R</code></li>
-<li>Create UI module: <code>app/view/new_type_modal.R</code></li>
-<li>Wire in <code>app/main.R</code> orchestration</li>
-<li>Add tests and documentation</li>
-</ol>
-<hr>
 <p><strong>Document Version</strong>: 1.0.0<br>
 <strong>Last Updated</strong>: 2025-12-10</p>
 
 
-</section>
 </section>
 
 </main> <!-- /main -->

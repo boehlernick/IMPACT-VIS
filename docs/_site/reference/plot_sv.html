@@ -426,11 +426,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#overview" id="toc-overview" class="nav-link" data-scroll-target="#overview"><span class="header-section-number">1.1</span> Overview</a></li>
   <li><a href="#key-functions" id="toc-key-functions" class="nav-link" data-scroll-target="#key-functions"><span class="header-section-number">1.2</span> Key Functions</a>
   <ul class="collapse">
-  <li><a href="#plot_sv_tracks" id="toc-plot_sv_tracks" class="nav-link" data-scroll-target="#plot_sv_tracks"><span class="header-section-number">1.2.1</span> <code>plot_sv_tracks()</code></a></li>
+  <li><a href="#sv_plotly" id="toc-sv_plotly" class="nav-link" data-scroll-target="#sv_plotly"><span class="header-section-number">1.2.1</span> <code>sv_plotly()</code></a></li>
   </ul></li>
   <li><a href="#usage" id="toc-usage" class="nav-link" data-scroll-target="#usage"><span class="header-section-number">1.3</span> Usage</a></li>
-  <li><a href="#interactivity" id="toc-interactivity" class="nav-link" data-scroll-target="#interactivity"><span class="header-section-number">1.4</span> Interactivity</a></li>
-  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also"><span class="header-section-number">1.5</span> See Also</a></li>
+  <li><a href="#supporting-helpers-exported" id="toc-supporting-helpers-exported" class="nav-link" data-scroll-target="#supporting-helpers-exported"><span class="header-section-number">1.4</span> Supporting helpers (exported)</a></li>
+  <li><a href="#interactivity" id="toc-interactivity" class="nav-link" data-scroll-target="#interactivity"><span class="header-section-number">1.5</span> Interactivity</a></li>
+  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also"><span class="header-section-number">1.6</span> See Also</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -475,44 +476,51 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This page is under construction. Complete API documentation will be auto-generated from roxygen2 comments.</p>
+<p>This reference is curated against the current <code>app/logic/plot_sv.R</code> implementation. The primary plotting entry point is <code>sv_plotly()</code> (not <code>plot_sv_tracks()</code>).</p>
 </div>
 </div>
 <section id="overview" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="overview"><span class="header-section-number">1.1</span> Overview</h2>
-<p>The <code>plot_sv.R</code> module provides visualization for structural variants in the IMPACT Plot. SVs are displayed as five horizontal tracks (one per SV type) with color encoding for rapid visual differentiation.</p>
+<p>The <code>plot_sv.R</code> module provides visualization for structural variants in the IMPACT Plot. SVs are displayed as horizontal segments positioned by genomic coordinates, separated by SV type along the y-axis.</p>
 <p><strong>Location</strong>: <code>app/logic/plot_sv.R</code></p>
 </section>
 <section id="key-functions" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="key-functions"><span class="header-section-number">1.2</span> Key Functions</h2>
-<section id="plot_sv_tracks" class="level3" data-number="1.2.1">
-<h3 data-number="1.2.1" class="anchored" data-anchor-id="plot_sv_tracks"><span class="header-section-number">1.2.1</span> <code>plot_sv_tracks()</code></h3>
-<p>Creates the SV track panel showing five horizontal tracks, one for each structural variant type.</p>
-<p><strong>Parameters</strong>: - <code>data</code> (data.frame): SV data with coordinates, SV type, and breakpoint information - <code>chr_lengths</code> (numeric vector): Named vector of chromosome lengths for genomic coordinate scaling - <code>selected_chr</code> (character): “All” for genome-wide visualization or single chromosome (e.g., “5”)</p>
-<p><strong>Returns</strong>: <code>plotly</code> object (designed for integration into IMPACT Plot top panel via <code>combine_plots()</code>)</p>
-<p><strong>Details</strong>: Generates the SV component of the IMPACT Plot with five horizontal tracks representing: 1. <strong>Deletions</strong> (red): Loss of genomic sequence 2. <strong>Duplications</strong> (blue): Duplication of genomic sequence 3. <strong>Insertions</strong> (green): Insertion of sequence from elsewhere 4. <strong>Inversions</strong> (orange): Reversal of sequence orientation 5. <strong>Translocations</strong> (purple): Rearrangement between non-homologous chromosomes</p>
-<p>Each SV is represented as a horizontal bar segment at its breakpoint location(s). Color coding enables instant visual differentiation of SV types across the genome.</p>
+<section id="sv_plotly" class="level3" data-number="1.2.1">
+<h3 data-number="1.2.1" class="anchored" data-anchor-id="sv_plotly"><span class="header-section-number">1.2.1</span> <code>sv_plotly()</code></h3>
+<p>Builds the SV plot as a <code>plotly</code> widget from an AnnotSV TSV <strong>file path</strong>.</p>
+<p><strong>Parameters</strong>: - <code>sv_path</code> (character|NULL): Path to SV TSV file. If missing/invalid, returns <code>baseline_sv_plotly()</code>. - <code>selected_chr</code> (character): <code>"All"</code> or chromosome string. - <code>variant_states</code> (list|data.frame|NULL): Optional per-variant annotations keyed by <code>AnnotSV_ID</code> (or <code>SV_&lt;AnnotSV_ID&gt;</code>). - <code>show_failed_qc</code> (logical): If <code>FALSE</code>, filters out SVs failing <code>READ_SUPPORT_FILTERING</code>. - <code>acmg_filter</code> (character|NULL): Optional subset of allowed <code>ACMG_class</code> values. - <code>sv_genotype</code> (character|NULL): Optional allowed genotype set (normalized to <code>0/1</code>, <code>1/1</code>, etc.).</p>
+<p><strong>Returns</strong>: <code>plotly</code> object</p>
+<p><strong>Details</strong>: - Coordinates are computed in Mb; in genome-wide mode, cumulative chromosome offsets from <code>plot_gds$chr_lengths()</code> are applied. - Y-axis categories are SV types (Deletion/Duplication/Insertion/Inversion/Translocation). - Point shape is derived from genotype (<code>diamond</code> for <code>1/1</code>, otherwise <code>circle</code>) when genotype fields are available.</p>
 </section>
 </section>
 <section id="usage" class="level2" data-number="1.3">
 <h2 data-number="1.3" class="anchored" data-anchor-id="usage"><span class="header-section-number">1.3</span> Usage</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>box<span class="sc">::</span><span class="fu">use</span>(</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_sv[plot_sv_tracks]</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  app<span class="sc">/</span>logic<span class="sc">/</span>plot_sv[sv_plotly]</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Create SV track panel for IMPACT Plot</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">plot_sv_tracks</span>(</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> sv_data,</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">chr_lengths =</span> chr_lengths,</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">selected_chr =</span> <span class="st">"All"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Create SV panel for IMPACT Plot</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">sv_plotly</span>(</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">sv_path =</span> <span class="st">"app/data/sample_1_SV_IMPACT.tsv"</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">selected_chr =</span> <span class="st">"All"</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_failed_qc =</span> <span class="cn">FALSE</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="interactivity" class="level2" data-number="1.4">
-<h2 data-number="1.4" class="anchored" data-anchor-id="interactivity"><span class="header-section-number">1.4</span> Interactivity</h2>
+<section id="supporting-helpers-exported" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="supporting-helpers-exported"><span class="header-section-number">1.4</span> Supporting helpers (exported)</h2>
+<ul>
+<li><code>sv_colors()</code>: named vector mapping SV types to colors.</li>
+<li><code>baseline_sv_plot()</code> / <code>baseline_sv_plotly()</code>: empty placeholders used when no data is available.</li>
+<li><code>load_sv_data(sv_path)</code>: permissive file reader + light AnnotSV column normalization used internally by <code>sv_plotly()</code>.</li>
+</ul>
+</section>
+<section id="interactivity" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="interactivity"><span class="header-section-number">1.5</span> Interactivity</h2>
 <p>All plots return <code>plotly</code> objects with hover tooltips, zoom, and pan capabilities: - <strong>Hover Tooltips</strong>: View detailed SV annotations (type, coordinates, genes affected, etc.) - <strong>Zoom/Pan</strong>: Synchronized with other IMPACT Plot panels - <strong>Track Separation</strong>: Five distinct horizontal tracks prevent visual overlap</p>
 </section>
-<section id="see-also" class="level2" data-number="1.5">
-<h2 data-number="1.5" class="anchored" data-anchor-id="see-also"><span class="header-section-number">1.5</span> See Also</h2>
+<section id="see-also" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="see-also"><span class="header-section-number">1.6</span> See Also</h2>
 <ul>
 <li><a href="../reference/plot_combine.html">Plot Combine: IMPACT Plot Composition</a></li>
 <li><a href="../reference/plot_gds.html">GDS Plotting</a></li>
