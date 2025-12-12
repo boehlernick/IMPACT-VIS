@@ -272,9 +272,8 @@ date: last-modified
 - Filtered variant table export
 - Customizable resolution for raster formats
 
-## Main Plot Area
 
-### Interactive Plot Features
+## Interactive Plot Features
 
 **Hover**: Move mouse over plot points
 
@@ -292,22 +291,38 @@ Point Details (Tooltip):
 **Click**: Open detailed variant modal
 
 ```
-┌──────────────────────────────────────┐
-│ Variant Details: rs12345678          │
-├──────────────────────────────────────┤
-│ Position: chr1:1,234,567             │
-│ Ref: A  |  Alt: T                    │
-│ Zygosity: 0/1 (Heterozygous)        │
-│                                      │
-│ ANNOTATION TABLE:                    │
-│ Gene        | TP53                   │
-│ Consequence | Frameshift             │
-│ IMPACT      | HIGH                   │
-│ ClinVar     | Pathogenic             │
-│ Bravo AF    | 0.00023                │
-│                                      │
-│ [Close]  [Add Note]  [Flag]         │
-└──────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│ Variant: 1-1234567-0-2                                        X  │
+├──────────────────────────────────────────────────────────────────┤
+│ VarInfo:              1-1234567-A-T                              │
+│ Genes:                EXAMPLE                                    │
+│ Chromosome:           1                                          │
+│ Position:             1234567                                    │
+│ IMPACT Score:         92.12                                      │
+│ IMPACT Calc:          Tier 1, 80 + 20 * 0.606                    │
+│ ClinVar:              Pathogenic                                 │
+│ ClinVar Disease:      Examplitus                                 │
+│ REF:                  0                                          │
+│ ALT:                  2                                          │
+│ Bravo AF:             0.001                                      │
+│ ALoFT Prediction:     (missing)                                  │
+│ ALoFT Score:          NA                                         │
+│                                                                  │
+│ User variant interpretation                                      │
+│ ┌────────────────────────────────────────────────────────────┐   │
+│ │ Potential Candidate                                     ▼  │   │
+│ └────────────────────────────────────────────────────────────┘   │
+│                                                                  │
+│ ┌────────────────────────────────────────────────────────────┐   │
+│ │ Notes                                                      │   │
+│ │                                                            │   │
+│ │                                                            │   │
+│ │                                                            │   │
+│ │                                                            │   │
+│ └────────────────────────────────────────────────────────────┘   │
+│                                                                  │
+│                                      [Save]           [Cancel]   │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 **Zoom**: Click + drag to select region
@@ -316,114 +331,8 @@ Point Details (Tooltip):
 
 **Reset**: Double-click to return to full view
 
-### Plot Type Examples
 
-#### SNV Scatter Plot
-- X-axis: Genomic position
-- Y-axis: -log10(p-value) or IMPACT score
-- Color: ClinVar status
-- Size: AF (inverse)
 
-#### SNV Manhattan Plot
-- X-axis: Genome position (all chromosomes)
-- Y-axis: -log10(p-value)
-- Color: Chromosome alternating
-
-#### SV Arc Plot
-- Horizontal axis: Genome coordinates
-- Arcs: Connect SV breakpoints
-- Color: SV type (DEL, DUP, INV, TRA)
-- Thickness: AnnotSV ranking
-
-#### CNV Segment Plot
-- Vertical segments: CNV regions
-- X-axis: Genome position
-- Y-axis: Copy number
-- Color: CN state (0=red, 2=gray, 3+=blue)
-
-## Variant Modal Dialogs
-
-### SNV Variant Details
-
-Opened when clicking a SNV point in the plot.
-
-```
-┌──────────────────────────────────────────┐
-│ SNV Variant Details                      │
-├──────────────────────────────────────────┤
-│ BASIC INFO                               │
-│ • ID: rs12345678                         │
-│ • Position: chr1:1,234,567               │
-│ • Ref/Alt: A/T                           │
-│ • Type: SNV                              │
-│                                          │
-│ ANNOTATION                               │
-│ • Gene: TP53                             │
-│ • Transcript: ENST00000269305            │
-│ • Consequence: Frameshift Variant        │
-│ • IMPACT: HIGH                           │
-│                                          │
-│ CLINICAL SIGNIFICANCE                    │
-│ • ClinVar: Pathogenic                    │
-│ • Disease: Li-Fraumeni Syndrome          │
-│ • Assertion: Multiple Submissions        │
-│                                          │
-│ POPULATION FREQUENCY                     │
-│ • Bravo AF: 0.00023                      │
-│ • gnomAD AF: 0.00031                     │
-│ • Interpretation: Rare                   │
-│                                          │
-│ SAMPLE-SPECIFIC                          │
-│ • Genotype: 0/1 (Heterozygous)          │
-│ • Tier: 1 (Actionable)                   │
-│ • Quality: PASS                          │
-│                                          │
-│ [Add Annotation] [Flag] [Export] [Close]│
-└──────────────────────────────────────────┘
-```
-
-### SV Variant Details
-
-Similar layout for structural variants.
-
-### CNV Details
-
-Similar layout for copy number variants.
-
-## Accessibility Features
-
-### Keyboard Navigation
-
-| Key | Action |
-|-----|--------|
-| `Tab` | Navigate between controls |
-| `Enter` | Activate button |
-| `Space` | Toggle checkbox |
-| `?` | Open help |
-| `Esc` | Close modal |
-
-### Screen Reader Support
-
-- All buttons labeled with `aria-label`
-- Form inputs have associated `<label>` elements
-- Charts use SVG with text descriptions
-
-### High Contrast Mode
-
-::: {.callout-note}
-IMPACT-VIS supports high contrast mode for accessibility. Activate via:
-1. Operating system accessibility settings
-2. Browser developer tools → accessibility tab
-:::
-
-## Customization
-
-### Theme Options
-
-Currently, IMPACT-VIS uses a **fixed light theme** with:
-- Light blue header background (#8DD3EE)
-- White main content area
-- Blue accent colors (Microsoft Fluent UI default)
 
 ::: {.callout-note}
 Dark theme and customizable color schemes are not currently implemented. Custom styling can be applied via `app/styles/main.scss` (SCSS/CSS modifications).
@@ -441,12 +350,7 @@ Dark theme and customizable color schemes are not currently implemented. Custom 
 - ⏳ **Loading**: Data being processed
 - ✗ **Error**: Failed to load data
 
-## Help & Support
 
-### Built-In Help
-- Click "?" button in header
-- Hover over control labels for tooltips
-- See [Quick Start](01-quick-start.qmd) for tutorials
 
 ### External Resources
 - **Documentation**: https://boehlernick.github.io/impact-dev

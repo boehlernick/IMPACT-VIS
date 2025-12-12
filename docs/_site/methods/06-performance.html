@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-7f8108699003509cb59cc62a99ed85dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-084a8ed46300bcb54f1a91d084625b18.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-7f8108699003509cb59cc62a99ed85dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -113,6 +113,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
+<meta name="mermaid-theme" content="neutral">
 <script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
 <script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
 <link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
@@ -554,10 +555,6 @@ window.Quarto = {
 <h2 data-number="1" class="anchored" data-anchor-id="executive-summary"><span class="header-section-number">1</span> Executive Summary</h2>
 <p>IMPACT-VIS is designed for memory-efficient, interactive analysis of genomic variants across multiple samples. This section presents detailed performance characteristics, benchmarking methodology, and scalability guidance.</p>
 <p><strong>Key Findings</strong>:</p>
-<pre><code>- Single sample load: **0.5-2 seconds**
-- 10-sample analysis: **4-15 seconds**
-- Memory footprint: **250-500 MB** (with 10 samples)
-- Responsive interactivity: **&lt;500 ms latency** for filtering</code></pre>
 </section>
 <section id="benchmarking-environment" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="benchmarking-environment"><span class="header-section-number">2</span> Benchmarking Environment</h2>
@@ -574,9 +571,9 @@ window.Quarto = {
 - plotly: 4.10.1
 - Shiny: 1.7.4</code></pre>
 <p><strong>Dataset</strong>:</p>
-<pre><code>- GDS file size: 500 MB (50,000 variants per sample)
-- SV file size: 2 MB (100 SVs per sample)
-- CNV file size: 5 MB (500 CNVs per sample)</code></pre>
+<pre><code>- GDS file size: 
+- SV file size: 
+- CNV file size: </code></pre>
 </section>
 <section id="performance-results" class="level2" data-number="3">
 <h2 data-number="3" class="anchored" data-anchor-id="performance-results"><span class="header-section-number">3</span> Performance Results</h2>
@@ -809,7 +806,18 @@ window.Quarto = {
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-
+<pre class="mermaid mermaid-js">graph TB
+    A["Total Memory&lt;br/&gt;500 MB"] --&gt;|GDS Session| B["SeqArray Handle&lt;br/&gt;200 MB"]
+    A --&gt;|Filtered Data| C["Data Frames&lt;br/&gt;120 MB"]
+    A --&gt;|Plotly Object| D["Plot Cache&lt;br/&gt;100 MB"]
+    A --&gt;|Overhead| E["Misc/GC&lt;br/&gt;80 MB"]
+    
+    style A fill:#fff3e0
+    style B fill:#e1f5ff
+    style C fill:#e8f5e9
+    style D fill:#f3e5f5
+    style E fill:#ffebee
+</pre>
 </div>
 <p></p></figure><p></p>
 </div>
@@ -947,11 +955,11 @@ window.Quarto = {
 <h3 data-number="6.1" class="anchored" data-anchor-id="reduce-variant-set"><span class="header-section-number">6.1</span> 1. Reduce Variant Set</h3>
 <p><strong>Impact</strong>: 50-70% speedup</p>
 <p>Strategy: - Pre-filter GDS to high-IMPACT variants only - Enforce AF threshold at load time - Limit to top 1000 variants</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Example optimization</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>filtered_gds <span class="ot">&lt;-</span> <span class="fu">seqSetFilter</span>(</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  gds,</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">variant.sel =</span> <span class="fu">seqGetData</span>(gds, <span class="st">"annotation/IMPACT"</span>) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"HIGH"</span>, <span class="st">"MODERATE"</span>)</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Example optimization</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>filtered_gds <span class="ot">&lt;-</span> <span class="fu">seqSetFilter</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  gds,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">variant.sel =</span> <span class="fu">seqGetData</span>(gds, <span class="st">"annotation/IMPACT"</span>) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"HIGH"</span>, <span class="st">"MODERATE"</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="increase-memory-for-caching" class="level3" data-number="6.2">
 <h3 data-number="6.2" class="anchored" data-anchor-id="increase-memory-for-caching"><span class="header-section-number">6.2</span> 2. Increase Memory (for Caching)</h3>
@@ -962,11 +970,11 @@ window.Quarto = {
 <h3 data-number="6.3" class="anchored" data-anchor-id="parallel-processing"><span class="header-section-number">6.3</span> 3. Parallel Processing</h3>
 <p><strong>Impact</strong>: Up to 4x speedup (limited by CPU cores)</p>
 <p>Strategy: - Process multiple samples in parallel (future/furrr packages) - Render plots concurrently - Batch filter operations</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(furrr)</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plan</span>(multisession, <span class="at">workers =</span> <span class="dv">4</span>)</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">future_map</span>(sample_paths, <span class="sc">~</span><span class="fu">load_gds_data</span>(.), </span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>                     <span class="at">.options =</span> <span class="fu">furrr_options</span>(<span class="at">seed =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(furrr)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plan</span>(multisession, <span class="at">workers =</span> <span class="dv">4</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">future_map</span>(sample_paths, <span class="sc">~</span><span class="fu">load_gds_data</span>(.), </span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                     <span class="at">.options =</span> <span class="fu">furrr_options</span>(<span class="at">seed =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="database-backend-production" class="level3" data-number="6.4">
 <h3 data-number="6.4" class="anchored" data-anchor-id="database-backend-production"><span class="header-section-number">6.4</span> 4. Database Backend (Production)</h3>
@@ -983,7 +991,13 @@ window.Quarto = {
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-
+<pre class="mermaid mermaid-js">pie title CPU Time Breakdown (10 Samples)
+    "GDS Load" : 33
+    "Filtering" : 24
+    "Ranking" : 8
+    "Plotting" : 32
+    "I/O" : 3
+</pre>
 </div>
 <p></p></figure><p></p>
 </div>
@@ -1010,29 +1024,29 @@ rank_variants                 100ms
 <h2 data-number="8" class="anchored" data-anchor-id="benchmarking-reproducibility"><span class="header-section-number">8</span> Benchmarking Reproducibility</h2>
 <section id="session-info-template" class="level3" data-number="8.1">
 <h3 data-number="8.1" class="anchored" data-anchor-id="session-info-template"><span class="header-section-number">8.1</span> Session Info Template</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save benchmarking environment</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># R version 4.3.0 (2023-04-21)</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Platform: x86_64-pc-linux-gnu (64-bit)</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Running under: Ubuntu 20.04.6 LTS</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Packages:</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co"># - ggplot2_3.4.2</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co"># - plotly_4.10.1</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co"># - SeqArray_1.38.0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save benchmarking environment</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># R version 4.3.0 (2023-04-21)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Platform: x86_64-pc-linux-gnu (64-bit)</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Running under: Ubuntu 20.04.6 LTS</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Packages:</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co"># - ggplot2_3.4.2</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># - plotly_4.10.1</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co"># - SeqArray_1.38.0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="profiling-script" class="level3" data-number="8.2">
 <h3 data-number="8.2" class="anchored" data-anchor-id="profiling-script"><span class="header-section-number">8.2</span> Profiling Script</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run benchmarks</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(bench)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> bench<span class="sc">::</span><span class="fu">mark</span>(</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">load_gds_data</span>(<span class="st">"sample.gds"</span>, <span class="at">num_variants =</span> <span class="dv">500</span>),</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">load_gds_data</span>(<span class="st">"sample.gds"</span>, <span class="at">num_variants =</span> <span class="dv">5000</span>),</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">iterations =</span> <span class="dv">3</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(results)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run benchmarks</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(bench)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> bench<span class="sc">::</span><span class="fu">mark</span>(</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">load_gds_data</span>(<span class="st">"sample.gds"</span>, <span class="at">num_variants =</span> <span class="dv">500</span>),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">load_gds_data</span>(<span class="st">"sample.gds"</span>, <span class="at">num_variants =</span> <span class="dv">5000</span>),</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">iterations =</span> <span class="dv">3</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(results)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
 <section id="docker-performance" class="level2" data-number="9">
@@ -1199,12 +1213,12 @@ rank_variants                 100ms
 <h3 data-number="13.2" class="anchored" data-anchor-id="memory-leaks"><span class="header-section-number">13.2</span> Memory Leaks</h3>
 <p><strong>Symptom</strong>: Memory usage grows over time</p>
 <p><strong>Debugging</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check GDS handle count</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">gc</span>()</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">gc</span>(<span class="at">verbose =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Ensure SeqClose is called</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">seqClose</span>(gds)  <span class="co"># Must close after each load</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check GDS handle count</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">gc</span>()</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">gc</span>(<span class="at">verbose =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Ensure SeqClose is called</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">seqClose</span>(gds)  <span class="co"># Must close after each load</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="rendering-lag" class="level3" data-number="13.3">
 <h3 data-number="13.3" class="anchored" data-anchor-id="rendering-lag"><span class="header-section-number">13.3</span> Rendering Lag</h3>

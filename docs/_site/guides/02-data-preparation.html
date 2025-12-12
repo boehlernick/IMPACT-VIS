@@ -24,41 +24,6 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
 </style>
 
 
@@ -82,9 +47,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-7f8108699003509cb59cc62a99ed85dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-084a8ed46300bcb54f1a91d084625b18.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-7f8108699003509cb59cc62a99ed85dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -406,33 +371,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#overview-1" id="toc-overview-1" class="nav-link" data-scroll-target="#overview-1"><span class="header-section-number">4.1</span> Overview</a></li>
   <li><a href="#required-gds-fields" id="toc-required-gds-fields" class="nav-link" data-scroll-target="#required-gds-fields"><span class="header-section-number">4.2</span> Required GDS Fields</a></li>
   <li><a href="#required-annotations" id="toc-required-annotations" class="nav-link" data-scroll-target="#required-annotations"><span class="header-section-number">4.3</span> Required Annotations</a></li>
-  <li><a href="#optional-annotations" id="toc-optional-annotations" class="nav-link" data-scroll-target="#optional-annotations"><span class="header-section-number">4.4</span> Optional Annotations</a></li>
-  <li><a href="#gds-file-validation" id="toc-gds-file-validation" class="nav-link" data-scroll-target="#gds-file-validation"><span class="header-section-number">4.5</span> GDS File Validation</a></li>
-  <li><a href="#creating-gds-from-vcf" id="toc-creating-gds-from-vcf" class="nav-link" data-scroll-target="#creating-gds-from-vcf"><span class="header-section-number">4.6</span> Creating GDS from VCF</a></li>
   </ul></li>
   <li><a href="#sv-format-annotsv-tsv" id="toc-sv-format-annotsv-tsv" class="nav-link" data-scroll-target="#sv-format-annotsv-tsv"><span class="header-section-number">5</span> SV Format (AnnotSV TSV)</a>
   <ul class="collapse">
   <li><a href="#overview-2" id="toc-overview-2" class="nav-link" data-scroll-target="#overview-2"><span class="header-section-number">5.1</span> Overview</a></li>
   <li><a href="#required-columns" id="toc-required-columns" class="nav-link" data-scroll-target="#required-columns"><span class="header-section-number">5.2</span> Required Columns</a></li>
-  <li><a href="#optional-columns" id="toc-optional-columns" class="nav-link" data-scroll-target="#optional-columns"><span class="header-section-number">5.3</span> Optional Columns</a></li>
-  <li><a href="#sv-file-example" id="toc-sv-file-example" class="nav-link" data-scroll-target="#sv-file-example"><span class="header-section-number">5.4</span> SV File Example</a></li>
-  <li><a href="#creating-annotsv-format" id="toc-creating-annotsv-format" class="nav-link" data-scroll-target="#creating-annotsv-format"><span class="header-section-number">5.5</span> Creating AnnotSV Format</a></li>
+  <li><a href="#optional-but-useful-columns" id="toc-optional-but-useful-columns" class="nav-link" data-scroll-target="#optional-but-useful-columns"><span class="header-section-number">5.3</span> Optional but Useful Columns</a></li>
   </ul></li>
   <li><a href="#cnv-format-txt" id="toc-cnv-format-txt" class="nav-link" data-scroll-target="#cnv-format-txt"><span class="header-section-number">6</span> CNV Format (TXT)</a>
   <ul class="collapse">
   <li><a href="#overview-3" id="toc-overview-3" class="nav-link" data-scroll-target="#overview-3"><span class="header-section-number">6.1</span> Overview</a></li>
   <li><a href="#required-columns-1" id="toc-required-columns-1" class="nav-link" data-scroll-target="#required-columns-1"><span class="header-section-number">6.2</span> Required Columns</a></li>
-  <li><a href="#optional-columns-1" id="toc-optional-columns-1" class="nav-link" data-scroll-target="#optional-columns-1"><span class="header-section-number">6.3</span> Optional Columns</a></li>
+  <li><a href="#optional-columns" id="toc-optional-columns" class="nav-link" data-scroll-target="#optional-columns"><span class="header-section-number">6.3</span> Optional Columns</a></li>
   <li><a href="#cnv-file-example" id="toc-cnv-file-example" class="nav-link" data-scroll-target="#cnv-file-example"><span class="header-section-number">6.4</span> CNV File Example</a></li>
+  <li><a href="#copy-number-states" id="toc-copy-number-states" class="nav-link" data-scroll-target="#copy-number-states"><span class="header-section-number">6.5</span> Copy Number States</a></li>
   </ul></li>
-  <li><a href="#validation-checklist" id="toc-validation-checklist" class="nav-link" data-scroll-target="#validation-checklist"><span class="header-section-number">7</span> Validation Checklist</a></li>
-  <li><a href="#common-formatting-issues" id="toc-common-formatting-issues" class="nav-link" data-scroll-target="#common-formatting-issues"><span class="header-section-number">8</span> Common Formatting Issues</a>
-  <ul class="collapse">
-  <li><a href="#issue-1-missing-required-field" id="toc-issue-1-missing-required-field" class="nav-link" data-scroll-target="#issue-1-missing-required-field"><span class="header-section-number">8.1</span> Issue 1: Missing Required Field</a></li>
-  <li><a href="#issue-2-wrong-chromosome-format" id="toc-issue-2-wrong-chromosome-format" class="nav-link" data-scroll-target="#issue-2-wrong-chromosome-format"><span class="header-section-number">8.2</span> Issue 2: Wrong Chromosome Format</a></li>
-  <li><a href="#issue-3-coordinate-mismatch" id="toc-issue-3-coordinate-mismatch" class="nav-link" data-scroll-target="#issue-3-coordinate-mismatch"><span class="header-section-number">8.3</span> Issue 3: Coordinate Mismatch</a></li>
-  </ul></li>
-  <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps"><span class="header-section-number">9</span> Next Steps</a></li>
+  <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps"><span class="header-section-number">7</span> Next Steps</a></li>
   </ul>
 </nav>
     </div>
@@ -503,8 +457,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This guide assumes your variant data has <strong>already been preprocessed</strong> by IMPACT pipeline modules: - <strong>IMPACT-SNV</strong> produces: <code>*_SNV_IMPACT.gds</code> files - <strong>IMPACT-SV</strong> produces: <code>*_SV_IMPACT.tsv</code> files - <strong>IMPACT-CNV</strong> produces: <code>*_CNV_IMPACT.txt</code> files</p>
-<p>If you only have raw VCF files, you must first run the upstream preprocessing pipelines: - <a href="https://github.com/boehlernick/IMPACT-SNV">IMPACT-SNV</a> for SNV/Indel VCF → GDS conversion and annotation - <a href="https://github.com/boehlernick/IMPACT-SV">IMPACT-SV</a> for SV VCF → AnnotSV annotation - <a href="https://github.com/boehlernick/IMPACT-CNV">IMPACT-CNV</a> for CNV VCF → SCIP processing</p>
+<p>This guide assumes your variant data has <strong>already been preprocessed</strong> by IMPACT pipeline modules:</p>
+<ul>
+<li><strong>IMPACT-SNV</strong> produces: <code>*_SNV_IMPACT.gds</code> files</li>
+<li><strong>IMPACT-SV</strong> produces: <code>*_SV_IMPACT.tsv</code> files</li>
+<li><strong>IMPACT-CNV</strong> produces: <code>*_CNV_IMPACT.txt</code> files</li>
+</ul>
+<p>If you only have raw VCF files, you must first run the upstream preprocessing pipelines:</p>
+<ul>
+<li><a href="https://github.com/boehlernick/IMPACT-SNV">IMPACT-SNV</a> for SNV/Indel VCF → GDS conversion and annotation</li>
+<li><a href="https://github.com/boehlernick/IMPACT-SV">IMPACT-SV</a> for SV VCF → AnnotSV annotation</li>
+<li><a href="https://github.com/boehlernick/IMPACT-CNV">IMPACT-CNV</a> for CNV VCF → SCIP processing</li>
+</ul>
 <p>This page focuses on organizing <strong>already-preprocessed</strong> files for IMPACT-VIS visualization.</p>
 </div>
 </div>
@@ -601,7 +565,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>GDS files are created from VCF files using the SeqArray <code>vcf2gds()</code> function. If you don’t have GDS files yet, see <a href="#creating-gds-from-vcf">Creating GDS from VCF</a> below.</p>
+<p>GDS files are created from VCF files using the SeqArray <code>vcf2gds()</code> function in the IMPACT-SNV preprocessing module.</p>
 </div>
 </div>
 </section>
@@ -652,7 +616,7 @@ Note
 </section>
 <section id="required-annotations" class="level3" data-number="4.3">
 <h3 data-number="4.3" class="anchored" data-anchor-id="required-annotations"><span class="header-section-number">4.3</span> Required Annotations</h3>
-<p>IMPACT-VIS requires these annotation fields to be present in GDS files produced by IMPACT-SNV:</p>
+<p>IMPACT-VIS requires annotation fields to be present in GDS files produced by favorannotator in the IMPACT-SNV preprocessing module:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 26%">
@@ -668,19 +632,19 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
+<td><code>annotation/info/FunctionalAnnotation/VarInfo</code></td>
+<td>character</td>
+<td>FAVOR identifier</td>
+</tr>
+<tr class="even">
 <td><code>annotation/info/impact_score</code></td>
 <td>numeric</td>
 <td>Numerical impact severity score (higher = more severe)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>annotation/info/tier</code></td>
 <td>integer</td>
 <td>Tier classification (1-4)</td>
-</tr>
-<tr class="odd">
-<td><code>annotation/info/FunctionalAnnotation/VarInfo</code></td>
-<td>character</td>
-<td>Variant classification (e.g., missense, frameshift)</td>
 </tr>
 <tr class="even">
 <td><code>annotation/info/FunctionalAnnotation/clnsig</code></td>
@@ -694,10 +658,6 @@ Note
 </tr>
 </tbody>
 </table>
-</section>
-<section id="optional-annotations" class="level3" data-number="4.4">
-<h3 data-number="4.4" class="anchored" data-anchor-id="optional-annotations"><span class="header-section-number">4.4</span> Optional Annotations</h3>
-<p>These fields enhance visualizations and filtering but are not required:</p>
 <ul>
 <li><code>annotation/info/FunctionalAnnotation/clndn</code> — ClinVar disease name</li>
 <li><code>annotation/info/FunctionalAnnotation/aloft_prediction</code> — Predicted impact (e.g., frameshift, missense)</li>
@@ -707,49 +667,23 @@ Note
 <li>180+ additional FunctionalAnnotation fields from FAVOR database (gnomAD_AF, phylop_score, etc.)</li>
 </ul>
 </section>
-<section id="gds-file-validation" class="level3" data-number="4.5">
-<h3 data-number="4.5" class="anchored" data-anchor-id="gds-file-validation"><span class="header-section-number">4.5</span> GDS File Validation</h3>
-<p>Before loading, IMPACT-VIS validates:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run this check manually:</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(SeqArray)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>gds <span class="ot">&lt;-</span> <span class="fu">seqOpen</span>(<span class="st">"sample_1_SNV_IMPACT.gds"</span>)</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Check field availability</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">seqGetData</span>(gds, <span class="st">"$colnames"</span>)  <span class="co"># Should show all fields</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Check data integrity</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>n_variants <span class="ot">&lt;-</span> <span class="fu">length</span>(<span class="fu">seqGetData</span>(gds, <span class="st">"variant.id"</span>))</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">"Variants:"</span>, n_variants))</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">seqClose</span>(gds)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="creating-gds-from-vcf" class="level3" data-number="4.6">
-<h3 data-number="4.6" class="anchored" data-anchor-id="creating-gds-from-vcf"><span class="header-section-number">4.6</span> Creating GDS from VCF</h3>
-<p>If you have VCF files, convert to GDS using SeqArray:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(SeqArray)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert VCF to GDS</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>vcf_file <span class="ot">&lt;-</span> <span class="st">"sample_1.vcf.gz"</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>gds_file <span class="ot">&lt;-</span> <span class="st">"sample_1_SNV_IMPACT.gds"</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">seqVCF2GDS</span>(vcf_file, gds_file, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>gds <span class="ot">&lt;-</span> <span class="fu">seqOpen</span>(gds_file)</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">seqSummary</span>(gds))</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">seqClose</span>(gds)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Important</strong>: Ensure VCF is annotated with IMPACT, ClinVar, and AF fields before conversion.</p>
-</section>
 </section>
 <section id="sv-format-annotsv-tsv" class="level2" data-number="5">
 <h2 data-number="5" class="anchored" data-anchor-id="sv-format-annotsv-tsv"><span class="header-section-number">5</span> SV Format (AnnotSV TSV)</h2>
 <section id="overview-2" class="level3" data-number="5.1">
 <h3 data-number="5.1" class="anchored" data-anchor-id="overview-2"><span class="header-section-number">5.1</span> Overview</h3>
-<p>Structural variant data in <strong>AnnotSV</strong> tab-separated format.</p>
+<p>Structural variant data in <strong>AnnotSV</strong> tab-separated format. IMPACT-VIS expects TSV files annotated by the AnnotSV tool, which adds comprehensive genomic annotations to structural variant calls.</p>
 </section>
 <section id="required-columns" class="level3" data-number="5.2">
 <h3 data-number="5.2" class="anchored" data-anchor-id="required-columns"><span class="header-section-number">5.2</span> Required Columns</h3>
+<p>The following columns <strong>must be present</strong> for IMPACT-VIS to load and display SV data:</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 16%">
+<col style="width: 25%">
+<col style="width: 36%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Column</th>
@@ -760,89 +694,122 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>SV_ID</code></td>
+<td><code>AnnotSV_ID</code></td>
 <td>character</td>
-<td>DEL_1</td>
-<td>Unique SV identifier</td>
+<td>TEST_10_1368865_1368865_INS_010</td>
+<td>Unique variant identifier (auto-generated by AnnotSV)</td>
 </tr>
 <tr class="even">
-<td><code>CHR</code></td>
+<td><code>SV_chrom</code></td>
 <td>character</td>
-<td>1</td>
-<td>Chromosome (1-22, X, Y, M)</td>
+<td>10, 11, X</td>
+<td>Chromosome (1-22, X, Y)</td>
 </tr>
 <tr class="odd">
-<td><code>START</code></td>
+<td><code>SV_start</code></td>
 <td>integer</td>
-<td>1000000</td>
-<td>Start position (0-based)</td>
+<td>1368865</td>
+<td>Start position (1-based)</td>
 </tr>
 <tr class="even">
-<td><code>END</code></td>
+<td><code>SV_end</code></td>
 <td>integer</td>
-<td>2000000</td>
-<td>End position (0-based)</td>
+<td>1368865</td>
+<td>End position (1-based)</td>
 </tr>
 <tr class="odd">
-<td><code>SVTYPE</code></td>
-<td>character</td>
-<td>DEL, DUP, INV, TRA</td>
-<td>SV type</td>
+<td><code>SV_length</code></td>
+<td>integer</td>
+<td>66 or -1470</td>
+<td>Size in bp (positive=insertion, negative=deletion)</td>
 </tr>
 <tr class="even">
-<td><code>SVLEN</code></td>
-<td>integer</td>
-<td>1000000</td>
-<td>SV length (bp)</td>
+<td><code>SV_type</code></td>
+<td>character</td>
+<td>DEL, DUP, INS, INV, TRA</td>
+<td>Structural variant type</td>
 </tr>
 <tr class="odd">
-<td><code>GENOTYPE</code></td>
+<td><code>Samples_ID</code></td>
 <td>character</td>
-<td>0/1, 1/1</td>
-<td>Zygosity</td>
+<td>test_sample</td>
+<td>Sample identifier</td>
 </tr>
 <tr class="even">
-<td><code>AnnotSV_ranking</code></td>
-<td>numeric</td>
-<td>0.8</td>
-<td>Pathogenicity score (0-1)</td>
+<td><code>Gene_name</code></td>
+<td>character</td>
+<td>Gene1, Gene2</td>
+<td>Affected gene symbol(s)</td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="optional-columns" class="level3" data-number="5.3">
-<h3 data-number="5.3" class="anchored" data-anchor-id="optional-columns"><span class="header-section-number">5.3</span> Optional Columns</h3>
-<ul>
-<li><code>GENES</code> — Affected genes (semicolon-separated)</li>
-<li><code>ClinVar_annotation</code> — ClinVar assertion</li>
-<li><code>Effect</code> — Functional consequence</li>
-</ul>
-</section>
-<section id="sv-file-example" class="level3" data-number="5.4">
-<h3 data-number="5.4" class="anchored" data-anchor-id="sv-file-example"><span class="header-section-number">5.4</span> SV File Example</h3>
-<pre><code>SV_ID   CHR START       END         SVTYPE  SVLEN       GENOTYPE    GENES           AnnotSV_ranking
-DEL_1   1   1000000     2000000     DEL     1000000     0/1         TP53;BRCA1      0.85
-DUP_2   2   50000000    51000000    DUP     1000000     1/1         EGFR            0.72
-INV_3   3   100000000   101500000   INV     1500000     0/1         MYC;PVT1        0.65</code></pre>
-</section>
-<section id="creating-annotsv-format" class="level3" data-number="5.5">
-<h3 data-number="5.5" class="anchored" data-anchor-id="creating-annotsv-format"><span class="header-section-number">5.5</span> Creating AnnotSV Format</h3>
-<p>Use AnnotSV tool to generate annotated SVs:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># From AnnotSV documentation</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">AnnotSV</span> <span class="at">-SV_file</span> sample_1.vcf <span class="at">-outputfile</span> sample_1_SV_IMPACT</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Output: sample_1_SV_IMPACT.tsv (for use with IMPACT-VIS)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="optional-but-useful-columns" class="level3" data-number="5.3">
+<h3 data-number="5.3" class="anchored" data-anchor-id="optional-but-useful-columns"><span class="header-section-number">5.3</span> Optional but Useful Columns</h3>
+<p>These columns contain valuable annotations when present:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CytoBand</code></td>
+<td>Cytogenetic location (e.g., p15.3, q21)</td>
+</tr>
+<tr class="even">
+<td><code>Annotation_mode</code></td>
+<td>full, split, or overlap</td>
+</tr>
+<tr class="odd">
+<td><code>Gene_count</code></td>
+<td>Number of genes overlapped</td>
+</tr>
+<tr class="even">
+<td><code>ACMG_class</code></td>
+<td>ACMG pathogenicity classification</td>
+</tr>
+<tr class="odd">
+<td><code>AnnotSV_ranking_score</code></td>
+<td>Ranking score for prioritization</td>
+</tr>
+<tr class="even">
+<td><code>AnnotSV_ranking_criteria</code></td>
+<td>Criteria used for ranking</td>
+</tr>
+<tr class="odd">
+<td><code>B_loss_source</code></td>
+<td>Population loss-of-function evidence</td>
+</tr>
+<tr class="even">
+<td><code>P_loss_phen</code></td>
+<td>Phenotypes associated with losses</td>
+</tr>
+<tr class="odd">
+<td><code>P_loss_hpo</code></td>
+<td>HPO terms for loss-related phenotypes</td>
+</tr>
+</tbody>
+</table>
 </section>
 </section>
 <section id="cnv-format-txt" class="level2" data-number="6">
 <h2 data-number="6" class="anchored" data-anchor-id="cnv-format-txt"><span class="header-section-number">6</span> CNV Format (TXT)</h2>
 <section id="overview-3" class="level3" data-number="6.1">
 <h3 data-number="6.1" class="anchored" data-anchor-id="overview-3"><span class="header-section-number">6.1</span> Overview</h3>
-<p>Copy number variant data as tab-separated text.</p>
+<p>Copy number variant data in tab-separated text format (SCIP-style). Each row represents a CNV segment with genomic coordinates and copy number state.</p>
 </section>
 <section id="required-columns-1" class="level3" data-number="6.2">
 <h3 data-number="6.2" class="anchored" data-anchor-id="required-columns-1"><span class="header-section-number">6.2</span> Required Columns</h3>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 16%">
+<col style="width: 25%">
+<col style="width: 36%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Column</th>
@@ -855,8 +822,8 @@ INV_3   3   100000000   101500000   INV     1500000     0/1         MYC;PVT1    
 <tr class="odd">
 <td><code>chr</code></td>
 <td>character</td>
-<td>1</td>
-<td>Chromosome (1-22, X, Y, M)</td>
+<td>1, 2, …, X, Y</td>
+<td>Chromosome (1-22, X, Y)</td>
 </tr>
 <tr class="even">
 <td><code>start</code></td>
@@ -873,72 +840,106 @@ INV_3   3   100000000   101500000   INV     1500000     0/1         MYC;PVT1    
 <tr class="even">
 <td><code>cn</code></td>
 <td>integer</td>
-<td>1, 2, 3…</td>
-<td>Copy number</td>
+<td>0, 1, 2, 3…</td>
+<td>Copy number (0=deletion, 2=normal, 3+=duplication)</td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="optional-columns-1" class="level3" data-number="6.3">
-<h3 data-number="6.3" class="anchored" data-anchor-id="optional-columns-1"><span class="header-section-number">6.3</span> Optional Columns</h3>
-<ul>
-<li><code>gene</code> — Gene symbol(s)</li>
-<li><code>cnv_impact</code> — Functional impact classification</li>
-<li><code>cnv_type</code> — DEL, DUP, or NORMAL</li>
-</ul>
+<section id="optional-columns" class="level3" data-number="6.3">
+<h3 data-number="6.3" class="anchored" data-anchor-id="optional-columns"><span class="header-section-number">6.3</span> Optional Columns</h3>
+<p>When present, these columns provide additional context:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 30%">
+<col style="width: 43%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Example</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>gene</code></td>
+<td>Gene1;Gene2</td>
+<td>Gene symbol(s) overlapping the CNV</td>
+</tr>
+<tr class="even">
+<td><code>cnv_type</code></td>
+<td>DEL, DUP</td>
+<td>CNV classification (DEL=deletion, DUP=duplication)</td>
+</tr>
+<tr class="odd">
+<td><code>sample_id</code></td>
+<td>test_sample</td>
+<td>Sample identifier (if included)</td>
+</tr>
+<tr class="even">
+<td><code>quality_flag</code></td>
+<td>PASS, FAILED</td>
+<td>Quality assessment</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="cnv-file-example" class="level3" data-number="6.4">
 <h3 data-number="6.4" class="anchored" data-anchor-id="cnv-file-example"><span class="header-section-number">6.4</span> CNV File Example</h3>
-<pre><code>chr start      end        cn  gene             cnv_impact
-1   1000000    2000000    0   TP53;BRCA1       Exonic
-2   50000000   51000000   3   EGFR             Intronic
-3   100000000  101500000  2   MYC;PVT1         Intergenic</code></pre>
+<p>Here’s a properly formatted CNV file with test data:</p>
+<pre><code>chr    start       end         cn   gene           cnv_impact   cnv_type
+1      1000000     2000000     0    Gene1;Gene2     Exonic       DEL
+2      50000000    51000000    3    Gene3           Intronic     DUP
+3      100000000   101500000   2    Gene4;Gene5       Intergenic   NORMAL
+10     80000000    81000000    1    Gene6;Gene7    Exonic       DEL</code></pre>
+</section>
+<section id="copy-number-states" class="level3" data-number="6.5">
+<h3 data-number="6.5" class="anchored" data-anchor-id="copy-number-states"><span class="header-section-number">6.5</span> Copy Number States</h3>
+<p>Common copy number values and their interpretation:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 32%">
+<col style="width: 42%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Copy Number</th>
+<th>Interpretation</th>
+<th>Clinical Significance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>Homozygous deletion</td>
+<td>Increased likelihood of pathogenicity (loss of function)</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>Heterozygous deletion</td>
+<td>Potentially pathogenic (depending on gene)</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>Normal/diploid</td>
+<td>No copy number change</td>
+</tr>
+<tr class="even">
+<td>3+</td>
+<td>Duplication(s)</td>
+<td>Potentially pathogenic (depending on gene)</td>
+</tr>
+</tbody>
+</table>
 </section>
 </section>
-<section id="validation-checklist" class="level2" data-number="7">
-<h2 data-number="7" class="anchored" data-anchor-id="validation-checklist"><span class="header-section-number">7</span> Validation Checklist</h2>
-<p>Before loading data, verify:</p>
-<ul class="task-list">
-<li><label><input type="checkbox"><strong>File Existence</strong>: All files present in <code>app/data/sample_id/</code>?</label></li>
-<li><label><input type="checkbox"><strong>Naming Convention</strong>: Files match <code>{sample_id}_{TYPE}_IMPACT.{ext}</code>?</label></li>
-<li><label><input type="checkbox"><strong>Required Fields</strong>: GDS has IMPACT, ClinVar, BRAVO_AF?</label></li>
-<li><label><input type="checkbox"><strong>Data Types</strong>: Numeric columns are numeric, character are text?</label></li>
-<li><label><input type="checkbox"><strong>Coordinate Validity</strong>: START &lt; END for all records?</label></li>
-<li><label><input type="checkbox"><strong>No Duplicates</strong>: Variant IDs are unique?</label></li>
-<li><label><input type="checkbox"><strong>Completeness</strong>: &lt; 50% missing values?</label></li>
-</ul>
-</section>
-<section id="common-formatting-issues" class="level2" data-number="8">
-<h2 data-number="8" class="anchored" data-anchor-id="common-formatting-issues"><span class="header-section-number">8</span> Common Formatting Issues</h2>
-<section id="issue-1-missing-required-field" class="level3" data-number="8.1">
-<h3 data-number="8.1" class="anchored" data-anchor-id="issue-1-missing-required-field"><span class="header-section-number">8.1</span> Issue 1: Missing Required Field</h3>
-<p><strong>Error</strong>: “GDS validation failed: Missing field annotation/IMPACT”</p>
-<p><strong>Cause</strong>: IMPACT annotation not present in GDS</p>
-<p><strong>Solution</strong>: 1. Re-annotate VCF with VEP including IMPACT 2. Regenerate GDS from annotated VCF</p>
-</section>
-<section id="issue-2-wrong-chromosome-format" class="level3" data-number="8.2">
-<h3 data-number="8.2" class="anchored" data-anchor-id="issue-2-wrong-chromosome-format"><span class="header-section-number">8.2</span> Issue 2: Wrong Chromosome Format</h3>
-<p><strong>Error</strong>: Filtering fails or no variants displayed</p>
-<p><strong>Cause</strong>: Chromosomes labeled “chr1” instead of “1”</p>
-<p><strong>Solution</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Fix in R before saving</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>chr_fixed <span class="ot">&lt;-</span> <span class="fu">gsub</span>(<span class="st">"^chr"</span>, <span class="st">""</span>, chr_values)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="issue-3-coordinate-mismatch" class="level3" data-number="8.3">
-<h3 data-number="8.3" class="anchored" data-anchor-id="issue-3-coordinate-mismatch"><span class="header-section-number">8.3</span> Issue 3: Coordinate Mismatch</h3>
-<p><strong>Error</strong>: Plotting displays incorrect positions</p>
-<p><strong>Cause</strong>: Mix of 0-based and 1-based coordinates</p>
-<p><strong>Standard in IMPACT-VIS</strong>: 1-based (VCF-style)</p>
-<p><strong>Conversion</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert 0-based to 1-based</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>positions_1based <span class="ot">&lt;-</span> positions_0based <span class="sc">+</span> <span class="dv">1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-</section>
-<section id="next-steps" class="level2" data-number="9">
-<h2 data-number="9" class="anchored" data-anchor-id="next-steps"><span class="header-section-number">9</span> Next Steps</h2>
+<section id="next-steps" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="next-steps"><span class="header-section-number">7</span> Next Steps</h2>
 <ul>
 <li><strong>Ready to load?</strong> Start IMPACT-VIS and follow <a href="../guides/01-quick-start.html">Quick Start</a></li>
-<li><strong>Need help formatting?</strong> Contact support (see <a href="../guides/06-troubleshooting.html">Troubleshooting</a>)</li>
 <li><strong>Curious about algorithms?</strong> See <a href="../methods/02-snv-processing.html">Methods</a></li>
 </ul>
 <hr>

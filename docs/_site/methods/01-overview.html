@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-7f8108699003509cb59cc62a99ed85dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-084a8ed46300bcb54f1a91d084625b18.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-7f8108699003509cb59cc62a99ed85dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -113,6 +113,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
+<meta name="mermaid-theme" content="neutral">
 <script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
 <script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
 <link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
@@ -506,12 +507,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>System Scope &amp; Boundaries
+<span class="screen-reader-only">Important</span>System Scope
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>IMPACT-VIS Responsibilities</strong> (This Application): - Load and validate preprocessed variant files (GDS, AnnotSV TSV, CNV TXT) - Apply user-requested filtering and sorting on loaded variants - Render the interactive IMPACT Plot with unified genome visualization - Enable variant-level curation and annotation - Export filtered variant sets for publication</p>
-<p><strong>Upstream IMPACT Modules</strong> (Separate Pipelines): - <strong>IMPACT-SNV</strong>: VCF normalization → GDS conversion → FAVOR annotation → IMPACT scoring - <strong>IMPACT-SV</strong>: SV VCF → AnnotSV annotation → Phenotype-aware filtering → ACMG classification - <strong>IMPACT-CNV</strong>: CNV VCF → SCIP processing → Read-depth validation → Phenotype prioritization</p>
+<p><strong>IMPACT-VIS Responsibilities</strong> (This Application):</p>
+<ul>
+<li>Load and validate preprocessed variant files (GDS, AnnotSV TSV, CNV TXT)</li>
+<li>Apply user-requested filtering and sorting on loaded variants</li>
+<li>Render the interactive IMPACT Plot with unified genome visualization</li>
+<li>Enable variant-level curation and annotation</li>
+</ul>
+<p><strong>Upstream IMPACT Modules</strong> (Separate Pipelines):</p>
+<ul>
+<li><strong>IMPACT-SNV</strong>: VCF normalization → GDS conversion → FAVOR annotation → IMPACT scoring</li>
+<li><strong>IMPACT-SV</strong>: SV VCF → AnnotSV annotation → Phenotype-aware filtering → ACMG classification</li>
+<li><strong>IMPACT-CNV</strong>: CNV VCF → SCIP processing → Read-depth validation → Phenotype prioritization</li>
+</ul>
 <p><strong>Key Point</strong>: IMPACT-VIS assumes all input files are already processed and scored by upstream modules. It does NOT re-process raw VCF files, perform annotation, or apply scoring. See <a href="../methods/02-snv-processing.html">SNV/Indel Processing</a>, <a href="../methods/03-sv-processing.html">SV Processing</a>, and <a href="../methods/04-cnv-processing.html">CNV Processing</a> for upstream pipeline details.</p>
 </div>
 </div>
@@ -521,7 +533,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol type="1">
 <li><strong>Unified Interface</strong>: Enable simultaneous exploration of SNVs/Indels, SVs, and CNVs alongside phenotype-driven prioritization</li>
 <li><strong>Reproducible Curation</strong>: Persist user classifications and annotations for reproducible variant review workflows</li>
-<li><strong>Publication Integration</strong>: Support export of variants, figures, and annotations for manuscript preparation</li>
 <li><strong>Phenotype-Aware Prioritization</strong>: Visualize IMPACT tier-based scoring and gene–disease associations from Open Targets</li>
 </ol>
 </section>
@@ -544,7 +555,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-
+<pre class="mermaid mermaid-js">graph TB
+    A["IMPACT Workflows&lt;br/&gt;(SNV/SV/CNV)"] 
+    B["Data Layer&lt;br/&gt;(GDS, AnnotSV TSV,&lt;br/&gt;CNV TXT)"]
+    C["IMPACT-VIS&lt;br/&gt;(Rhino Shiny)"]
+    D["Logic Layer&lt;br/&gt;(Processing,&lt;br/&gt;Filtering,&lt;br/&gt;Ranking)"]
+    E["View Layer&lt;br/&gt;(UI Modules)"]
+    F["Visualization Layer&lt;br/&gt;(ggplot2 + plotly)"]
+    G["Export&lt;br/&gt;(CSV, PNG, SVG)"]
+    
+    A --&gt;|Preprocessing| B
+    B --&gt;|Load &amp; Validate| D
+    D --&gt;|Render| E
+    D --&gt;|Plot| F
+    E --&gt;|Interact| F
+    F --&gt;|Export| G
+    
+    style A fill:#e1f5ff
+    style B fill:#e1f5ff
+    style C fill:#fff3e0
+    style D fill:#fff3e0
+    style E fill:#fff3e0
+    style F fill:#e8f5e9
+    style G fill:#f3e5f5
+</pre>
 </div>
 <p></p></figure><p></p>
 </div>
@@ -561,7 +595,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-
+<pre class="mermaid mermaid-js">sequenceDiagram
+    actor User
+    participant UI as UI Layer&lt;br/&gt;shiny.fluent
+    participant Logic as Logic Layer&lt;br/&gt;Box Modules
+    participant SeqArray as SeqArray&lt;br/&gt;On-Disk Access
+    participant Plot as Visualization&lt;br/&gt;ggplot2 + plotly
+    participant Storage as Persistent&lt;br/&gt;State RDS
+    
+    User-&gt;&gt;UI: Select sample &amp; filters
+    UI-&gt;&gt;Logic: Trigger reactive update
+    Logic-&gt;&gt;SeqArray: Open GDS, apply filters
+    SeqArray-&gt;&gt;Logic: Return filtered variants
+    Logic-&gt;&gt;Logic: Rank &amp; subset (top N)
+    Logic-&gt;&gt;Plot: Pass processed data
+    Plot-&gt;&gt;Plot: Generate plot object
+    Plot-&gt;&gt;UI: Render interactive plot
+    UI-&gt;&gt;User: Display visualization
+    User-&gt;&gt;UI: Annotate variant
+    UI-&gt;&gt;Logic: Store annotation
+    Logic-&gt;&gt;Storage: Save RDS
+</pre>
 </div>
 <p></p></figure><p></p>
 </div>
@@ -695,7 +749,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-
+<pre class="mermaid mermaid-js">graph LR
+    A["GDS File&lt;br/&gt;~500 MB"] --&gt;|SeqArray| B["Open Handle&lt;br/&gt;(on-disk)"]
+    B --&gt;|setFilter| C["Filter&lt;br/&gt;(disk)"]
+    C --&gt;|getAfter filter| D["Subset Data&lt;br/&gt;(RAM)"]
+    D --&gt;|Rank &amp; slice| E["Top N variants&lt;br/&gt;(display)"]
+    
+    style A fill:#e1f5ff
+    style B fill:#fff3e0
+    style C fill:#fff3e0
+    style D fill:#e8f5e9
+    style E fill:#e8f5e9
+</pre>
 </div>
 <p></p></figure><p></p>
 </div>
@@ -739,7 +804,37 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-
+<pre class="mermaid mermaid-js">graph TD
+    A["main.R&lt;br/&gt;(orchestration)"]
+    
+    A --&gt;|uses| B["sample_input"]
+    A --&gt;|uses| C["plot_settings"]
+    A --&gt;|uses| D["filters_ui"]
+    A --&gt;|uses| E["main_panel"]
+    
+    E --&gt;|depends on| F["data_manager"]
+    E --&gt;|depends on| G["plot_gds"]
+    E --&gt;|depends on| H["plot_sv"]
+    E --&gt;|depends on| I["plot_cnv"]
+    
+    F --&gt;|validates| J["validators"]
+    F --&gt;|loads| K["sample_loader"]
+    
+    E --&gt;|displays errors| L["error_handler"]
+    
+    style A fill:#fff3e0
+    style B fill:#e8f5e9
+    style C fill:#e8f5e9
+    style D fill:#e8f5e9
+    style E fill:#fff3e0
+    style F fill:#fff3e0
+    style G fill:#fff3e0
+    style H fill:#fff3e0
+    style I fill:#fff3e0
+    style J fill:#e1f5ff
+    style K fill:#e1f5ff
+    style L fill:#ffebee
+</pre>
 </div>
 <p></p></figure><p></p>
 </div>
