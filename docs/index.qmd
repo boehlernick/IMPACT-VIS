@@ -105,8 +105,6 @@ If you use IMPACT-VIS in your research, please cite:
 - **Memory**: 4 GB minimum (8+ GB recommended for large datasets)
 - **Browser**: Modern browser with JavaScript enabled (Chrome, Firefox, Safari, Edge)
 
-For containerized deployment, see [Docker Setup](methods/06-performance.qmd#docker-reproducibility).
-
 ## License
 
 IMPACT-VIS is released under the **MIT License**. See the [LICENSE file](https://github.com/boehlernick/impact-dev/blob/master/LICENSE) for details.

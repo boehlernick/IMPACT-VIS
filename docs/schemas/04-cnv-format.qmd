@@ -11,52 +11,47 @@ This page provides detailed field-level documentation for CNV format. For quick 
 
 ## Overview
 
-Copy number variant data uses SCIP output format (space-delimited TXT).
+Copy number variant data uses a **tab-delimited curation format** (TXT, no header). This format persists per-sample CNV annotations and classifications generated during the IMPACT-CNV preprocessing and manual review workflow.
 
-**Format**: Space-delimited text
+**Format**: Tab-delimited text (no header row)
 **Extension**: `.txt`
-**Tool**: SCIP or compatible CNV caller
+**Delimiter**: Tab (`\t`)
+**Source**: IMPACT-CNV output, curated via IMPACT-VIS interface
 
-## Required Columns
+## Column Structure
 
-### Coordinate Columns
+The CNV file contains exactly **7 tab-separated columns** (no header):
 
-| Column | Type | Description | Example |
-|--------|------|-------------|---------|
-| `chr` | character | Chromosome | `chr1`, `chr2`, ..., `chrX` |
-| `start` | integer | Start position (1-based) | `12345678` |
-| `end` | integer | End position | `12456789` |
+| Column # | Field Name | Type | Description | Example |
+|----------|-----------|------|-------------|----------|
+| 1 | `Timestamp` | numeric | Unix timestamp of record creation | `1752094007.21964` |
+| 2 | `Sample_Interval` | character | Variant identifier: `sample.chr.start.end.type` | `test_sample.12.8863035.8865835.DEL` |
+| 3 | `Interpretation` | character | QC result: `Passed` or `Failed` | `Passed` |
+| 4 | `Classification` | character | Curation classification (see below) | `Further Review - Potentially Reportable` |
+| 5 | `Evidence` | character | Curated evidence summary or `NA` | `Het DEL of CACNA1C. Further Review needed` |
+| 6 | `Date_Time` | character | Last modification timestamp (ISO 8601) | `2025-07-09T16:17:19Z` |
+| 7 | `Username` | character | Curator username | `nboehler` |
 
-### Copy Number State
+## Classification Values
 
-| Column | Type | Description | Values |
-|--------|------|-------------|--------|
-| `cn` | integer | Copy number state | `0, 1, 2, 3, 4+` |
+The `Classification` column (column 4) contains curation classifications:
 
-**Copy Number Interpretation**:
-- `0`: Homozygous deletion (complete loss)
-- `1`: Heterozygous deletion (loss)
-- `2`: Normal diploid
-- `3`: Single copy gain
-- `4+`: Multi-copy amplification
-
-## Optional Columns
-
-| Column | Type | Description |
-|--------|------|-------------|
-| `gene` | character | Overlapping gene(s) |
-| `segment_mean` | numeric | Log2 ratio |
-| `num_probes` | integer | Number of supporting probes |
-| `quality` | numeric | Segment quality score |
+| Classification | Description | QC Status |
+|---|---|---|
+| `Ruled Out - Quality Inadequate / Difficult to Assess` | CNV failed quality checks | Failed |
+| `Ruled Out - Incorrect Boundary, Fully Intronic` | Breakpoints incorrect, no exonic overlap | Failed |
+| `Ruled Out - Population Variation` | Common CNV in gnomAD or similar database | Passed |
+| `Further Review - Not Likely Reportable` | Likely benign; documented for completeness | Passed |
+| `Further Review - Potentially Reportable` | Requires additional review; possible pathogenicity | Passed |
+| `Not Evaluated` | CNV not yet curated | Failed |
 
 ## File Example
 
 ```txt
-chr start end cn gene segment_mean num_probes
-chr1 12345678 12456789 1 TP53 -0.45 125
-chr2 23456789 23567890 3 MYCN 0.58 89
-chr17 41196311 41277500 0 BRCA1 -2.15 67
-chr8 128748315 128753680 4 MYC 1.23 156
+1752094007.21964	test_sample.12.8863035.8865835.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:46:47Z	nboehler
+1752092239.12654	test_sample.12.2051740.2054739.DEL	Passed	Further Review - Potentially Reportable	Het DEL of CACNA1C. Further Review needed	2025-07-09T16:17:19Z	nboehler
+1752091645.91913	test_sample.5.76790253.76840052.DUP	Passed	Further Review - Potentially Reportable	DUP of F2RL1. Further Review needed.	2025-07-09T16:07:25Z	nboehler
+1752062920.41666	test_sample.7.33090339.33148281.DUP	Passed	Further Review - Potentially Reportable	DUP overlaps BBS9, RP9. No clear pathogenicity known.	2025-07-09T08:08:40Z	nboehler
 ```
 
 ## Validation Rules
@@ -65,73 +60,85 @@ chr8 128748315 128753680 4 MYC 1.23 156
 CNV files must pass validation before loading:
 :::
 
-1. **Required Columns**: chr, start, end, cn present
-2. **Header**: First line contains column names
-3. **Data Types**: start/end are integers, cn is integer
-4. **Coordinate Validity**: Start < End, positions > 0
-5. **Copy Number**: cn is non-negative integer (0-9 typical range)
-6. **Chromosome Format**: Standard naming (chr1-22, chrX, chrY)
-7. **Sorting**: Rows sorted by chr, then start (recommended)
+1. **Column Count**: Exactly 7 tab-separated columns (no header)
+2. **Delimiter**: Tab character (`\t`) separating all fields
+3. **No Header Row**: First row is data, not column names
+4. **Timestamp Format**: Column 1 is Unix timestamp (numeric)
+5. **Sample_Interval Format**: Column 2 must match `sample.chr.start.end.type`
+   - `sample`: Sample ID (must match filename prefix)
+   - `chr`: Chromosome (1-22, X, Y)
+   - `start`, `end`: Integer genomic coordinates
+   - `type`: CNV type (DEL, DUP, etc.)
+6. **Interpretation**: Column 3 is `Passed` or `Failed`
+7. **Data Types**:
+   - Column 1 (Timestamp): Numeric (Unix time)
+   - Columns 2-7: Character/string
+8. **Sample Consistency**: All records should belong to same sample (extracted from filename)
 
-## Copy Number States Explained
+## Sample_Interval Parsing
 
-### Loss of Heterozygosity (LOH)
+The `Sample_Interval` field (column 2) encodes genomic and variant information:
 
-| State | Description | Clinical Significance |
-|-------|-------------|----------------------|
-| `cn=0` | Homozygous deletion | High - complete gene loss |
-| `cn=1` | Heterozygous deletion | Moderate - haploinsufficiency |
+```
+sample_id.chr.start.end.type
 
-### Gains and Amplifications
-
-| State | Description | Clinical Significance |
-|-------|-------------|----------------------|
-| `cn=3` | Single copy gain | Low-moderate - increased dosage |
-| `cn=4` | Duplication | Moderate - gene amplification |
-| `cn=5+` | High-level amplification | High - oncogene amplification |
-
-## Creating CNV Files
-
-### From Sequencing Data
-
-```bash
-# Example using CNVkit
-cnvkit.py batch \
-  sample.bam \
-  -r reference.cnn \
-  -d output_dir
-
-# Convert to IMPACT format
-cnvkit.py export seg \
-  sample.cns \
-  -o sample_CNV_IMPACT.txt
+├─ sample_id: Matches filename prefix (e.g., "test_sample")
+├─ chr: Chromosome (1, 2, ..., 22, X, Y)
+├─ start: Start position (1-based, integer)
+├─ end: End position (1-based, integer)
+└─ type: Variant type (DEL for deletion, DUP for duplication)
 ```
 
-### From Array Data
+**Parsing Example**:
+```
+test_sample.12.8863035.8865835.DEL
+        ↓      ↓   ↓        ↓      ↓
+   sample     chr  start    end   type
+```
 
-```r
-# Example using DNAcopy
-library(DNAcopy)
+This encoding allows IMPACT-VIS to extract genomic coordinates and determine variant classification without requiring separate coordinate columns.
 
-# Run segmentation
-CNA_object <- CNA(
-  genomdat = log2_ratios,
-  chrom = chromosomes,
-  maploc = positions,
-  data.type = "logratio"
-)
+## QC Status & Classification
 
-smoothed <- smooth.CNA(CNA_object)
-segments <- segment(smoothed, verbose = 1)
+The `Interpretation` field indicates QC pass/fail status:
+- **Passed**: CNV passed quality checks; may still be ruled out by curation
+- **Failed**: CNV failed quality checks; flagged for manual review or exclusion
 
-# Export to file
-write.table(
-  segments$output,
-  file = "sample_CNV_IMPACT.txt",
-  sep = " ",
-  quote = FALSE,
-  row.names = FALSE
-)
+The `Classification` field provides detailed curation reasoning (see table above).
+
+## Creating and Curating CNV Files
+
+### CNV File Generation Workflow
+
+CNV files are generated by the **IMPACT-CNV** preprocessing module:
+
+1. **VCF to SCIP Conversion**: CNV VCF → SCIP-compatible coordinates (chr, start, end, CN)
+2. **Quality Validation**: Read-depth verification via CRAM inspection
+3. **Phenotype-Aware Prioritization**: SCIP backend filtering and ranking
+4. **Output Generation**: Initial CNV_IMPACT.txt with Passed/Failed QC status
+
+See [IMPACT-CNV Documentation](https://github.com/boehlernick/IMPACT-CNV) for preprocessing details.
+
+### Manual Curation in IMPACT-VIS
+
+Once CNV files are loaded into IMPACT-VIS:
+
+1. **Interactive Review**: Users inspect each CNV in the CNV panel
+2. **Classification**: Assign curation classification (Ruled Out, Further Review, etc.)
+3. **Evidence Entry**: Document reasoning and supporting evidence
+4. **Persistence**: Classifications saved to RDS state files (one per sample)
+5. **Export**: Final curated CNV_IMPACT.txt files (with updated timestamps and classifications) exported for downstream analysis
+
+**File Format Note**: The CNV_IMPACT.txt file is a **curation record**, not raw variant data. Each row represents one curator action (QC pass/fail, classification assignment) with timestamp and curator name for audit trail.
+
+### Example Curation Workflow
+
+```
+Original QC Output (from IMPACT-CNV):
+1751234567.00000	test_sample.1.12345678.12456789.DEL	Failed	QC Review Pending	NA	2025-01-01T00:00:00Z	system
+
+After Curator Review & Classification:
+1752094007.21964	test_sample.1.12345678.12456789.DEL	Passed	Ruled Out - Population Variation	Common in gnomAD; benign	2025-07-09T16:46:47Z	curator_name
 ```
 
 ## File Size Considerations

@@ -367,9 +367,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#sample-data" id="toc-sample-data" class="nav-link" data-scroll-target="#sample-data"><span class="header-section-number">6</span> Sample Data</a>
   <ul class="collapse">
   <li><a href="#about-demo-data" id="toc-about-demo-data" class="nav-link" data-scroll-target="#about-demo-data"><span class="header-section-number">6.1</span> About Demo Data</a></li>
-  <li><a href="#using-your-own-data" id="toc-using-your-own-data" class="nav-link" data-scroll-target="#using-your-own-data"><span class="header-section-number">6.2</span> Using Your Own Data</a></li>
   </ul></li>
-  <li><a href="#using-your-own-data-1" id="toc-using-your-own-data-1" class="nav-link" data-scroll-target="#using-your-own-data-1"><span class="header-section-number">7</span> Using Your Own Data</a>
+  <li><a href="#using-your-own-data" id="toc-using-your-own-data" class="nav-link" data-scroll-target="#using-your-own-data"><span class="header-section-number">7</span> Using Your Own Data</a>
   <ul class="collapse">
   <li><a href="#prerequisites-1" id="toc-prerequisites-1" class="nav-link" data-scroll-target="#prerequisites-1"><span class="header-section-number">7.1</span> Prerequisites</a></li>
   <li><a href="#step-1-organize-your-files" id="toc-step-1-organize-your-files" class="nav-link" data-scroll-target="#step-1-organize-your-files"><span class="header-section-number">7.2</span> Step 1: Organize Your Files</a></li>
@@ -618,20 +617,11 @@ Tip
 <ul>
 <li>A small subset of randomly selected variants from UK Biobank whole-genome sequencing samples. All identifying features have been stripped from the variants and genotypes were programatically assigned. Therefore, while these variants have been identified in real samples, the configurations may not be real and should not be interpreted as such. The purpose of the test_sample is to allow users to quickly interact with IMPACT-VIS.</li>
 </ul>
-</section>
-<section id="using-your-own-data" class="level3" data-number="6.2">
-<h3 data-number="6.2" class="anchored" data-anchor-id="using-your-own-data"><span class="header-section-number">6.2</span> Using Your Own Data</h3>
-<p>See <a href="../guides/02-data-preparation.html">Data Preparation</a> for instructions on:</p>
-<ul>
-<li>Formatting GDS files</li>
-<li>AnnotSV TSV structure</li>
-<li>CNV TXT format</li>
-</ul>
 <hr>
 </section>
 </section>
-<section id="using-your-own-data-1" class="level2" data-number="7">
-<h2 data-number="7" class="anchored" data-anchor-id="using-your-own-data-1"><span class="header-section-number">7</span> Using Your Own Data</h2>
+<section id="using-your-own-data" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="using-your-own-data"><span class="header-section-number">7</span> Using Your Own Data</h2>
 <p>This section assumes you have <strong>preprocessed variant files</strong> from the IMPACT pipeline modules. If you only have raw VCF files, you must first run IMPACT-SNV, IMPACT-SV, and/or IMPACT-CNV preprocessing.</p>
 <section id="prerequisites-1" class="level3" data-number="7.1">
 <h3 data-number="7.1" class="anchored" data-anchor-id="prerequisites-1"><span class="header-section-number">7.1</span> Prerequisites</h3>
@@ -735,7 +725,7 @@ Important
 <section id="slow-performance-app-hangs" class="level3" data-number="9.2">
 <h3 data-number="9.2" class="anchored" data-anchor-id="slow-performance-app-hangs"><span class="header-section-number">9.2</span> “Slow performance / App hangs”</h3>
 <p>Too many variants to display.</p>
-<p><strong>Solution</strong>: Lower <code>num_variants</code> displayed (see <a href="../methods/06-performance.qmd">Performance</a>)</p>
+<p><strong>Solution</strong>: Reduce the number of variants displayed using the “Top IMPACT Score SNV/Indels” slider in the Plot Settings panel.</p>
 </section>
 <section id="docker-image-wont-build" class="level3" data-number="9.3">
 <h3 data-number="9.3" class="anchored" data-anchor-id="docker-image-wont-build"><span class="header-section-number">9.3</span> Docker image won’t build</h3>

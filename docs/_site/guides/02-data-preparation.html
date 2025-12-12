@@ -333,18 +333,6 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../guides/04-variant-filtering.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Variant Filtering</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../guides/05-export-annotations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Export &amp; Annotations</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="../guides/06-troubleshooting.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Troubleshooting</span></a>
   </div>
@@ -381,10 +369,10 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#cnv-format-txt" id="toc-cnv-format-txt" class="nav-link" data-scroll-target="#cnv-format-txt"><span class="header-section-number">6</span> CNV Format (TXT)</a>
   <ul class="collapse">
   <li><a href="#overview-3" id="toc-overview-3" class="nav-link" data-scroll-target="#overview-3"><span class="header-section-number">6.1</span> Overview</a></li>
-  <li><a href="#required-columns-1" id="toc-required-columns-1" class="nav-link" data-scroll-target="#required-columns-1"><span class="header-section-number">6.2</span> Required Columns</a></li>
-  <li><a href="#optional-columns" id="toc-optional-columns" class="nav-link" data-scroll-target="#optional-columns"><span class="header-section-number">6.3</span> Optional Columns</a></li>
+  <li><a href="#column-structure" id="toc-column-structure" class="nav-link" data-scroll-target="#column-structure"><span class="header-section-number">6.2</span> Column Structure</a></li>
+  <li><a href="#classification-categories" id="toc-classification-categories" class="nav-link" data-scroll-target="#classification-categories"><span class="header-section-number">6.3</span> Classification Categories</a></li>
   <li><a href="#cnv-file-example" id="toc-cnv-file-example" class="nav-link" data-scroll-target="#cnv-file-example"><span class="header-section-number">6.4</span> CNV File Example</a></li>
-  <li><a href="#copy-number-states" id="toc-copy-number-states" class="nav-link" data-scroll-target="#copy-number-states"><span class="header-section-number">6.5</span> Copy Number States</a></li>
+  <li><a href="#decoding-sample_interval" id="toc-decoding-sample_interval" class="nav-link" data-scroll-target="#decoding-sample_interval"><span class="header-section-number">6.5</span> Decoding Sample_Interval</a></li>
   </ul></li>
   <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps"><span class="header-section-number">7</span> Next Steps</a></li>
   </ul>
@@ -656,16 +644,38 @@ Note
 <td>numeric</td>
 <td>BRAVO allele frequency (0-1)</td>
 </tr>
+<tr class="even">
+<td><code>annotation/info/FunctionalAnnotation/clndn</code></td>
+<td>character</td>
+<td>ClinVar disease name</td>
+</tr>
+<tr class="odd">
+<td><code>annotation/info/FunctionalAnnotation/aloft_prediction</code></td>
+<td>character</td>
+<td>Predicted impact (e.g., frameshift, missense)</td>
+</tr>
+<tr class="even">
+<td><code>annotation/info/FunctionalAnnotation/aloft_value</code></td>
+<td>numeric</td>
+<td>ALoFT numerical score</td>
+</tr>
+<tr class="odd">
+<td><code>annotation/info/FunctionalAnnotation/genecode_comprehensive_info</code></td>
+<td>character</td>
+<td>Gene and transcript information</td>
+</tr>
+<tr class="even">
+<td><code>annotation/info/impact_score_calc</code></td>
+<td>character</td>
+<td>Calculation method for impact score</td>
+</tr>
+<tr class="odd">
+<td><em>180+ additional fields</em></td>
+<td>various</td>
+<td>Additional FunctionalAnnotation fields from FAVOR database (gnomAD_AF, phylop_score, etc.)</td>
+</tr>
 </tbody>
 </table>
-<ul>
-<li><code>annotation/info/FunctionalAnnotation/clndn</code> — ClinVar disease name</li>
-<li><code>annotation/info/FunctionalAnnotation/aloft_prediction</code> — Predicted impact (e.g., frameshift, missense)</li>
-<li><code>annotation/info/FunctionalAnnotation/aloft_value</code> — ALoFT numerical score</li>
-<li><code>annotation/info/FunctionalAnnotation/genecode_comprehensive_info</code> — Gene and transcript information</li>
-<li><code>annotation/info/impact_score_calc</code> — Calculation method for impact score</li>
-<li>180+ additional FunctionalAnnotation fields from FAVOR database (gnomAD_AF, phylop_score, etc.)</li>
-</ul>
 </section>
 </section>
 <section id="sv-format-annotsv-tsv" class="level2" data-number="5">
@@ -799,141 +809,159 @@ Note
 <h2 data-number="6" class="anchored" data-anchor-id="cnv-format-txt"><span class="header-section-number">6</span> CNV Format (TXT)</h2>
 <section id="overview-3" class="level3" data-number="6.1">
 <h3 data-number="6.1" class="anchored" data-anchor-id="overview-3"><span class="header-section-number">6.1</span> Overview</h3>
-<p>Copy number variant data in tab-separated text format (SCIP-style). Each row represents a CNV segment with genomic coordinates and copy number state.</p>
+<p>Copy number variant data in <strong>tab-delimited text format</strong> (curation format with no header). Each row represents a curator action on a CNV, including QC status, classification, and evidence notes.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This is NOT raw CNV data with genomic coordinates. Instead, it is a <strong>curation and classification record</strong> generated by IMPACT-CNV preprocessing and refined through manual review in IMPACT-VIS.</p>
+</div>
+</div>
 </section>
-<section id="required-columns-1" class="level3" data-number="6.2">
-<h3 data-number="6.2" class="anchored" data-anchor-id="required-columns-1"><span class="header-section-number">6.2</span> Required Columns</h3>
+<section id="column-structure" class="level3" data-number="6.2">
+<h3 data-number="6.2" class="anchored" data-anchor-id="column-structure"><span class="header-section-number">6.2</span> Column Structure</h3>
+<p>The CNV TXT file contains exactly <strong>7 tab-separated columns</strong> (no header):</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 22%">
-<col style="width: 16%">
 <col style="width: 25%">
-<col style="width: 36%">
+<col style="width: 27%">
+<col style="width: 15%">
+<col style="width: 32%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>Column</th>
+<th>Column #</th>
+<th>Field Name</th>
 <th>Type</th>
-<th>Example</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>chr</code></td>
-<td>character</td>
-<td>1, 2, …, X, Y</td>
-<td>Chromosome (1-22, X, Y)</td>
+<td>1</td>
+<td><code>Timestamp</code></td>
+<td>numeric</td>
+<td>Unix timestamp of record creation</td>
 </tr>
 <tr class="even">
-<td><code>start</code></td>
-<td>integer</td>
-<td>1000000</td>
-<td>Start position (1-based)</td>
+<td>2</td>
+<td><code>Sample_Interval</code></td>
+<td>character</td>
+<td>Variant ID: <code>sample.chr.start.end.type</code> (encoded genomic info)</td>
 </tr>
 <tr class="odd">
-<td><code>end</code></td>
-<td>integer</td>
-<td>2000000</td>
-<td>End position (1-based)</td>
+<td>3</td>
+<td><code>Interpretation</code></td>
+<td>character</td>
+<td>QC result: <code>Passed</code> or <code>Failed</code></td>
 </tr>
 <tr class="even">
-<td><code>cn</code></td>
-<td>integer</td>
-<td>0, 1, 2, 3…</td>
-<td>Copy number (0=deletion, 2=normal, 3+=duplication)</td>
+<td>4</td>
+<td><code>Classification</code></td>
+<td>character</td>
+<td>Curation classification (Ruled Out, Further Review, etc.)</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><code>Evidence</code></td>
+<td>character</td>
+<td>Curated evidence summary or <code>NA</code></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><code>Date_Time</code></td>
+<td>character</td>
+<td>Last modification timestamp (ISO 8601 format)</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><code>Username</code></td>
+<td>character</td>
+<td>Curator username</td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="optional-columns" class="level3" data-number="6.3">
-<h3 data-number="6.3" class="anchored" data-anchor-id="optional-columns"><span class="header-section-number">6.3</span> Optional Columns</h3>
-<p>When present, these columns provide additional context:</p>
+<section id="classification-categories" class="level3" data-number="6.3">
+<h3 data-number="6.3" class="anchored" data-anchor-id="classification-categories"><span class="header-section-number">6.3</span> Classification Categories</h3>
+<p>Common classifications found in the <code>Classification</code> column:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 26%">
-<col style="width: 30%">
-<col style="width: 43%">
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>Column</th>
-<th>Example</th>
-<th>Description</th>
+<th>Classification</th>
+<th>Meaning</th>
+<th>Recommended Action</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>gene</code></td>
-<td>Gene1;Gene2</td>
-<td>Gene symbol(s) overlapping the CNV</td>
+<td><code>Ruled Out - Quality Inadequate / Difficult to Assess</code></td>
+<td>Failed QC checks</td>
+<td>Exclude from reporting</td>
 </tr>
 <tr class="even">
-<td><code>cnv_type</code></td>
-<td>DEL, DUP</td>
-<td>CNV classification (DEL=deletion, DUP=duplication)</td>
+<td><code>Ruled Out - Incorrect Boundary, Fully Intronic</code></td>
+<td>Breakpoints don’t overlap exons</td>
+<td>Exclude from reporting</td>
 </tr>
 <tr class="odd">
-<td><code>sample_id</code></td>
-<td>test_sample</td>
-<td>Sample identifier (if included)</td>
+<td><code>Ruled Out - Population Variation</code></td>
+<td>Known benign CNV (gnomAD, etc.)</td>
+<td>Exclude from reporting</td>
 </tr>
 <tr class="even">
-<td><code>quality_flag</code></td>
-<td>PASS, FAILED</td>
-<td>Quality assessment</td>
+<td><code>Further Review - Not Likely Reportable</code></td>
+<td>Likely benign; documented for completeness</td>
+<td>Consider context before reporting</td>
+</tr>
+<tr class="odd">
+<td><code>Further Review - Potentially Reportable</code></td>
+<td>Requires additional review; possible pathogenicity</td>
+<td>Prioritize for manual review</td>
+</tr>
+<tr class="even">
+<td><code>Not Evaluated</code></td>
+<td>CNV not yet curated</td>
+<td>Pending review</td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="cnv-file-example" class="level3" data-number="6.4">
 <h3 data-number="6.4" class="anchored" data-anchor-id="cnv-file-example"><span class="header-section-number">6.4</span> CNV File Example</h3>
-<p>Here’s a properly formatted CNV file with test data:</p>
-<pre><code>chr    start       end         cn   gene           cnv_impact   cnv_type
-1      1000000     2000000     0    Gene1;Gene2     Exonic       DEL
-2      50000000    51000000    3    Gene3           Intronic     DUP
-3      100000000   101500000   2    Gene4;Gene5       Intergenic   NORMAL
-10     80000000    81000000    1    Gene6;Gene7    Exonic       DEL</code></pre>
+<p>Here’s a properly formatted CNV file with real test data:</p>
+<pre><code>1752094007.21964    test_sample.12.8863035.8865835.DEL  Failed  Ruled Out - Quality Inadequate / Difficult to Assess    NA  2025-07-09T16:46:47Z    nboehler
+1752092239.12654    test_sample.12.2051740.2054739.DEL  Passed  Further Review - Potentially Reportable Het DEL of CACNA1C. Further Review needed   2025-07-09T16:17:19Z    nboehler
+1752091645.91913    test_sample.5.76790253.76840052.DUP Passed  Further Review - Potentially Reportable DUP of F2RL1. Further Review needed.    2025-07-09T16:07:25Z    nboehler
+1752062920.41666    test_sample.7.33090339.33148281.DUP Passed  Further Review - Potentially Reportable DUP overlaps BBS9, RP9. No clear pathogenicity known.   2025-07-09T08:08:40Z    nboehler</code></pre>
 </section>
-<section id="copy-number-states" class="level3" data-number="6.5">
-<h3 data-number="6.5" class="anchored" data-anchor-id="copy-number-states"><span class="header-section-number">6.5</span> Copy Number States</h3>
-<p>Common copy number values and their interpretation:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 32%">
-<col style="width: 42%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Copy Number</th>
-<th>Interpretation</th>
-<th>Clinical Significance</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>0</td>
-<td>Homozygous deletion</td>
-<td>Increased likelihood of pathogenicity (loss of function)</td>
-</tr>
-<tr class="even">
-<td>1</td>
-<td>Heterozygous deletion</td>
-<td>Potentially pathogenic (depending on gene)</td>
-</tr>
-<tr class="odd">
-<td>2</td>
-<td>Normal/diploid</td>
-<td>No copy number change</td>
-</tr>
-<tr class="even">
-<td>3+</td>
-<td>Duplication(s)</td>
-<td>Potentially pathogenic (depending on gene)</td>
-</tr>
-</tbody>
-</table>
+<section id="decoding-sample_interval" class="level3" data-number="6.5">
+<h3 data-number="6.5" class="anchored" data-anchor-id="decoding-sample_interval"><span class="header-section-number">6.5</span> Decoding Sample_Interval</h3>
+<p>The <code>Sample_Interval</code> field (column 2) compactly encodes genomic location and variant type:</p>
+<pre><code>             ┌chr               ┌type
+test_sample.12.8863035.8865835.DEL
+     └sample      └start  └end </code></pre>
+<p>Breakdown:</p>
+<ul>
+<li><strong>sample</strong>: Sample identifier (must match filename prefix)</li>
+<li><strong>chr</strong>: Chromosome (1-22, X, Y)</li>
+<li><strong>start</strong>: Start position (1-based integer)</li>
+<li><strong>end</strong>: End position (1-based integer)<br>
+</li>
+<li><strong>type</strong>: Variant type (DEL = deletion, DUP = duplication)</li>
+</ul>
+<p>This encoding allows IMPACT-VIS to extract coordinates without separate numeric columns.</p>
 </section>
 </section>
 <section id="next-steps" class="level2" data-number="7">
