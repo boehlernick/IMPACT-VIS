@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-7f8108699003509cb59cc62a99ed85dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-084a8ed46300bcb54f1a91d084625b18.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-7f8108699003509cb59cc62a99ed85dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -113,6 +113,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
+<meta name="mermaid-theme" content="neutral">
 <script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
 <script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
 <link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
@@ -881,13 +882,78 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="dependency-graph" class="level2" data-number="4">
 <h2 data-number="4" class="anchored" data-anchor-id="dependency-graph"><span class="header-section-number">4</span> Dependency Graph</h2>
-<p>The following diagram shows how modules depend on each other:</p>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
+<pre class="mermaid mermaid-js">graph TD
+    subgraph "Entry Points"
+        A["app.R"]
+        B["main.R"]
+    end
 
+    subgraph "UI Layer (app/view/)"
+        C["sample_input"]
+        D["plot_settings"]
+        E["filters_ui"]
+        F["main_panel"]
+        G["variant_modal"]
+        H["export_ui"]
+    end
+
+    subgraph "Logic Layer (app/logic/)"
+        I["data_manager"]
+        J["plot_gds"]
+        K["plot_sv"]
+        L["plot_cnv"]
+        M["validators"]
+        N["error_handler"]
+        O["variant_modal_helpers"]
+    end
+
+    subgraph "Style Layer (app/styles/)"
+        P["layout"]
+    end
+
+    A --&gt;|rhino::app| B
+    B --&gt;|module$server| C
+    B --&gt;|module$server| D
+    B --&gt;|module$server| E
+    B --&gt;|module$server| F
+    B --&gt;|module$server| H
+
+    F --&gt;|uses| I
+    F --&gt;|uses| J
+    F --&gt;|uses| K
+    F --&gt;|uses| L
+
+    I --&gt;|calls| M
+    J --&gt;|calls| N
+    K --&gt;|calls| N
+    L --&gt;|calls| N
+
+    G --&gt;|uses| O
+
+    B --&gt;|uses| P
+
+    style A fill:#fff3e0
+    style B fill:#fff3e0
+    style C fill:#e8f5e9
+    style D fill:#e8f5e9
+    style E fill:#e8f5e9
+    style F fill:#e8f5e9
+    style G fill:#e8f5e9
+    style H fill:#e8f5e9
+    style I fill:#fff3e0
+    style J fill:#fff3e0
+    style K fill:#fff3e0
+    style L fill:#fff3e0
+    style M fill:#e1f5ff
+    style N fill:#ffebee
+    style O fill:#fff3e0
+    style P fill:#f3e5f5
+</pre>
 </div>
 <p></p></figure><p></p>
 </div>
@@ -904,7 +970,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-
+<pre class="mermaid mermaid-js">sequenceDiagram
+    participant User
+    participant UI as Shiny UI
+    participant React as Reactive Env
+    participant Logic as Box Modules
+    participant Plot as Plotting
+    
+    User-&gt;&gt;UI: Select sample
+    UI-&gt;&gt;React: Update sample_input$selected
+    React-&gt;&gt;Logic: Trigger data load
+    Logic-&gt;&gt;Logic: Filter variants
+    Logic-&gt;&gt;React: Return data
+    React-&gt;&gt;Plot: Trigger plot update
+    Plot-&gt;&gt;UI: Render plot object
+    UI-&gt;&gt;User: Display plot
+</pre>
 </div>
 <p></p></figure><p></p>
 </div>
@@ -1165,7 +1246,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-
+<pre class="mermaid mermaid-js">graph TD
+    User["👤 User"]
+    UI["🎨 Shiny.Fluent UI&lt;br/&gt;(app/view)"]
+    React["⚡ Reactive Context&lt;br/&gt;(app/main.R)"]
+    Logic["🔧 Logic Modules&lt;br/&gt;(app/logic)"]
+    Data["💾 File I/O&lt;br/&gt;(GDS/TSV/TXT)"]
+    Plot["📊 Plotly Objects"]
+    Display["🖥️ Browser Display"]
+    
+    User --&gt;|Select Sample&lt;br/&gt;Adjust Filters| UI
+    UI --&gt;|Input Event| React
+    React --&gt;|Trigger Load| Logic
+    Logic --&gt;|Query| Data
+    Data --&gt;|Raw Variants| Logic
+    Logic --&gt;|Validate &amp;&lt;br/&gt;Transform| Logic
+    Logic --&gt;|Return Data| React
+    React --&gt;|Trigger Plot| Logic
+    Logic --&gt;|ggplot2 →&lt;br/&gt;ggplotly| Plot
+    Plot --&gt;|Render| Display
+    Display --&gt;|Interactive&lt;br/&gt;Hover/Click| User
+    
+    style User fill:#e1f5ff
+    style UI fill:#f3e5f5
+    style React fill:#fff3e0
+    style Logic fill:#e8f5e9
+    style Data fill:#ffebee
+    style Plot fill:#fce4ec
+    style Display fill:#e0f2f1
+</pre>
 </div>
 <p></p></figure><p></p>
 </div>

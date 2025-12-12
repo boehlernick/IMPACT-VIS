@@ -9,7 +9,7 @@
 <meta name="author" content="Nicholas Boehler">
 <meta name="author" content="Hai-Ying Mary Cheng">
 <meta name="dcterms.date" content="2025-12-11">
-<meta name="description" content="Running IMPACT-VIS with synthetic test data">
+<meta name="description" content="Running IMPACT-VIS">
 
 <title>User Guide</title>
 <style>
@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-3aaea55e995fc5d9e1a890aed536d127.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-194d93fe5581d1a3d2f2e3e4f79d85f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-7f8108699003509cb59cc62a99ed85dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-084a8ed46300bcb54f1a91d084625b18.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-7f8108699003509cb59cc62a99ed85dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -356,48 +356,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#method-2-docker" id="toc-method-2-docker" class="nav-link" data-scroll-target="#method-2-docker"><span class="header-section-number">4.2</span> Method 2: Docker</a></li>
   <li><a href="#method-3-rstudio" id="toc-method-3-rstudio" class="nav-link" data-scroll-target="#method-3-rstudio"><span class="header-section-number">4.3</span> Method 3: RStudio</a></li>
   </ul></li>
-  <li><a href="#first-analysis-5-steps" id="toc-first-analysis-5-steps" class="nav-link" data-scroll-target="#first-analysis-5-steps"><span class="header-section-number">5</span> First Analysis: 5 Steps</a>
+  <li><a href="#first-analysis" id="toc-first-analysis" class="nav-link" data-scroll-target="#first-analysis"><span class="header-section-number">5</span> First Analysis</a>
   <ul class="collapse">
-  <li><a href="#step-1-sample-selection" id="toc-step-1-sample-selection" class="nav-link" data-scroll-target="#step-1-sample-selection"><span class="header-section-number">5.1</span> Step 1: Sample Selection</a></li>
-  <li><a href="#step-2-plot-type-selection" id="toc-step-2-plot-type-selection" class="nav-link" data-scroll-target="#step-2-plot-type-selection"><span class="header-section-number">5.2</span> Step 2: Plot Type Selection</a></li>
-  <li><a href="#step-3-apply-filters-optional" id="toc-step-3-apply-filters-optional" class="nav-link" data-scroll-target="#step-3-apply-filters-optional"><span class="header-section-number">5.3</span> Step 3: Apply Filters (Optional)</a></li>
+  <li><a href="#step-1-initiate-the-app-and-select-a-sample" id="toc-step-1-initiate-the-app-and-select-a-sample" class="nav-link" data-scroll-target="#step-1-initiate-the-app-and-select-a-sample"><span class="header-section-number">5.1</span> Step 1: Initiate the app and select a sample</a></li>
+  <li><a href="#step-2-plot-display-settings" id="toc-step-2-plot-display-settings" class="nav-link" data-scroll-target="#step-2-plot-display-settings"><span class="header-section-number">5.2</span> Step 2: Plot Display Settings</a></li>
+  <li><a href="#step-3-apply-filters" id="toc-step-3-apply-filters" class="nav-link" data-scroll-target="#step-3-apply-filters"><span class="header-section-number">5.3</span> Step 3: Apply Filters</a></li>
   <li><a href="#step-4-explore-the-plot" id="toc-step-4-explore-the-plot" class="nav-link" data-scroll-target="#step-4-explore-the-plot"><span class="header-section-number">5.4</span> Step 4: Explore the Plot</a></li>
   <li><a href="#step-5-export-results" id="toc-step-5-export-results" class="nav-link" data-scroll-target="#step-5-export-results"><span class="header-section-number">5.5</span> Step 5: Export Results</a></li>
   </ul></li>
-  <li><a href="#navigating-the-interface" id="toc-navigating-the-interface" class="nav-link" data-scroll-target="#navigating-the-interface"><span class="header-section-number">6</span> Navigating the Interface</a>
+  <li><a href="#sample-data" id="toc-sample-data" class="nav-link" data-scroll-target="#sample-data"><span class="header-section-number">6</span> Sample Data</a>
   <ul class="collapse">
-  <li><a href="#layout-overview" id="toc-layout-overview" class="nav-link" data-scroll-target="#layout-overview"><span class="header-section-number">6.1</span> Layout Overview</a></li>
-  <li><a href="#key-controls" id="toc-key-controls" class="nav-link" data-scroll-target="#key-controls"><span class="header-section-number">6.2</span> Key Controls</a></li>
+  <li><a href="#about-demo-data" id="toc-about-demo-data" class="nav-link" data-scroll-target="#about-demo-data"><span class="header-section-number">6.1</span> About Demo Data</a></li>
+  <li><a href="#using-your-own-data" id="toc-using-your-own-data" class="nav-link" data-scroll-target="#using-your-own-data"><span class="header-section-number">6.2</span> Using Your Own Data</a></li>
   </ul></li>
-  <li><a href="#common-tasks" id="toc-common-tasks" class="nav-link" data-scroll-target="#common-tasks"><span class="header-section-number">7</span> Common Tasks</a>
+  <li><a href="#using-your-own-data-1" id="toc-using-your-own-data-1" class="nav-link" data-scroll-target="#using-your-own-data-1"><span class="header-section-number">7</span> Using Your Own Data</a>
   <ul class="collapse">
-  <li><a href="#task-1-look-for-disease-causing-variants" id="toc-task-1-look-for-disease-causing-variants" class="nav-link" data-scroll-target="#task-1-look-for-disease-causing-variants"><span class="header-section-number">7.1</span> Task 1: Look for Disease-Causing Variants</a></li>
-  <li><a href="#task-2-find-rare-variants" id="toc-task-2-find-rare-variants" class="nav-link" data-scroll-target="#task-2-find-rare-variants"><span class="header-section-number">7.2</span> Task 2: Find Rare Variants</a></li>
-  <li><a href="#task-3-check-structural-variants" id="toc-task-3-check-structural-variants" class="nav-link" data-scroll-target="#task-3-check-structural-variants"><span class="header-section-number">7.3</span> Task 3: Check Structural Variants</a></li>
-  <li><a href="#task-4-review-copy-number-variants" id="toc-task-4-review-copy-number-variants" class="nav-link" data-scroll-target="#task-4-review-copy-number-variants"><span class="header-section-number">7.4</span> Task 4: Review Copy Number Variants</a></li>
+  <li><a href="#prerequisites-1" id="toc-prerequisites-1" class="nav-link" data-scroll-target="#prerequisites-1"><span class="header-section-number">7.1</span> Prerequisites</a></li>
+  <li><a href="#step-1-organize-your-files" id="toc-step-1-organize-your-files" class="nav-link" data-scroll-target="#step-1-organize-your-files"><span class="header-section-number">7.2</span> Step 1: Organize Your Files</a></li>
+  <li><a href="#step-2-launch-impact-vis" id="toc-step-2-launch-impact-vis" class="nav-link" data-scroll-target="#step-2-launch-impact-vis"><span class="header-section-number">7.3</span> Step 2: Launch IMPACT-VIS</a></li>
+  <li><a href="#step-3-verify-data-loaded" id="toc-step-3-verify-data-loaded" class="nav-link" data-scroll-target="#step-3-verify-data-loaded"><span class="header-section-number">7.4</span> Step 3: Verify Data Loaded</a></li>
   </ul></li>
-  <li><a href="#sample-data" id="toc-sample-data" class="nav-link" data-scroll-target="#sample-data"><span class="header-section-number">8</span> Sample Data</a>
+  <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps"><span class="header-section-number">8</span> Next Steps</a></li>
+  <li><a href="#troubleshooting" id="toc-troubleshooting" class="nav-link" data-scroll-target="#troubleshooting"><span class="header-section-number">9</span> Troubleshooting</a>
   <ul class="collapse">
-  <li><a href="#about-demo-data" id="toc-about-demo-data" class="nav-link" data-scroll-target="#about-demo-data"><span class="header-section-number">8.1</span> About Demo Data</a></li>
-  <li><a href="#using-your-own-data" id="toc-using-your-own-data" class="nav-link" data-scroll-target="#using-your-own-data"><span class="header-section-number">8.2</span> Using Your Own Data</a></li>
+  <li><a href="#error-gds-file-not-found" id="toc-error-gds-file-not-found" class="nav-link" data-scroll-target="#error-gds-file-not-found"><span class="header-section-number">9.1</span> “Error: GDS file not found”</a></li>
+  <li><a href="#slow-performance-app-hangs" id="toc-slow-performance-app-hangs" class="nav-link" data-scroll-target="#slow-performance-app-hangs"><span class="header-section-number">9.2</span> “Slow performance / App hangs”</a></li>
+  <li><a href="#docker-image-wont-build" id="toc-docker-image-wont-build" class="nav-link" data-scroll-target="#docker-image-wont-build"><span class="header-section-number">9.3</span> Docker image won’t build</a></li>
   </ul></li>
-  <li><a href="#using-your-own-data-1" id="toc-using-your-own-data-1" class="nav-link" data-scroll-target="#using-your-own-data-1"><span class="header-section-number">9</span> Using Your Own Data</a>
-  <ul class="collapse">
-  <li><a href="#prerequisites-1" id="toc-prerequisites-1" class="nav-link" data-scroll-target="#prerequisites-1"><span class="header-section-number">9.1</span> Prerequisites</a></li>
-  <li><a href="#step-1-organize-your-files" id="toc-step-1-organize-your-files" class="nav-link" data-scroll-target="#step-1-organize-your-files"><span class="header-section-number">9.2</span> Step 1: Organize Your Files</a></li>
-  <li><a href="#step-2-launch-impact-vis" id="toc-step-2-launch-impact-vis" class="nav-link" data-scroll-target="#step-2-launch-impact-vis"><span class="header-section-number">9.3</span> Step 2: Launch IMPACT-VIS</a></li>
-  <li><a href="#step-3-verify-data-loaded" id="toc-step-3-verify-data-loaded" class="nav-link" data-scroll-target="#step-3-verify-data-loaded"><span class="header-section-number">9.4</span> Step 3: Verify Data Loaded</a></li>
-  </ul></li>
-  <li><a href="#keyboard-shortcuts" id="toc-keyboard-shortcuts" class="nav-link" data-scroll-target="#keyboard-shortcuts"><span class="header-section-number">10</span> Keyboard Shortcuts</a></li>
-  <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps"><span class="header-section-number">11</span> Next Steps</a></li>
-  <li><a href="#troubleshooting" id="toc-troubleshooting" class="nav-link" data-scroll-target="#troubleshooting"><span class="header-section-number">12</span> Troubleshooting</a>
-  <ul class="collapse">
-  <li><a href="#address-already-in-use" id="toc-address-already-in-use" class="nav-link" data-scroll-target="#address-already-in-use"><span class="header-section-number">12.1</span> “Address already in use”</a></li>
-  <li><a href="#error-gds-file-not-found" id="toc-error-gds-file-not-found" class="nav-link" data-scroll-target="#error-gds-file-not-found"><span class="header-section-number">12.2</span> “Error: GDS file not found”</a></li>
-  <li><a href="#slow-performance-app-hangs" id="toc-slow-performance-app-hangs" class="nav-link" data-scroll-target="#slow-performance-app-hangs"><span class="header-section-number">12.3</span> “Slow performance / App hangs”</a></li>
-  <li><a href="#docker-image-wont-build" id="toc-docker-image-wont-build" class="nav-link" data-scroll-target="#docker-image-wont-build"><span class="header-section-number">12.4</span> Docker image won’t build</a></li>
-  </ul></li>
-  <li><a href="#support" id="toc-support" class="nav-link" data-scroll-target="#support"><span class="header-section-number">13</span> Support</a></li>
+  <li><a href="#support" id="toc-support" class="nav-link" data-scroll-target="#support"><span class="header-section-number">10</span> Support</a></li>
   </ul>
 </nav>
     </div>
@@ -412,7 +398,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    Running IMPACT-VIS with synthetic test data
+    Running IMPACT-VIS
   </div>
 </div>
 
@@ -511,101 +497,74 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 data-number="4" class="anchored" data-anchor-id="installation-methods"><span class="header-section-number">4</span> Installation Methods</h2>
 <section id="method-1-local-development-recommended-for-first-time-users" class="level3" data-number="4.1">
 <h3 data-number="4.1" class="anchored" data-anchor-id="method-1-local-development-recommended-for-first-time-users"><span class="header-section-number">4.1</span> Method 1: Local Development (Recommended for First-Time Users)</h3>
-<p>Simplest installation; good for learning and testing.</p>
+<p>This is the simplest method for getting IMPACT-VIS up-and-running.</p>
 <p><strong>Step 1: Clone Repository</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/boehlernick/impact-dev</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> impact-dev</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Step 2: Restore R Environment</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"install.packages('renv'); renv::restore(prompt = FALSE)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This installs all packages with exact versions specified in <code>renv.lock</code>. Takes ~5-10 minutes depending on internet speed.</p>
+<p>This installs all packages with exact versions specified in <code>renv.lock</code>. May take &gt;10 minutes for initial install depending on internet speed.</p>
 <p><strong>Step 3: Launch Application</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"shiny::runApp('app')"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>You should see output:</p>
-<pre><code>Listening on http://127.0.0.1:3838</code></pre>
+<p>You should see output similar to:</p>
+<pre><code>Listening on http://127.0.0.1:xxxx</code></pre>
 <p><strong>Step 4: Open in Browser</strong></p>
-<p>Navigate to http://localhost:3838 in your web browser.</p>
-<p><strong>Troubleshooting</strong>: If port 3838 is already in use, specify a different port:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"shiny::runApp('app', port = 3839)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Click the link in your IDE Navigate to http://127.0.0.1:xxxx in your web browser.</p>
 </section>
 <section id="method-2-docker" class="level3" data-number="4.2">
 <h3 data-number="4.2" class="anchored" data-anchor-id="method-2-docker"><span class="header-section-number">4.2</span> Method 2: Docker</h3>
 <p>Encapsulates all dependencies; consistent across all systems.</p>
 <p><strong>Step 1: Build Image</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/boehlernick/impact-dev</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> impact-dev</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-t</span> impact-vis:latest .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/boehlernick/impact-dev</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> impact-dev</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-t</span> impact-vis:latest .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Takes ~3-5 minutes first time (layer caching speeds up subsequent builds).</p>
 <p><strong>Step 2: Run Container</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 impact-vis:latest</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 impact-vis:latest</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Step 3: Open in Browser</strong></p>
 <p>http://localhost:3838</p>
 <p><strong>To use your own data</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 <span class="dt">\</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> /path/to/your/data:/app/data:ro <span class="dt">\</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  impact-vis:latest</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 <span class="dt">\</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> /path/to/your/data:/app/data:ro <span class="dt">\</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  impact-vis:latest</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="method-3-rstudio" class="level3" data-number="4.3">
 <h3 data-number="4.3" class="anchored" data-anchor-id="method-3-rstudio"><span class="header-section-number">4.3</span> Method 3: RStudio</h3>
 <p>If you use RStudio IDE:</p>
 <ol type="1">
-<li>Open <code>impact-dev/app/main.R</code></li>
+<li>Open <code>impact-dev/app.R</code></li>
 <li>Click “Run App” button in the toolbar</li>
 <li>RStudio opens the app in a new window</li>
 </ol>
 <hr>
 </section>
 </section>
-<section id="first-analysis-5-steps" class="level2" data-number="5">
-<h2 data-number="5" class="anchored" data-anchor-id="first-analysis-5-steps"><span class="header-section-number">5</span> First Analysis: 5 Steps</h2>
-<section id="step-1-sample-selection" class="level3" data-number="5.1">
-<h3 data-number="5.1" class="anchored" data-anchor-id="step-1-sample-selection"><span class="header-section-number">5.1</span> Step 1: Sample Selection</h3>
+<section id="first-analysis" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="first-analysis"><span class="header-section-number">5</span> First Analysis</h2>
+<section id="step-1-initiate-the-app-and-select-a-sample" class="level3" data-number="5.1">
+<h3 data-number="5.1" class="anchored" data-anchor-id="step-1-initiate-the-app-and-select-a-sample"><span class="header-section-number">5.1</span> Step 1: Initiate the app and select a sample</h3>
 <p>When IMPACT-VIS loads, you’ll see:</p>
-<pre><code>┌─────────────────────────────────┐
-│ IMPACT-VIS                      │
-├─────────────────────────────────┤
-│                                 │
-│  Sample Selector ▼ [sample_1]   │
-│                                 │
-└─────────────────────────────────┘</code></pre>
-<p>The app comes with <strong>3 demo samples</strong> pre-loaded: - <code>sample_1</code> - <code>sample_2</code> - <code>sample_3</code></p>
-<p>Select any sample from the dropdown.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../static/sample-selector.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-caption="Sample Selector dropdown in IMPACT-VIS" alt="IMPACT-VIS sample selector"></p>
+</figure>
+</div>
+<p>The app comes with a test_sample pre-loaded. However, you may simply add your input files to the /app/data directory and then select any valid sample from the dropdown.</p>
 </section>
-<section id="step-2-plot-type-selection" class="level3" data-number="5.2">
-<h3 data-number="5.2" class="anchored" data-anchor-id="step-2-plot-type-selection"><span class="header-section-number">5.2</span> Step 2: Plot Type Selection</h3>
+<section id="step-2-plot-display-settings" class="level3" data-number="5.2">
+<h3 data-number="5.2" class="anchored" data-anchor-id="step-2-plot-display-settings"><span class="header-section-number">5.2</span> Step 2: Plot Display Settings</h3>
 <p>In the <strong>Plot Settings</strong> panel (left sidebar), choose:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Plot Type</th>
-<th>Best For</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>SNV Scatter</strong></td>
-<td>Exploring individual variants</td>
-</tr>
-<tr class="even">
-<td><strong>SNV Manhattan</strong></td>
-<td>Genome-wide overview</td>
-</tr>
-<tr class="odd">
-<td><strong>SV Arc</strong></td>
-<td>Structural variant relationships</td>
-</tr>
-<tr class="even">
-<td><strong>CNV Segments</strong></td>
-<td>Copy number alterations</td>
-</tr>
-</tbody>
-</table>
-<p>Default: <strong>SNV Scatter</strong></p>
+<ul>
+<li><strong>Chromosome</strong> to display</li>
+<li><strong>Maximum</strong> number of variants to be plotted on the GDS subplot</li>
+<li>Override settings for maximum variants (caution: memory intensive)</li>
+<li><strong>Dynamic Y-axis scaling</strong> setting will automatically configure the GDS subplot Y-axis in accordance with IMPACT score values of variants currently displayed. Turning this setting off will restrict axis to 0-100.</li>
+</ul>
 </section>
-<section id="step-3-apply-filters-optional" class="level3" data-number="5.3">
-<h3 data-number="5.3" class="anchored" data-anchor-id="step-3-apply-filters-optional"><span class="header-section-number">5.3</span> Step 3: Apply Filters (Optional)</h3>
+<section id="step-3-apply-filters" class="level3" data-number="5.3">
+<h3 data-number="5.3" class="anchored" data-anchor-id="step-3-apply-filters"><span class="header-section-number">5.3</span> Step 3: Apply Filters</h3>
 <p>Adjust filters to focus on variants of interest:</p>
 <ul>
-<li><strong>IMPACT Severity</strong>: HIGH, MODERATE, LOW</li>
 <li><strong>ClinVar Status</strong>: Pathogenic, VUS, Benign</li>
 <li><strong>Allele Frequency</strong>: Set threshold (default 1%)</li>
 <li><strong>Genotype</strong>: Heterozygous, Homozygous, Both</li>
@@ -621,7 +580,7 @@ Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Start with default filters, then progressively narrow down. Most users look for HIGH/MODERATE IMPACT variants that are Pathogenic.</p>
+<p>Start with default IMPACT quick filters, then progressively add custom filters as needed.</p>
 </div>
 </div>
 </section>
@@ -630,7 +589,7 @@ Tip
 <p>Interact with the visualization:</p>
 <ul>
 <li><strong>Hover</strong>: See variant details (name, position, annotations)</li>
-<li><strong>Click</strong>: Open detailed variant modal with full information</li>
+<li><strong>Click</strong>: Open detailed variant modal with additional information</li>
 <li><strong>Zoom</strong>: Click + drag to zoom into region</li>
 <li><strong>Pan</strong>: Hold shift + drag to move around</li>
 <li><strong>Reset</strong>: Double-click to zoom out</li>
@@ -642,144 +601,42 @@ Tip
 <ul>
 <li><strong>CSV</strong>: Tabular variant data (for downstream analysis)</li>
 <li><strong>PNG</strong>: High-resolution plot (for presentations/publications)</li>
-<li><strong>SVG</strong>: Vector format (for editing in Illustrator)</li>
 </ul>
-<p>Click “Download” to save file to your computer.</p>
 <hr>
 </section>
 </section>
-<section id="navigating-the-interface" class="level2" data-number="6">
-<h2 data-number="6" class="anchored" data-anchor-id="navigating-the-interface"><span class="header-section-number">6</span> Navigating the Interface</h2>
-<section id="layout-overview" class="level3" data-number="6.1">
-<h3 data-number="6.1" class="anchored" data-anchor-id="layout-overview"><span class="header-section-number">6.1</span> Layout Overview</h3>
-<pre><code>┌─────────────────────────────────────────────────┐
-│              HEADER (Sample Name, Help)         │
-├─────────────────────┬───────────────────────────┤
-│                     │                           │
-│ LEFT SIDEBAR        │   MAIN PLOT AREA          │
-│ ├─ Sample Selector  │   (Interactive Plot)      │
-│ ├─ Plot Settings    │                           │
-│ ├─ Filters          │                           │
-│ ├─ Tooltips         │                           │
-│ └─ Export           │                           │
-│                     │                           │
-└─────────────────────┴───────────────────────────┘</code></pre>
-</section>
-<section id="key-controls" class="level3" data-number="6.2">
-<h3 data-number="6.2" class="anchored" data-anchor-id="key-controls"><span class="header-section-number">6.2</span> Key Controls</h3>
-<section id="sample-selector" class="level4" data-number="6.2.1">
-<h4 data-number="6.2.1" class="anchored" data-anchor-id="sample-selector"><span class="header-section-number">6.2.1</span> Sample Selector</h4>
-<pre><code>Sample Selector ▼ [sample_1]  [Refresh Data] [Load New...]</code></pre>
-<ul>
-<li><strong>Dropdown</strong>: Choose from available samples</li>
-<li><strong>Refresh</strong>: Reload data from disk</li>
-<li><strong>Load New</strong>: Add new sample directory</li>
-</ul>
-</section>
-<section id="plot-settings" class="level4" data-number="6.2.2">
-<h4 data-number="6.2.2" class="anchored" data-anchor-id="plot-settings"><span class="header-section-number">6.2.2</span> Plot Settings</h4>
-<pre><code>Plot Type ▼ [SNV Scatter]
-Color Scheme ▼ [Default]
-Axis Scale ▼ [Linear]</code></pre>
-</section>
-<section id="filters" class="level4" data-number="6.2.3">
-<h4 data-number="6.2.3" class="anchored" data-anchor-id="filters"><span class="header-section-number">6.2.3</span> Filters</h4>
-<pre><code>✓ IMPACT: HIGH, MODERATE
-✓ ClinVar: Pathogenic, Likely Pathogenic
-Allele Frequency: [0.01]
-Genotype: Any
-✓ Apply Filters</code></pre>
-</section>
-<section id="export" class="level4" data-number="6.2.4">
-<h4 data-number="6.2.4" class="anchored" data-anchor-id="export"><span class="header-section-number">6.2.4</span> Export</h4>
-<pre><code>Format ▼ [PNG]
-[Download Plot] [Download Data]</code></pre>
-<hr>
-</section>
-</section>
-</section>
-<section id="common-tasks" class="level2" data-number="7">
-<h2 data-number="7" class="anchored" data-anchor-id="common-tasks"><span class="header-section-number">7</span> Common Tasks</h2>
-<section id="task-1-look-for-disease-causing-variants" class="level3" data-number="7.1">
-<h3 data-number="7.1" class="anchored" data-anchor-id="task-1-look-for-disease-causing-variants"><span class="header-section-number">7.1</span> Task 1: Look for Disease-Causing Variants</h3>
-<ol type="1">
-<li><strong>Sample</strong> → select your sample</li>
-<li><strong>Plot Settings</strong> → SNV Scatter</li>
-<li><strong>Filters</strong> →
-<ul>
-<li>IMPACT: Check only HIGH</li>
-<li>ClinVar: Check only Pathogenic</li>
-</ul></li>
-<li><strong>Explore</strong> → Click points to see details</li>
-</ol>
-</section>
-<section id="task-2-find-rare-variants" class="level3" data-number="7.2">
-<h3 data-number="7.2" class="anchored" data-anchor-id="task-2-find-rare-variants"><span class="header-section-number">7.2</span> Task 2: Find Rare Variants</h3>
-<ol type="1">
-<li><strong>Filters</strong> →
-<ul>
-<li>Allele Frequency: Set to 0.001 (0.1%)</li>
-<li>ClinVar: Leave unchecked (any status)</li>
-</ul></li>
-<li><strong>Filter</strong> → Apply</li>
-<li><strong>Export</strong> → Download CSV for further analysis</li>
-</ol>
-</section>
-<section id="task-3-check-structural-variants" class="level3" data-number="7.3">
-<h3 data-number="7.3" class="anchored" data-anchor-id="task-3-check-structural-variants"><span class="header-section-number">7.3</span> Task 3: Check Structural Variants</h3>
-<ol type="1">
-<li><strong>Plot Settings</strong> → SV Arc</li>
-<li><strong>Explore</strong> → Hover over arcs to see SV details</li>
-<li><strong>Click</strong> → Open SV detail modal</li>
-</ol>
-</section>
-<section id="task-4-review-copy-number-variants" class="level3" data-number="7.4">
-<h3 data-number="7.4" class="anchored" data-anchor-id="task-4-review-copy-number-variants"><span class="header-section-number">7.4</span> Task 4: Review Copy Number Variants</h3>
-<ol type="1">
-<li><strong>Plot Settings</strong> → CNV Segments</li>
-<li><strong>Filters</strong> → (adjust as needed)</li>
-<li><strong>Export</strong> → PNG for report</li>
-</ol>
-<hr>
-</section>
-</section>
-<section id="sample-data" class="level2" data-number="8">
-<h2 data-number="8" class="anchored" data-anchor-id="sample-data"><span class="header-section-number">8</span> Sample Data</h2>
-<p>The repository includes <strong>demo samples</strong> in <code>app/data/</code>:</p>
+<section id="sample-data" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="sample-data"><span class="header-section-number">6</span> Sample Data</h2>
+<p>The repository includes a <strong>demonstration sample</strong> in <code>app/data/</code>:</p>
 <pre><code>app/data/
-├── sample_1_SNV_IMPACT.gds
-├── sample_1_SV_IMPACT.tsv
-├── sample_1_CNV_IMPACT.txt
-├── sample_2_*.{gds,tsv,txt}
-└── sample_3_*.{gds,tsv,txt}</code></pre>
-<section id="about-demo-data" class="level3" data-number="8.1">
-<h3 data-number="8.1" class="anchored" data-anchor-id="about-demo-data"><span class="header-section-number">8.1</span> About Demo Data</h3>
+├── test_sample_SNV_IMPACT.gds
+├── test_sample_SV_IMPACT.tsv
+└── test_sample_CNV_IMPACT.txt
+</code></pre>
+<section id="about-demo-data" class="level3" data-number="6.1">
+<h3 data-number="6.1" class="anchored" data-anchor-id="about-demo-data"><span class="header-section-number">6.1</span> About Demo Data</h3>
 <ul>
-<li><strong>Chromosomes</strong>: chr1, chr2 only (subset for fast demo)</li>
-<li><strong>Variants</strong>: ~5,000 SNVs, ~100 SVs, ~500 CNVs per sample</li>
-<li><strong>Type</strong>: Synthetic but realistic annotations</li>
-<li><strong>Purpose</strong>: Learning IMPACT-VIS interface</li>
+<li>A small subset of randomly selected variants from UK Biobank whole-genome sequencing samples. All identifying features have been stripped from the variants and genotypes were programatically assigned. Therefore, while these variants have been identified in real samples, the configurations may not be real and should not be interpreted as such. The purpose of the test_sample is to allow users to quickly interact with IMPACT-VIS.</li>
 </ul>
 </section>
-<section id="using-your-own-data" class="level3" data-number="8.2">
-<h3 data-number="8.2" class="anchored" data-anchor-id="using-your-own-data"><span class="header-section-number">8.2</span> Using Your Own Data</h3>
-<p>See <a href="../guides/02-data-preparation.html">Data Preparation</a> for instructions on: - Formatting GDS files - AnnotSV TSV structure - CNV TXT format</p>
+<section id="using-your-own-data" class="level3" data-number="6.2">
+<h3 data-number="6.2" class="anchored" data-anchor-id="using-your-own-data"><span class="header-section-number">6.2</span> Using Your Own Data</h3>
+<p>See <a href="../guides/02-data-preparation.html">Data Preparation</a> for instructions on:</p>
+<ul>
+<li>Formatting GDS files</li>
+<li>AnnotSV TSV structure</li>
+<li>CNV TXT format</li>
+</ul>
 <hr>
 </section>
 </section>
-<section id="using-your-own-data-1" class="level2" data-number="9">
-<h2 data-number="9" class="anchored" data-anchor-id="using-your-own-data-1"><span class="header-section-number">9</span> Using Your Own Data</h2>
+<section id="using-your-own-data-1" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="using-your-own-data-1"><span class="header-section-number">7</span> Using Your Own Data</h2>
 <p>This section assumes you have <strong>preprocessed variant files</strong> from the IMPACT pipeline modules. If you only have raw VCF files, you must first run IMPACT-SNV, IMPACT-SV, and/or IMPACT-CNV preprocessing.</p>
-<section id="prerequisites-1" class="level3" data-number="9.1">
-<h3 data-number="9.1" class="anchored" data-anchor-id="prerequisites-1"><span class="header-section-number">9.1</span> Prerequisites</h3>
+<section id="prerequisites-1" class="level3" data-number="7.1">
+<h3 data-number="7.1" class="anchored" data-anchor-id="prerequisites-1"><span class="header-section-number">7.1</span> Prerequisites</h3>
 <p>You must have completed upstream preprocessing to generate:</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 24%">
-<col style="width: 33%">
-<col style="width: 24%">
-<col style="width: 17%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Data Type</th>
@@ -791,7 +648,7 @@ Genotype: Any
 <tbody>
 <tr class="odd">
 <td>SNV/Indel</td>
-<td><code>{sample}_SNV_IMPACT.gds</code> + <code>.gds_variant_states.rds</code></td>
+<td><code>{sample}_SNV_IMPACT.gds</code></td>
 <td>Yes</td>
 <td>IMPACT-SNV</td>
 </tr>
@@ -811,18 +668,17 @@ Genotype: Any
 </table>
 <p>If you only have raw VCF files, see <a href="https://github.com/boehlernick/IMPACT-SNV">IMPACT-SNV Documentation</a> to preprocess them first.</p>
 </section>
-<section id="step-1-organize-your-files" class="level3" data-number="9.2">
-<h3 data-number="9.2" class="anchored" data-anchor-id="step-1-organize-your-files"><span class="header-section-number">9.2</span> Step 1: Organize Your Files</h3>
+<section id="step-1-organize-your-files" class="level3" data-number="7.2">
+<h3 data-number="7.2" class="anchored" data-anchor-id="step-1-organize-your-files"><span class="header-section-number">7.2</span> Step 1: Organize Your Files</h3>
 <p>Place all sample files directly in <code>app/data/</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /path/to/impact-dev</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Copy preprocessed files</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> /path/to/sample001_SNV_IMPACT.gds app/data/</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> /path/to/sample001_SNV_IMPACT.gds_variant_states.rds app/data/</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> /path/to/sample001_SV_IMPACT.tsv app/data/</span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> /path/to/sample001_CNV_IMPACT.txt app/data/</span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Repeat for additional samples</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /path/to/impact-dev</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Copy preprocessed files</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> /path/to/sample001_SNV_IMPACT.gds app/data/</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> /path/to/sample001_SV_IMPACT.tsv app/data/</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> /path/to/sample001_CNV_IMPACT.txt app/data/</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Repeat for additional samples</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -837,15 +693,14 @@ Important
 </div>
 </div>
 </section>
-<section id="step-2-launch-impact-vis" class="level3" data-number="9.3">
-<h3 data-number="9.3" class="anchored" data-anchor-id="step-2-launch-impact-vis"><span class="header-section-number">9.3</span> Step 2: Launch IMPACT-VIS</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"shiny::runApp('app')"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="step-2-launch-impact-vis" class="level3" data-number="7.3">
+<h3 data-number="7.3" class="anchored" data-anchor-id="step-2-launch-impact-vis"><span class="header-section-number">7.3</span> Step 2: Launch IMPACT-VIS</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"shiny::runApp('app')"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Your samples will appear in the <strong>Sample Selector</strong> dropdown automatically.</p>
 </section>
-<section id="step-3-verify-data-loaded" class="level3" data-number="9.4">
-<h3 data-number="9.4" class="anchored" data-anchor-id="step-3-verify-data-loaded"><span class="header-section-number">9.4</span> Step 3: Verify Data Loaded</h3>
+<section id="step-3-verify-data-loaded" class="level3" data-number="7.4">
+<h3 data-number="7.4" class="anchored" data-anchor-id="step-3-verify-data-loaded"><span class="header-section-number">7.4</span> Step 3: Verify Data Loaded</h3>
 <ol type="1">
-<li>Open http://localhost:3838</li>
 <li>Expand <strong>Sample Selector</strong> dropdown</li>
 <li>Check that your sample IDs appear</li>
 <li>Click “Refresh Data” if samples don’t immediately appear</li>
@@ -855,88 +710,47 @@ Important
 <hr>
 </section>
 </section>
-<section id="keyboard-shortcuts" class="level2" data-number="10">
-<h2 data-number="10" class="anchored" data-anchor-id="keyboard-shortcuts"><span class="header-section-number">10</span> Keyboard Shortcuts</h2>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Shortcut</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>?</code></td>
-<td>Show help</td>
-</tr>
-<tr class="even">
-<td><code>Ctrl+Shift+C</code></td>
-<td>Open console (debugging)</td>
-</tr>
-<tr class="odd">
-<td><code>Shift + Left-Click</code></td>
-<td>Multi-select on plot</td>
-</tr>
-<tr class="even">
-<td><code>Double-Click</code></td>
-<td>Reset zoom</td>
-</tr>
-</tbody>
-</table>
-<hr>
-</section>
-<section id="next-steps" class="level2" data-number="11">
-<h2 data-number="11" class="anchored" data-anchor-id="next-steps"><span class="header-section-number">11</span> Next Steps</h2>
+<section id="next-steps" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="next-steps"><span class="header-section-number">8</span> Next Steps</h2>
 <ul>
 <li><strong>New to R?</strong> See <a href="https://www.r-project.org/about.html">R Basics</a> tutorial</li>
-<li><strong>Want to customize plots?</strong> Read <a href="../guides/04-variant-filtering.html">Plot Customization</a></li>
-<li><strong>Need to load your data?</strong> Follow <a href="../guides/02-data-preparation.html">Data Preparation</a></li>
+<li><strong>Need help loading your data?</strong> Follow <a href="../guides/02-data-preparation.html">Data Preparation</a></li>
 <li><strong>Questions?</strong> Open <a href="https://github.com/boehlernick/impact-dev/issues/new">GitHub Issue</a></li>
 </ul>
 <hr>
 </section>
-<section id="troubleshooting" class="level2" data-number="12">
-<h2 data-number="12" class="anchored" data-anchor-id="troubleshooting"><span class="header-section-number">12</span> Troubleshooting</h2>
-<section id="address-already-in-use" class="level3" data-number="12.1">
-<h3 data-number="12.1" class="anchored" data-anchor-id="address-already-in-use"><span class="header-section-number">12.1</span> “Address already in use”</h3>
-<p>Port 3838 is occupied by another process.</p>
-<p><strong>Solution</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Use a different port</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"shiny::runApp('app', port = 3839)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Or kill the existing process:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">lsof</span> <span class="at">-ti:3838</span> <span class="kw">|</span> <span class="fu">xargs</span> kill <span class="at">-9</span>  <span class="co"># Linux/macOS</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">netstat</span> <span class="at">-ano</span> <span class="kw">|</span> <span class="ex">findstr</span> :3838   <span class="co"># Windows</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="error-gds-file-not-found" class="level3" data-number="12.2">
-<h3 data-number="12.2" class="anchored" data-anchor-id="error-gds-file-not-found"><span class="header-section-number">12.2</span> “Error: GDS file not found”</h3>
+<section id="troubleshooting" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="troubleshooting"><span class="header-section-number">9</span> Troubleshooting</h2>
+<section id="error-gds-file-not-found" class="level3" data-number="9.1">
+<h3 data-number="9.1" class="anchored" data-anchor-id="error-gds-file-not-found"><span class="header-section-number">9.1</span> “Error: GDS file not found”</h3>
 <p>Demo data not properly loaded.</p>
 <p><strong>Solution</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify files exist</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-la</span> app/data/</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co"># If missing, reinstall from GitHub</span></span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/boehlernick/impact-dev</span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> impact-dev</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify files exist</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-la</span> app/data/</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co"># If missing, reinstall from GitHub</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/boehlernick/impact-dev</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> impact-dev</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="slow-performance-app-hangs" class="level3" data-number="12.3">
-<h3 data-number="12.3" class="anchored" data-anchor-id="slow-performance-app-hangs"><span class="header-section-number">12.3</span> “Slow performance / App hangs”</h3>
-<p>Too many samples or too many variants to display.</p>
-<p><strong>Solution</strong>: 1. Reduce sample count (work with 1-2 samples) 2. Increase filtering strictness (e.g., fewer IMPACT levels) 3. Lower <code>num_variants</code> displayed (see <a href="../methods/06-performance.html">Performance</a>)</p>
+<section id="slow-performance-app-hangs" class="level3" data-number="9.2">
+<h3 data-number="9.2" class="anchored" data-anchor-id="slow-performance-app-hangs"><span class="header-section-number">9.2</span> “Slow performance / App hangs”</h3>
+<p>Too many variants to display.</p>
+<p><strong>Solution</strong>: Lower <code>num_variants</code> displayed (see <a href="../methods/06-performance.qmd">Performance</a>)</p>
 </section>
-<section id="docker-image-wont-build" class="level3" data-number="12.4">
-<h3 data-number="12.4" class="anchored" data-anchor-id="docker-image-wont-build"><span class="header-section-number">12.4</span> Docker image won’t build</h3>
+<section id="docker-image-wont-build" class="level3" data-number="9.3">
+<h3 data-number="9.3" class="anchored" data-anchor-id="docker-image-wont-build"><span class="header-section-number">9.3</span> Docker image won’t build</h3>
 <p>Dependency installation failed.</p>
 <p><strong>Solution</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rebuild without cache</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">--no-cache</span> <span class="at">-t</span> impact-vis:latest .</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co"># View full build log</span></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">--progress</span><span class="op">=</span>plain <span class="at">-t</span> impact-vis:latest .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rebuild without cache</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">--no-cache</span> <span class="at">-t</span> impact-vis:latest .</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co"># View full build log</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">--progress</span><span class="op">=</span>plain <span class="at">-t</span> impact-vis:latest .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
 </section>
 </section>
-<section id="support" class="level2" data-number="13">
-<h2 data-number="13" class="anchored" data-anchor-id="support"><span class="header-section-number">13</span> Support</h2>
+<section id="support" class="level2" data-number="10">
+<h2 data-number="10" class="anchored" data-anchor-id="support"><span class="header-section-number">10</span> Support</h2>
 <ul>
 <li><strong>Documentation</strong>: https://boehlernick.github.io/impact-dev</li>
 <li><strong>GitHub Issues</strong>: https://github.com/boehlernick/impact-dev/issues</li>

@@ -1,6 +1,6 @@
 ---
 title: "User Guide"
-description: "Running IMPACT-VIS with synthetic test data"
+description: "Running IMPACT-VIS"
 author:
    - name: Nicholas Boehler
      affiliation:
@@ -65,7 +65,7 @@ This quick-start uses **demo data** that has already been preprocessed by IMPACT
 
 ### Method 1: Local Development (Recommended for First-Time Users)
 
-Simplest installation; good for learning and testing.
+This is the simplest method for getting IMPACT-VIS up-and-running.
 
 **Step 1: Clone Repository**
 
@@ -80,7 +80,7 @@ cd impact-dev
 R -e "install.packages('renv'); renv::restore(prompt = FALSE)"
 ```
 
-This installs all packages with exact versions specified in `renv.lock`. Takes ~5-10 minutes depending on internet speed.
+This installs all packages with exact versions specified in `renv.lock`. May take >10 minutes for initial install depending on internet speed.
 
 **Step 3: Launch Application**
 
@@ -88,20 +88,16 @@ This installs all packages with exact versions specified in `renv.lock`. Takes ~
 R -e "shiny::runApp('app')"
 ```
 
-You should see output:
+You should see output similar to:
 
 ```
-Listening on http://127.0.0.1:3838
+Listening on http://127.0.0.1:xxxx
 ```
 
 **Step 4: Open in Browser**
 
-Navigate to http://localhost:3838 in your web browser.
+Click the link in your IDE Navigate to http://127.0.0.1:xxxx in your web browser.
 
-**Troubleshooting**: If port 3838 is already in use, specify a different port:
-```bash
-R -e "shiny::runApp('app', port = 3839)"
-```
 
 ### Method 2: Docker
 
@@ -139,53 +135,37 @@ docker run -p 3838:3838 \
 
 If you use RStudio IDE:
 
-1. Open `impact-dev/app/main.R`
+1. Open `impact-dev/app.R`
 2. Click "Run App" button in the toolbar
 3. RStudio opens the app in a new window
 
 ---
 
-## First Analysis: 5 Steps
+## First Analysis
 
-### Step 1: Sample Selection
+### Step 1: Initiate the app and select a sample
 
 When IMPACT-VIS loads, you'll see:
 
-```
-┌─────────────────────────────────┐
-│ IMPACT-VIS                      │
-├─────────────────────────────────┤
-│                                 │
-│  Sample Selector ▼ [sample_1]   │
-│                                 │
-└─────────────────────────────────┘
-```
+![](../static/sample-selector.png){fig-alt="IMPACT-VIS sample selector" fig-align="center" width="100%" caption="Sample Selector dropdown in IMPACT-VIS"}
 
-The app comes with **3 demo samples** pre-loaded:
-- `sample_1`
-- `sample_2`
-- `sample_3`
 
-Select any sample from the dropdown.
 
-### Step 2: Plot Type Selection
+The app comes with a test_sample pre-loaded. However, you may simply add your input files to the /app/data directory and then select any valid sample from the dropdown.
+
+### Step 2: Plot Display Settings
 
 In the **Plot Settings** panel (left sidebar), choose:
 
-| Plot Type | Best For |
-|-----------|----------|
-| **SNV Scatter** | Exploring individual variants |
-| **SNV Manhattan** | Genome-wide overview |
-| **SV Arc** | Structural variant relationships |
-| **CNV Segments** | Copy number alterations |
+ - **Chromosome** to display
+ - **Maximum** number of variants to be plotted on the GDS subplot
+ - Override settings for maximum variants (caution: memory intensive)
+ - **Dynamic Y-axis scaling** setting will automatically configure the GDS subplot Y-axis in accordance with IMPACT score values of variants currently displayed. Turning this setting off will restrict axis to 0-100.
 
-Default: **SNV Scatter**
-
-### Step 3: Apply Filters (Optional)
+### Step 3: Apply Filters
 
 Adjust filters to focus on variants of interest:
 
-- **IMPACT Severity**: HIGH, MODERATE, LOW
 - **ClinVar Status**: Pathogenic, VUS, Benign
 - **Allele Frequency**: Set threshold (default 1%)
 - **Genotype**: Heterozygous, Homozygous, Both
@@ -193,7 +173,7 @@ Adjust filters to focus on variants of interest:
 Click "Apply Filters" to update plot.
 
 ::: {.callout-tip}
-Start with default filters, then progressively narrow down. Most users look for HIGH/MODERATE IMPACT variants that are Pathogenic.
+Start with default IMPACT quick filters, then progressively add custom filters as needed.
 :::
 
 ### Step 4: Explore the Plot
@@ -201,7 +181,7 @@ Start with default filters, then progressively narrow down. Most users look for 
 Interact with the visualization:
 
 - **Hover**: See variant details (name, position, annotations)
-- **Click**: Open detailed variant modal with full information
+- **Click**: Open detailed variant modal with additional information
 - **Zoom**: Click + drag to zoom into region
 - **Pan**: Hold shift + drag to move around
 - **Reset**: Double-click to zoom out
@@ -212,121 +192,30 @@ In the **Export** panel:
 
 - **CSV**: Tabular variant data (for downstream analysis)
 - **PNG**: High-resolution plot (for presentations/publications)
-- **SVG**: Vector format (for editing in Illustrator)
-
-Click "Download" to save file to your computer.
 
 ---
 
-## Navigating the Interface
-
-### Layout Overview
-
-```
-┌─────────────────────────────────────────────────┐
-│              HEADER (Sample Name, Help)         │
-├─────────────────────┬───────────────────────────┤
-│                     │                           │
-│ LEFT SIDEBAR        │   MAIN PLOT AREA          │
-│ ├─ Sample Selector  │   (Interactive Plot)      │
-│ ├─ Plot Settings    │                           │
-│ ├─ Filters          │                           │
-│ ├─ Tooltips         │                           │
-│ └─ Export           │                           │
-│                     │                           │
-└─────────────────────┴───────────────────────────┘
-```
-
-### Key Controls
-
-#### Sample Selector
-```
-Sample Selector ▼ [sample_1]  [Refresh Data] [Load New...]
-```
-- **Dropdown**: Choose from available samples
-- **Refresh**: Reload data from disk
-- **Load New**: Add new sample directory
-
-#### Plot Settings
-```
-Plot Type ▼ [SNV Scatter]
-Color Scheme ▼ [Default]
-Axis Scale ▼ [Linear]
-```
-
-#### Filters
-```
-✓ IMPACT: HIGH, MODERATE
-✓ ClinVar: Pathogenic, Likely Pathogenic
-Allele Frequency: [0.01]
-Genotype: Any
-✓ Apply Filters
-```
-
-#### Export
-```
-Format ▼ [PNG]
-[Download Plot] [Download Data]
-```
-
----
-
-## Common Tasks
-
-### Task 1: Look for Disease-Causing Variants
-
-1. **Sample** → select your sample
-2. **Plot Settings** → SNV Scatter
-3. **Filters** → 
-   - IMPACT: Check only HIGH
-   - ClinVar: Check only Pathogenic
-4. **Explore** → Click points to see details
-
-### Task 2: Find Rare Variants
-
-1. **Filters** → 
-   - Allele Frequency: Set to 0.001 (0.1%)
-   - ClinVar: Leave unchecked (any status)
-2. **Filter** → Apply
-3. **Export** → Download CSV for further analysis
-
-### Task 3: Check Structural Variants
-
-1. **Plot Settings** → SV Arc
-2. **Explore** → Hover over arcs to see SV details
-3. **Click** → Open SV detail modal
-
-### Task 4: Review Copy Number Variants
-
-1. **Plot Settings** → CNV Segments
-2. **Filters** → (adjust as needed)
-3. **Export** → PNG for report
-
----
 
 ## Sample Data
 
-The repository includes **demo samples** in `app/data/`:
+The repository includes a **demonstration sample** in `app/data/`:
 
 ```
 app/data/
-├── sample_1_SNV_IMPACT.gds
-├── sample_1_SV_IMPACT.tsv
-├── sample_1_CNV_IMPACT.txt
-├── sample_2_*.{gds,tsv,txt}
-└── sample_3_*.{gds,tsv,txt}
+├── test_sample_SNV_IMPACT.gds
+├── test_sample_SV_IMPACT.tsv
+└── test_sample_CNV_IMPACT.txt
+
 ```
 
 ### About Demo Data
 
-- **Chromosomes**: chr1, chr2 only (subset for fast demo)
-- **Variants**: ~5,000 SNVs, ~100 SVs, ~500 CNVs per sample
-- **Type**: Synthetic but realistic annotations
-- **Purpose**: Learning IMPACT-VIS interface
+ - A small subset of randomly selected variants from UK Biobank whole-genome sequencing samples. All identifying features have been stripped from the variants and genotypes were programatically assigned. Therefore, while these variants have been identified in real samples, the configurations may not be real and should not be interpreted as such. The purpose of the test_sample is to allow users to quickly interact with IMPACT-VIS.
 
 ### Using Your Own Data
 
 See [Data Preparation](02-data-preparation.qmd) for instructions on:
+
 - Formatting GDS files
 - AnnotSV TSV structure
 - CNV TXT format
@@ -343,7 +232,7 @@ You must have completed upstream preprocessing to generate:
 
 | Data Type | Expected File | Required? | Source |
 |-----------|---------------|-----------|--------|
-| SNV/Indel | `{sample}_SNV_IMPACT.gds` + `.gds_variant_states.rds` | Yes | IMPACT-SNV |
+| SNV/Indel | `{sample}_SNV_IMPACT.gds` | Yes | IMPACT-SNV |
 | Structural Variants | `{sample}_SV_IMPACT.tsv` | No | IMPACT-SV |
 | Copy Number Variants | `{sample}_CNV_IMPACT.txt` | No | IMPACT-CNV |
 
@@ -358,7 +247,6 @@ cd /path/to/impact-dev
 
 # Copy preprocessed files
 cp /path/to/sample001_SNV_IMPACT.gds app/data/
-cp /path/to/sample001_SNV_IMPACT.gds_variant_states.rds app/data/
 cp /path/to/sample001_SV_IMPACT.tsv app/data/
 cp /path/to/sample001_CNV_IMPACT.txt app/data/
 
@@ -379,53 +267,26 @@ Your samples will appear in the **Sample Selector** dropdown automatically.
 
 ### Step 3: Verify Data Loaded
 
-1. Open http://localhost:3838
-2. Expand **Sample Selector** dropdown
-3. Check that your sample IDs appear
-4. Click "Refresh Data" if samples don't immediately appear
-5. Select a sample and verify plot loads
+1. Expand **Sample Selector** dropdown
+2. Check that your sample IDs appear
+3. Click "Refresh Data" if samples don't immediately appear
+4. Select a sample and verify plot loads
 
 For detailed troubleshooting, see [Data Preparation](02-data-preparation.qmd).
 
 ---
 
-## Keyboard Shortcuts
-
-| Shortcut | Action |
-|----------|--------|
-| `?` | Show help |
-| `Ctrl+Shift+C` | Open console (debugging) |
-| `Shift + Left-Click` | Multi-select on plot |
-| `Double-Click` | Reset zoom |
-
----
 
 ## Next Steps
 
 - **New to R?** See [R Basics](https://www.r-project.org/about.html) tutorial
-- **Want to customize plots?** Read [Plot Customization](04-variant-filtering.qmd)
-- **Need to load your data?** Follow [Data Preparation](02-data-preparation.qmd)
+- **Need help loading your data?** Follow [Data Preparation](02-data-preparation.qmd)
 - **Questions?** Open [GitHub Issue](https://github.com/boehlernick/impact-dev/issues/new)
 
 ---
 
 ## Troubleshooting
 
-### "Address already in use"
-
-Port 3838 is occupied by another process.
-
-**Solution**:
-```bash
-# Use a different port
-R -e "shiny::runApp('app', port = 3839)"
-```
-
-Or kill the existing process:
-```bash
-lsof -ti:3838 | xargs kill -9  # Linux/macOS
-netstat -ano | findstr :3838   # Windows
-```
 
 ### "Error: GDS file not found"
 
@@ -443,12 +304,10 @@ cd impact-dev
 
 ### "Slow performance / App hangs"
 
-Too many samples or too many variants to display.
+Too many variants to display.
 
 **Solution**:
-1. Reduce sample count (work with 1-2 samples)
-2. Increase filtering strictness (e.g., fewer IMPACT levels)
-3. Lower `num_variants` displayed (see [Performance](../methods/06-performance.qmd))
+Lower `num_variants` displayed (see [Performance](../methods/06-performance.qmd))
 
 ### Docker image won't build
 

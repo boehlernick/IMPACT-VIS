@@ -15,16 +15,17 @@ date: last-modified
 IMPACT-VIS is an R Shiny application implemented following Rhinoverse guidelines for modularity and reproducibility. It serves as the visualization and curation component of the broader IMPACT pipeline, supporting interactive interpretation of preprocessed genomic variants.
 
 ::: {.callout-important}
-## System Scope & Boundaries
+## System Scope
 
 **IMPACT-VIS Responsibilities** (This Application):
+
 - Load and validate preprocessed variant files (GDS, AnnotSV TSV, CNV TXT)
 - Apply user-requested filtering and sorting on loaded variants
 - Render the interactive IMPACT Plot with unified genome visualization
 - Enable variant-level curation and annotation
-- Export filtered variant sets for publication
 
 **Upstream IMPACT Modules** (Separate Pipelines):
+
 - **IMPACT-SNV**: VCF normalization → GDS conversion → FAVOR annotation → IMPACT scoring
 - **IMPACT-SV**: SV VCF → AnnotSV annotation → Phenotype-aware filtering → ACMG classification
 - **IMPACT-CNV**: CNV VCF → SCIP processing → Read-depth validation → Phenotype prioritization
@@ -38,8 +39,7 @@ The IMPACT workflow produces comprehensive preprocessed variant files (SNVs, SVs
 
 1. **Unified Interface**: Enable simultaneous exploration of SNVs/Indels, SVs, and CNVs alongside phenotype-driven prioritization
 2. **Reproducible Curation**: Persist user classifications and annotations for reproducible variant review workflows
-3. **Publication Integration**: Support export of variants, figures, and annotations for manuscript preparation
-4. **Phenotype-Aware Prioritization**: Visualize IMPACT tier-based scoring and gene–disease associations from Open Targets
+3. **Phenotype-Aware Prioritization**: Visualize IMPACT tier-based scoring and gene–disease associations from Open Targets
 
 ### Design Philosophy
 

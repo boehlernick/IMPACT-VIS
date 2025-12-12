@@ -324,7 +324,6 @@ server <- function(input, output, session) {
 
 ## Dependency Graph
 
-The following diagram shows how modules depend on each other:
 
 ```{mermaid}
 graph TD
@@ -332,7 +331,7 @@ graph TD
         A["app.R"]
         B["main.R"]
     end
-    
+
     subgraph "UI Layer (app/view/)"
         C["sample_input"]
         D["plot_settings"]
@@ -341,7 +340,7 @@ graph TD
         G["variant_modal"]
         H["export_ui"]
     end
-    
+
     subgraph "Logic Layer (app/logic/)"
         I["data_manager"]
         J["plot_gds"]
@@ -351,32 +350,32 @@ graph TD
         N["error_handler"]
         O["variant_modal_helpers"]
     end
-    
+
     subgraph "Style Layer (app/styles/)"
         P["layout"]
     end
-    
+
     A -->|rhino::app| B
     B -->|module$server| C
     B -->|module$server| D
     B -->|module$server| E
     B -->|module$server| F
     B -->|module$server| H
-    
+
     F -->|uses| I
     F -->|uses| J
     F -->|uses| K
     F -->|uses| L
-    
+
     I -->|calls| M
     J -->|calls| N
     K -->|calls| N
     L -->|calls| N
-    
+
     G -->|uses| O
-    
+
     B -->|uses| P
-    
+
     style A fill:#fff3e0
     style B fill:#fff3e0
     style C fill:#e8f5e9

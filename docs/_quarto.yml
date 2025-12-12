@@ -105,6 +105,8 @@ website:
 
 format:
   html:
+    mermaid: 
+      theme: neutral
     respect-user-color-scheme: true
     theme:
       light: cerulean
@@ -124,7 +126,6 @@ format:
 execute:
   freeze: true
   cache: true
-  eval: false
 
 # Metadata for journal submissions
 metadata-files:
