@@ -89,39 +89,75 @@ app/data/
 
 ### Overview
 
-**GDS** (Genomic Data Structure) is an optimized binary format for genomic data, accessed via the **SeqArray** package.
+**GDS** (Genomic Data Structure) is an optimized binary format for genomic variant data, accessed via the **SeqArray** package.
 
 ::: {.callout-note}
 GDS files are created from VCF files using the SeqArray `vcf2gds()` function in the IMPACT-SNV preprocessing module.
 :::
 
-### Required GDS Fields
+### Required GDS nodes (what IMPACT-VIS validates)
 
-| Field | Type | Example | Description |
-|-------|------|---------|-------------|
-| `variant.id` | integer | 1, 2, 3... | Unique variant identifier |
-| `position` | integer | 1000000 | Genomic position (1-based) |
-| `chromosome` | character | "1", "2", ..., "X" | Chromosome ID |
-| `ref` | character | "A" | Reference allele |
-| `alt` | character | "T" | Alternate allele |
+IMPACT-VIS validates that a candidate SNV/Indel GDS file can be opened with SeqArray and has non-zero variant and sample counts.
 
-### Required Annotations
+At minimum, the file must contain these core SeqArray nodes:
 
-IMPACT-VIS requires annotation fields to be present in GDS files produced by favorannotator in the IMPACT-SNV preprocessing module:
+| Node (SeqArray path) | Type (typical) | Description |
+|---|---|---|
+| `variant.id` | integer/character | Variant identifier vector used for filtering and subsetting |
+| `chromosome` | integer/character | Per-variant chromosome identifier (stored as numeric in many SeqArray pipelines) |
+| `position` | integer | 1-based genomic position |
+| `sample.id` | character | Sample identifiers |
+| `genotype` | integer | Genotype array (required by validator; used implicitly by SeqArray format) |
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `annotation/info/FunctionalAnnotation/VarInfo` | character | FAVOR identifier |
-| `annotation/info/impact_score` | numeric | Numerical impact severity score (higher = more severe) |
-| `annotation/info/tier` | integer | Tier classification (1-4) |
-| `annotation/info/FunctionalAnnotation/clnsig` | character | ClinVar clinical significance (Pathogenic, Benign, VUS, etc.) |
-| `annotation/info/FunctionalAnnotation/bravo_af` | numeric | BRAVO allele frequency (0-1) |
-| `annotation/info/FunctionalAnnotation/clndn` | character | ClinVar disease name |
-| `annotation/info/FunctionalAnnotation/aloft_prediction` | character | Predicted impact (e.g., frameshift, missense) |
-| `annotation/info/FunctionalAnnotation/aloft_value` | numeric | ALoFT numerical score |
-| `annotation/info/FunctionalAnnotation/genecode_comprehensive_info` | character | Gene and transcript information |
-| `annotation/info/impact_score_calc` | character | Calculation method for impact score |
-| *180+ additional fields* | various | Additional FunctionalAnnotation fields from FAVOR database (gnomAD_AF, phylop_score, etc.) |
+::: {.callout-note}
+## Alleles in SeqArray
+
+The schema reference describes alleles via the `allele` node (ref/alt as a 2-column character matrix), not separate `ref` and `alt` nodes. IMPACT-VIS does not currently require `allele` for plotting, but it is expected in standard SeqArray GDS.
+:::
+
+### Required annotations (what the app actually reads)
+
+IMPACT-VIS expects IMPACT-SNV/favorannotator-style annotation nodes under `annotation/info/`.
+
+**Validation requirement (hard):** the validator requires at least one of:
+
+- `annotation/info/impact_score`, or
+- `annotation/info/impact_score_calc`
+
+and it requires:
+
+- `annotation/info/FunctionalAnnotation/VarInfo`
+
+**Fields used for plotting/tooltips and filtering:** when present, the loader reads the following nodes to build the SNV dataframe used in the plot and variant modal.
+
+| Node (SeqArray path) | Used for | Notes |
+|---|---|---|
+| `annotation/info/impact_score` | Ranking + y-axis | Variants are ranked by this score and the top $N$ are visualized |
+| `annotation/info/impact_score_calc` | Tooltip | Displayed as the IMPACT scoring method/version |
+| `annotation/info/tier` | Filtering + coloring | Tier filtering is applied on-disk via SeqArray filters |
+| `annotation/info/FunctionalAnnotation/VarInfo` | Tooltip | Functional consequence string (e.g., VEP consequence terms) |
+| `annotation/info/FunctionalAnnotation/genecode_comprehensive_info` | Gene filter + tooltip | Used for gene-based filtering and display |
+| `annotation/info/FunctionalAnnotation/clnsig` | ClinVar filter + tooltip | Used for ClinVar-based filtering; stored values may use pipes/underscores |
+| `annotation/info/FunctionalAnnotation/clndn` | Tooltip | ClinVar disease name |
+| `annotation/info/FunctionalAnnotation/bravo_af` | Frequency filter + tooltip | Used for optional Bravo AF threshold filtering |
+| `annotation/info/FunctionalAnnotation/aloft_description` | Tooltip | Note: IMPACT-VIS currently reads `aloft_description` (not `aloft_prediction`) |
+| `annotation/info/FunctionalAnnotation/aloft_value` | Tooltip | ALoFT numerical score |
+| `$dosage` | Tooltip (REF/ALT counts) | Dosage matrices are used to infer genotype counts for the first sample |
+| `$dosage_alt` | Genotype filter + point shape | Used for genotype filtering (het vs hom-alt) and point shape (diamond for ALT$\ge 2$) |
+
+::: {.callout-important}
+## Current genotype assumption in IMPACT-VIS
+
+IMPACT-VIS treats the GDS as effectively **single-sample** for genotype-derived columns by taking the **first sample** in `$dosage`/`$dosage_alt`.
+
+If you provide a multi-sample GDS, the app will still validate it, but genotype-driven fields (REF/ALT/Shape and genotype filters) will reflect only the first sample.
+:::
+
+::: {.callout-note}
+## ClinVar term matching
+
+For ClinVar filtering, IMPACT-VIS normalizes both UI selections and `clnsig` values by lowercasing and collapsing punctuation/underscores/spaces. A record can contain multiple ClinVar terms (e.g., `Pathogenic|Likely_pathogenic`), and a variant matches if any term matches the selected filter.
+:::
 
 
 
@@ -133,11 +169,17 @@ IMPACT-VIS requires annotation fields to be present in GDS files produced by fav
 
 ### Overview
 
-Structural variant data in **AnnotSV** tab-separated format. IMPACT-VIS expects TSV files annotated by the AnnotSV tool, which adds comprehensive genomic annotations to structural variant calls.
+Structural variant (SV) data are provided as **tab-delimited AnnotSV tables** generated by the IMPACT-SV preprocessing pipeline. IMPACT-VIS does not accept raw SV VCF directly; it expects the AnnotSV TSV output (with IMPACT-specific QC annotations).
+
+Internally, IMPACT-VIS uses the TSV for:
+
+- **Validation** (presence of core AnnotSV columns and supported SV types).
+- **Plotting** SVs by type across the genome and filtering by per-variant QC.
+- **Optional genotype-driven display/filtering** using the first sample genotype column.
 
 ### Required Columns
 
-The following columns **must be present** for IMPACT-VIS to load and display SV data:
+The following columns **must be present** for IMPACT-VIS to validate and load the SV file:
 
 | Column | Type | Example | Description |
 |--------|------|---------|-------------|
@@ -145,10 +187,36 @@ The following columns **must be present** for IMPACT-VIS to load and display SV 
 | `SV_chrom` | character | 10, 11, X | Chromosome (1-22, X, Y) |
 | `SV_start` | integer | 1368865 | Start position (1-based) |
 | `SV_end` | integer | 1368865 | End position (1-based) |
-| `SV_length` | integer | 66 or -1470 | Size in bp (positive=insertion, negative=deletion) |
-| `SV_type` | character | DEL, DUP, INS, INV, TRA | Structural variant type |
+| `SV_type` | character | DEL, DUP, INS, INV, TRA, BND | Structural variant type (must be one of: DEL, DUP, INS, INV, TRA, BND, CNV) |
 | `Samples_ID` | character | test_sample | Sample identifier |
-| `Gene_name` | character | Gene1, Gene2 | Affected gene symbol(s) |
+
+::: {.callout-note}
+## Coordinate rule
+
+For validation, IMPACT-VIS requires `SV_start < SV_end` in the first 100 rows it inspects.
+
+This means that **breakend-style rows** (e.g., some BND/TRA representations where start == end) may currently fail validation.
+:::
+
+### Columns Used by IMPACT-VIS
+
+In addition to the required columns above, the following columns are used by the UI/plotting layer when present:
+
+| Column | Why it matters in IMPACT-VIS |
+|--------|------------------------------|
+| `READ_SUPPORT_FILTERING` | IMPACT-SV QC label. By default, the SV plot **shows only rows with `PASSED`**; users can enable “Show variants failing QC” to include the rest. |
+| `ACMG_class` | Enables the “ACMG Class” filter for SVs (values are treated as strings; `NA` is handled explicitly). |
+| `Gene_name` | Displayed in the SV modal and tooltips; commonly a semicolon-delimited gene list from AnnotSV. |
+
+### Genotype column (how IMPACT-VIS reads it)
+
+SV genotype in IMPACT-VIS is not sourced from a fixed column name. Instead, the app looks for the VCF-style columns:
+
+- It finds the `FORMAT` column.
+- It then treats the **next column** (typically the sample column, e.g., `test_sample`) as the genotype-bearing field.
+- The genotype is parsed as the substring before the first `:` and normalized by converting `|` to `/`. Note future versions may support phased genotypes.
+
+This supports optional filtering (e.g., heterozygous vs homozygous alt) and display (diamond vs circle marker).
 
 ### Optional but Useful Columns
 
@@ -165,6 +233,12 @@ These columns contain valuable annotations when present:
 | `B_loss_source` | Population loss-of-function evidence |
 | `P_loss_phen` | Phenotypes associated with losses |
 | `P_loss_hpo` | HPO terms for loss-related phenotypes |
+
+::: {.callout-tip}
+## Keep the AnnotSV header intact
+
+IMPACT-VIS reads the TSV **with the original column names** (it does not aggressively rename columns for you). Avoid exporting “cleaned” tables that change headers or drop `FORMAT`/sample columns if you want genotype-aware filtering.
+:::
 
 
 

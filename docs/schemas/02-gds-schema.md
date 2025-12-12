@@ -69,7 +69,7 @@ Comprehensive functional annotations added by favorannotator. This node contains
 
 | Node Path | Type | Example | Description |
 |---|---|---|---|
-| `annotation/info/FunctionalAnnotation/VarInfo` | Character | `missense_variant` | Variant functional classification (from Ensembl VEP) |
+| `annotation/info/FunctionalAnnotation/VarInfo` | Character | `1-1234567-A-T` | FAVOR variant identifier string used as a stable per-variant key |
 | `annotation/info/FunctionalAnnotation/Consequence` | Character | `missense_variant,downstream_gene_variant` | All consequences (may be pipe-separated) |
 | `annotation/info/FunctionalAnnotation/IMPACT_Calc` | Character | `HIGH` | Variant impact (HIGH, MODERATE, LOW, MODIFIER) |
 

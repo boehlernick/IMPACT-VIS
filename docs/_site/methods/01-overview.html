@@ -8,7 +8,7 @@
 
 <meta name="author" content="Nicholas Boehler">
 <meta name="author" content="Hai-Ying Mary Cheng">
-<meta name="dcterms.date" content="2025-12-11">
+<meta name="dcterms.date" content="2025-12-12">
 <meta name="description" content="High-level architecture and data flow of IMPACT-VIS">
 
 <title>System Overview</title>
@@ -417,17 +417,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#reactive-programming-model" id="toc-reactive-programming-model" class="nav-link" data-scroll-target="#reactive-programming-model"><span class="header-section-number">5</span> Reactive Programming Model</a></li>
   <li><a href="#module-dependency-graph" id="toc-module-dependency-graph" class="nav-link" data-scroll-target="#module-dependency-graph"><span class="header-section-number">6</span> Module Dependency Graph</a></li>
   <li><a href="#error-handling-strategy" id="toc-error-handling-strategy" class="nav-link" data-scroll-target="#error-handling-strategy"><span class="header-section-number">7</span> Error Handling Strategy</a></li>
-  <li><a href="#performance-characteristics" id="toc-performance-characteristics" class="nav-link" data-scroll-target="#performance-characteristics"><span class="header-section-number">8</span> Performance Characteristics</a></li>
-  <li><a href="#reproducibility-versioning" id="toc-reproducibility-versioning" class="nav-link" data-scroll-target="#reproducibility-versioning"><span class="header-section-number">9</span> Reproducibility &amp; Versioning</a></li>
-  <li><a href="#design-principles" id="toc-design-principles" class="nav-link" data-scroll-target="#design-principles"><span class="header-section-number">10</span> Design Principles</a>
+  <li><a href="#reproducibility-versioning" id="toc-reproducibility-versioning" class="nav-link" data-scroll-target="#reproducibility-versioning"><span class="header-section-number">8</span> Reproducibility &amp; Versioning</a></li>
+  <li><a href="#design-principles" id="toc-design-principles" class="nav-link" data-scroll-target="#design-principles"><span class="header-section-number">9</span> Design Principles</a>
   <ul class="collapse">
-  <li><a href="#modularity" id="toc-modularity" class="nav-link" data-scroll-target="#modularity"><span class="header-section-number">10.1</span> 1. Modularity</a></li>
-  <li><a href="#memory-efficiency" id="toc-memory-efficiency" class="nav-link" data-scroll-target="#memory-efficiency"><span class="header-section-number">10.2</span> 2. Memory Efficiency</a></li>
-  <li><a href="#user-centric-design" id="toc-user-centric-design" class="nav-link" data-scroll-target="#user-centric-design"><span class="header-section-number">10.3</span> 3. User-Centric Design</a></li>
-  <li><a href="#scientific-rigor" id="toc-scientific-rigor" class="nav-link" data-scroll-target="#scientific-rigor"><span class="header-section-number">10.4</span> 4. Scientific Rigor</a></li>
+  <li><a href="#modularity" id="toc-modularity" class="nav-link" data-scroll-target="#modularity"><span class="header-section-number">9.1</span> 1. Modularity</a></li>
+  <li><a href="#memory-efficiency" id="toc-memory-efficiency" class="nav-link" data-scroll-target="#memory-efficiency"><span class="header-section-number">9.2</span> 2. Memory Efficiency</a></li>
+  <li><a href="#user-centric-design" id="toc-user-centric-design" class="nav-link" data-scroll-target="#user-centric-design"><span class="header-section-number">9.3</span> 3. User-Centric Design</a></li>
   </ul></li>
-  <li><a href="#key-technologies" id="toc-key-technologies" class="nav-link" data-scroll-target="#key-technologies"><span class="header-section-number">11</span> Key Technologies</a></li>
-  <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps"><span class="header-section-number">12</span> Next Steps</a></li>
+  <li><a href="#key-technologies" id="toc-key-technologies" class="nav-link" data-scroll-target="#key-technologies"><span class="header-section-number">10</span> Key Technologies</a></li>
+  <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps"><span class="header-section-number">11</span> Next Steps</a></li>
   </ul>
 </nav>
     </div>
@@ -474,7 +472,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 11, 2025</p>
+      <p class="date">December 12, 2025</p>
     </div>
   </div>
   
@@ -553,7 +551,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     G["Export&lt;br/&gt;(CSV, PNG, SVG)"]
     
     A --&gt;|Preprocessing| B
-    B --&gt;|Load &amp; Validate| D
+    B --&gt;|Load &amp; Validate| C
+    C --&gt;|Orchestrate| D
     D --&gt;|Render| E
     D --&gt;|Plot| F
     E --&gt;|Interact| F
@@ -738,7 +737,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p></p><figure class="figure"><p></p>
 <div>
 <pre class="mermaid mermaid-js">graph LR
-    A["GDS File&lt;br/&gt;~500 MB"] --&gt;|SeqArray| B["Open Handle&lt;br/&gt;(on-disk)"]
+    A["GDS File&lt;br/&gt;~100 MB"] --&gt;|SeqArray| B["Open Handle&lt;br/&gt;(on-disk)"]
     B --&gt;|setFilter| C["Filter&lt;br/&gt;(disk)"]
     C --&gt;|getAfter filter| D["Subset Data&lt;br/&gt;(RAM)"]
     D --&gt;|Rank &amp; slice| E["Top N variants&lt;br/&gt;(display)"]
@@ -754,7 +753,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p><strong>Key Advantages</strong>: - Full GDS file never loaded into memory - Filtering happens on-disk via SeqArray C++ backend - Only final subset transferred to R - Typical memory footprint: 200-500 MB for 10 samples</p>
+<p><strong>Key Advantages</strong>:</p>
+<ul>
+<li>Full GDS file never loaded into memory</li>
+<li>Filtering happens on-disk via SeqArray C++ backend</li>
+<li>Only final subset transferred to R</li>
+<li>Substantial reduction in memory footprint</li>
+</ul>
 </section>
 </section>
 <section id="reactive-programming-model" class="level2" data-number="5">
@@ -860,93 +865,44 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Continue with visualization</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="performance-characteristics" class="level2" data-number="8">
-<h2 data-number="8" class="anchored" data-anchor-id="performance-characteristics"><span class="header-section-number">8</span> Performance Characteristics</h2>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Operation</th>
-<th>Time (1 Sample)</th>
-<th>Time (10 Samples)</th>
-<th>Memory</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Load GDS (50K variants)</td>
-<td>0.5s</td>
-<td>2.1s</td>
-<td>0.3 GB</td>
-</tr>
-<tr class="even">
-<td>Apply ClinVar filter</td>
-<td>0.2s</td>
-<td>0.8s</td>
-<td>0.1 GB</td>
-</tr>
-<tr class="odd">
-<td>Render scatter plot (5K)</td>
-<td>1.2s</td>
-<td>3.5s</td>
-<td>0.5 GB</td>
-</tr>
-<tr class="even">
-<td>Export CSV</td>
-<td>0.3s</td>
-<td>1.2s</td>
-<td>0.2 GB</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="reproducibility-versioning" class="level2" data-number="9">
-<h2 data-number="9" class="anchored" data-anchor-id="reproducibility-versioning"><span class="header-section-number">9</span> Reproducibility &amp; Versioning</h2>
+<section id="reproducibility-versioning" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="reproducibility-versioning"><span class="header-section-number">8</span> Reproducibility &amp; Versioning</h2>
 <p>IMPACT-VIS ensures reproducibility through:</p>
 <ol type="1">
 <li><strong>Dependency Pinning</strong>: <code>renv.lock</code> specifies exact versions of all R packages</li>
 <li><strong>Runtime Versioning</strong>: Session info captured at runtime</li>
 <li><strong>Docker Containerization</strong>: Full OS + R environment encapsulated</li>
-<li><strong>Test Fixtures</strong>: Sample data included in <code>tests/testthat/fixtures/</code></li>
-<li><strong>CI/CD Testing</strong>: GitHub Actions runs full test suite on every push</li>
 </ol>
 </section>
-<section id="design-principles" class="level2" data-number="10">
-<h2 data-number="10" class="anchored" data-anchor-id="design-principles"><span class="header-section-number">10</span> Design Principles</h2>
-<section id="modularity" class="level3" data-number="10.1">
-<h3 data-number="10.1" class="anchored" data-anchor-id="modularity"><span class="header-section-number">10.1</span> 1. Modularity</h3>
+<section id="design-principles" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="design-principles"><span class="header-section-number">9</span> Design Principles</h2>
+<section id="modularity" class="level3" data-number="9.1">
+<h3 data-number="9.1" class="anchored" data-anchor-id="modularity"><span class="header-section-number">9.1</span> 1. Modularity</h3>
 <ul>
 <li>Each R module (Box) encapsulates a single responsibility</li>
 <li>Clear, documented interfaces between modules</li>
 <li>Facilitates testing and maintenance</li>
 </ul>
 </section>
-<section id="memory-efficiency" class="level3" data-number="10.2">
-<h3 data-number="10.2" class="anchored" data-anchor-id="memory-efficiency"><span class="header-section-number">10.2</span> 2. Memory Efficiency</h3>
+<section id="memory-efficiency" class="level3" data-number="9.2">
+<h3 data-number="9.2" class="anchored" data-anchor-id="memory-efficiency"><span class="header-section-number">9.2</span> 2. Memory Efficiency</h3>
 <ul>
 <li>On-disk processing via SeqArray preferred over in-memory subsetting</li>
 <li>Lazy evaluation for large datasets</li>
 <li>Garbage collection optimizations</li>
 </ul>
 </section>
-<section id="user-centric-design" class="level3" data-number="10.3">
-<h3 data-number="10.3" class="anchored" data-anchor-id="user-centric-design"><span class="header-section-number">10.3</span> 3. User-Centric Design</h3>
+<section id="user-centric-design" class="level3" data-number="9.3">
+<h3 data-number="9.3" class="anchored" data-anchor-id="user-centric-design"><span class="header-section-number">9.3</span> 3. User-Centric Design</h3>
 <ul>
 <li>Fluent UI components familiar to Windows/Office users</li>
 <li>Interactive tooltips with full variant details</li>
-<li>Non-blocking error handling (users can continue working)</li>
-</ul>
-</section>
-<section id="scientific-rigor" class="level3" data-number="10.4">
-<h3 data-number="10.4" class="anchored" data-anchor-id="scientific-rigor"><span class="header-section-number">10.4</span> 4. Scientific Rigor</h3>
-<ul>
-<li>All filtering and ranking algorithms documented with citations</li>
-<li>Validation protocols for input files</li>
-<li>Publication-ready visualizations with customizable aesthetics</li>
+<li>Non-blocking error handling</li>
 </ul>
 </section>
 </section>
-<section id="key-technologies" class="level2" data-number="11">
-<h2 data-number="11" class="anchored" data-anchor-id="key-technologies"><span class="header-section-number">11</span> Key Technologies</h2>
+<section id="key-technologies" class="level2" data-number="10">
+<h2 data-number="10" class="anchored" data-anchor-id="key-technologies"><span class="header-section-number">10</span> Key Technologies</h2>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -999,8 +955,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 </section>
-<section id="next-steps" class="level2" data-number="12">
-<h2 data-number="12" class="anchored" data-anchor-id="next-steps"><span class="header-section-number">12</span> Next Steps</h2>
+<section id="next-steps" class="level2" data-number="11">
+<h2 data-number="11" class="anchored" data-anchor-id="next-steps"><span class="header-section-number">11</span> Next Steps</h2>
 <p>For detailed exploration of each subsystem:</p>
 <ol type="1">
 <li><strong>For SNV/Indel Processing</strong>: See <a href="../methods/02-snv-processing.html">SNV/Indel Processing</a></li>

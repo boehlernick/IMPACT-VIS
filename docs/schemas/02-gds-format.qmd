@@ -25,34 +25,31 @@ GDS (Genomic Data Structure) files store SNV and Indel data in a hierarchical, c
 |-------|------|-------------|---------|
 | `variant.id` | integer | Unique variant identifier | `1, 2, 3, ...` |
 | `position` | integer | Chromosomal position (1-based) | `12345678` |
-| `chromosome` | character | Chromosome name | `chr1`, `chr2`, ..., `chrX` |
-| `allele` | character | Reference/Alt alleles (REF,ALT) | `A,G` |
-| `annotation/id` | character | dbSNP rsID | `rs123456` |
+| `chromosome` | integer/character | Chromosome identifier (SeqArray) | `1`, `2`, ..., `23` (=X) |
+| `allele` | character | Reference/alternate alleles | `A,G` |
+| `annotation/info/impact_score` | numeric | Numerical IMPACT severity score (0–100) | `85.5` |
+| `annotation/info/impact_score_calc` | character | Scoring method | `80 + 20 * 0.275` |
+| `annotation/info/tier` | integer | Tier classification (1–4) | `1` |
 
 ### Genotype Data
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `genotype/data` | integer matrix | Genotype calls (0/1/2) |
+| `genotype` | integer | Genotype array (0/1/2 encoding, SeqArray standard) |
 | `sample.id` | character | Sample identifiers |
-
-### Quality Metrics
-
-| Field | Type | Description | Required |
-|-------|------|-------------|----------|
-| `annotation/format/DP` | integer | Read depth | Yes |
-| `annotation/format/GQ` | integer | Genotype quality | Yes |
-| `annotation/info/QUAL` | numeric | Variant quality | Yes |
+| `$dosage` | integer | Dosage matrix used by IMPACT-VIS for genotype-derived fields |
+| `$dosage_alt` | integer | Alternate allele dosage used for genotype filtering |
 
 ### Functional Annotations
 
 | Field | Type | Description | Source |
 |-------|------|-------------|--------|
-| `annotation/info/IMPACT_score` | numeric | IMPACT pathogenicity score | IMPACT |
-| `annotation/info/ClinVar_Class` | character | ClinVar classification | ClinVar |
-| `annotation/info/BRAVO_AF` | numeric | Allele frequency | BRAVO |
-| `annotation/info/gnomAD_AF` | numeric | Allele frequency | gnomAD |
-| `annotation/info/Consequence` | character | VEP consequence | Ensembl VEP |
+| `annotation/info/FunctionalAnnotation/VarInfo` | character | FAVOR variant identifier string used as a stable per-variant key | FAVOR |
+| `annotation/info/FunctionalAnnotation/Consequence` | character | Variant consequence terms | Ensembl VEP (via favorannotator) |
+| `annotation/info/FunctionalAnnotation/clnsig` | character | ClinVar clinical significance | ClinVar (via favorannotator) |
+| `annotation/info/FunctionalAnnotation/clndn` | character | ClinVar disease name | ClinVar (via favorannotator) |
+| `annotation/info/FunctionalAnnotation/bravo_af` | numeric | BRAVO allele frequency | BRAVO (via favorannotator) |
+| `annotation/info/FunctionalAnnotation/gnomad_af` | numeric | gnomAD allele frequency | gnomAD (via favorannotator) |
 
 ## Optional Annotations
 
@@ -70,7 +67,7 @@ GDS files must pass validation before loading:
 :::
 
 1. **File Structure**: Must be valid SeqArray GDS format
-2. **Required Fields**: All required annotations present
+2. **Required Fields**: Must include SeqArray core nodes, plus IMPACT annotations (`annotation/info/impact_score` or `annotation/info/impact_score_calc`, and `annotation/info/FunctionalAnnotation/VarInfo`)
 3. **Data Types**: Correct types for each field
 4. **Coordinate Validity**: Positions within chromosome bounds
 5. **Allele Format**: REF,ALT comma-separated
@@ -94,23 +91,3 @@ seqSummary(gds)
 seqClose(gds)
 ```
 
-## File Size Considerations
-
-| Variants | Samples | Uncompressed | GDS (LZMA) |
-|----------|---------|--------------|------------|
-| 10,000 | 1 | ~50 MB | ~5 MB |
-| 100,000 | 1 | ~500 MB | ~40 MB |
-| 1,000,000 | 1 | ~5 GB | ~350 MB |
-
-## Performance Tips
-
-1. **Storage Option**: Use `LZMA_RA` compression for best size/speed balance
-2. **Indexing**: GDS automatically indexes for fast random access
-3. **Filtering**: Use `seqSetFilter()` for on-disk filtering (no memory load)
-4. **Chunking**: Process large files in chunks via `seqGetData()`
-
-## See Also
-
-    - [SNV Processing Methods](../methods/02-snv-processing.qmd)
-    - [Data Preparation Guide](../guides/02-data-preparation.qmd)
-    - [Data Manager API](../reference/data_manager.qmd)

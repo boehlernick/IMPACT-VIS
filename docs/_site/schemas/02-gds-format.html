@@ -398,15 +398,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#variant-level-annotations" id="toc-variant-level-annotations" class="nav-link" data-scroll-target="#variant-level-annotations"><span class="header-section-number">1.2.1</span> Variant-Level Annotations</a></li>
   <li><a href="#genotype-data" id="toc-genotype-data" class="nav-link" data-scroll-target="#genotype-data"><span class="header-section-number">1.2.2</span> Genotype Data</a></li>
-  <li><a href="#quality-metrics" id="toc-quality-metrics" class="nav-link" data-scroll-target="#quality-metrics"><span class="header-section-number">1.2.3</span> Quality Metrics</a></li>
-  <li><a href="#functional-annotations" id="toc-functional-annotations" class="nav-link" data-scroll-target="#functional-annotations"><span class="header-section-number">1.2.4</span> Functional Annotations</a></li>
+  <li><a href="#functional-annotations" id="toc-functional-annotations" class="nav-link" data-scroll-target="#functional-annotations"><span class="header-section-number">1.2.3</span> Functional Annotations</a></li>
   </ul></li>
   <li><a href="#optional-annotations" id="toc-optional-annotations" class="nav-link" data-scroll-target="#optional-annotations"><span class="header-section-number">1.3</span> Optional Annotations</a></li>
   <li><a href="#validation-rules" id="toc-validation-rules" class="nav-link" data-scroll-target="#validation-rules"><span class="header-section-number">1.4</span> Validation Rules</a></li>
   <li><a href="#creating-gds-from-vcf" id="toc-creating-gds-from-vcf" class="nav-link" data-scroll-target="#creating-gds-from-vcf"><span class="header-section-number">1.5</span> Creating GDS from VCF</a></li>
-  <li><a href="#file-size-considerations" id="toc-file-size-considerations" class="nav-link" data-scroll-target="#file-size-considerations"><span class="header-section-number">1.6</span> File Size Considerations</a></li>
-  <li><a href="#performance-tips" id="toc-performance-tips" class="nav-link" data-scroll-target="#performance-tips"><span class="header-section-number">1.7</span> Performance Tips</a></li>
-  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also"><span class="header-section-number">1.8</span> See Also</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -493,21 +489,33 @@ Note
 </tr>
 <tr class="odd">
 <td><code>chromosome</code></td>
-<td>character</td>
-<td>Chromosome name</td>
-<td><code>chr1</code>, <code>chr2</code>, …, <code>chrX</code></td>
+<td>integer/character</td>
+<td>Chromosome identifier (SeqArray)</td>
+<td><code>1</code>, <code>2</code>, …, <code>23</code> (=X)</td>
 </tr>
 <tr class="even">
 <td><code>allele</code></td>
 <td>character</td>
-<td>Reference/Alt alleles (REF,ALT)</td>
+<td>Reference/alternate alleles</td>
 <td><code>A,G</code></td>
 </tr>
 <tr class="odd">
-<td><code>annotation/id</code></td>
+<td><code>annotation/info/impact_score</code></td>
+<td>numeric</td>
+<td>Numerical IMPACT severity score (0–100)</td>
+<td><code>85.5</code></td>
+</tr>
+<tr class="even">
+<td><code>annotation/info/impact_score_calc</code></td>
 <td>character</td>
-<td>dbSNP rsID</td>
-<td><code>rs123456</code></td>
+<td>Scoring method</td>
+<td><code>80 + 20 * 0.275</code></td>
+</tr>
+<tr class="odd">
+<td><code>annotation/info/tier</code></td>
+<td>integer</td>
+<td>Tier classification (1–4)</td>
+<td><code>1</code></td>
 </tr>
 </tbody>
 </table>
@@ -515,6 +523,11 @@ Note
 <section id="genotype-data" class="level3" data-number="1.2.2">
 <h3 data-number="1.2.2" class="anchored" data-anchor-id="genotype-data"><span class="header-section-number">1.2.2</span> Genotype Data</h3>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 23%">
+<col style="width: 50%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Field</th>
@@ -524,53 +537,30 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>genotype/data</code></td>
-<td>integer matrix</td>
-<td>Genotype calls (0/1/2)</td>
+<td><code>genotype</code></td>
+<td>integer</td>
+<td>Genotype array (0/1/2 encoding, SeqArray standard)</td>
 </tr>
 <tr class="even">
 <td><code>sample.id</code></td>
 <td>character</td>
 <td>Sample identifiers</td>
 </tr>
-</tbody>
-</table>
-</section>
-<section id="quality-metrics" class="level3" data-number="1.2.3">
-<h3 data-number="1.2.3" class="anchored" data-anchor-id="quality-metrics"><span class="header-section-number">1.2.3</span> Quality Metrics</h3>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Field</th>
-<th>Type</th>
-<th>Description</th>
-<th>Required</th>
-</tr>
-</thead>
-<tbody>
 <tr class="odd">
-<td><code>annotation/format/DP</code></td>
+<td><code>$dosage</code></td>
 <td>integer</td>
-<td>Read depth</td>
-<td>Yes</td>
+<td>Dosage matrix used by IMPACT-VIS for genotype-derived fields</td>
 </tr>
 <tr class="even">
-<td><code>annotation/format/GQ</code></td>
+<td><code>$dosage_alt</code></td>
 <td>integer</td>
-<td>Genotype quality</td>
-<td>Yes</td>
-</tr>
-<tr class="odd">
-<td><code>annotation/info/QUAL</code></td>
-<td>numeric</td>
-<td>Variant quality</td>
-<td>Yes</td>
+<td>Alternate allele dosage used for genotype filtering</td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="functional-annotations" class="level3" data-number="1.2.4">
-<h3 data-number="1.2.4" class="anchored" data-anchor-id="functional-annotations"><span class="header-section-number">1.2.4</span> Functional Annotations</h3>
+<section id="functional-annotations" class="level3" data-number="1.2.3">
+<h3 data-number="1.2.3" class="anchored" data-anchor-id="functional-annotations"><span class="header-section-number">1.2.3</span> Functional Annotations</h3>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 20%">
@@ -588,34 +578,40 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>annotation/info/IMPACT_score</code></td>
-<td>numeric</td>
-<td>IMPACT pathogenicity score</td>
-<td>IMPACT</td>
+<td><code>annotation/info/FunctionalAnnotation/VarInfo</code></td>
+<td>character</td>
+<td>FAVOR variant identifier string used as a stable per-variant key</td>
+<td>FAVOR</td>
 </tr>
 <tr class="even">
-<td><code>annotation/info/ClinVar_Class</code></td>
+<td><code>annotation/info/FunctionalAnnotation/Consequence</code></td>
 <td>character</td>
-<td>ClinVar classification</td>
-<td>ClinVar</td>
+<td>Variant consequence terms</td>
+<td>Ensembl VEP (via favorannotator)</td>
 </tr>
 <tr class="odd">
-<td><code>annotation/info/BRAVO_AF</code></td>
-<td>numeric</td>
-<td>Allele frequency</td>
-<td>BRAVO</td>
+<td><code>annotation/info/FunctionalAnnotation/clnsig</code></td>
+<td>character</td>
+<td>ClinVar clinical significance</td>
+<td>ClinVar (via favorannotator)</td>
 </tr>
 <tr class="even">
-<td><code>annotation/info/gnomAD_AF</code></td>
-<td>numeric</td>
-<td>Allele frequency</td>
-<td>gnomAD</td>
+<td><code>annotation/info/FunctionalAnnotation/clndn</code></td>
+<td>character</td>
+<td>ClinVar disease name</td>
+<td>ClinVar (via favorannotator)</td>
 </tr>
 <tr class="odd">
-<td><code>annotation/info/Consequence</code></td>
-<td>character</td>
-<td>VEP consequence</td>
-<td>Ensembl VEP</td>
+<td><code>annotation/info/FunctionalAnnotation/bravo_af</code></td>
+<td>numeric</td>
+<td>BRAVO allele frequency</td>
+<td>BRAVO (via favorannotator)</td>
+</tr>
+<tr class="even">
+<td><code>annotation/info/FunctionalAnnotation/gnomad_af</code></td>
+<td>numeric</td>
+<td>gnomAD allele frequency</td>
+<td>gnomAD (via favorannotator)</td>
 </tr>
 </tbody>
 </table>
@@ -672,7 +668,7 @@ Important
 </div>
 <ol type="1">
 <li><strong>File Structure</strong>: Must be valid SeqArray GDS format</li>
-<li><strong>Required Fields</strong>: All required annotations present</li>
+<li><strong>Required Fields</strong>: Must include SeqArray core nodes, plus IMPACT annotations (<code>annotation/info/impact_score</code> or <code>annotation/info/impact_score_calc</code>, and <code>annotation/info/FunctionalAnnotation/VarInfo</code>)</li>
 <li><strong>Data Types</strong>: Correct types for each field</li>
 <li><strong>Coordinate Validity</strong>: Positions within chromosome bounds</li>
 <li><strong>Allele Format</strong>: REF,ALT comma-separated</li>
@@ -694,54 +690,6 @@ Important
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>gds <span class="ot">&lt;-</span> <span class="fu">seqOpen</span>(<span class="st">"output.gds"</span>)</span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">seqSummary</span>(gds)</span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">seqClose</span>(gds)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="file-size-considerations" class="level2" data-number="1.6">
-<h2 data-number="1.6" class="anchored" data-anchor-id="file-size-considerations"><span class="header-section-number">1.6</span> File Size Considerations</h2>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Variants</th>
-<th>Samples</th>
-<th>Uncompressed</th>
-<th>GDS (LZMA)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>10,000</td>
-<td>1</td>
-<td>~50 MB</td>
-<td>~5 MB</td>
-</tr>
-<tr class="even">
-<td>100,000</td>
-<td>1</td>
-<td>~500 MB</td>
-<td>~40 MB</td>
-</tr>
-<tr class="odd">
-<td>1,000,000</td>
-<td>1</td>
-<td>~5 GB</td>
-<td>~350 MB</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="performance-tips" class="level2" data-number="1.7">
-<h2 data-number="1.7" class="anchored" data-anchor-id="performance-tips"><span class="header-section-number">1.7</span> Performance Tips</h2>
-<ol type="1">
-<li><strong>Storage Option</strong>: Use <code>LZMA_RA</code> compression for best size/speed balance</li>
-<li><strong>Indexing</strong>: GDS automatically indexes for fast random access</li>
-<li><strong>Filtering</strong>: Use <code>seqSetFilter()</code> for on-disk filtering (no memory load)</li>
-<li><strong>Chunking</strong>: Process large files in chunks via <code>seqGetData()</code></li>
-</ol>
-</section>
-<section id="see-also" class="level2" data-number="1.8">
-<h2 data-number="1.8" class="anchored" data-anchor-id="see-also"><span class="header-section-number">1.8</span> See Also</h2>
-<pre><code>- [SNV Processing Methods](../methods/02-snv-processing.qmd)
-- [Data Preparation Guide](../guides/02-data-preparation.qmd)
-- [Data Manager API](../reference/data_manager.qmd)</code></pre>
 
 
 </section>
