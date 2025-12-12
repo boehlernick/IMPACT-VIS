@@ -64,7 +64,8 @@ graph TB
     G["Export<br/>(CSV, PNG, SVG)"]
     
     A -->|Preprocessing| B
-    B -->|Load & Validate| D
+    B -->|Load & Validate| C
+    C -->|Orchestrate| D
     D -->|Render| E
     D -->|Plot| F
     E -->|Interact| F
@@ -151,7 +152,7 @@ IMPACT-VIS implements a **lazy-load, on-disk filtering** pattern to minimize mem
 
 ```{mermaid}
 graph LR
-    A["GDS File<br/>~500 MB"] -->|SeqArray| B["Open Handle<br/>(on-disk)"]
+    A["GDS File<br/>~100 MB"] -->|SeqArray| B["Open Handle<br/>(on-disk)"]
     B -->|setFilter| C["Filter<br/>(disk)"]
     C -->|getAfter filter| D["Subset Data<br/>(RAM)"]
     D -->|Rank & slice| E["Top N variants<br/>(display)"]
@@ -164,10 +165,11 @@ graph LR
 ```
 
 **Key Advantages**:
+
 - Full GDS file never loaded into memory
 - Filtering happens on-disk via SeqArray C++ backend
 - Only final subset transferred to R
-- Typical memory footprint: 200-500 MB for 10 samples
+- Substantial reduction in memory footprint
 
 ## Reactive Programming Model
 
@@ -264,15 +266,6 @@ if (is.null(result)) {
 }
 ```
 
-## Performance Characteristics
-
-| Operation | Time (1 Sample) | Time (10 Samples) | Memory |
-|-----------|-----------------|-------------------|--------|
-| Load GDS (50K variants) | 0.5s | 2.1s | 0.3 GB |
-| Apply ClinVar filter | 0.2s | 0.8s | 0.1 GB |
-| Render scatter plot (5K) | 1.2s | 3.5s | 0.5 GB |
-| Export CSV | 0.3s | 1.2s | 0.2 GB |
-
 ## Reproducibility & Versioning
 
 IMPACT-VIS ensures reproducibility through:
@@ -280,8 +273,7 @@ IMPACT-VIS ensures reproducibility through:
 1. **Dependency Pinning**: `renv.lock` specifies exact versions of all R packages
 2. **Runtime Versioning**: Session info captured at runtime
 3. **Docker Containerization**: Full OS + R environment encapsulated
-4. **Test Fixtures**: Sample data included in `tests/testthat/fixtures/`
-5. **CI/CD Testing**: GitHub Actions runs full test suite on every push
+
 
 ## Design Principles
 
@@ -298,12 +290,9 @@ IMPACT-VIS ensures reproducibility through:
 ### 3. User-Centric Design
 - Fluent UI components familiar to Windows/Office users
 - Interactive tooltips with full variant details
-- Non-blocking error handling (users can continue working)
+- Non-blocking error handling where possible
 
-### 4. Scientific Rigor
-- All filtering and ranking algorithms documented with citations
-- Validation protocols for input files
-- Publication-ready visualizations with customizable aesthetics
+
 
 ## Key Technologies
 

@@ -79,6 +79,35 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles/custom.scss">
 </head>
@@ -357,14 +386,16 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#gds-file-format-snvindel" id="toc-gds-file-format-snvindel" class="nav-link" data-scroll-target="#gds-file-format-snvindel"><span class="header-section-number">4</span> GDS File Format (SNV/Indel)</a>
   <ul class="collapse">
   <li><a href="#overview-1" id="toc-overview-1" class="nav-link" data-scroll-target="#overview-1"><span class="header-section-number">4.1</span> Overview</a></li>
-  <li><a href="#required-gds-fields" id="toc-required-gds-fields" class="nav-link" data-scroll-target="#required-gds-fields"><span class="header-section-number">4.2</span> Required GDS Fields</a></li>
-  <li><a href="#required-annotations" id="toc-required-annotations" class="nav-link" data-scroll-target="#required-annotations"><span class="header-section-number">4.3</span> Required Annotations</a></li>
+  <li><a href="#required-gds-nodes-what-impact-vis-validates" id="toc-required-gds-nodes-what-impact-vis-validates" class="nav-link" data-scroll-target="#required-gds-nodes-what-impact-vis-validates"><span class="header-section-number">4.2</span> Required GDS nodes (what IMPACT-VIS validates)</a></li>
+  <li><a href="#required-annotations-what-the-app-actually-reads" id="toc-required-annotations-what-the-app-actually-reads" class="nav-link" data-scroll-target="#required-annotations-what-the-app-actually-reads"><span class="header-section-number">4.3</span> Required annotations (what the app actually reads)</a></li>
   </ul></li>
   <li><a href="#sv-format-annotsv-tsv" id="toc-sv-format-annotsv-tsv" class="nav-link" data-scroll-target="#sv-format-annotsv-tsv"><span class="header-section-number">5</span> SV Format (AnnotSV TSV)</a>
   <ul class="collapse">
   <li><a href="#overview-2" id="toc-overview-2" class="nav-link" data-scroll-target="#overview-2"><span class="header-section-number">5.1</span> Overview</a></li>
   <li><a href="#required-columns" id="toc-required-columns" class="nav-link" data-scroll-target="#required-columns"><span class="header-section-number">5.2</span> Required Columns</a></li>
-  <li><a href="#optional-but-useful-columns" id="toc-optional-but-useful-columns" class="nav-link" data-scroll-target="#optional-but-useful-columns"><span class="header-section-number">5.3</span> Optional but Useful Columns</a></li>
+  <li><a href="#columns-used-by-impact-vis" id="toc-columns-used-by-impact-vis" class="nav-link" data-scroll-target="#columns-used-by-impact-vis"><span class="header-section-number">5.3</span> Columns Used by IMPACT-VIS</a></li>
+  <li><a href="#genotype-column-how-impact-vis-reads-it" id="toc-genotype-column-how-impact-vis-reads-it" class="nav-link" data-scroll-target="#genotype-column-how-impact-vis-reads-it"><span class="header-section-number">5.4</span> Genotype column (how IMPACT-VIS reads it)</a></li>
+  <li><a href="#optional-but-useful-columns" id="toc-optional-but-useful-columns" class="nav-link" data-scroll-target="#optional-but-useful-columns"><span class="header-section-number">5.5</span> Optional but Useful Columns</a></li>
   </ul></li>
   <li><a href="#cnv-format-txt" id="toc-cnv-format-txt" class="nav-link" data-scroll-target="#cnv-format-txt"><span class="header-section-number">6</span> CNV Format (TXT)</a>
   <ul class="collapse">
@@ -542,7 +573,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 data-number="4" class="anchored" data-anchor-id="gds-file-format-snvindel"><span class="header-section-number">4</span> GDS File Format (SNV/Indel)</h2>
 <section id="overview-1" class="level3" data-number="4.1">
 <h3 data-number="4.1" class="anchored" data-anchor-id="overview-1"><span class="header-section-number">4.1</span> Overview</h3>
-<p><strong>GDS</strong> (Genomic Data Structure) is an optimized binary format for genomic data, accessed via the <strong>SeqArray</strong> package.</p>
+<p><strong>GDS</strong> (Genomic Data Structure) is an optimized binary format for genomic variant data, accessed via the <strong>SeqArray</strong> package.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -557,136 +588,198 @@ Note
 </div>
 </div>
 </section>
-<section id="required-gds-fields" class="level3" data-number="4.2">
-<h3 data-number="4.2" class="anchored" data-anchor-id="required-gds-fields"><span class="header-section-number">4.2</span> Required GDS Fields</h3>
+<section id="required-gds-nodes-what-impact-vis-validates" class="level3" data-number="4.2">
+<h3 data-number="4.2" class="anchored" data-anchor-id="required-gds-nodes-what-impact-vis-validates"><span class="header-section-number">4.2</span> Required GDS nodes (what IMPACT-VIS validates)</h3>
+<p>IMPACT-VIS validates that a candidate SNV/Indel GDS file can be opened with SeqArray and has non-zero variant and sample counts.</p>
+<p>At minimum, the file must contain these core SeqArray nodes:</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>Field</th>
-<th>Type</th>
-<th>Example</th>
+<th>Node (SeqArray path)</th>
+<th>Type (typical)</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>variant.id</code></td>
-<td>integer</td>
-<td>1, 2, 3…</td>
-<td>Unique variant identifier</td>
+<td>integer/character</td>
+<td>Variant identifier vector used for filtering and subsetting</td>
 </tr>
 <tr class="even">
+<td><code>chromosome</code></td>
+<td>integer/character</td>
+<td>Per-variant chromosome identifier (stored as numeric in many SeqArray pipelines)</td>
+</tr>
+<tr class="odd">
 <td><code>position</code></td>
 <td>integer</td>
-<td>1000000</td>
-<td>Genomic position (1-based)</td>
-</tr>
-<tr class="odd">
-<td><code>chromosome</code></td>
-<td>character</td>
-<td>“1”, “2”, …, “X”</td>
-<td>Chromosome ID</td>
+<td>1-based genomic position</td>
 </tr>
 <tr class="even">
-<td><code>ref</code></td>
+<td><code>sample.id</code></td>
 <td>character</td>
-<td>“A”</td>
-<td>Reference allele</td>
+<td>Sample identifiers</td>
 </tr>
 <tr class="odd">
-<td><code>alt</code></td>
-<td>character</td>
-<td>“T”</td>
-<td>Alternate allele</td>
+<td><code>genotype</code></td>
+<td>integer</td>
+<td>Genotype array (required by validator; used implicitly by SeqArray format)</td>
 </tr>
 </tbody>
 </table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Alleles in SeqArray
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The schema reference describes alleles via the <code>allele</code> node (ref/alt as a 2-column character matrix), not separate <code>ref</code> and <code>alt</code> nodes. IMPACT-VIS does not currently require <code>allele</code> for plotting, but it is expected in standard SeqArray GDS.</p>
+</div>
+</div>
 </section>
-<section id="required-annotations" class="level3" data-number="4.3">
-<h3 data-number="4.3" class="anchored" data-anchor-id="required-annotations"><span class="header-section-number">4.3</span> Required Annotations</h3>
-<p>IMPACT-VIS requires annotation fields to be present in GDS files produced by favorannotator in the IMPACT-SNV preprocessing module:</p>
+<section id="required-annotations-what-the-app-actually-reads" class="level3" data-number="4.3">
+<h3 data-number="4.3" class="anchored" data-anchor-id="required-annotations-what-the-app-actually-reads"><span class="header-section-number">4.3</span> Required annotations (what the app actually reads)</h3>
+<p>IMPACT-VIS expects IMPACT-SNV/favorannotator-style annotation nodes under <code>annotation/info/</code>.</p>
+<p><strong>Validation requirement (hard):</strong> the validator requires at least one of:</p>
+<ul>
+<li><code>annotation/info/impact_score</code>, or</li>
+<li><code>annotation/info/impact_score_calc</code></li>
+</ul>
+<p>and it requires:</p>
+<ul>
+<li><code>annotation/info/FunctionalAnnotation/VarInfo</code></li>
+</ul>
+<p><strong>Fields used for plotting/tooltips and filtering:</strong> when present, the loader reads the following nodes to build the SNV dataframe used in the plot and variant modal.</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 26%">
-<col style="width: 23%">
-<col style="width: 50%">
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>Field</th>
-<th>Type</th>
-<th>Description</th>
+<th>Node (SeqArray path)</th>
+<th>Used for</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>annotation/info/FunctionalAnnotation/VarInfo</code></td>
-<td>character</td>
-<td>FAVOR identifier</td>
-</tr>
-<tr class="even">
 <td><code>annotation/info/impact_score</code></td>
-<td>numeric</td>
-<td>Numerical impact severity score (higher = more severe)</td>
-</tr>
-<tr class="odd">
-<td><code>annotation/info/tier</code></td>
-<td>integer</td>
-<td>Tier classification (1-4)</td>
-</tr>
-<tr class="even">
-<td><code>annotation/info/FunctionalAnnotation/clnsig</code></td>
-<td>character</td>
-<td>ClinVar clinical significance (Pathogenic, Benign, VUS, etc.)</td>
-</tr>
-<tr class="odd">
-<td><code>annotation/info/FunctionalAnnotation/bravo_af</code></td>
-<td>numeric</td>
-<td>BRAVO allele frequency (0-1)</td>
-</tr>
-<tr class="even">
-<td><code>annotation/info/FunctionalAnnotation/clndn</code></td>
-<td>character</td>
-<td>ClinVar disease name</td>
-</tr>
-<tr class="odd">
-<td><code>annotation/info/FunctionalAnnotation/aloft_prediction</code></td>
-<td>character</td>
-<td>Predicted impact (e.g., frameshift, missense)</td>
-</tr>
-<tr class="even">
-<td><code>annotation/info/FunctionalAnnotation/aloft_value</code></td>
-<td>numeric</td>
-<td>ALoFT numerical score</td>
-</tr>
-<tr class="odd">
-<td><code>annotation/info/FunctionalAnnotation/genecode_comprehensive_info</code></td>
-<td>character</td>
-<td>Gene and transcript information</td>
+<td>Ranking + y-axis</td>
+<td>Variants are ranked by this score and the top <span class="math inline">\(N\)</span> are visualized</td>
 </tr>
 <tr class="even">
 <td><code>annotation/info/impact_score_calc</code></td>
-<td>character</td>
-<td>Calculation method for impact score</td>
+<td>Tooltip</td>
+<td>Displayed as the IMPACT scoring method/version</td>
 </tr>
 <tr class="odd">
-<td><em>180+ additional fields</em></td>
-<td>various</td>
-<td>Additional FunctionalAnnotation fields from FAVOR database (gnomAD_AF, phylop_score, etc.)</td>
+<td><code>annotation/info/tier</code></td>
+<td>Filtering + coloring</td>
+<td>Tier filtering is applied on-disk via SeqArray filters</td>
+</tr>
+<tr class="even">
+<td><code>annotation/info/FunctionalAnnotation/VarInfo</code></td>
+<td>Tooltip</td>
+<td>Functional consequence string (e.g., VEP consequence terms)</td>
+</tr>
+<tr class="odd">
+<td><code>annotation/info/FunctionalAnnotation/genecode_comprehensive_info</code></td>
+<td>Gene filter + tooltip</td>
+<td>Used for gene-based filtering and display</td>
+</tr>
+<tr class="even">
+<td><code>annotation/info/FunctionalAnnotation/clnsig</code></td>
+<td>ClinVar filter + tooltip</td>
+<td>Used for ClinVar-based filtering; stored values may use pipes/underscores</td>
+</tr>
+<tr class="odd">
+<td><code>annotation/info/FunctionalAnnotation/clndn</code></td>
+<td>Tooltip</td>
+<td>ClinVar disease name</td>
+</tr>
+<tr class="even">
+<td><code>annotation/info/FunctionalAnnotation/bravo_af</code></td>
+<td>Frequency filter + tooltip</td>
+<td>Used for optional Bravo AF threshold filtering</td>
+</tr>
+<tr class="odd">
+<td><code>annotation/info/FunctionalAnnotation/aloft_description</code></td>
+<td>Tooltip</td>
+<td>Note: IMPACT-VIS currently reads <code>aloft_description</code> (not <code>aloft_prediction</code>)</td>
+</tr>
+<tr class="even">
+<td><code>annotation/info/FunctionalAnnotation/aloft_value</code></td>
+<td>Tooltip</td>
+<td>ALoFT numerical score</td>
+</tr>
+<tr class="odd">
+<td><code>$dosage</code></td>
+<td>Tooltip (REF/ALT counts)</td>
+<td>Dosage matrices are used to infer genotype counts for the first sample</td>
+</tr>
+<tr class="even">
+<td><code>$dosage_alt</code></td>
+<td>Genotype filter + point shape</td>
+<td>Used for genotype filtering (het vs hom-alt) and point shape (diamond for ALT<span class="math inline">\(\ge 2\)</span>)</td>
 </tr>
 </tbody>
 </table>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Current genotype assumption in IMPACT-VIS
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>IMPACT-VIS treats the GDS as effectively <strong>single-sample</strong> for genotype-derived columns by taking the <strong>first sample</strong> in <code>$dosage</code>/<code>$dosage_alt</code>.</p>
+<p>If you provide a multi-sample GDS, the app will still validate it, but genotype-driven fields (REF/ALT/Shape and genotype filters) will reflect only the first sample.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>ClinVar term matching
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For ClinVar filtering, IMPACT-VIS normalizes both UI selections and <code>clnsig</code> values by lowercasing and collapsing punctuation/underscores/spaces. A record can contain multiple ClinVar terms (e.g., <code>Pathogenic|Likely_pathogenic</code>), and a variant matches if any term matches the selected filter.</p>
+</div>
+</div>
 </section>
 </section>
 <section id="sv-format-annotsv-tsv" class="level2" data-number="5">
 <h2 data-number="5" class="anchored" data-anchor-id="sv-format-annotsv-tsv"><span class="header-section-number">5</span> SV Format (AnnotSV TSV)</h2>
 <section id="overview-2" class="level3" data-number="5.1">
 <h3 data-number="5.1" class="anchored" data-anchor-id="overview-2"><span class="header-section-number">5.1</span> Overview</h3>
-<p>Structural variant data in <strong>AnnotSV</strong> tab-separated format. IMPACT-VIS expects TSV files annotated by the AnnotSV tool, which adds comprehensive genomic annotations to structural variant calls.</p>
+<p>Structural variant (SV) data are provided as <strong>tab-delimited AnnotSV tables</strong> generated by the IMPACT-SV preprocessing pipeline. IMPACT-VIS does not accept raw SV VCF directly; it expects the AnnotSV TSV output (with IMPACT-specific QC annotations).</p>
+<p>Internally, IMPACT-VIS uses the TSV for:</p>
+<ul>
+<li><strong>Validation</strong> (presence of core AnnotSV columns and supported SV types).</li>
+<li><strong>Plotting</strong> SVs by type across the genome and filtering by per-variant QC.</li>
+<li><strong>Optional genotype-driven display/filtering</strong> using the first sample genotype column.</li>
+</ul>
 </section>
 <section id="required-columns" class="level3" data-number="5.2">
 <h3 data-number="5.2" class="anchored" data-anchor-id="required-columns"><span class="header-section-number">5.2</span> Required Columns</h3>
-<p>The following columns <strong>must be present</strong> for IMPACT-VIS to load and display SV data:</p>
+<p>The following columns <strong>must be present</strong> for IMPACT-VIS to validate and load the SV file:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 22%">
@@ -728,34 +821,76 @@ Note
 <td>End position (1-based)</td>
 </tr>
 <tr class="odd">
-<td><code>SV_length</code></td>
-<td>integer</td>
-<td>66 or -1470</td>
-<td>Size in bp (positive=insertion, negative=deletion)</td>
-</tr>
-<tr class="even">
 <td><code>SV_type</code></td>
 <td>character</td>
-<td>DEL, DUP, INS, INV, TRA</td>
-<td>Structural variant type</td>
+<td>DEL, DUP, INS, INV, TRA, BND</td>
+<td>Structural variant type (must be one of: DEL, DUP, INS, INV, TRA, BND, CNV)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>Samples_ID</code></td>
 <td>character</td>
 <td>test_sample</td>
 <td>Sample identifier</td>
 </tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Coordinate rule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For validation, IMPACT-VIS requires <code>SV_start &lt; SV_end</code> in the first 100 rows it inspects.</p>
+<p>This means that <strong>breakend-style rows</strong> (e.g., some BND/TRA representations where start == end) may currently fail validation.</p>
+</div>
+</div>
+</section>
+<section id="columns-used-by-impact-vis" class="level3" data-number="5.3">
+<h3 data-number="5.3" class="anchored" data-anchor-id="columns-used-by-impact-vis"><span class="header-section-number">5.3</span> Columns Used by IMPACT-VIS</h3>
+<p>In addition to the required columns above, the following columns are used by the UI/plotting layer when present:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 78%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Why it matters in IMPACT-VIS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>READ_SUPPORT_FILTERING</code></td>
+<td>IMPACT-SV QC label. By default, the SV plot <strong>shows only rows with <code>PASSED</code></strong>; users can enable “Show variants failing QC” to include the rest.</td>
+</tr>
 <tr class="even">
+<td><code>ACMG_class</code></td>
+<td>Enables the “ACMG Class” filter for SVs (values are treated as strings; <code>NA</code> is handled explicitly).</td>
+</tr>
+<tr class="odd">
 <td><code>Gene_name</code></td>
-<td>character</td>
-<td>Gene1, Gene2</td>
-<td>Affected gene symbol(s)</td>
+<td>Displayed in the SV modal and tooltips; commonly a semicolon-delimited gene list from AnnotSV.</td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="optional-but-useful-columns" class="level3" data-number="5.3">
-<h3 data-number="5.3" class="anchored" data-anchor-id="optional-but-useful-columns"><span class="header-section-number">5.3</span> Optional but Useful Columns</h3>
+<section id="genotype-column-how-impact-vis-reads-it" class="level3" data-number="5.4">
+<h3 data-number="5.4" class="anchored" data-anchor-id="genotype-column-how-impact-vis-reads-it"><span class="header-section-number">5.4</span> Genotype column (how IMPACT-VIS reads it)</h3>
+<p>SV genotype in IMPACT-VIS is not sourced from a fixed column name. Instead, the app looks for the VCF-style columns:</p>
+<ul>
+<li>It finds the <code>FORMAT</code> column.</li>
+<li>It then treats the <strong>next column</strong> (typically the sample column, e.g., <code>test_sample</code>) as the genotype-bearing field.</li>
+<li>The genotype is parsed as the substring before the first <code>:</code> and normalized by converting <code>|</code> to <code>/</code>. Note future versions may support phased genotypes.</li>
+</ul>
+<p>This supports optional filtering (e.g., heterozygous vs homozygous alt) and display (diamond vs circle marker).</p>
+</section>
+<section id="optional-but-useful-columns" class="level3" data-number="5.5">
+<h3 data-number="5.5" class="anchored" data-anchor-id="optional-but-useful-columns"><span class="header-section-number">5.5</span> Optional but Useful Columns</h3>
 <p>These columns contain valuable annotations when present:</p>
 <table class="caption-top table">
 <thead>
@@ -803,6 +938,19 @@ Note
 </tr>
 </tbody>
 </table>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Keep the AnnotSV header intact
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>IMPACT-VIS reads the TSV <strong>with the original column names</strong> (it does not aggressively rename columns for you). Avoid exporting “cleaned” tables that change headers or drop <code>FORMAT</code>/sample columns if you want genotype-aware filtering.</p>
+</div>
+</div>
 </section>
 </section>
 <section id="cnv-format-txt" class="level2" data-number="6">
