@@ -52,7 +52,23 @@
 #'   stop(result$message)
 #' }
 #' }
-#'
+# ─────────────────────────────────────────────────────────────────────────────
+# Imports
+# ─────────────────────────────────────────────────────────────────────────────
+box::use(
+  stats[na.omit],
+  utils[read.table],
+)
+
+# SeqArray is optional - we check availability and use it conditionally
+# This allows the module to return helpful errors when SeqArray is not installed
+seq_array_available <- requireNamespace("SeqArray", quietly = TRUE)
+if (seq_array_available) {
+  box::use(
+    SeqArray[seqClose, seqGetData, seqOpen],
+  )
+}
+
 #' @export
 validate_gds_file <- function(gds_path) {
   tryCatch(
@@ -74,7 +90,7 @@ validate_gds_file <- function(gds_path) {
       }
 
       # Try to open and verify structure
-      if (!requireNamespace("SeqArray", quietly = TRUE)) {
+      if (!seq_array_available) {
         return(list(
           is_valid = FALSE,
           message = "SeqArray package not installed; cannot validate GDS file. Install with: BiocManager::install('SeqArray')"
@@ -84,17 +100,17 @@ validate_gds_file <- function(gds_path) {
       gds <- NULL
       tryCatch(
         {
-          gds <- SeqArray::seqOpen(gds_path, readonly = TRUE)
+          gds <- seqOpen(gds_path, readonly = TRUE)
 
           # Check for core SeqArray nodes
-          var_ids <- SeqArray::seqGetData(gds, "variant.id")
+          var_ids <- seqGetData(gds, "variant.id")
           n_var <- length(var_ids)
 
-          sample_ids <- SeqArray::seqGetData(gds, "sample.id")
+          sample_ids <- seqGetData(gds, "sample.id")
           n_samp <- length(sample_ids)
 
           if (n_var == 0) {
-            SeqArray::seqClose(gds)
+            seqClose(gds)
             return(list(
               is_valid = FALSE,
               message = paste("GDS file contains 0 variants:", gds_path)
@@ -102,7 +118,7 @@ validate_gds_file <- function(gds_path) {
           }
 
           if (n_samp == 0) {
-            SeqArray::seqClose(gds)
+            seqClose(gds)
             return(list(
               is_valid = FALSE,
               message = paste("GDS file contains 0 samples:", gds_path)
@@ -114,11 +130,11 @@ validate_gds_file <- function(gds_path) {
 
           # Critical: impact_score or impact_score_calc
           impact_score <- tryCatch(
-            SeqArray::seqGetData(gds, "annotation/info/impact_score"),
+            seqGetData(gds, "annotation/info/impact_score"),
             error = function(e) NULL
           )
           impact_score_calc <- tryCatch(
-            SeqArray::seqGetData(gds, "annotation/info/impact_score_calc"),
+            seqGetData(gds, "annotation/info/impact_score_calc"),
             error = function(e) NULL
           )
 
@@ -128,7 +144,7 @@ validate_gds_file <- function(gds_path) {
 
           # Critical: FunctionalAnnotation node with key fields
           functional_annot <- tryCatch(
-            SeqArray::seqGetData(gds, "annotation/info/FunctionalAnnotation/VarInfo"),
+            seqGetData(gds, "annotation/info/FunctionalAnnotation/VarInfo"),
             error = function(e) NULL
           )
 
@@ -138,12 +154,12 @@ validate_gds_file <- function(gds_path) {
 
           # Check for sample-specific annotation (optional but typical)
           genotypes <- tryCatch(
-            SeqArray::seqGetData(gds, "genotype"),
+            seqGetData(gds, "genotype"),
             error = function(e) NULL
           )
 
           if (length(missing_annotations) > 0) {
-            SeqArray::seqClose(gds)
+            seqClose(gds)
             return(list(
               is_valid = FALSE,
               message = paste(
@@ -154,7 +170,7 @@ validate_gds_file <- function(gds_path) {
             ))
           }
 
-          SeqArray::seqClose(gds)
+          seqClose(gds)
 
           return(list(
             is_valid = TRUE,
@@ -167,7 +183,7 @@ validate_gds_file <- function(gds_path) {
         },
         error = function(e) {
           if (!is.null(gds)) {
-            tryCatch(SeqArray::seqClose(gds), error = function(e2) NULL)
+            tryCatch(seqClose(gds), error = function(e2) NULL)
           }
           return(list(
             is_valid = FALSE,
@@ -303,7 +319,7 @@ validate_sv_tsv <- function(tsv_path) {
       # Try to read a few rows to validate content
       df <- tryCatch(
         {
-          utils::read.table(tsv_path,
+          read.table(tsv_path,
             sep = "\t", header = TRUE, nrows = 100,
             stringsAsFactors = FALSE, na.strings = c(".", "")
           )
@@ -587,4 +603,54 @@ log_validation <- function(sample_id, file_type, file_path, validation_result, l
       warning("Could not write to log file:", e$message)
     }
   )
+}
+
+#' Validate a bundle of SNV/SV/CNV paths for a sample
+#'
+#' Ensures all expected files are present, share the same sample identifier,
+#' and optionally records the intended reference build. Designed for early
+#' gatekeeping before any heavy loading or plotting.
+#'
+#' @param sample_id Character sample identifier (optional; derived if missing)
+#' @param paths Named list with elements snv, sv, cnv (file paths or NULL)
+#' @param reference Expected reference build tag (e.g., "GRCh38", "GRCh37")
+#'
+#' @return list with `is_valid` and `message`
+#' @export
+validate_sample_bundle <- function(sample_id = NULL, paths = list(), reference = c("GRCh38", "GRCh37")) {
+  reference <- match.arg(reference)
+
+  required <- c("snv", "sv", "cnv")
+  missing <- required[!required %in% names(paths) | vapply(paths[required], is.null, TRUE)]
+  if (length(missing) > 0) {
+    return(list(
+      is_valid = FALSE,
+      message = paste("Missing files:", paste(missing, collapse = ", "))
+    ))
+  }
+
+  derived_ids <- vapply(paths[required], function(p) {
+    if (is.null(p) || !nzchar(p)) return(NA_character_)
+    sub("_(SNV|SV|CNV)_IMPACT.*$", "", basename(p))
+  }, character(1))
+
+  if (all(is.na(derived_ids))) {
+    return(list(is_valid = FALSE, message = "Could not derive sample id from file names"))
+  }
+
+  if (!is.null(sample_id) && nzchar(sample_id)) {
+    derived_ids <- c(derived_ids, sample_id)
+  }
+
+  if (length(unique(na.omit(derived_ids))) > 1) {
+    return(list(
+      is_valid = FALSE,
+      message = "Sample IDs disagree across SNV/SV/CNV files"
+    ))
+  }
+
+  return(list(
+    is_valid = TRUE,
+    message = paste("Sample", unique(na.omit(derived_ids))[1], "bundle validated for", reference)
+  ))
 }

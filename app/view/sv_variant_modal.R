@@ -1,4 +1,5 @@
 box::use(
+  htmltools[HTML, tags],
   shiny[NS, div, moduleServer, observeEvent, reactive, reactiveVal, tagList],
   sf = shiny.fluent,
   shiny.react[reactOutput, renderReact],
@@ -36,10 +37,10 @@ server <- function(id, sample_id, get_sv_info, data_dir = reactive(NULL)) {
 
     load_states <- function() {
       p <- rds_path()
-      if (is.null(p) || !base::file.exists(p)) {
+      if (is.null(p) || !file.exists(p)) {
         return(list())
       }
-      tryCatch(base::readRDS(p), error = function(e) list())
+      tryCatch(readRDS(p), error = function(e) list())
     }
 
     save_states <- function(states) {
@@ -49,7 +50,7 @@ server <- function(id, sample_id, get_sv_info, data_dir = reactive(NULL)) {
       }
       tryCatch(
         {
-          base::saveRDS(states, p)
+          saveRDS(states, p)
           TRUE
         },
         error = function(e) FALSE
@@ -116,12 +117,12 @@ server <- function(id, sample_id, get_sv_info, data_dir = reactive(NULL)) {
         val <- get_field_value(colname, r)
         value_node <- if (nzchar(val)) val else "(missing)"
         list(
-          htmltools::tags$div(class = "vm-label", paste0(display_label, ":")),
-          htmltools::tags$div(class = "vm-value", value_node)
+          tags$div(class = "vm-label", paste0(display_label, ":")),
+          tags$div(class = "vm-value", value_node)
         )
       }
 
-      info_cells <- base::do.call(c, lapply(names(label_map), function(lbl) mk_info_row(lbl, label_map[[lbl]])))
+      info_cells <- do.call(c, lapply(names(label_map), function(lbl) mk_info_row(lbl, label_map[[lbl]])))
 
       sf$Modal(
         isOpen = modalVisible(),
@@ -139,8 +140,8 @@ server <- function(id, sample_id, get_sv_info, data_dir = reactive(NULL)) {
           ),
           # Info grid
           tagList(
-            htmltools::tags$style(htmltools::HTML(".vm-grid{display:grid;grid-template-columns:max-content 1fr;column-gap:12px;row-gap:8px;align-items:start}.vm-label{font-weight:600;white-space:nowrap}.vm-value{overflow-wrap:anywhere}")),
-            htmltools::tags$div(class = "vm-grid", info_cells)
+            tags$style(HTML(".vm-grid{display:grid;grid-template-columns:max-content 1fr;column-gap:12px;row-gap:8px;align-items:start}.vm-label{font-weight:600;white-space:nowrap}.vm-value{overflow-wrap:anywhere}")),
+            tags$div(class = "vm-grid", info_cells)
           ),
           # Classification dropdown
           sf$Dropdown.shinyInput(
