@@ -68,6 +68,26 @@ Quick links:
 
 Also see the [Quick Start Vignette](vignettes/quick-start.Rmd) for canonical workflow examples.
 
+## Citation
+
+If you use IMPACT-VIS in your research, please cite it as:
+
+**BibTeX:**
+```bibtex
+@software{boehler_2025_impact_vis,
+  title = {IMPACT-VIS: Interactive Visualization of Genomic Variants from IMPACT Preprocessing},
+  author = {Boehler, Nicholas},
+  year = {2025},
+  url = {https://github.com/boehlernick/IMPACT-VIS},
+  version = {1.0.0}
+}
+```
+
+**APA:**
+Boehler, N. (2025). IMPACT-VIS: Interactive visualization of genomic variants from IMPACT preprocessing (Version 1.0.0) [Computer software]. https://github.com/boehlernick/IMPACT-VIS
+
+See [`CITATION.cff`](CITATION.cff) for additional citation formats.
+
 ## License
 This project is released under the MIT License. See `LICENSE`.
 

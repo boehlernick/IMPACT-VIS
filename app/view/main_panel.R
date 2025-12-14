@@ -183,11 +183,11 @@ server <- function(
         }
         if (!is.null(status) && nzchar(status) && !identical(status, "present")) {
           if (identical(status, "missing")) {
-            try(shiny::showNotification("No CNV file found for the selected sample; showing baseline CNV plot.", type = "warning", duration = 10), silent = TRUE)
+            try(showNotification("No CNV file found for the selected sample; showing baseline CNV plot.", type = "warning", duration = 10), silent = TRUE)
           } else if (identical(status, "malformed")) {
-            try(shiny::showNotification("CNV file present but could not be parsed; showing baseline CNV plot.", type = "warning", duration = 10), silent = TRUE)
+            try(showNotification("CNV file present but could not be parsed; showing baseline CNV plot.", type = "warning", duration = 10), silent = TRUE)
           } else {
-            try(shiny::showNotification("CNV status: unknown", type = "warning", duration = 10), silent = TRUE)
+            try(showNotification("CNV status: unknown", type = "warning", duration = 10), silent = TRUE)
           }
         }
         last_sample_notified(samp)

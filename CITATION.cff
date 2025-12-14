@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "IMPACT-VIS: Interactive Visualization of Genomic Variants from IMPACT Preprocessing"
+authors:
+  - family-names: "Boehler"
+    given-names: "Nicholas"
+    affiliation: "Department of Cell & Systems Biology, University of Toronto Mississauga"
+repository-code: "https://github.com/boehlernick/IMPACT-VIS"
+url: "https://boehlernick.github.io/IMPACT-VIS"
+license: MIT
+version: "1.0.0"
+date-released: 2025-12-17
+keywords:
+  - genomics
+  - visualization
+  - shiny
+  - variants
+  - structural-variants
+  - copy-number-variants
+  - bioinformatics
+abstract: "IMPACT-VIS is a web-based interactive visualization platform for exploring genomic variants produced by the IMPACT preprocessing workflows. It supports visualization and annotation of single nucleotide variants (SNVs), structural variants (SVs), and copy number variants (CNVs) with interactive filtering and persistent annotation capabilities."
