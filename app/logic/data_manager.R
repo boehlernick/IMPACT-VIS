@@ -1,22 +1,11 @@
-# ─────────────────────────────────────────────────────────────────────────────
-# File: app/logic/data_manager.R
-# Purpose: Data loading functions for GDS, SV, and CNV files with validation
-# and on-disk filtering.
-# ─────────────────────────────────────────────────────────────────────────────
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Imports
-# ─────────────────────────────────────────────────────────────────────────────
 box::use(
+  SeqArray[seqClose, seqGetData, seqOpen, seqResetFilter, seqSetFilter],
   fs[file_exists],
   readr[read_delim, read_tsv],
-  SeqArray[seqClose, seqGetData, seqOpen, seqResetFilter, seqSetFilter],
-  utils[head],
 )
 
 box::use(
-  app/logic/error_handler[load_with_fallback],
-  app/logic/validators[validate_cnv_txt, validate_gds_file, validate_sv_tsv],
+  app/logic/validators,
 )
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -53,7 +42,7 @@ load_gds_data <- function(gds_path,
   }
 
   # Pre-load validation
-  validation_result <- validate_gds_file(gds_path)
+  validation_result <- validators$validate_gds_file(gds_path)
   if (!validation_result$is_valid) {
     warning("GDS validation failed: ", validation_result$message)
     return(NULL)
@@ -216,7 +205,7 @@ load_gds_data <- function(gds_path,
     stringsAsFactors = FALSE
   )
 
-  return(df)
+  df
 }
 
 #' Apply Filters to Open GDS Handle
@@ -366,7 +355,7 @@ load_sv_data <- function(sv_path) {
   }
 
   # Pre-load validation
-  validation_result <- validate_sv_tsv(sv_path)
+  validation_result <- validators$validate_sv_tsv(sv_path)
   if (!validation_result$is_valid) {
     warning("SV validation failed: ", validation_result$message)
     return(NULL)
@@ -411,7 +400,7 @@ load_cnv_data <- function(cnv_path, include_failed = FALSE) {
   }
 
   # Pre-load validation
-  validation_result <- validate_cnv_txt(cnv_path)
+  validation_result <- validators$validate_cnv_txt(cnv_path)
   if (!validation_result$is_valid) {
     warning("CNV validation failed: ", validation_result$message)
     return(NULL)

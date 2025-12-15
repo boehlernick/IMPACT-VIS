@@ -1,70 +1,98 @@
-# IMPACT-VIS
+# IMPACT-VIS: Interactive Visualization for Genomic Variant Interpretation
 
-Lightweight README for the `IMPACT-VIS` rhino-based Shiny app.
+A web-based interactive visualization platform for exploring genomic variants produced by the [IMPACT](https://github.com/boehlernick/IMPACT) preprocessing workflows. Part of IMPACT, an open-source framework for unified, phenotype-guided variant interpretation.
 
-## Purpose
+## Overview
 
-This repository contains a `rhino`-structured Shiny application for interactive exploration of genomic variants produced by the IMPACT preprocessing workflows. IMPACT-VIS supports visualization of:
+IMPACT-VIS is an R Shiny application for interactive exploration of genomic variants. It provides a unified visualization interface for variant interpretation workflows, supporting exploration of:
 
-- **SNV/Indels** (via chromosome-specific GDS files from IMPACT-SNV)
-- **Structural Variants** (via AnnotSV TSV files from IMPACT-SV)
-- **Copy Number Variants** (via TXT files from IMPACT-CNV)
+- **SNV/Indels** (via GDS files from IMPACT-SNV preprocessing)
+- **Structural Variants** (via AnnotSV TSV files from IMPACT-SV preprocessing)
+- **Copy Number Variants** (via TXT files from IMPACT-CNV preprocessing)
 
-The app features interactive plotting, variant annotation, and per-sample persistent annotation states.
+## Key Features
 
-## Quick Start
+- **Interactive multi-panel visualization**: Simultaneous view of SNVs, SVs, and CNVs in a stacked, linked layout
+- **Dynamic filtering**: Filter variants by tier, gene, annotation fields, BRAVO frequency, and QC status
+- **Per-variant annotation**: Add notes, classifications, and custom tags; persist annotations per sample
+- **Genome-wide and single-chromosome views**: Toggle between aggregate genome-wide analysis and detailed region inspection
+- **Data-on-disk processing**: SeqArray-based GDS handling for memory-efficient exploration of large variant sets
+- **Reproducible environment**: Docker support for consistent deployment across platforms
 
-Requirements:
+## Getting Started
+
+### Requirements
 - R >= 4.0
-- `renv` (see `renv.lock`)
-- Bioconductor packages used in `renv.lock` (SeqArray/SeqVarTools)
+- `renv` for dependency management (see `renv.lock`)
+- Bioconductor packages: SeqArray, SeqVarTools (installed via renv)
 
-Run locally (development):
+### Run Locally (Development)
 
+**Option 1: Direct R**
 ```sh
 # from repo root
 R -e "install.packages('renv'); renv::restore(prompt = FALSE); shiny::runApp('app')"
 ```
 
-Or run the app via RStudio by opening `app/main.R`.
+**Option 2: RStudio**
+Open `app/main.R` and click "Run App"
 
-## Data layout
-- Place sample files into `app/data/` using these filename patterns:
-  - GDS: `<sample>_SNV_IMPACT.gds`
-  - GDS variant states: `<sample>_SNV_IMPACT.gds_variant_states.rds`
-  - SV: `<sample>_SV_IMPACT.tsv` (AnnotSV-annotated TSV)
-  - CNV: `<sample>_CNV_IMPACT.txt` (SCIP/other TSV-like)
-- To build the bundled `test_sample` fixture from the provided source data, run
-  `Rscript scripts/build_test_sample_fixture.R` (details in
-  `docs/guides/test-sample-fixture.md`).
+**Option 3: Docker**
+```bash
+docker build -t impact-vis:latest .
+docker run -p 3838:3838 impact-vis:latest
+```
+Then visit `http://localhost:3838` in your browser.
 
-## Tests
+### Try with Sample Data
 
-This repository includes a `tests/testthat` scaffold with basic parser tests. Run tests with:
+Test sample files are included in `app/data/test_sample_*`. The app will load these automatically on startup, so you can begin exploring immediately without providing your own data.
+
+## Data Format & Loading
+
+Place sample files into `app/data/` using these naming patterns (outputs from IMPACT preprocessing):
+
+- **GDS SNV/Indel data**: `<sample>_SNV_IMPACT.gds` + `<sample>_SNV_IMPACT.gds_variant_states.rds` (annotation persistence)
+- **SV data**: `<sample>_SV_IMPACT.tsv` (AnnotSV format with READ_SUPPORT_FILTERING)
+- **CNV data**: `<sample>_CNV_IMPACT.txt` (headerless 6-column format with QC interpretation)
+
+For format details and validation, see [Input Specifications](docs/schemas/01-input-specifications.md).
+
+**Test Fixture**: Run `Rscript scripts/build_test_sample_fixture.R` to generate sample data from source files (see `docs/guides/test-sample-fixture.md`).
+
+## Testing
+
+Unit tests are in `tests/testthat/`. Run all tests with:
 
 ```sh
-R -e "install.packages('testthat'); testthat::test_dir('tests/testthat')"
+R -e "testthat::test_dir('tests/testthat')"
 ```
 
-## Persistence
+Or in Docker:
+```bash
+docker run --rm impact-vis:latest R -e "testthat::test_dir('tests/testthat')"
+```
 
-Per-sample annotation states are saved under `app/data/` as RDS files. This is suitable for single-user or small-team usage; for production or multi-user deployments consider migrating to an SQLite or other database-backed adapter.
+For end-to-end tests, see `.github/workflows/`.
 
-See the [Quick Start Guide](docs/guides/01-quick-start.qmd) for detailed workflow examples and performance tuning recommendations.
+## Data Persistence & State Management
+
+Per-sample annotation states (variant notes, classifications, tags) are persisted as RDS files under `app/data/`. This approach is suitable for single-user or small-team deployments. For production or multi-user scenarios, consider migrating to a database-backed adapter (SQLite, PostgreSQL).
+
+For performance tuning and advanced configuration, see [Quick Start Guide](docs/guides/01-quick-start.qmd).
 
 ## Documentation
 
-**📖 Full Documentation**: Visit the [IMPACT-VIS Documentation Site](https://boehlernick.github.io/impact-dev) for comprehensive guides, schema references, and release information.
+**📖 Full Documentation**: Visit the [IMPACT-VIS Documentation Site](https://boehlernick.github.io/impact-dev) for comprehensive guides, schema references, and technical information.
 
-Quick links:
-- **[Quick Start Guide](docs/guides/01-quick-start.md)**: Installation and first steps
-- **[Methods Documentation](docs/guides/03-methods.md)**: Publication-ready methods section (~3,000 words)
-- **[Input Specifications](docs/schemas/01-input-specifications.md)**: Complete IMPACT data format guide (1,400+ lines)
-- **[GDS Schema Reference](docs/schemas/02-gds-schema.md)**: GDS structure with 190+ field details
-- **[AnnotSV Schema Reference](docs/schemas/03-annotsv-schema.md)**: AnnotSV format with 150+ columns
-- **[Contributing Guidelines](CONTRIBUTING.md)**: Developer setup, code style, and pull request process
-- **[Changelog](CHANGELOG.md)**: Version history and release notes
-- **[Release Roadmap](RELEASE_ROADMAP.md)**: Planned work and milestones for v1.0.0
+**Quick Links**:
+- **[Quick Start Guide](docs/guides/01-quick-start.qmd)**: Installation, first steps, and workflow tutorial
+- **[Methods Documentation](docs/guides/03-methods.md)**: Technical methods
+- **[Input Specifications](docs/schemas/01-input-specifications.md)**: IMPACT data formats
+- **[GDS Schema](docs/schemas/02-gds-schema.md)**: GDS structure with 190+ field details
+- **[AnnotSV Schema](docs/schemas/03-annotsv-schema.md)**: AnnotSV format with 150+ columns
+- **[Contributing](CONTRIBUTING.md)**: Development setup and code style
+- **[Changelog](CHANGELOG.md)**: Release history and updates
 
 ## Citation
 

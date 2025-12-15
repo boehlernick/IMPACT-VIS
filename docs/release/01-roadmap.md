@@ -75,7 +75,7 @@ This document outlines the planned work to bring `IMPACT-VIS` from its current s
 - Content:
   - How to load a GDS and apply filters.
   - How to interpret variant annotations and tier classifications.
-  - Screenshots or example plots (GDS scatter, SV Manhattan, CNV regions).
+  - Screenshots or example plots (GDS scatter, SV categorical, CNV segments).
   - How to create and persist custom variant annotations (notes, tags).
   - Expected runtime and performance tips for large GDS files.
 - Build vignette with `rmarkdown::render()` as part of CI.

@@ -64,29 +64,116 @@ This mounts your local directory into the container for live development.
 
 ```
 IMPACT-VIS/
-├── app/
-│   ├── main.R                 # App entry point
-│   ├── logic/                 # Business logic (data loading, filtering, plotting)
-│   │   ├── data_manager.R
-│   │   ├── plot_gds.R
-│   │   ├── plot_sv.R
-│   │   ├── plot_cnv.R
-│   │   └── variant_modal_helpers.R
-│   ├── view/                  # UI modules
-│   │   ├── gds_module.R
-│   │   ├── sv_module.R
-│   │   ├── cnv_module.R
-│   │   └── *_modal.R
-│   ├── data/                  # Sample data and persisted annotations
-│   ├── js/                    # JavaScript/React components (if any)
-│   └── styles/                # CSS/SASS
-├── tests/
-│   └── testthat/              # Unit tests
-├── vignettes/                 # User documentation and examples
-├── Dockerfile                 # Container image
-├── renv.lock                  # Dependency lock file (commit this)
+├── app/                       # Rhino application root
+│   ├── main.R                 # App entry point (initialize & wire modules)
+│   ├── __init__.R             # Box module initialization
+│   ├── logic/                 # Pure R functions (data, validation, plotting)
+│   │   ├── __init__.R
+│   │   ├── data_manager.R     # Load GDS/TSV/TXT files
+│   │   ├── sample_loader.R    # Sample discovery & file path utilities
+│   │   ├── validators.R       # Input validation framework (GDS/AnnotSV/CNV)
+│   │   ├── error_handler.R    # Error/warning/success notifications
+│   │   ├── plot_gds.R         # SNV scatter plots & baseline plots
+│   │   ├── plot_sv.R          # SV categorical plots
+│   │   ├── plot_cnv.R         # CNV segment plots
+│   │   ├── plot_combine.R     # Multi-panel layout (3-row stacked)
+│   │   └── variant_modal_helpers.R  # Tooltip & modal utilities
+│   ├── view/                  # Shiny UI/server modules (box::use pattern)
+│   │   ├── __init__.R
+│   │   ├── main_panel.R       # Combined plot & variant display
+│   │   ├── sample_input.R     # Sample selector & file input
+│   │   ├── plot_settings.R    # Filter/view options (chr, tier, etc.)
+│   │   ├── filters_ui.R       # Filter panel controls
+│   │   ├── header_panel.R     # Header with title/info
+│   │   ├── tooltip_ui.R       # Hover tooltip formatting
+│   │   ├── variant_modal.R    # GDS variant annotation modal
+│   │   ├── sv_variant_modal.R # SV variant annotation modal
+│   │   ├── cnv_variant_modal.R # CNV variant annotation modal
+│   │   ├── export_ui.R        # Data export/download controls
+│   │   ├── react.R            # React component integration (if used)
+│   │   └── __init__.R
+│   ├── styles/                # SCSS & R-defined styles
+│   │   ├── __init__.R
+│   │   ├── layout.R           # R-defined layout & container styles
+│   │   ├── variant_modal_style.R # Modal-specific styles
+│   │   ├── main.scss          # Main stylesheet
+│   │   └── _layout.scss       # Layout & responsive styles
+│   ├── data/                  # Test data & per-sample state
+│   │   ├── test_sample_SNV_IMPACT.gds      # Test GDS data
+│   │   ├── test_sample_SNV_IMPACT.gds_variant_states.rds
+│   │   ├── test_sample_SV_IMPACT.tsv       # Test AnnotSV data
+│   │   ├── test_sample_CNV_IMPACT.txt      # Test CNV data
+│   │   └── test_sample_variant_states.rds  # Test annotations
+│   ├── js/                    # JavaScript/React components
+│   │   ├── index.js
+│   │   └── ToggleSection.jsx
+│   └── static/                # Static assets
+│       ├── css/
+│       └── js/
+├── tests/                     # Automated testing
+│   ├── testthat.R             # Test runner setup
+│   ├── testthat/              # Unit & integration tests
+│   │   ├── test-*.R           # Individual test files
+│   │   └── fixtures/          # Test data files
+│   └── cypress/               # End-to-end tests
+│       └── cypress.config.js
+├── docs/                      # Documentation & Quarto website
+│   ├── _quarto.yml            # Quarto config
+│   ├── index.qmd              # Site homepage
+│   ├── guides/                # Tutorial & reference guides
+│   │   ├── 01-quick-start.qmd
+│   │   ├── 02-docker-deployment.md
+│   │   ├── 03-methods.md
+│   │   └── 04-development.md
+│   ├── schemas/               # Input format specifications
+│   │   ├── 01-input-specifications.md
+│   │   ├── 02-gds-schema.md
+│   │   └── 03-annotsv-schema.md
+│   ├── release/               # Release notes & roadmap
+│   │   ├── 01-roadmap.md
+│   │   └── 02-changelog.md
+│   ├── development/           # Developer documentation
+│   └── _site/                 # Rendered site (build artifact)
+├── scripts/                   # Utility scripts
+│   └── build_test_sample_fixture.R
+├── archive/                   # Archived documentation
+│   ├── DOCKER.md
+│   ├── GDS_SCHEMA.md
+│   ├── IMPACT_INPUT_SPECIFICATIONS.md
+│   ├── METHODS.md
+│   └── RELEASE_ROADMAP.md
+├── renv/                      # R dependency management
+│   ├── activate.R
+│   ├── settings.json
+│   └── library/
+├── .github/                   # GitHub configuration
+│   ├── workflows/             # CI/CD pipelines
+│   │   ├── rhino-test.yml     # Lint, build, test
+│   │   ├── publish-docs.yml   # Build & deploy docs
+│   │   └── docker-test.yml    # Docker testing
+│   ├── ISSUE_TEMPLATE/        # Issue templates
+│   │   ├── bug_report.md
+│   │   └── feature_request.md
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   ├── dependabot.yml
+│   └── copilot-instructions.md
+├── app.R                      # Rhino app launcher
 ├── rhino.yml                  # Rhino configuration
-└── README.md
+├── rhino.Rproj               # RStudio project file
+├── renv.lock                  # Locked R dependencies
+├── dependencies.R             # Explicit dependency list
+├── config.yml                 # App configuration
+├── Dockerfile                 # Docker image definition
+├── .gitignore                 # Git ignore rules
+├── .dockerignore               # Docker ignore rules
+├── .lintr                     # Lint configuration
+├── LICENSE                    # MIT License
+├── README.md                  # Project overview
+├── CONTRIBUTING.md            # Contribution guidelines
+├── CHANGELOG.md               # Version history
+├── CODE_OF_CONDUCT.md         # Community standards
+├── CITATION.cff               # Citation metadata
+└── RELEASE_ROADMAP.md         # Future milestones
 ```
 
 ### Understanding Rhino Modules
@@ -101,7 +188,7 @@ IMPACT-VIS/
 - **`view/`**: Shiny UI and server modules
   - UI: `uiModule <- function(id) { ... }`
   - Server: `serverModule <- function(id) { ... }`
-  - Example: `gds_module.R` handles GDS plot display and interactivity
+  - Example: `main_panel.R` handles combined plot display; `sample_input.R` manages file selection
 
 ### Hot Reload Development
 
@@ -423,16 +510,24 @@ build_gds_plotly <- function(df, selected_chr) {
   # build and return plotly object
 }
 
-# view/gds_module.R
+# view/main_panel.R
 #' @export
-server <- function(id, sample_id) {
+server <- function(id, sample_input_data, plot_settings_data) {
   moduleServer(id, function(input, output, session) {
-    data <- reactive({
-      load_gds_data(get_gds_path(sample_id()), num_variants = 5000)
+    combined_plot <- reactive({
+      gds_data <- load_gds_data(
+        sample_input_data$gds_path(),
+        filters = list(tier = plot_settings_data$selected_tier())
+      )
+      combine_plots(
+        plot_gds(gds_data, plot_settings_data$selected_chr()),
+        plot_sv(sample_input_data$sv_data()),
+        plot_cnv(sample_input_data$cnv_data())
+      )
     })
     
-    output$plot <- renderPlotly({
-      build_gds_plotly(data(), input$selected_chr)
+    output$main_plot <- renderPlotly({
+      combined_plot()
     })
   })
 }

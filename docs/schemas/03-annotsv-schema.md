@@ -297,7 +297,7 @@ Critical columns:
 2. **Validate**: Check critical columns (AnnotSV_ID, SV_chrom, SV_start, SV_end, SV_type)
 3. **Filter**: Apply READ_SUPPORT_FILTERING == "PASS" (optional, user-configurable)
 4. **Annotate**: Extract Gene_name, ACMG_class, AnnotSV_ranking_score for display
-5. **Visualize**: Create Manhattan plot with genomic positions, colored by SV_type or ACMG_class
+5. **Visualize**: Create SV categorical plot with genomic positions on x-axis, SV type on y-axis, colored by SV_type or ACMG_class
 6. **Interact**: Tooltip shows Gene_name, P_gain_phen, P_loss_phen, clnsig, AnnotSV_ranking_score
 
 ### Example R Code
