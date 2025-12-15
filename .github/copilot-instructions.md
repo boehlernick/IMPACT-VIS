@@ -240,4 +240,4 @@ The maximum line length is 100 characters.
 
 ## Reference Files
 
-- **Documentation**: `docs/` (schemas, guides), `vignettes/quick-start.Rmd`, `CONTRIBUTING.md`
+- **Documentation**: `docs/` (schemas, guides), `CONTRIBUTING.md`

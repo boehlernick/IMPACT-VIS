@@ -20,8 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive GDS unit tests (test-load-gds.R, 20 test cases)
 - AnnotSV TSV unit tests (test-load-sv.R, 20 test cases)
 - IMPACT-CNV TXT unit tests (test-load-cnv.R, 20 test cases)
-- vignettes/quick-start.Rmd with IMPACT-SNV/SV/CNV workflow guide
-- vignettes/quick-start.Rmd with performance tuning table and troubleshooting guide
+- docs/guides/01-quick-start.qmd with IMPACT-SNV/SV/CNV workflow guide and performance tuning table
 - RELEASE_ROADMAP.md with complete Sprint 1-3 roadmap
 
 ### Added - Sprint 3 (Robustness & Schema Validation)
