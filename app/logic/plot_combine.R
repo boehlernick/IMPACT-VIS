@@ -1,7 +1,3 @@
-# ─────────────────────────────────────────────────────────────────────────────
-# File: app/logic/plot_combine.R
-# Purpose: Combine subplots and apply final layout/shapes.
-# ─────────────────────────────────────────────────────────────────────────────
 box::use(
   magrittr[`%>%`],
   plotly[layout, subplot],

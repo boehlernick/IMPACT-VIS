@@ -173,7 +173,7 @@ load_with_fallback <- function(file_path, file_type, validation_fn, load_fn, fal
     }
   )
 
-  return(load_result)
+  load_result
 }
 
 #' Load Multiple Files with Partial Failure Tolerance
@@ -263,7 +263,7 @@ load_all_files_with_fallback <- function(
   result$warnings <- warnings
   result$partial_load <- any_loaded && length(errors) > 0
 
-  return(result)
+  result
 }
 
 #' Build User-Friendly Error Summary
@@ -295,5 +295,5 @@ format_error_summary <- function(errors = NULL, warnings = NULL, show_details = 
     lines <- "No errors"
   }
 
-  return(paste(lines, collapse = "\n"))
+  paste(lines, collapse = "\n")
 }

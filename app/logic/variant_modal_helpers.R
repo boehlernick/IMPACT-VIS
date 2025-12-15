@@ -1,5 +1,3 @@
-# app/logic/variant_modal_helpers.R
-
 #' Default labels for the info grid in the modal.
 #' @return character vector
 #' @export
