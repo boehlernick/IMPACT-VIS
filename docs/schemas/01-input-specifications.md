@@ -306,9 +306,9 @@ coords <- separate(cnv$Sample_Interval,
     └─ TXT: read.delim(header=FALSE) + interpretation filtering
     ↓
 4. Render visualizations
-    ├─ GDS: Interactive SNV scatter plot
-    ├─ TSV: SV Manhattan plot
-    └─ TXT: CNV region plot
+    ├─ GDS: Interactive SNV scatter plot (IMPACT score vs. genomic position)
+    ├─ TSV: SV categorical plot (SV type vs. genomic position)
+    └─ TXT: CNV segment plot (CNV segments vs. genomic position)
 ```
 
 ### Typical Analysis Workflow

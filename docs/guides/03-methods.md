@@ -380,17 +380,24 @@ Interactive tables enable exploration of variant details:
 
 ### 7.2 Genomic Visualization
 
-**Ideogram Plot** (chromosome-level view):
-- X-axis: Chromosome number
-- Y-axis: Variant density
-- Color: Variant type (SNV: red, SV: blue, CNV: green)
-- Interactive: Zoom to chromosome or region
+**SNV Scatter Plot** (variant impact view):
+- X-axis: Genomic position (in Mb, genome-wide or per-chromosome)
+- Y-axis: IMPACT score (0–100 severity scale)
+- Color: Variant tier (1–4) or annotation category
+- Interactive: Hover tooltips with variant details, click to open annotation modal
 
-**Manhattan Plot** (variant impact view):
-- X-axis: Genomic position
-- Y-axis: Impact score or annotation value
-- Size: Variant effect size (for annotation fields with quantitative values)
-- Interactive: Highlight variants above significance threshold
+**SV Categorical Plot** (structural variant type view):
+- X-axis: Genomic position (in Mb, genome-wide or per-chromosome)
+- Y-axis: SV type (Deletion, Duplication, Insertion, Inversion, Translocation)
+- Color: SV type with transparency for QC-filtered variants
+- Interactive: Hover tooltips, click to open annotation modal
+
+**CNV Segment Plot** (copy number variant view):
+- X-axis: Genomic position (in Mb, genome-wide or per-chromosome)
+- Y-axis: CNV type (Deletion, Duplication) or sample identifier
+- Size: CNV segment length
+- Color: CNV type with optional alpha for QC status
+- Interactive: Hover tooltips with CNV details
 
 ---
 

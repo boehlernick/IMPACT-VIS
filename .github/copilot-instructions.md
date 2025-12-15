@@ -48,13 +48,13 @@ apply_gds_filters(gds, filters=list(...), bravo_thresh=...)  # Custom filter log
 
 ## Plotting & Visualization
 
-Three plotting modules in `app/logic/`:
-- `plot_gds.R` — ggplot2-based SNV/variant scatter/manhattan plots → `plotly` via `ggplotly()`
-- `plot_sv.R` — SV circus/arc plots with customizable styling
-- `plot_cnv.R` — Copy number segment plots
-- `plot_combine.R` — Multi-panel layout helper
+Three plotting modules in `app/logic/` generate subplots (ggplot2-based) for the combined visualization:
+- `plot_gds.R` — SNV/indel scatter plots with IMPACT score on y-axis and genomic position on x-axis (genome-wide or single-chromosome views) → `plotly` via `ggplotly()`
+- `plot_sv.R` — Structural variant plots with SV type on y-axis (categorical: Deletion, Duplication, Insertion, Inversion, Translocation) and genomic position on x-axis
+- `plot_cnv.R` — Copy number variant plots with CNV segments plotted on y-axis and genomic position on x-axis
+- `plot_combine.R` — Combines all three subplots into a single multi-panel visualization (3 rows stacked) with shared x-axis and optional chromosome boundary lines
 
-All return `plotly` objects for interactive tooltips. Reactive rendering is handled in `app/view/main_panel.R`.
+All subplots return `plotly` objects for interactive tooltips. The combined plot is rendered reactively in `app/view/main_panel.R`.
 
 ## UI Framework & Styling
 
