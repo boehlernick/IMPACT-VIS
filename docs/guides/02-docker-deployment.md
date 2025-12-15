@@ -179,7 +179,7 @@ This can reduce image size by 30–50% if you remove development/build dependenc
 
 ## Next Steps
 
-- See `vignettes/quick-start.Rmd` for usage examples
+- See [Quick Start Guide](01-quick-start.qmd) for usage examples
 - See `CONTRIBUTING.md` for development guidelines
 - See `RELEASE_ROADMAP.md` for planned work
 

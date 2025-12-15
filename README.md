@@ -50,7 +50,7 @@ R -e "install.packages('testthat'); testthat::test_dir('tests/testthat')"
 
 Per-sample annotation states are saved under `app/data/` as RDS files. This is suitable for single-user or small-team usage; for production or multi-user deployments consider migrating to an SQLite or other database-backed adapter.
 
-See the [vignette](vignettes/quick-start.Rmd) for detailed workflow examples and performance tuning recommendations.
+See the [Quick Start Guide](docs/guides/01-quick-start.qmd) for detailed workflow examples and performance tuning recommendations.
 
 ## Documentation
 
@@ -65,8 +65,6 @@ Quick links:
 - **[Contributing Guidelines](CONTRIBUTING.md)**: Developer setup, code style, and pull request process
 - **[Changelog](CHANGELOG.md)**: Version history and release notes
 - **[Release Roadmap](RELEASE_ROADMAP.md)**: Planned work and milestones for v1.0.0
-
-Also see the [Quick Start Vignette](vignettes/quick-start.Rmd) for canonical workflow examples.
 
 ## Citation
 
