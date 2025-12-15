@@ -27,7 +27,7 @@ website:
         href: "reference/index.qmd"
     right:
       - icon: github
-        href: "https://github.com/boehlernick/impact-dev"
+        href: "https://github.com/boehlernick/IMPACT-VIS"
         aria-label: "GitHub Repository"
   
   sidebar:

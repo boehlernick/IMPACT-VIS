@@ -356,7 +356,7 @@ Dark theme and customizable color schemes are not currently implemented. Custom 
 
 
 ### External Resources
-- **Documentation**: https://boehlernick.github.io/impact-dev
+- **Documentation**: https://boehlernick.github.io/IMPACT-VIS
 - **GitHub Issues**: Report bugs
 - **Email**: nick.boehler@mail.utoronto.ca
 

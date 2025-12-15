@@ -50,8 +50,8 @@ Then open the project in RStudio and run the app.
 #### Option 2: Docker (Recommended)
 
 ```bash
-docker build -t impact-dev:dev .
-docker run --rm -p 3838:3838 -v $(pwd):/srv/shiny-server impact-dev:dev
+docker build -t impact-vis:dev .
+docker run --rm -p 3838:3838 -v $(pwd):/srv/shiny-server impact-vis:dev
 ```
 
 This mounts your local directory into the container for live development.
@@ -278,7 +278,7 @@ R -e "testthat::test_dir('tests/testthat')"
 Or in Docker:
 
 ```bash
-docker run --rm impact-dev:dev R -e "testthat::test_dir('tests/testthat')"
+docker run --rm impact-vis:dev R -e "testthat::test_dir('tests/testthat')"
 ```
 
 ---
@@ -341,7 +341,7 @@ covr::package_coverage()
 
 3. **Run all tests locally**:
    ```bash
-   docker run --rm impact-dev:dev R -e "testthat::test_dir('tests/testthat')"
+  docker run --rm impact-vis:dev R -e "testthat::test_dir('tests/testthat')"
    ```
 
 4. **Check code style**:

@@ -32,7 +32,7 @@ IMPACT-VIS is built using the **Rhino framework** developed by Appsilon. Rhino p
 | **Testing** | Manual or framework-agnostic | Built-in `testthat` integration |
 | **Dependency Lock** | Manual or package-specific | `renv.lock` + `Dockerfile` |
 
-**Reference**: [Appsilon Rhino Documentation](https://appsilon.com/rhino/)
+**Reference**: [Appsilon Rhino Documentation](https://appsilon.github.io/rhino/)
 
 ## Project Structure
 
@@ -836,7 +836,7 @@ get_sample_names <- function(dir = "app/data") {
 
 **Setup** (one-time):
 ```bash
-cd impact-dev
+cd IMPACT-VIS
 R -e "renv::restore(prompt = FALSE)"
 ```
 
@@ -1191,7 +1191,7 @@ ui <- function(id) {
 
 ## References
 
-- [Appsilon Rhino](https://appsilon.com/rhino/)
+- [Appsilon Rhino](https://appsilon.github.io/rhino/)
 - [Box Module System](https://klmr.me/box/)
 - [SeqArray Documentation](https://bioconductor.org/packages/SeqArray/)
 - [Shiny Best Practices](https://shiny.rstudio.com/articles/app-formats.html)

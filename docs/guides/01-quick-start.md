@@ -6,6 +6,7 @@ Get IMPACT-VIS up and running in minutes.
 
 - R >= 4.0
 - git
+- System libs (Debian/Ubuntu/WSL): build-essential, pkg-config, cmake, libnlopt-dev, libcurl4-openssl-dev, libssl-dev
 - (Optional) Docker
 
 ## Installation
@@ -14,19 +15,29 @@ Get IMPACT-VIS up and running in minutes.
 
 ```bash
 # Clone repository
-git clone https://github.com/boehlernick/impact-dev.git
-cd impact-dev
+git clone https://github.com/boehlernick/IMPACT-VIS.git
+cd IMPACT-VIS
 
-# Restore dependencies
-R -e "renv::restore()"
+# Install renv and restore dependencies
+R -e "install.packages('renv'); renv::restore(prompt = FALSE)"
 
 # Run app
-R -e "shiny::runApp('app')"
+R -e "shiny::runApp()"
 ```
 
-The app will be available at **http://localhost:3838**.
+Open the URL printed in the console (e.g., **http://127.0.0.1:xxxx**).
 
-Alternatively, open `app/main.R` in RStudio and click the "Run App" button.
+### RStudio workflow
+
+1. Open the `IMPACT-VIS` directory as a project in RStudio.
+2. In the RStudio Console, run:
+    ```r
+    install.packages("renv")
+    renv::restore(prompt = FALSE)
+    shiny::runApp()
+    ```
+    (or click **Run App** in the toolbar).
+3. Use the URL shown in the Console to open the app.
 
 ### Option 2: Docker (Production)
 
@@ -109,6 +120,6 @@ For test data format specifications, see [Input Specifications](../schemas/01-in
 
 ## Support
 
-- **Issues**: [GitHub Issues](https://github.com/boehlernick/impact-dev/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/boehlernick/impact-dev/discussions)
+- **Issues**: [GitHub Issues](https://github.com/boehlernick/IMPACT-VIS/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/boehlernick/IMPACT-VIS/discussions)
 - **Documentation**: [docs/](../) directory

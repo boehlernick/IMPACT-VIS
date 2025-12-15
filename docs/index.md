@@ -49,8 +49,8 @@ IMPACT-VIS is a modular Shiny application built using the **rhino framework** fo
 ### Local R Installation
 
 ```bash
-git clone https://github.com/boehlernick/impact-dev.git
-cd impact-dev
+git clone https://github.com/boehlernick/IMPACT-VIS.git
+cd IMPACT-VIS
 R -e "renv::restore(); shiny::runApp('app')"
 ```
 
@@ -70,14 +70,14 @@ See **[Docker Deployment Guide](guides/02-docker-deployment.md)** for detailed i
 
 If you use IMPACT-VIS in your research, please cite:
 
-- Repository: https://github.com/boehlernick/impact-dev
+- Repository: https://github.com/boehlernick/IMPACT-VIS
 - License: MIT (see LICENSE file)
 
 ---
 
 ## Support & Feedback
 
-- **Issues & Bug Reports**: [GitHub Issues](https://github.com/boehlernick/impact-dev/issues)
+- **Issues & Bug Reports**: [GitHub Issues](https://github.com/boehlernick/IMPACT-VIS/issues)
 - **Documentation**: Explore the guides and schemas above
 
 ---

@@ -14,16 +14,20 @@ date: last-modified
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/boehlernick/impact-dev
-cd impact-dev
+git clone https://github.com/boehlernick/IMPACT-VIS.git
+cd IMPACT-VIS
 
-# 2. Install dependencies
+# 2. Install system prerequisites (Debian/Ubuntu/WSL)
+sudo apt update
+sudo apt install -y build-essential pkg-config cmake libnlopt-dev libcurl4-openssl-dev libssl-dev
+
+# 3. Install R dependencies
 R -e "install.packages('renv'); renv::restore(prompt = FALSE)"
 
-# 3. Launch the app
-R -e "shiny::runApp('app')"
+# 4. Launch the app
+R -e "shiny::runApp()"
 
-# 4. Open browser to http://localhost:3838
+# 5. Open the URL printed in the console (e.g., http://127.0.0.1:xxxx)
 ```
 
 Done! You should see the IMPACT-VIS interface with demo sample data already loaded.
@@ -54,6 +58,7 @@ This quick-start uses **demo data** that has already been preprocessed by IMPACT
 
 - **R** ≥ 4.0 (download from https://www.r-project.org/)
 - **Git** (for cloning the repository)
+- **System libraries (Debian/Ubuntu/WSL)**: build-essential, pkg-config, cmake, libnlopt-dev, libcurl4-openssl-dev, libssl-dev
 - **4 GB RAM** minimum
 - **Modern web browser** (Chrome, Firefox, Safari, Edge)
 
@@ -70,11 +75,18 @@ This is the simplest method for getting IMPACT-VIS up-and-running.
 **Step 1: Clone Repository**
 
 ```bash
-git clone https://github.com/boehlernick/impact-dev
-cd impact-dev
+git clone https://github.com/boehlernick/IMPACT-VIS.git
+cd IMPACT-VIS
 ```
 
-**Step 2: Restore R Environment**
+**Step 2: Install system prerequisites (Debian/Ubuntu/WSL)**
+
+```bash
+sudo apt update
+sudo apt install -y build-essential pkg-config cmake libnlopt-dev libcurl4-openssl-dev libssl-dev
+```
+
+**Step 3: Restore R Environment**
 
 ```bash
 R -e "install.packages('renv'); renv::restore(prompt = FALSE)"
@@ -82,10 +94,10 @@ R -e "install.packages('renv'); renv::restore(prompt = FALSE)"
 
 This installs all packages with exact versions specified in `renv.lock`. May take >10 minutes for initial install depending on internet speed.
 
-**Step 3: Launch Application**
+**Step 4: Launch Application**
 
 ```bash
-R -e "shiny::runApp('app')"
+R -e "shiny::runApp()"
 ```
 
 You should see output similar to:
@@ -94,9 +106,9 @@ You should see output similar to:
 Listening on http://127.0.0.1:xxxx
 ```
 
-**Step 4: Open in Browser**
+**Step 5: Open in Browser**
 
-Click the link in your IDE Navigate to http://127.0.0.1:xxxx in your web browser.
+Click the link printed in the console (e.g., http://127.0.0.1:xxxx) in your web browser.
 
 
 ### Method 2: Docker
@@ -106,8 +118,8 @@ Encapsulates all dependencies; consistent across all systems.
 **Step 1: Build Image**
 
 ```bash
-git clone https://github.com/boehlernick/impact-dev
-cd impact-dev
+git clone https://github.com/boehlernick/IMPACT-VIS.git
+cd IMPACT-VIS
 docker build -t impact-vis:latest .
 ```
 
@@ -133,11 +145,28 @@ docker run -p 3838:3838 \
 
 ### Method 3: RStudio
 
-If you use RStudio IDE:
+If you prefer RStudio, you can launch from the IDE:
 
-1. Open `impact-dev/app.R`
-2. Click "Run App" button in the toolbar
-3. RStudio opens the app in a new window
+1. **Clone & open**: `File -> Open Project...` and select the `IMPACT-VIS` folder (or `File -> New Project -> Existing Directory`).
+2. **Install system prerequisites** (Debian/Ubuntu/WSL terminal):
+  ```bash
+  sudo apt update
+  sudo apt install -y build-essential pkg-config cmake libnlopt-dev libcurl4-openssl-dev libssl-dev
+  ```
+3. **Restore R packages (one-time)**: In the RStudio Console, run:
+  ```r
+  install.packages("renv")
+  renv::restore(prompt = FALSE)
+  ```
+4. **Run the app**: Click the **Run App** button in the RStudio toolbar, or run in the Console:
+  ```r
+  shiny::runApp()
+  ```
+5. **Open the app**: Use the URL printed in the RStudio Console (e.g., `http://127.0.0.1:xxxx`).
+
+::: {.callout-note}
+On Windows without WSL, install Rtools and the `libcurl`/`openssl` build deps, or use the Docker method if native system libraries are unavailable.
+:::
 
 ---
 
@@ -236,7 +265,7 @@ If you only have raw VCF files, see [IMPACT-SNV Documentation](https://github.co
 Place all sample files directly in `app/data/`:
 
 ```bash
-cd /path/to/impact-dev
+cd /path/to/IMPACT-VIS
 
 # Copy preprocessed files
 cp /path/to/sample001_SNV_IMPACT.gds app/data/
@@ -274,7 +303,7 @@ For detailed troubleshooting, see [Data Preparation](02-data-preparation.qmd).
 
 - **New to R?** See [R Basics](https://www.r-project.org/about.html) tutorial
 - **Need help loading your data?** Follow [Data Preparation](02-data-preparation.qmd)
-- **Questions?** Open [GitHub Issue](https://github.com/boehlernick/impact-dev/issues/new)
+- **Questions?** Open [GitHub Issue](https://github.com/boehlernick/IMPACT-VIS/issues/new)
 
 ---
 
@@ -291,8 +320,8 @@ Demo data not properly loaded.
 ls -la app/data/
 
 # If missing, reinstall from GitHub
-git clone https://github.com/boehlernick/impact-dev
-cd impact-dev
+git clone https://github.com/boehlernick/IMPACT-VIS.git
+cd IMPACT-VIS
 ```
 
 ### "Slow performance / App hangs"
@@ -319,8 +348,8 @@ docker build --progress=plain -t impact-vis:latest .
 
 ## Support
 
-- **Documentation**: https://boehlernick.github.io/impact-dev
-- **GitHub Issues**: https://github.com/boehlernick/impact-dev/issues
+- **Documentation**: https://boehlernick.github.io/IMPACT-VIS
+- **GitHub Issues**: https://github.com/boehlernick/IMPACT-VIS/issues
 - **Email**: nick.boehler@mail.utoronto.ca (contact maintainer)
 
 ---
