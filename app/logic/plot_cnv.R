@@ -2,8 +2,7 @@
 # CNV plot helpers
 box::use(
   dplyr[filter, mutate],
-  ggplot2[aes, element_blank, element_text, geom_blank, geom_point, geom_segment, ggplot, labs, scale_color_manual, scale_fill_manual, theme, theme_minimal],
-  ggplot2[scale_alpha_identity, scale_size_identity],
+  ggplot2,
   magrittr[`%>%`],
   plotly[ggplotly],
   tidyr[separate],
@@ -23,16 +22,16 @@ cnv_colors <- function() {
 #' Baseline CNV ggplot
 #' @export
 baseline_cnv_plot <- function() {
-  ggplot(data.frame(Y = factor("CNVs")), aes(x = 0, y = Y)) +
-    geom_blank() +
-    theme_minimal() +
-    labs(x = NULL, y = NULL)
+  ggplot2$ggplot(data.frame(Y = factor("CNVs")), ggplot2$aes(x = 0, y = Y)) +
+    ggplot2$geom_blank() +
+    ggplot2$theme_minimal() +
+    ggplot2$labs(x = NULL, y = NULL)
 }
 
 #' Convert to plotly
 #' @export
 baseline_cnv_plotly <- function() {
-  baseline_cnv_plot() |> ggplotly()
+  baseline_cnv_plot() %>% ggplotly()
 }
 
 
@@ -46,10 +45,20 @@ load_cnv_data <- function(cnv_path) {
   cnv <- read.table(cnv_path, header = FALSE, sep = "\t", stringsAsFactors = FALSE)
   colnames(cnv) <- c("ID", "Sample.Chr.Start.End.Type", "QC", "Rationale", "Notes", "Time", "User")
   cnv <- cnv %>%
-    separate(Sample.Chr.Start.End.Type, into = c("Sample", "Chr", "Start", "End", "Type"), sep = "\\.", extra = "merge") %>%
-    mutate(Start = as.numeric(Start), End = as.numeric(End), Midpoint = (Start + End)/2, Size = End - Start) %>%
+    separate(
+      Sample.Chr.Start.End.Type,
+      into = c("Sample", "Chr", "Start", "End", "Type"),
+      sep = "\\.",
+      extra = "merge"
+    ) %>%
+    mutate(
+      Start = as.numeric(Start),
+      End = as.numeric(End),
+      Midpoint = (Start + End) / 2,
+      Size = End - Start
+    ) %>%
     filter(!is.na(Start) & !is.na(End))
-  return(cnv)
+  cnv
 }
 
 
@@ -102,14 +111,14 @@ cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = N
     # For a single-chromosome selection, reset cum_start so plotted coordinates are per-chromosome Mb.
     if (identical(as.character(selected_chr), "All")) {
       cnv$cum_start[is.na(cnv$cum_start)] <- 0
-      cnv$cum_position <- (cnv$Midpoint/1e6) + cnv$cum_start
+      cnv$cum_position <- (cnv$Midpoint / 1e6) + cnv$cum_start
     } else {
       cnv$cum_start <- 0
-      cnv$cum_position <- cnv$Midpoint/1e6
+      cnv$cum_position <- cnv$Midpoint / 1e6
     }
   } else {
     # Fallback to raw Midpoint in Mb
-    cnv$cum_position <- cnv$Midpoint/1e6
+    cnv$cum_position <- cnv$Midpoint / 1e6
     cnv$cum_start <- 0
   }
 
@@ -145,8 +154,24 @@ cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = N
   # Defensive status/qc handling
   status_vec <- if ("Status" %in% names(cnv)) as.character(cnv$Status) else rep(NA_character_, nrow(cnv))
   qc_vec <- if ("QC" %in% names(cnv)) as.character(cnv$QC) else rep(NA_character_, nrow(cnv))
+  # Initialize Status column if it doesn't exist (required for variant_states assignment)
+  if (!("Status" %in% names(cnv))) {
+    cnv$Status <- NA_character_
+  }
   # default per-row visual attributes
-  cnv$Size <- ifelse(is.na(status_vec), 2, ifelse(status_vec == "discard", 0.75, ifelse(status_vec %in% c("high_impact", "potential_candidate"), 4, 2)))
+  cnv$Size <- ifelse(
+    is.na(status_vec),
+    2,
+    ifelse(
+      status_vec == "discard",
+      0.75,
+      ifelse(
+        status_vec %in% c("high_impact", "potential_candidate"),
+        4,
+        2
+      )
+    )
+  )
   cnv$Alpha <- ifelse(qc_vec == "Passed", 1, 0.2)
 
   # Apply persisted variant_states (accepts list keyed by "CNV_<ID>" or plain ID)
@@ -165,7 +190,9 @@ cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = N
         vst <- NULL
         if (!is.null(variant_states[[k2]])) {
           vst <- variant_states[[k2]]
-        } else if (!is.null(variant_states[[k1]])) vst <- variant_states[[k1]]
+        } else if (!is.null(variant_states[[k1]])) {
+          vst <- variant_states[[k1]]
+        }
         if (is.null(vst)) next
         cls <- if (!is.null(vst$class)) vst$class else if (!is.null(vst$Class)) vst$Class else NULL
         if (!is.null(cls)) {
@@ -186,19 +213,30 @@ cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = N
     }
   }
 
-  p <- ggplot(cnv, aes(x = cum_position, y = Y, color = Type, fill = Type, text = tooltip, key = ID)) +
-    geom_segment(aes(x = (Start/1e6) + cum_start, xend = (End/1e6) + cum_start, y = Y, yend = Y), linewidth = 0.5) +
-    geom_point(aes(size = Size, alpha = Alpha), shape = 25) +
-    scale_color_manual(values = cnv_colors()) +
-    scale_fill_manual(values = cnv_colors()) +
-    scale_size_identity() +
-    scale_alpha_identity() +
-    theme_minimal() +
-    labs(x = NULL, y = NULL) +
-    theme(
-      axis.title.y = element_blank(),
-      axis.text.y = element_text(size = 12),
-      axis.ticks.y = element_blank()
+  p <- ggplot2$ggplot(
+    cnv,
+    ggplot2$aes(x = cum_position, y = Y, color = Type, fill = Type, text = tooltip, key = ID)
+  ) +
+    ggplot2$geom_segment(
+      ggplot2$aes(
+        x = (Start / 1e6) + cum_start,
+        xend = (End / 1e6) + cum_start,
+        y = Y,
+        yend = Y
+      ),
+      linewidth = 0.5
+    ) +
+    ggplot2$geom_point(ggplot2$aes(size = Size, alpha = Alpha), shape = 25) +
+    ggplot2$scale_color_manual(values = cnv_colors()) +
+    ggplot2$scale_fill_manual(values = cnv_colors()) +
+    ggplot2$scale_size_identity() +
+    ggplot2$scale_alpha_identity() +
+    ggplot2$theme_minimal() +
+    ggplot2$labs(x = NULL, y = NULL) +
+    ggplot2$theme(
+      axis.title.y = ggplot2$element_blank(),
+      axis.text.y = ggplot2$element_text(size = 12),
+      axis.ticks.y = ggplot2$element_blank()
     )
 
   ggplotly(p, tooltip = "text")

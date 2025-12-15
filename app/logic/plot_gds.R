@@ -1,28 +1,5 @@
-# ─────────────────────────────────────────────────────────────────────────────
-# File: app/logic/plot_gds.R
-# Purpose: Constants, helpers, and functions to build GDS-related plots.
-# ─────────────────────────────────────────────────────────────────────────────
 box::use(
-  ggplot2[
-    aes,
-    element_blank,
-    element_line,
-    geom_blank,
-    geom_jitter,
-    geom_vline,
-    ggplot,
-    labs,
-    scale_alpha_identity,
-    scale_color_manual,
-    scale_colour_identity,
-    scale_fill_manual,
-    scale_shape_manual,
-    scale_size_identity,
-    scale_x_continuous,
-    scale_y_continuous,
-    theme,
-    theme_minimal
-  ],
+  ggplot2,
   plotly[ggplotly],
   stats[setNames],
   utils[head],
@@ -50,7 +27,7 @@ chr_lengths <- function() {
   )
   df$cum_length <- cumsum(df$Length)
   df$cum_start <- c(0, head(df$cum_length, -1))
-  df$Midpoint <- df$cum_start + (df$Length/2)
+  df$Midpoint <- df$cum_start + (df$Length  /  2)
   df
 }
 
@@ -58,15 +35,15 @@ chr_lengths <- function() {
 #' Baseline for GDS (empty canvas configured for either "All" or single chr)
 #' @export
 baseline_gds_plot <- function(chr_len_df, selected_chr = "All") {
-  p <- ggplot(data.frame(cum_position = numeric(), IMPACT_Score = numeric())) +
-    geom_blank(aes(x = 0, y = 0)) +
-    theme_minimal() +
-    labs(x = "Chromosome", y = "IMPACT Score") +
-    scale_y_continuous(limits = c(0, 100)) +
-    theme(
-      panel.grid = element_blank(),
+  p <- ggplot2$ggplot(data.frame(cum_position = numeric(), IMPACT_Score = numeric())) +
+    ggplot2$geom_blank(ggplot2$aes(x = 0, y = 0)) +
+    ggplot2$theme_minimal() +
+    ggplot2$labs(x = "Chromosome", y = "IMPACT Score") +
+    ggplot2$scale_y_continuous(limits = c(0, 100)) +
+    ggplot2$theme(
+      panel.grid = ggplot2$element_blank(),
       legend.position = "none",
-      axis.line = element_line(color = "black")
+      axis.line = ggplot2$element_line(color = "black")
     )
 
   if (identical(selected_chr, "All")) {
@@ -75,8 +52,8 @@ baseline_gds_plot <- function(chr_len_df, selected_chr = "All") {
     x_max <- max(chr_len_df$cum_length)
     span <- x_max - x_min
     pad <- span * 0.01
-    p + scale_x_continuous(
-      breaks = chr_len_df$cum_start + chr_len_df$Length/2,
+    p + ggplot2$scale_x_continuous(
+      breaks = chr_len_df$cum_start + chr_len_df$Length / 2,
       labels = chr_len_df$Chromosome,
       limits = c(max(0, x_min - pad), x_max + pad)
     )
@@ -87,7 +64,7 @@ baseline_gds_plot <- function(chr_len_df, selected_chr = "All") {
     x_max <- if (length(chr_len) == 1L && !is.na(chr_len)) chr_len else max(chr_len_df$Length)
     span <- x_max - x_min
     pad <- span * 0.10
-    p + scale_x_continuous(
+    p + ggplot2$scale_x_continuous(
       name = "Position (Mb)",
       limits = c(max(0, x_min - pad), x_max + pad)
     )
@@ -133,7 +110,7 @@ truncate_smart <- function(x, max_chars = 120L, suffix = "\u2026") {
 
   # Hard cut, then try to back up to a "nice" break character
   cut <- substr(x, 1, max_chars)
-  brks <- gregexpr("[,;|/\\s]", cut, perl = TRUE)[[1]]
+  brks <- gregexpr("[,;| / \\s]", cut, perl = TRUE)[[1]]
   if (!is.null(brks) && length(brks) > 0L && brks[1] != -1L) {
     idx <- max(brks)
     if (idx > 1L) cut <- substr(cut, 1, idx - 1L)
@@ -202,7 +179,9 @@ build_hover_text <- function(
 #' @param jitter_height numeric; vertical jitter height
 #' @param fields hover fields
 #' @param source optional string used to set plotly "source" so clicks can be captured via event_data(..., source=)
-#' @param variant_states optional named list or data.frame describing per-variant annotations keyed by VariantKey (chr_pos_ref_alt). Values should include $class and $note
+#' @param variant_states optional named list or data.frame describing per-variant
+#'   annotations keyed by VariantKey (chr_pos_ref_alt). Values should include $class
+#'   and $note
 #' @return list(plot = plotly, y_range = c(y_min, y_max))
 #' @export
 build_gds_plotly <- function(df,
@@ -230,7 +209,7 @@ build_gds_plotly <- function(df,
   }
 
   # X variable: Mb, optionally cumulative across chromosomes
-  pos_mb <- suppressWarnings(as.numeric(df$Position)/1e6)
+  pos_mb <- suppressWarnings(as.numeric(df$Position) / 1e6)
   if (all(is.na(pos_mb))) pos_mb <- rep(NA_real_, nrow(df))
 
   if (is.null(selected_chr) || identical(selected_chr, "All")) {
@@ -337,25 +316,32 @@ build_gds_plotly <- function(df,
     }
   }
 
-  p <- ggplot(df2, aes(x = X, y = IMPACT_Score, fill = FillTier, text = hover_text, key = VariantKey, shape = Shape, size = Size, alpha = Alpha, colour = Border, stroke = Stroke)) +
-    geom_jitter(height = jitter_height, width = 0) +
-    theme_minimal() +
-    labs(
+  p <- ggplot2$ggplot(
+    df2,
+    ggplot2$aes(
+      x = X, y = IMPACT_Score, fill = FillTier, text = hover_text,
+      key = VariantKey, shape = Shape, size = Size, alpha = Alpha,
+      colour = Border, stroke = Stroke
+    )
+  ) +
+    ggplot2$geom_jitter(height = jitter_height, width = 0) +
+    ggplot2$theme_minimal() +
+    ggplot2$labs(
       x = if (identical(selected_chr, "All")) "Chromosome" else "Position (Mb)",
       y = "IMPACT Score"
     ) +
-    theme(
-      panel.grid = element_blank(),
+    ggplot2$theme(
+      panel.grid = ggplot2$element_blank(),
       legend.position = "none",
-      axis.line = element_line(color = "black")
+      axis.line = ggplot2$element_line(color = "black")
     ) +
-    scale_y_continuous(limits = c(y_min, y_max)) +
-    scale_fill_manual(values = tier_colors()) +
+    ggplot2$scale_y_continuous(limits = c(y_min, y_max)) +
+    ggplot2$scale_fill_manual(values = tier_colors()) +
     # map friendly shape names to ggplot shape codes and preserve sizes as raw values
-    scale_shape_manual(values = shape_map, guide = FALSE) +
-    scale_size_identity() +
-    scale_colour_identity() +
-    scale_alpha_identity()
+    ggplot2$scale_shape_manual(values = shape_map, guide = FALSE) +
+    ggplot2$scale_size_identity() +
+    ggplot2$scale_colour_identity() +
+    ggplot2$scale_alpha_identity()
 
   if (identical(selected_chr, "All")) {
     vlines <- chr_len_df$cum_start[-1]
@@ -365,9 +351,9 @@ build_gds_plotly <- function(df,
     span <- x_max - x_min
     pad <- span * 0.01
     p <- p +
-      geom_vline(xintercept = vlines, linetype = "dotted", color = "lightgray") +
-      scale_x_continuous(
-        breaks = chr_len_df$cum_start + chr_len_df$Length/2,
+      ggplot2$geom_vline(xintercept = vlines, linetype = "dotted", color = "lightgray") +
+      ggplot2$scale_x_continuous(
+        breaks = chr_len_df$cum_start + chr_len_df$Length / 2,
         labels = chr_len_df$Chromosome,
         limits = c(max(0, x_min - pad), x_max + pad)
       )
@@ -377,7 +363,7 @@ build_gds_plotly <- function(df,
     x_max <- if (length(chr_len) == 1L && !is.na(chr_len)) chr_len else max(chr_len_df$Length)
     span <- x_max - x_min
     pad <- span * 0.01
-    p <- p + scale_x_continuous(
+    p <- p + ggplot2$scale_x_continuous(
       limits = c(max(0, x_min - pad), x_max + pad),
       labels = function(x) paste0(round(x, 2), " Mb")
     )

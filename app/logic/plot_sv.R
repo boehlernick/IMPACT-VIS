@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # SV plot helpers
 box::use(
-  ggplot2[aes, element_blank, element_text, geom_blank, geom_point, geom_segment, ggplot, labs, scale_alpha_identity, scale_color_manual, scale_shape_manual, scale_size_identity, scale_y_discrete, theme, theme_minimal],
+  ggplot2,
   magrittr[`%>%`],
   plotly[ggplotly],
   utils[read.delim],
@@ -24,19 +24,19 @@ sv_colors <- function() {
 #' Baseline SV ggplot
 #' @export
 baseline_sv_plot <- function() {
-  ggplot(
+  ggplot2$ggplot(
     data.frame(Y = factor(c("Deletion", "Duplication", "Insertion", "Inversion", "Translocation"))),
-    aes(x = 0, y = Y)
+    ggplot2$aes(x = 0, y = Y)
   ) +
-    geom_blank() +
-    theme_minimal() +
-    labs(x = NULL, y = NULL)
+    ggplot2$geom_blank() +
+    ggplot2$theme_minimal() +
+    ggplot2$labs(x = NULL, y = NULL)
 }
 
 #' Convert to plotly
 #' @export
 baseline_sv_plotly <- function() {
-  baseline_sv_plot() |> ggplotly()
+  baseline_sv_plot() %>% ggplotly()
 }
 
 
@@ -51,11 +51,31 @@ load_sv_data <- function(sv_path) {
     return(NULL)
   }
   # Attempt to normalise column names we expect (AnnotSV headers)
-  if ("SV_chrom" %in% names(df)) df$Chr <- as.character(df$SV_chrom) else if ("sv_chrom" %in% names(df)) df$Chr <- as.character(df$sv_chrom)
-  if ("SV_start" %in% names(df)) df$Start <- suppressWarnings(as.numeric(df$SV_start)) else if ("sv_start" %in% names(df)) df$Start <- suppressWarnings(as.numeric(df$sv_start))
-  if ("SV_end" %in% names(df)) df$End <- suppressWarnings(as.numeric(df$SV_end)) else if ("sv_end" %in% names(df)) df$End <- suppressWarnings(as.numeric(df$sv_end))
-  if ("SV_length" %in% names(df)) df$SV_length <- suppressWarnings(as.numeric(df$SV_length)) else if ("sv_length" %in% names(df)) df$SV_length <- suppressWarnings(as.numeric(df$sv_length))
-  if ("SV_type" %in% names(df)) df$Type <- as.character(df$SV_type) else if ("sv_type" %in% names(df)) df$Type <- as.character(df$sv_type)
+  if ("SV_chrom" %in% names(df)) {
+    df$Chr <- as.character(df$SV_chrom)
+  } else if ("sv_chrom" %in% names(df)) {
+    df$Chr <- as.character(df$sv_chrom)
+  }
+  if ("SV_start" %in% names(df)) {
+    df$Start <- suppressWarnings(as.numeric(df$SV_start))
+  } else if ("sv_start" %in% names(df)) {
+    df$Start <- suppressWarnings(as.numeric(df$sv_start))
+  }
+  if ("SV_end" %in% names(df)) {
+    df$End <- suppressWarnings(as.numeric(df$SV_end))
+  } else if ("sv_end" %in% names(df)) {
+    df$End <- suppressWarnings(as.numeric(df$sv_end))
+  }
+  if ("SV_length" %in% names(df)) {
+    df$SV_length <- suppressWarnings(as.numeric(df$SV_length))
+  } else if ("sv_length" %in% names(df)) {
+    df$SV_length <- suppressWarnings(as.numeric(df$sv_length))
+  }
+  if ("SV_type" %in% names(df)) {
+    df$Type <- as.character(df$SV_type)
+  } else if ("sv_type" %in% names(df)) {
+    df$Type <- as.character(df$sv_type)
+  }
 
   # Common fallbacks and normalization
   if ("AnnotSV_ID" %in% names(df)) {
@@ -78,12 +98,14 @@ load_sv_data <- function(sv_path) {
 
   # Compute simple derived fields
   if ("Start" %in% names(df) && "End" %in% names(df)) {
-    df$Midpoint <- (df$Start + df$End)/2
+    df$Midpoint <- (df$Start + df$End) / 2
     df$SV_length <- df$End - df$Start
   }
 
   # Normalize chromosome strings (remove 'chr' prefix)
-  if ("Chr" %in% names(df)) df$Chr <- sub("^chr", "", as.character(df$Chr), ignore.case = TRUE)
+  if ("Chr" %in% names(df)) {
+    df$Chr <- sub("^chr", "", as.character(df$Chr), ignore.case = TRUE)
+  }
 
   # Alpha for READ_SUPPORT_FILTERING
   if ("READ_SUPPORT_FILTERING" %in% names(df)) {
@@ -100,7 +122,8 @@ load_sv_data <- function(sv_path) {
 #' @param sv_path path to SV TSV file
 #' @param selected_chr "All" or single chromosome
 #' @param variant_states optional named list or data.frame with per-variant annotations
-#' @param sv_genotype optional character vector of allowed genotypes (e.g., c("0/1","1/0","0|1","1|0") or c("1/1","1|1"))
+#' @param sv_genotype optional character vector of allowed genotypes
+#'   (e.g., c("0 / 1","1 / 0","0|1","1|0") or c("1 / 1","1|1"))
 #' @export
 
 sv_plotly <- function(
@@ -125,7 +148,13 @@ sv_plotly <- function(
   }
   # Drop variants that failed IMPACT QC unless requested
   if (!is.null(show_failed_qc) && identical(as.logical(show_failed_qc), FALSE)) {
-    if ("READ_SUPPORT_FILTERING" %in% names(sv)) sv <- sv[as.character(sv$READ_SUPPORT_FILTERING) == "PASSED", , drop = FALSE]
+    if ("READ_SUPPORT_FILTERING" %in% names(sv)) {
+      sv <- sv[
+        as.character(sv$READ_SUPPORT_FILTERING) == "PASSED",
+        ,
+        drop = FALSE
+      ]
+    }
   }
 
   # --- ACMG FILTER (SV-ONLY) ----------------------------------------------- #
@@ -162,21 +191,29 @@ sv_plotly <- function(
   if (use_cumulative) {
     # Genome-wide view: add chromosome offsets so all chromosomes share one x-axis
     sv <- merge(sv, chr_len_df, by.x = "Chr", by.y = "Chromosome", all.x = TRUE)
-    sv$cum_start_position <- (sv$Start/1e6) + sv$cum_start
-    sv$cum_end_position <- (sv$End/1e6) + sv$cum_start
-    sv$cum_mid_position <- sv$cum_start_position + ((sv$cum_end_position - sv$cum_start_position)/2)
+    sv$cum_start_position <- (sv$Start / 1e6) + sv$cum_start
+    sv$cum_end_position <- (sv$End / 1e6) + sv$cum_start
+    sv$cum_mid_position <- sv$cum_start_position + ((sv$cum_end_position - sv$cum_start_position)  /  2)
   } else {
     # Single-chromosome view: positions are local to the chromosome (no offset)
-    sv$cum_start_position <- (sv$Start/1e6)
-    sv$cum_end_position <- (sv$End/1e6)
-    sv$cum_mid_position <- (sv$Midpoint/1e6)
+    sv$cum_start_position <- (sv$Start / 1e6)
+    sv$cum_end_position <- (sv$End / 1e6)
+    sv$cum_mid_position <- (sv$Midpoint / 1e6)
   }
 
 
   # Set status vector
   sv$Status <- if ("Status" %in% names(sv)) as.character(sv$Status) else rep(NA_character_, nrow(sv))
   # Default sizing and alpha
-  sv$Size <- ifelse(!is.na(sv$Status) & sv$Status == "discard", 0.75, ifelse(!is.na(sv$Status) & sv$Status %in% c("high_impact", "potential_candidate"), 4, 1.5))
+  sv$Size <- ifelse(
+    !is.na(sv$Status) & sv$Status == "discard",
+    0.75,
+    ifelse(
+      !is.na(sv$Status) & sv$Status %in% c("high_impact", "potential_candidate"),
+      4,
+      1.5
+    )
+  )
 
   # Apply any persisted variant_states overrides (accepts list keyed by AnnotSV_ID or "SV_<AnnotSV_ID>")
   if (!is.null(variant_states)) {
@@ -195,7 +232,9 @@ sv_plotly <- function(
         vst <- NULL
         if (!is.null(variant_states[[k1]])) {
           vst <- variant_states[[k1]]
-        } else if (!is.null(variant_states[[k2]])) vst <- variant_states[[k2]]
+        } else if (!is.null(variant_states[[k2]])) {
+          vst <- variant_states[[k2]]
+        }
         if (is.null(vst)) next
         cls <- if (!is.null(vst$class)) vst$class else if (!is.null(vst$Class)) vst$Class else NULL
         if (!is.null(cls)) {
@@ -227,15 +266,15 @@ sv_plotly <- function(
     sv <- sv %>%
       dplyr::mutate(
         Genotype = sub(":.*", "", as.character(.data[[gt_col_name]])),
-        Genotype = gsub("\\|", "/", Genotype),
-        Shape    = dplyr::if_else(!is.na(Genotype) & Genotype == "1/1", "diamond", "circle")
+        Genotype = gsub("\\|", " / ", Genotype),
+        Shape    = dplyr::if_else(!is.na(Genotype) & Genotype == "1 / 1", "diamond", "circle")
       )
   } else if (has_genotype) {
     sv <- sv %>%
       dplyr::mutate(
         Genotype = sub(":.*", "", as.character(.data[["Genotype"]])),
-        Genotype = gsub("\\|", "/", Genotype),
-        Shape    = dplyr::if_else(!is.na(Genotype) & Genotype == "1/1", "diamond", "circle")
+        Genotype = gsub("\\|", " / ", Genotype),
+        Shape    = dplyr::if_else(!is.na(Genotype) & Genotype == "1 / 1", "diamond", "circle")
       )
   } else {
     sv$Genotype <- NA_character_
@@ -245,8 +284,8 @@ sv_plotly <- function(
   # SV Genotype Filter
   # When user provides filter, normalize phased/unphased and filter rows
   if (!is.null(sv_genotype) && length(sv_genotype) > 0L && "Genotype" %in% names(sv)) {
-    allowed <- gsub("\\|", "/", as.character(sv_genotype))
-    sv <- sv[!is.na(sv$Genotype) & gsub("\\|", "/", sv$Genotype) %in% allowed, , drop = FALSE]
+    allowed <- gsub("\\|", " / ", as.character(sv_genotype))
+    sv <- sv[!is.na(sv$Genotype) & gsub("\\|", " / ", sv$Genotype) %in% allowed, , drop = FALSE]
   }
   if (nrow(sv) == 0) {
     return(baseline_sv_plotly())
@@ -259,7 +298,13 @@ sv_plotly <- function(
     } else {
       character(0)
     }
-    gene_info <- if (length(gene_names) == 0) "" else if (length(gene_names) < 5) paste0("Genes: ", paste(gene_names, collapse = ", ")) else paste0("Gene count: ", length(gene_names))
+    gene_info <- if (length(gene_names) == 0) {
+      ""
+    } else if (length(gene_names) < 5) {
+      paste0("Genes: ", paste(gene_names, collapse = ", "))
+    } else {
+      paste0("Gene count: ", length(gene_names))
+    }
     paste0(
       "SV Type: ", if (!is.null(row$Type)) as.character(row$Type) else "", "<br>",
       "Chromosome: ", if (!is.null(row$Chr)) as.character(row$Chr) else "", "<br>",
@@ -269,7 +314,9 @@ sv_plotly <- function(
       "Genotype: ", if (!is.null(row$Genotype)) as.character(row$Genotype) else "", "<br>",
       "IMPACT QC: ", if (!is.null(row$READ_SUPPORT_FILTERING)) as.character(row$READ_SUPPORT_FILTERING) else "", "<br>",
       "AnnotSV_ID: ", if (!is.null(row$AnnotSV_ID)) as.character(row$AnnotSV_ID) else "", "<br>",
-      "AnnotSV Score: ", if (!is.null(row$AnnotSV_ranking_score)) as.character(row$AnnotSV_ranking_score) else "", "<br>",
+      "AnnotSV Score: ",
+      if (!is.null(row$AnnotSV_ranking_score)) as.character(row$AnnotSV_ranking_score) else "",
+      "<br>",
       "ACMG Class: ", if (!is.null(row$ACMG_class)) as.character(row$ACMG_class) else "", "<br>",
       gene_info
     )
@@ -280,21 +327,32 @@ sv_plotly <- function(
   # Y factor
   sv$Y <- factor(sv$Type, levels = c("Deletion", "Duplication", "Insertion", "Inversion", "Translocation"))
 
-  p <- ggplot(sv, aes(x = cum_mid_position, y = Y, color = Type, text = tooltip, key = as.character(AnnotSV_ID))) +
-    geom_segment(aes(x = cum_start_position, xend = cum_end_position, y = Y, yend = Y), linewidth = 0.5) +
+  p <- ggplot2$ggplot(
+    sv,
+    ggplot2$aes(
+      x = cum_mid_position, y = Y, color = Type, text = tooltip,
+      key = as.character(AnnotSV_ID)
+    )
+  ) +
+    ggplot2$geom_segment(
+      ggplot2$aes(
+        x = cum_start_position, xend = cum_end_position, y = Y, yend = Y
+      ),
+      linewidth = 0.5
+    ) +
     # Use per-row Size and Alpha so individual variant classifications only affect that variant
-    geom_point(aes(shape = Shape, size = Size, alpha = Alpha)) +
-    scale_color_manual(values = sv_colors()) +
-    scale_shape_manual(values = c(circle = 16, diamond = 18)) +
-    scale_size_identity() +
-    scale_alpha_identity() +
-    scale_y_discrete(drop = FALSE) +
-    theme_minimal() +
-    labs(x = NULL, y = NULL) +
-    theme(
-      axis.title.y = element_blank(),
-      axis.text.y = element_text(size = 12),
-      axis.ticks.y = element_blank()
+    ggplot2$geom_point(ggplot2$aes(shape = Shape, size = Size, alpha = Alpha)) +
+    ggplot2$scale_color_manual(values = sv_colors()) +
+    ggplot2$scale_shape_manual(values = c(circle = 16, diamond = 18)) +
+    ggplot2$scale_size_identity() +
+    ggplot2$scale_alpha_identity() +
+    ggplot2$scale_y_discrete(drop = FALSE) +
+    ggplot2$theme_minimal() +
+    ggplot2$labs(x = NULL, y = NULL) +
+    ggplot2$theme(
+      axis.title.y = ggplot2$element_blank(),
+      axis.text.y = ggplot2$element_text(size = 12),
+      axis.ticks.y = ggplot2$element_blank()
     )
 
   ggplotly(p, tooltip = "text")
