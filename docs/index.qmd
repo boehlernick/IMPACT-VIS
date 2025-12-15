@@ -104,11 +104,11 @@ If you use IMPACT-VIS in your research, please cite:
 
 ## License
 
-IMPACT-VIS is released under the **MIT License**. See the [LICENSE file](https://github.com/boehlernick/impact-dev/blob/master/LICENSE) for details.
+IMPACT-VIS is released under the **MIT License**. See the [LICENSE file](https://github.com/boehlernick/IMPACT-VIS/blob/master/LICENSE) for details.
 
 ## Contributing
 
-We welcome contributions, bug reports, and feature requests. Please see [CONTRIBUTING.md](https://github.com/boehlernick/impact-dev/blob/master/CONTRIBUTING.md) for guidelines on:
+We welcome contributions, bug reports, and feature requests. Please see [CONTRIBUTING.md](https://github.com/boehlernick/IMPACT-VIS/blob/master/CONTRIBUTING.md) for guidelines on:
 
 - Setting up a development environment
 - Code style and conventions
@@ -117,8 +117,8 @@ We welcome contributions, bug reports, and feature requests. Please see [CONTRIB
 
 ## Support & Issues
 
-- **GitHub Issues**: Report bugs or request features on the [issue tracker](https://github.com/boehlernick/impact-dev/issues)
-- **Documentation Issues**: Found a typo or unclear explanation? [Open an issue](https://github.com/boehlernick/impact-dev/issues/new)
+- **GitHub Issues**: Report bugs or request features on the [issue tracker](https://github.com/boehlernick/IMPACT-VIS/issues)
+- **Documentation Issues**: Found a typo or unclear explanation? [Open an issue](https://github.com/boehlernick/IMPACT-VIS/issues/new)
 
 ## Acknowledgments
 
@@ -145,4 +145,4 @@ We gratefully acknowledge the developers and communities who made IMPACT-VIS pos
 
 **Last Updated**: 2025-12-10  
 **Version**: 1.0.0  
-**Repository**: [github.com/boehlernick/impact-dev](https://github.com/boehlernick/impact-dev)
+**Repository**: [github.com/boehlernick/IMPACT-VIS](https://github.com/boehlernick/IMPACT-VIS)

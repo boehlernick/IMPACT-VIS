@@ -146,7 +146,7 @@ GDS operations can be memory-intensive. To increase Docker memory limit:
 
 ```bash
 # Increase to 4GB
-docker run --rm -p 3838:3838 -m 4g impact-dev:local
+docker run --rm -p 3838:3838 -m 4g impact-vis:local
 ```
 
 ### Port Already in Use
@@ -154,7 +154,7 @@ docker run --rm -p 3838:3838 -m 4g impact-dev:local
 If `3838` is already bound:
 
 ```bash
-docker run --rm -p 4000:3838 impact-dev:local
+docker run --rm -p 4000:3838 impact-vis:local
 # App available at http://localhost:4000
 ```
 

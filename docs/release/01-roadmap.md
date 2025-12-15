@@ -274,9 +274,9 @@ This document outlines the planned work to bring `IMPACT-VIS` from its current s
 ## How to Execute This Roadmap
 
 ### Local Development
-1. Clone repo: `git clone <repo> && cd impact-dev`
-2. Build Docker: `docker build -t impact-dev:local .`
-3. Run tests: `docker run --rm impact-dev:local R -e "testthat::test_dir('tests/testthat')"`
+1. Clone repo: `git clone <repo> && cd IMPACT-VIS`
+2. Build Docker: `docker build -t impact-vis:local .`
+3. Run tests: `docker run --rm impact-vis:local R -e "testthat::test_dir('tests/testthat')"`
 4. Develop: Edit R/JS files; rebuild image to test changes.
 
 ### For Sprint 2–3 Tasks
