@@ -12,7 +12,7 @@ test_that("error_modal creates proper structure", {
     "Details here"
   )
 
-  expect_list(modal)
+  expect_true(is.list(modal))
   expect_equal(modal$title, "Test Error")
   expect_equal(modal$message, "This is a test")
   expect_equal(modal$type, "error")
@@ -43,12 +43,15 @@ test_that("format_error_summary formats warnings correctly", {
 
 test_that("load_with_fallback returns fallback on validation failure", {
   # Use a non-existent file to trigger validation failure
-  result <- load_with_fallback(
-    file_path = "nonexistent.txt",
-    file_type = "test",
-    validation_fn = function(p) list(is_valid = FALSE, message = "Not found"),
-    load_fn = function(p) stop("Should not be called"),
-    fallback_value = NULL
+  result <- expect_warning(
+    load_with_fallback(
+      file_path = "nonexistent.txt",
+      file_type = "test",
+      validation_fn = function(p) list(is_valid = FALSE, message = "Not found"),
+      load_fn = function(p) stop("Should not be called"),
+      fallback_value = NULL
+    ),
+    "Not found"
   )
 
   expect_false(result$success)

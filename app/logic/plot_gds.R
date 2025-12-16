@@ -27,7 +27,7 @@ chr_lengths <- function() {
   )
   df$cum_length <- cumsum(df$Length)
   df$cum_start <- c(0, head(df$cum_length, -1))
-  df$Midpoint <- df$cum_start + (df$Length  /  2)
+  df$Midpoint <- df$cum_start + (df$Length/2)
   df
 }
 
@@ -53,7 +53,7 @@ baseline_gds_plot <- function(chr_len_df, selected_chr = "All") {
     span <- x_max - x_min
     pad <- span * 0.01
     p + ggplot2$scale_x_continuous(
-      breaks = chr_len_df$cum_start + chr_len_df$Length / 2,
+      breaks = chr_len_df$cum_start + chr_len_df$Length/2,
       labels = chr_len_df$Chromosome,
       limits = c(max(0, x_min - pad), x_max + pad)
     )
@@ -128,14 +128,15 @@ truncate_smart <- function(x, max_chars = 120L, suffix = "\u2026") {
 #' @return character vector length nrow(df)
 #' @export
 build_hover_text <- function(
-    df,
-    fields = c(
-      "VarInfo", "Genes", "Chromosome", "Position",
-      "IMPACT Score", "ClinVar", "ClinVar Disease", "REF", "ALT", "Bravo AF"
-    ),
-    label_map = default_label_map(),
-    truncate_map = NULL,
-    trunc_suffix = "\u2026") {
+  df,
+  fields = c(
+    "VarInfo", "Genes", "Chromosome", "Position",
+    "IMPACT Score", "ClinVar", "ClinVar Disease", "REF", "ALT", "Bravo AF"
+  ),
+  label_map = default_label_map(),
+  truncate_map = NULL,
+  trunc_suffix = "\u2026"
+) {
   if (is.null(df) || nrow(df) == 0L) {
     return(character(0))
   }
@@ -209,7 +210,7 @@ build_gds_plotly <- function(df,
   }
 
   # X variable: Mb, optionally cumulative across chromosomes
-  pos_mb <- suppressWarnings(as.numeric(df$Position) / 1e6)
+  pos_mb <- suppressWarnings(as.numeric(df$Position)/1e6)
   if (all(is.na(pos_mb))) pos_mb <- rep(NA_real_, nrow(df))
 
   if (is.null(selected_chr) || identical(selected_chr, "All")) {
@@ -353,7 +354,7 @@ build_gds_plotly <- function(df,
     p <- p +
       ggplot2$geom_vline(xintercept = vlines, linetype = "dotted", color = "lightgray") +
       ggplot2$scale_x_continuous(
-        breaks = chr_len_df$cum_start + chr_len_df$Length / 2,
+        breaks = chr_len_df$cum_start + chr_len_df$Length/2,
         labels = chr_len_df$Chromosome,
         limits = c(max(0, x_min - pad), x_max + pad)
       )
