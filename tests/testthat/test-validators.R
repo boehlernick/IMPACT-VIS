@@ -1,3 +1,10 @@
+if (file.exists("app/logic/validators.R")) {
+  source("app/logic/validators.R")
+} else if (file.exists("../../app/logic/validators.R")) {
+  # If running from tests/testthat directory
+  source("../../app/logic/validators.R")
+}
+
 test_that("validate_gds_file handles missing file", {
   result <- validate_gds_file("nonexistent.gds")
   expect_false(result$is_valid)

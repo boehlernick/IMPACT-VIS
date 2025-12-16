@@ -1,3 +1,10 @@
+if (file.exists("app/logic/error_handler.R")) {
+  source("app/logic/error_handler.R")
+} else if (file.exists("../../app/logic/error_handler.R")) {
+  # If running from tests/testthat directory
+  source("../../app/logic/error_handler.R")
+}
+
 test_that("error_modal creates proper structure", {
   modal <- error_modal(
     "Test Error",
