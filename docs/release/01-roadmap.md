@@ -40,7 +40,7 @@ This document outlines the planned work to bring `IMPACT-VIS` from its current s
 - **`tests/testthat/test-load-sv.R`**: Basic test for AnnotSV/SV parser (`load_sv_data`).
 - **`tests/testthat/test-load-cnv.R`**: Basic test for CNV parser (`load_cnv_data`).
 - **`tests/testthat/test-load-gds.R`**: GDS test with graceful skip when `SeqArray` unavailable.
-- **Fixtures**: `fixtures/annotsv.tsv` and `fixtures/sample_cnv.txt` for parser validation.
+- **Fixtures**: `tests/testthat/fixtures/annotsv.tsv` and `tests/testthat/fixtures/sample_cnv.txt` for parser validation.
 
 ---
 
