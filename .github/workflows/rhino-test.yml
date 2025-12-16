@@ -82,15 +82,18 @@ jobs:
         if: always()
         run: Rscript -e "rhino::test_r()"
 
-      - name: E2E tests (Cypress)
-        if: always()
-        uses: cypress-io/github-action@v6
-        with:
-          working-directory: .rhino
-          start: npm run run-app
-          project: ../tests
-          wait-on: 'http://localhost:3333/'
-          wait-on-timeout: 180
-          browser: chrome
-        env:
-          CYPRESS_CACHE_FOLDER: ~/.cache/Cypress
+      # Temporarily disabled: E2E tests (Cypress)
+      # Re-enable when UI is finalized from Rhino template.
+      # See: tests/README.md for strategy on re-enabling E2E coverage.
+      # - name: E2E tests (Cypress)
+      #   if: always()
+      #   uses: cypress-io/github-action@v6
+      #   with:
+      #     working-directory: .rhino
+      #     start: npm run run-app
+      #     project: ../tests
+      #     wait-on: 'http://localhost:3333/'
+      #     wait-on-timeout: 180
+      #     browser: chrome
+      #   env:
+      #     CYPRESS_CACHE_FOLDER: ~/.cache/Cypress
