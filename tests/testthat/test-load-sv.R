@@ -1,24 +1,21 @@
-testthat::test_that("load_sv_data parses AnnotSV-like TSV", {
-  # source potential definition locations (tolerant to missing files)
-  if (file.exists("app/logic/data_manager.R")) source("app/logic/data_manager.R")
-  if (!file.exists("app/logic/data_manager.R")) {
-    # If running from tests/testthat directory, go up
-    source("../../app/logic/data_manager.R")
-  }
-  if (file.exists("app/logic/plot_sv.R")) source("app/logic/plot_sv.R")
+# Import the data_manager module using box
+box::use(
+  app/logic/data_manager,
+)
 
-  # Try both paths for fixture
-  f <- file.path("tests", "testthat", "fixtures", "annotsv.tsv")
+testthat::test_that("load_sv_data parses AnnotSV-like TSV", {
+  # Use the packaged SV test file in app/data (supports running from tests/testthat)
+  f <- "app/data/test_sample_SV_IMPACT.tsv"
   if (!file.exists(f)) {
-    f <- "fixtures/annotsv.tsv"
+    f <- file.path("..", "..", f)
   }
-  
-  testthat::expect_true(file.exists(f), info = paste("Expected fixture at:", f, "Current dir:", getwd()))
+
+  testthat::expect_true(file.exists(f), info = paste("Expected SV test file at:", f, "Current dir:", getwd()))
 
   df <- NULL
   try(
     {
-      df <- load_sv_data(f)
+      df <- data_manager$load_sv_data(f)
     },
     silent = TRUE
   )

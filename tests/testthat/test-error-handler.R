@@ -1,12 +1,13 @@
-if (file.exists("app/logic/error_handler.R")) {
-  source("app/logic/error_handler.R")
-} else if (file.exists("../../app/logic/error_handler.R")) {
-  # If running from tests/testthat directory
-  source("../../app/logic/error_handler.R")
-}
+# Import the error_handler module using box
+box::use(
+  app/logic/error_handler,
+)
+
+# Get access to non-exported functions for testing
+impl <- attr(error_handler, "namespace")
 
 test_that("error_modal creates proper structure", {
-  modal <- error_modal(
+  modal <- impl$error_modal(
     "Test Error",
     "This is a test",
     "Details here"
@@ -20,13 +21,13 @@ test_that("error_modal creates proper structure", {
 })
 
 test_that("format_error_summary handles empty errors", {
-  msg <- format_error_summary(NULL, NULL)
+  msg <- impl$format_error_summary(NULL, NULL)
   expect_match(msg, "No errors")
 })
 
 test_that("format_error_summary formats errors correctly", {
   errors <- c("GDS: File not found", "SV: Column missing")
-  msg <- format_error_summary(errors = errors)
+  msg <- impl$format_error_summary(errors = errors)
 
   expect_match(msg, "Failed to load")
   expect_match(msg, "GDS: File not found")
@@ -35,7 +36,7 @@ test_that("format_error_summary formats errors correctly", {
 
 test_that("format_error_summary formats warnings correctly", {
   warnings <- c("GDS: Missing annotation node", "SV: Unusual interpretation")
-  msg <- format_error_summary(warnings = warnings)
+  msg <- impl$format_error_summary(warnings = warnings)
 
   expect_match(msg, "Warnings")
   expect_match(msg, "GDS: Missing annotation node")
@@ -44,7 +45,7 @@ test_that("format_error_summary formats warnings correctly", {
 test_that("load_with_fallback returns fallback on validation failure", {
   # Use a non-existent file to trigger validation failure
   result <- expect_warning(
-    load_with_fallback(
+    impl$load_with_fallback(
       file_path = "nonexistent.txt",
       file_type = "test",
       validation_fn = function(p) list(is_valid = FALSE, message = "Not found"),
@@ -60,7 +61,7 @@ test_that("load_with_fallback returns fallback on validation failure", {
 })
 
 test_that("load_with_fallback catches load errors", {
-  result <- load_with_fallback(
+  result <- impl$load_with_fallback(
     file_path = "dummy.txt",
     file_type = "test",
     validation_fn = function(p) list(is_valid = TRUE, message = "Valid"),
@@ -87,7 +88,7 @@ test_that("load_all_files_with_fallback tolerates partial failures", {
   # This is a conceptual test; actual implementation would mock load_with_fallback
   # For now, test the error summary formatting
   errors <- c("SV: Invalid SV")
-  msg <- format_error_summary(errors = errors)
+  msg <- impl$format_error_summary(errors = errors)
   expect_match(msg, "SV: Invalid SV")
   expect_match(msg, "Failed to load")
 })
