@@ -406,10 +406,10 @@ load_cnv_data <- function(cnv_path, include_failed = FALSE) {
     return(NULL)
   }
 
-  # Load the TXT (headerless, 6 columns)
+  # Load the TXT (headerless, 7 columns)
   col_names <- c(
     "CNV_Identifier", "Sample_Interval", "Interpretation",
-    "User_Note", "Date_Time", "Username"
+    "User_Note", "Additional_Note", "Date_Time", "Username"
   )
 
   tryCatch(

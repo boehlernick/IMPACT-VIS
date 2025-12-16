@@ -351,9 +351,12 @@ validate_sv_tsv <- function(tsv_path) {
         ))
       }
 
-      # Validate SV_start < SV_end
+      # Validate SV_start < SV_end for length-based SV types
+      # Allow INS/TRA/BND where SV_end can equal SV_start or be symbolic
       if ("SV_start" %in% names(df) && "SV_end" %in% names(df)) {
-        bad_coords <- df[!is.na(df$SV_start) & !is.na(df$SV_end) & df$SV_start >= df$SV_end, ]
+        length_sv_types <- c("DEL", "DUP", "INV", "CNV")
+        coord_rows <- !is.na(df$SV_start) & !is.na(df$SV_end) & df$SV_type %in% length_sv_types
+        bad_coords <- df[coord_rows & df$SV_start >= df$SV_end, ]
         if (nrow(bad_coords) > 0) {
           return(list(
             is_valid = FALSE,
@@ -496,17 +499,17 @@ validate_cnv_txt <- function(txt_path) {
         ))
       }
 
-      # Check each line has exactly 6 columns (tab-separated, no header)
+      # Check each line has exactly 7 columns (tab-separated, no header)
       col_counts <- sapply(lines, function(line) {
         length(strsplit(line, "\t")[[1]])
       })
 
-      if (!all(col_counts == 6)) {
-        bad_rows <- which(col_counts != 6)
+      if (!all(col_counts == 7)) {
+        bad_rows <- which(col_counts != 7)
         return(list(
           is_valid = FALSE,
           message = paste(
-            "CNV TXT format error: expected 6 tab-separated columns (no header).",
+            "CNV TXT format error: expected 7 tab-separated columns (no header).",
             "Rows with incorrect column count:",
             paste(bad_rows[1:min(5, length(bad_rows))], collapse = ", "),
             if (length(bad_rows) > 5) paste("... and", length(bad_rows) - 5, "more") else ""

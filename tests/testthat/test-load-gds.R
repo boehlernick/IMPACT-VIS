@@ -1,17 +1,22 @@
-# Setup: source data manager if available
-if (file.exists("app/logic/data_manager.R")) {
-  source("app/logic/data_manager.R")
-} else if (file.exists("../../app/logic/data_manager.R")) {
-  # If running from tests/testthat directory
-  source("../../app/logic/data_manager.R")
-}
+# Import the data_manager module using box
+box::use(
+  app/logic/data_manager,
+)
 
-testthat::test_that("GDS loader: skipped when SeqArray unavailable", {
+# Get access to non-exported functions for testing
+impl <- attr(data_manager, "namespace")
+
+testthat::test_that("GDS loader: returns NULL for missing file", {
   if (!requireNamespace("SeqArray", quietly = TRUE)) {
     testthat::skip("SeqArray not installed; skipping GDS tests in CI")
   }
 
-  testthat::expect_error(load_gds_data("does-not-exist.gds"))
+  # load_gds_data returns NULL with a warning for missing files (graceful handling)
+  result <- testthat::expect_warning(
+    data_manager$load_gds_data("does-not-exist.gds"),
+    "not found"
+  )
+  testthat::expect_null(result)
 })
 
 testthat::test_that("load_gds_data returns a data.frame with expected columns", {
@@ -19,20 +24,23 @@ testthat::test_that("load_gds_data returns a data.frame with expected columns", 
     testthat::skip("SeqArray not installed")
   }
 
-  # Check app/data first (primary location in this project)
+  # Use the packaged GDS test file in app/data (supports running from tests/testthat)
   gds_file <- "app/data/test_sample_SNV_IMPACT.gds"
-
   if (!file.exists(gds_file)) {
-    testthat::skip("GDS fixture not found at app/data/test_sample_SNV_IMPACT.gds")
+    gds_file <- file.path("..", "..", gds_file)
   }
 
-  testthat::expect_true(file.exists(gds_file), info = "GDS fixture should exist")
+  if (!file.exists(gds_file)) {
+    testthat::skip("GDS test file not found at app/data/test_sample_SNV_IMPACT.gds")
+  }
+
+  testthat::expect_true(file.exists(gds_file), info = "GDS test file should exist")
 
   # Load GDS with default parameters
   df <- NULL
   tryCatch(
     {
-      df <- load_gds_data(gds_file, num_variants = 50, filters = list())
+      df <- data_manager$load_gds_data(gds_file, num_variants = 50, filters = list())
     },
     error = function(e) {
       testthat::skip(paste("load_gds_data failed:", e$message))
@@ -41,7 +49,7 @@ testthat::test_that("load_gds_data returns a data.frame with expected columns", 
 
   if (!is.null(df)) {
     testthat::expect_true(is.data.frame(df), info = "load_gds_data should return a data.frame")
-    testthat::expect_gt(nrow(df), 0, info = "GDS should have at least 1 variant")
+    testthat::expect_true(nrow(df) > 0, info = "GDS should have at least 1 variant")
   }
 })
 
@@ -52,7 +60,10 @@ testthat::test_that("apply_gds_filters handles genotype filtering", {
 
   gds_file <- "app/data/test_sample_SNV_IMPACT.gds"
   if (!file.exists(gds_file)) {
-    testthat::skip("GDS fixture not available at app/data/test_sample_SNV_IMPACT.gds")
+    gds_file <- file.path("..", "..", gds_file)
+  }
+  if (!file.exists(gds_file)) {
+    testthat::skip("GDS test file not available at app/data/test_sample_SNV_IMPACT.gds")
   }
 
   # Test apply_gds_filters with various filter combinations
@@ -67,7 +78,7 @@ testthat::test_that("apply_gds_filters handles genotype filtering", {
   result <- NULL
   tryCatch(
     {
-      result <- apply_gds_filters(SeqArray::seqOpen(gds_file),
+      result <- impl$apply_gds_filters(SeqArray::seqOpen(gds_file),
         filters_list,
         bravo_thresh = 0.01
       )
@@ -88,5 +99,10 @@ testthat::test_that("load_gds_data handles missing file gracefully", {
     testthat::skip("SeqArray not installed")
   }
 
-  testthat::expect_error(load_gds_data("nonexistent-file.gds"))
+  # Should return NULL with a warning, not throw an error
+  result <- testthat::expect_warning(
+    data_manager$load_gds_data("nonexistent-file.gds"),
+    "not found"
+  )
+  testthat::expect_null(result)
 })
