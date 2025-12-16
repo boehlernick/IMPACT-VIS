@@ -1,7 +1,7 @@
 box::use(
-  shiny[NS, div, moduleServer, observeEvent, reactive, reactiveVal, tagList],
   sf = shiny.fluent,
   shiny.react[reactOutput, renderReact],
+  shiny[NS, div, moduleServer, observeEvent, reactive, reactiveVal, tagList],
 )
 
 box::use(
@@ -19,7 +19,7 @@ ui <- function(id) {
 server <- function(id, sample_id, get_cnv_info, data_dir = reactive(NULL)) {
   moduleServer(id, function(input, output, session) {
     current <- reactiveVal(NULL)
-    modalVisible <- reactiveVal(FALSE)
+    modal_visible <- reactiveVal(FALSE)
     states_reactive <- reactiveVal(list())
 
     rds_path <- reactive({
@@ -77,7 +77,7 @@ server <- function(id, sample_id, get_cnv_info, data_dir = reactive(NULL)) {
         class_choice = if (!is.null(existing$Class)) existing$Class else "Unselected",
         note_text = if (!is.null(existing$Note)) existing$Note else ""
       ))
-      modalVisible(TRUE)
+      modal_visible(TRUE)
     }
 
     session$userData$show_cnv_modal <- show_cnv_modal
@@ -112,10 +112,16 @@ server <- function(id, sample_id, get_cnv_info, data_dir = reactive(NULL)) {
         )
       }
 
-      info_cells <- base::do.call(c, lapply(names(label_map), function(lbl) mk_info_row(lbl, label_map[[lbl]])))
+      info_cells <- base::do.call(
+        c,
+        lapply(
+          names(label_map),
+          function(lbl) mk_info_row(lbl, label_map[[lbl]])
+        )
+      )
 
       sf$Modal(
-        isOpen = modalVisible(),
+        isOpen = modal_visible(),
         isBlocking = FALSE,
         topOffsetFixed = TRUE,
         styles = list(main = list(minWidth = 720, maxWidth = "92vw")),
@@ -130,7 +136,14 @@ server <- function(id, sample_id, get_cnv_info, data_dir = reactive(NULL)) {
           ),
           # Info grid
           tagList(
-            htmltools::tags$style(htmltools::HTML(".vm-grid{display:grid;grid-template-columns:max-content 1fr;column-gap:12px;row-gap:8px;align-items:start}.vm-label{font-weight:600;white-space:nowrap}.vm-value{overflow-wrap:anywhere}")),
+            htmltools::tags$style(
+              htmltools::HTML(
+                ".vm-grid{display:grid;grid-template-columns:max-content 1fr;
+                column-gap:12px;row-gap:8px;align-items:start}
+                .vm-label{font-weight:600;white-space:nowrap}
+                .vm-value{overflow-wrap:anywhere}"
+              )
+            ),
             htmltools::tags$div(class = "vm-grid", info_cells)
           ),
           # Classification dropdown (same options as SNV modal)
@@ -149,17 +162,21 @@ server <- function(id, sample_id, get_cnv_info, data_dir = reactive(NULL)) {
           div(
             style = list(display = "flex", justifyContent = "flex-end"),
             sf$PrimaryButton.shinyInput(ns("save"), text = "Save"),
-            sf$DefaultButton.shinyInput(ns("cancel"), text = "Cancel", style = list(marginLeft = "8px"))
+            sf$DefaultButton.shinyInput(
+              ns("cancel"),
+              text = "Cancel",
+              style = list(marginLeft = "8px")
+            )
           )
         )
       )
     })
 
     observeEvent(input$hide_modal, {
-      modalVisible(FALSE)
+      modal_visible(FALSE)
     })
     observeEvent(input$cancel, {
-      modalVisible(FALSE)
+      modal_visible(FALSE)
     })
 
     observeEvent(input$save, {
@@ -188,7 +205,7 @@ server <- function(id, sample_id, get_cnv_info, data_dir = reactive(NULL)) {
 
       ok <- save_states(states)
       states_reactive(load_states())
-      modalVisible(FALSE)
+      modal_visible(FALSE)
     })
 
     observeEvent(sample_id(),
