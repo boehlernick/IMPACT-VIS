@@ -114,7 +114,7 @@ IMPACT-VIS/
 │   ├── testthat.R             # Test runner setup
 │   ├── testthat/              # Unit & integration tests
 │   │   ├── test-*.R           # Individual test files
-│   │   └── fixtures/          # Test data files
+│   │   └── fixtures/          # Test fixture files
 │   └── cypress/               # End-to-end tests
 │       └── cypress.config.js
 ├── docs/                      # Documentation & Quarto website
@@ -392,7 +392,7 @@ docker run --rm impact-dev:dev R -e "testthat::test_dir('tests/testthat')"
 
 - **Unit tests** (`test-*.R`): Test individual functions with known inputs/outputs
 - **Integration tests** (prefix `test-integration-*.R`): Test multiple components working together
-- **Fixtures** (`fixtures/`): Small data files for testing (e.g., `annotsv.tsv`, `sample_cnv.txt`)
+- **Fixtures** (`tests/testthat/fixtures/`): Small data files for testing (e.g., `annotsv.tsv`, `sample_cnv.txt`)
 
 ### Example Test
 

@@ -73,10 +73,7 @@ app/data/
 ├── sample_1_SNV_IMPACT.gds
 ├── sample_1_SNV_IMPACT.gds_variant_states.rds
 ├── sample_1_SV_IMPACT.tsv
-├── sample_1_CNV_IMPACT.txt
-└── fixtures/  (small test files)
-    ├── sample_sv.tsv
-    └── sample_cnv.txt
+└── sample_1_CNV_IMPACT.txt
 ```
 
 For test data format specifications, see [Input Specifications](../schemas/01-input-specifications.md).
