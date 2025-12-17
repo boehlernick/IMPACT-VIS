@@ -1,8 +1,8 @@
 # File: app/view/header_panel.R────────────────────────────────────────────
 # Import required functions
 box::use(
-  shiny[moduleServer],
   sf = shiny.fluent,
+  shiny[moduleServer],
 )
 
 #' @export

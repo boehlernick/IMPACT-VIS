@@ -1,28 +1,6 @@
-# ─────────────────────────────────────────────────────────────────────────────
-# File: app/view/main_panel.R
-# Main panel UI: shows combined plot and data preview table.
-# ─────────────────────────────────────────────────────────────────────────────
 box::use(
   plotly[event_data, plotlyOutput, renderPlotly],
-  shiny[
-    NS,
-    incProgress,
-    moduleServer,
-    eventReactive,
-    observe,
-    observeEvent,
-    reactive,
-    reactiveVal,
-    removeNotification,
-    renderTable,
-    renderUI,
-    req,
-    showNotification,
-    tableOutput,
-    tagList,
-    uiOutput,
-    withProgress
-  ],
+  shiny,
   sf = shiny.fluent,
   utils[head],
 )
@@ -39,14 +17,15 @@ box::use(
   app/view/variant_modal,
 )
 
+#' @description Main panel UI for plot and table display
 #' @export
 ui <- function(id) {
-  ns <- NS(id)
+  ns <- shiny$NS(id)
   sf$Stack(
     sf$Pivot(
       sf$PivotItem(
         headerText = "Plot",
-        tagList(
+        shiny$tagList(
           plotlyOutput(ns("combinedPlot"), height = "600px"),
           # variant modal UI reactOutput is rendered here
           variant_modal$ui(ns("variant_modal")),
@@ -58,22 +37,24 @@ ui <- function(id) {
       ),
       sf$PivotItem(
         headerText = "Table",
-        tableOutput(ns("data_preview"))
+        shiny$tableOutput(ns("data_preview"))
       )
     )
   )
 }
 
+#' @description Main panel server logic for data loading and visualization
 #' @export
 server <- function(
-    id,
-    sample_input_data,
-    plot_settings_data = NULL,
-    filters_data = NULL,
-    tooltip_data = NULL) {
-  moduleServer(id, function(input, output, session) {
+  id,
+  sample_input_data,
+  plot_settings_data = NULL,
+  filters_data = NULL,
+  tooltip_data = NULL
+) {
+  shiny$moduleServer(id, function(input, output, session) {
     # Load GDS data reactively (delegates to data_manager)
-    gds_data <- reactive({
+    gds_data <- shiny$reactive({
       gds_path <- sample_input_data$gds_path()
       if (is.null(gds_path) || !is.character(gds_path) || !nzchar(gds_path)) {
         return(NULL)
@@ -85,16 +66,20 @@ server <- function(
         if (!is.null(nv) && !isTRUE(is.na(nv))) numVariants <- nv
       }
 
-      withProgress(message = "Loading data...", value = 0, {
-        incProgress(0.2)
-        fl_list <- if (!is.null(filters_data) && !is.null(filters_data$active_filters_debounced)) {
+      shiny$withProgress(message = "Loading data...", value = 0, {
+        shiny$incProgress(0.2)
+        fl_list <- if (!is.null(filters_data) &&
+          !is.null(
+            filters_data$active_filters_debounced
+          )) {
           filters_data$active_filters_debounced()
         } else {
           list()
         }
 
-        # Extract bravo from the debounced filter list instead of reading raw slider
-        # This ensures gds_data only invalidates once per filter change
+        # Extract bravo from the debounced filter list instead of reading
+        # raw slider. This ensures gds_data only invalidates once per
+        # filter change
         bravo_val <- if (!is.null(fl_list) && !is.null(fl_list$bravo)) {
           fl_list$bravo
         } else {
@@ -128,28 +113,28 @@ server <- function(
             NULL
           }
         )
-        incProgress(1)
+        shiny$incProgress(1)
         result
       })
     })
 
     # Table preview
-    output$data_preview <- renderTable({
-      req(gds_data())
+    output$data_preview <- shiny$renderTable({
+      shiny$req(gds_data())
       head(gds_data())
     })
 
     # Reactive settings from external modules
-    selected_chr <- reactive({
+    selected_chr <- shiny$reactive({
       if (is.null(plot_settings_data)) "All" else plot_settings_data$chromosome()
     })
-    dynamic_y <- reactive({
+    dynamic_y <- shiny$reactive({
       if (is.null(plot_settings_data)) FALSE else plot_settings_data$dynamic_y_axis()
     })
-    jitter_h <- reactive({
+    jitter_h <- shiny$reactive({
       if (is.null(plot_settings_data)) 0.5 else plot_settings_data$jitter_height()
     })
-    tooltip_fields <- reactive({
+    tooltip_fields <- shiny$reactive({
       if (!is.null(tooltip_data) && !is.null(tooltip_data$selected)) {
         tooltip_data$selected()
       } else {
@@ -165,10 +150,9 @@ server <- function(
     # SV plot reactive: produce SV subplot from sample's SV file when available
 
 
-
     # Notify user if CNV file missing or malformed. Only notify once per sample selection.
-    last_sample_notified <- reactiveVal(NULL)
-    observeEvent(
+    last_sample_notified <- shiny$reactiveVal(NULL)
+    shiny$observeEvent(
       {
         sample_input_data$sample_file_paths()
         sample_input_data$cnv_status()
@@ -181,13 +165,37 @@ server <- function(
         if (is.null(samp) || identical(samp, last_sample_notified())) {
           return()
         }
-        if (!is.null(status) && nzchar(status) && !identical(status, "present")) {
+        if (!is.null(status) && nzchar(status) &&
+            !identical(status, "present")) {
           if (identical(status, "missing")) {
-            try(showNotification("No CNV file found for the selected sample; showing baseline CNV plot.", type = "warning", duration = 10), silent = TRUE)
+            try(
+              shiny$showNotification(
+                "No CNV file found for the selected sample; ",
+                "showing baseline CNV plot.",
+                type = "warning",
+                duration = 10
+              ),
+              silent = TRUE
+            )
           } else if (identical(status, "malformed")) {
-            try(showNotification("CNV file present but could not be parsed; showing baseline CNV plot.", type = "warning", duration = 10), silent = TRUE)
+            try(
+              shiny$showNotification(
+                "CNV file present but could not be parsed; ",
+                "showing baseline CNV plot.",
+                type = "warning",
+                duration = 10
+              ),
+              silent = TRUE
+            )
           } else {
-            try(showNotification("CNV status: unknown", type = "warning", duration = 10), silent = TRUE)
+            try(
+              shiny$showNotification(
+                "CNV status: unknown",
+                type = "warning",
+                duration = 10
+              ),
+              silent = TRUE
+            )
           }
         }
         last_sample_notified(samp)
@@ -196,8 +204,9 @@ server <- function(
     )
 
     # Build GDS plot (and capture y-range) via logic module
-    # initialize variant modal server; determine a stable sample id (prefer explicit sample_id if provided)
-    sample_id <- reactive({
+    # initialize variant modal server; determine a stable sample id
+    # (prefer explicit sample_id if provided)
+    sample_id <- shiny$reactive({
       sid <- NULL
       if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_id)) {
         sid <- tryCatch(sample_input_data$sample_id(), error = function(e) NULL)
@@ -211,7 +220,7 @@ server <- function(
     })
 
     # compute data_dir from gds_path directory (fallback to app/data)
-    data_dir_reactive <- reactive({
+    data_dir_reactive <- shiny$reactive({
       gp <- tryCatch(sample_input_data$gds_path(), error = function(e) NULL)
       if (is.null(gp) || !nzchar(gp)) {
         return(file.path(getwd(), "app", "data"))
@@ -220,25 +229,40 @@ server <- function(
       if (nzchar(d)) d else file.path(getwd(), "app", "data")
     })
 
-    modal_api <- variant_modal$server("variant_modal", sample_id = sample_id, get_variant_info = reactive({
-      # ensure VariantKey exists in gds_data
-      df <- gds_data()
-      if (is.null(df) || nrow(df) == 0) {
-        return(data.frame())
-      }
-      if (!"VariantKey" %in% names(df)) {
-        df$REF <- ifelse(is.null(df$REF) | is.na(df$REF), "", as.character(df$REF))
-        df$ALT <- ifelse(is.null(df$ALT) | is.na(df$ALT), "", as.character(df$ALT))
-        df$VariantKey <- paste0(df$Chromosome, "_", df$Position, "_", df$REF, "_", df$ALT)
-      }
-      df
-    }), data_dir = data_dir_reactive)
+    modal_api <- variant_modal$server(
+      "variant_modal",
+      sample_id = sample_id,
+      get_variant_info = shiny$reactive({
+        # ensure VariantKey exists in gds_data
+        df <- gds_data()
+        if (is.null(df) || nrow(df) == 0) {
+          return(data.frame())
+        }
+        if (!"VariantKey" %in% names(df)) {
+          df$REF <- ifelse(
+            is.null(df$REF) | is.na(df$REF),
+            "",
+            as.character(df$REF)
+          )
+          df$ALT <- ifelse(
+            is.null(df$ALT) | is.na(df$ALT),
+            "",
+            as.character(df$ALT)
+          )
+          df$VariantKey <- paste0(
+            df$Chromosome, "_", df$Position, "_", df$REF, "_", df$ALT
+          )
+        }
+        df
+      }),
+      data_dir = data_dir_reactive
+    )
 
     # CNV modal server: provide sample_id and getter for CNV table (used to map click keys)
     cnv_modal_api <- cnv_variant_modal$server(
       "cnv_variant_modal",
       sample_id = sample_id,
-      get_cnv_info = reactive({
+      get_cnv_info = shiny$reactive({
         # attempt to obtain cnv file path and load it
         paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
         cnv_fp <- NULL
@@ -254,7 +278,7 @@ server <- function(
     )
 
     # CNV plot reactive: produce CNV subplot from sample's CNV file when available
-    cnv_plot <- reactive({
+    cnv_plot <- shiny$reactive({
       cnv_fp <- NULL
       if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_file_paths)) {
         paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
@@ -271,8 +295,23 @@ server <- function(
       tryCatch(
         {
           if (!is.null(cnv_fp) && nzchar(cnv_fp)) {
-            show_qc <- if (!is.null(filters_data) && !is.null(filters_data$show_failed_qc)) tryCatch(filters_data$show_failed_qc(), error = function(e) FALSE) else FALSE
-            plot_cnv$cnv_plotly(cnv_fp, sel_chr, variant_states = cnv_modal_api$states(), show_failed_qc = show_qc)
+            show_qc <- if (!is.null(filters_data) &&
+              !is.null(
+                filters_data$show_failed_qc
+              )) {
+              tryCatch(
+                filters_data$show_failed_qc(),
+                error = function(e) FALSE
+              )
+            } else {
+              FALSE
+            }
+            plot_cnv$cnv_plotly(
+              cnv_fp,
+              sel_chr,
+              variant_states = cnv_modal_api$states(),
+              show_failed_qc = show_qc
+            )
           } else {
             plot_cnv$baseline_cnv_plotly()
           }
@@ -285,7 +324,7 @@ server <- function(
     sv_modal_api <- sv_variant_modal$server(
       "sv_variant_modal",
       sample_id = sample_id,
-      get_sv_info = reactive({
+      get_sv_info = shiny$reactive({
         paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
         sv_fp <- NULL
         if (!is.null(paths) && !is.null(paths$sv)) sv_fp <- paths$sv
@@ -300,7 +339,7 @@ server <- function(
     )
 
     # SV plot reactive: produce SV subplot from sample's SV file when available
-    sv_plot <- reactive({
+    sv_plot <- shiny$reactive({
       sv_fp <- NULL
       if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_file_paths)) {
         paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
@@ -317,16 +356,39 @@ server <- function(
       tryCatch(
         {
           if (!is.null(sv_fp) && nzchar(sv_fp)) {
-            sv_df <- tryCatch(plot_sv$load_sv_data(sv_fp), error = function(e) NULL)
+            sv_df <- tryCatch(
+              plot_sv$load_sv_data(sv_fp),
+              error = function(e) NULL
+            )
             if (!is.null(sv_df) && nrow(sv_df) > 0) {
-              show_qc <- if (!is.null(filters_data) && !is.null(filters_data$show_failed_qc)) tryCatch(filters_data$show_failed_qc(), error = function(e) FALSE) else FALSE
-              # Obtain ACMG class selection from filters (create reactive dependency)
+              show_qc <- if (!is.null(filters_data) &&
+                !is.null(
+                  filters_data$show_failed_qc
+                )) {
+                tryCatch(
+                  filters_data$show_failed_qc(),
+                  error = function(e) FALSE
+                )
+              } else {
+                FALSE
+              }
+              # Obtain ACMG class selection from filters (create reactive
+              # dependency)
               acmg_sel <- NULL
               sv_gt <- NULL
-              if (!is.null(filters_data) && !is.null(filters_data$active_filters_debounced)) {
-                fl <- tryCatch(filters_data$active_filters_debounced(), error = function(e) list())
+              if (!is.null(filters_data) &&
+                !is.null(
+                  filters_data$active_filters_debounced
+                )) {
+                fl <- tryCatch(
+                  filters_data$active_filters_debounced(),
+                  error = function(e) list()
+                )
                 if (!is.null(fl) && length(fl) > 0) {
-                  if (!is.null(fl) && length(fl) > 0 && !is.null(fl$acmg_class)) acmg_sel <- fl$acmg_class
+                  if (!is.null(fl) && length(fl) > 0 &&
+                    !is.null(fl$acmg_class)) {
+                    acmg_sel <- fl$acmg_class
+                  }
                   if (!is.null(fl$sv_genotype)) sv_gt <- fl$sv_genotype
                 }
               }
@@ -351,7 +413,7 @@ server <- function(
 
 
     # Build GDS plot (and capture y-range) via logic module
-    gds_plot_bundle <- reactive({
+    gds_plot_bundle <- shiny$reactive({
       df <- gds_data()
       plot_gds$build_gds_plotly(
         df = df,
@@ -368,7 +430,7 @@ server <- function(
     source_id <- "combined_main"
 
 
-    p_combined <- eventReactive(
+    p_combined <- shiny$eventReactive(
       list(sv_plot(), cnv_plot(), gds_plot_bundle(), selected_chr()),
       {
         combine_plots(
@@ -386,14 +448,13 @@ server <- function(
     })
 
 
-
     # Track last processed click to avoid re-triggering modal on redraw
-    last_click_key <- reactiveVal(NULL)
+    last_click_key <- shiny$reactiveVal(NULL)
 
 
     # observe plotly clicks and forward to modal
 
-    observe({
+    shiny$observe({
       # Read events from the registered combined plot source
       click <- event_data("plotly_click", source = source_id)
       if (is.null(click) || length(click) == 0) {
@@ -444,16 +505,38 @@ server <- function(
             silent = TRUE
           )
 
-          if (!is.null(click_y) && (identical(as.character(click_y), "CNVs") || grepl("CNV", as.character(click_y), ignore.case = TRUE))) {
+          if (!is.null(click_y) && (
+            identical(as.character(click_y), "CNVs") ||
+            grepl(
+              "CNV",
+              as.character(click_y),
+              ignore.case = TRUE
+            )
+          )) {
             # compute cum_position if absent
             if (!"cum_position" %in% names(cnv_df)) {
-              chr_len_df <- tryCatch(plot_gds$chr_lengths(), error = function(e) NULL)
-              if (!is.null(chr_len_df) && "Chromosome" %in% names(chr_len_df) && "cum_start" %in% names(chr_len_df)) {
-                if (!"Chr" %in% names(cnv_df) && "Chromosome" %in% names(cnv_df)) cnv_df$Chr <- cnv_df$Chromosome
-                cnv_df <- merge(cnv_df, chr_len_df, by.x = "Chr", by.y = "Chromosome", all.x = TRUE)
-                cnv_df$cum_position <- (cnv_df$Midpoint/1e6) + cnv_df$cum_start
+              chr_len_df <- tryCatch(
+                plot_gds$chr_lengths(),
+                error = function(e) NULL
+              )
+              if (!is.null(chr_len_df) &&
+                "Chromosome" %in% names(chr_len_df) &&
+                "cum_start" %in% names(chr_len_df)) {
+                if (!"Chr" %in% names(cnv_df) &&
+                  "Chromosome" %in% names(cnv_df)) {
+                  cnv_df$Chr <- cnv_df$Chromosome
+                }
+                cnv_df <- merge(
+                  cnv_df,
+                  chr_len_df,
+                  by.x = "Chr",
+                  by.y = "Chromosome",
+                  all.x = TRUE
+                )
+                cnv_df$cum_position <- (cnv_df$Midpoint / 1e6) +
+                  cnv_df$cum_start
               } else {
-                cnv_df$cum_position <- cnv_df$Midpoint/1e6
+                cnv_df$cum_position <- cnv_df$Midpoint / 1e6
                 cnv_df$cum_start <- 0
               }
             }
@@ -488,12 +571,16 @@ server <- function(
           if (!is.null(sv_fp) && nzchar(sv_fp) && file.exists(sv_fp)) {
             sv_df <- tryCatch(plot_sv$load_sv_data(sv_fp), error = function(e) data.frame())
             if (is.null(sv_df)) sv_df <- data.frame()
-            if (!is.null(sv_df) && nrow(sv_df) > 0 && "AnnotSV_ID" %in% names(sv_df)) {
-              if (any(as.character(sv_df$AnnotSV_ID) == as.character(vkey))) {
+            if (!is.null(sv_df) && nrow(sv_df) > 0 &&
+              "AnnotSV_ID" %in% names(sv_df)) {
+              if (any(as.character(sv_df$AnnotSV_ID) ==
+                as.character(vkey))) {
                 is_sv_click <- TRUE
                 sv_modal_api$show_sv_modal(vkey)
                 last_click_key(paste0("SV_", vkey))
-              } else if (any(paste0("SV_", as.character(sv_df$AnnotSV_ID)) == as.character(vkey))) {
+              } else if (any(paste0("SV_", as.character(
+                sv_df$AnnotSV_ID
+              )) == as.character(vkey))) {
                 is_sv_click <- TRUE
                 # strip SV_ prefix for lookup
                 raw <- sub("^SV_", "", vkey)

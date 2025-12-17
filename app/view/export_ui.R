@@ -1,6 +1,5 @@
-# File: app/view/sidebar/export_ui.R
 box::use(
-  shiny[div, downloadButton, downloadHandler, moduleServer, NS, observeEvent, outputOptions, reactive, tagList],
+  shiny[NS, div, downloadButton, downloadHandler, moduleServer, observeEvent, outputOptions, reactive, tagList],
   sf = shiny.fluent,
   shinyjs[click, useShinyjs],
   utils[write.csv],
