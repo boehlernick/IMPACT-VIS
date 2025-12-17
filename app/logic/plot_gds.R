@@ -84,8 +84,8 @@ default_label_map <- function() {
     "IMPACT Calculation" = "IMPACT_Calc",
     "ClinVar"            = "ClinVar",
     "ClinVar Disease"    = "ClinVar_Disease",
-    "REF"                = "REF",
-    "ALT"                = "ALT",
+    "REF"                = "REF_dosage",
+    "ALT"                = "ALT_dosage",
     "Bravo AF"           = "Bravo_AF",
     "ALoFT Prediction"   = "ALoFT_Prediction",
     "ALoFT Score"        = "ALoFT_Score"
@@ -256,10 +256,10 @@ build_gds_plotly <- function(df,
 
   # Variant key used to identify points across sessions: Chromosome_Position_REF_ALT
   # Preserve numeric ALT dosage for visual decisions, but keep string version for VariantKey
-  df2$ALT_dosage <- as.numeric(df$ALT)
-  df2$REF <- ifelse(is.null(df2$REF) | is.na(df2$REF), "", as.character(df2$REF))
-  df2$ALT <- ifelse(is.null(df2$ALT) | is.na(df2$ALT), "", as.character(df2$ALT))
-  df2$VariantKey <- paste0(df2$Chromosome, "_", df2$Position, "_", df2$REF, "_", df2$ALT)
+  df2$ALT_dosage <- as.numeric(df$ALT_dosage)
+  df2$REF_str <- ifelse(is.null(df2$REF_dosage) | is.na(df2$REF_dosage), "", as.character(df2$REF_dosage))
+  df2$ALT_str <- ifelse(is.null(df2$ALT_dosage) | is.na(df2$ALT_dosage), "", as.character(df2$ALT_dosage))
+  df2$VariantKey <- paste0(df2$Chromosome, "_", df2$Position, "_", df2$REF_str, "_", df2$ALT_str)
 
   # Remove variants with ALT dosage == 0 (do not plot)
   if (!is.null(df2$ALT_dosage)) {

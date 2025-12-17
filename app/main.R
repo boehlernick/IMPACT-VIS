@@ -99,6 +99,8 @@ server <- function(id) {
     tooltip_data <- tooltip_ui$server("tooltip")
     # Passing 'sample_input_data' and 'plot_settings_data' to the main_panel sibling module
     main_panel$server("main_panel", sample_input_data, plot_settings_data, filters_data, tooltip_data)
+    # Pass sample_input_data to header_panel for variant count display
+    header_panel$server("header_panel", sample_input_data)
 
 
     export_ui$server(

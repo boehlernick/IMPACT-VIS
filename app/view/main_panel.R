@@ -36,8 +36,28 @@ ui <- function(id) {
         )
       ),
       sf$PivotItem(
-        headerText = "Table",
-        shiny$tableOutput(ns("data_preview"))
+        headerText = "SNV/Indel Table",
+        shiny$tagList(
+          shiny$div(style = "overflow-x: auto; max-height: 600px; overflow-y: auto;",
+            shiny$tableOutput(ns("snv_table"))
+          )
+        )
+      ),
+      sf$PivotItem(
+        headerText = "SV Table",
+        shiny$tagList(
+          shiny$div(style = "overflow-x: auto; max-height: 600px; overflow-y: auto;",
+            shiny$tableOutput(ns("sv_table"))
+          )
+        )
+      ),
+      sf$PivotItem(
+        headerText = "CNV Table",
+        shiny$tagList(
+          shiny$div(style = "overflow-x: auto; max-height: 600px; overflow-y: auto;",
+            shiny$tableOutput(ns("cnv_table"))
+          )
+        )
       )
     )
   )
@@ -118,11 +138,10 @@ server <- function(
       })
     })
 
-    # Table preview
-    output$data_preview <- shiny$renderTable({
-      shiny$req(gds_data())
-      head(gds_data())
-    })
+    # Expose gds_data for header panel
+    list(
+      gds_data = gds_data
+    )
 
     # Reactive settings from external modules
     selected_chr <- shiny$reactive({
@@ -144,6 +163,15 @@ server <- function(
         )
       }
     })
+
+    # Ensure VariantKey generation matches plot_gds (Chrom_Pos_REFdosage_ALTdosage)
+    build_variant_key <- function(df) {
+      ref <- if ("REF_dosage" %in% names(df)) df$REF_dosage else if ("REF" %in% names(df)) df$REF else ""
+      alt <- if ("ALT_dosage" %in% names(df)) df$ALT_dosage else if ("ALT" %in% names(df)) df$ALT else ""
+      ref[is.na(ref)] <- ""
+      alt[is.na(alt)] <- ""
+      paste0(df$Chromosome, "_", df$Position, "_", ref, "_", alt)
+    }
 
     # Baseline upper panels (static for now)
 
@@ -239,19 +267,7 @@ server <- function(
           return(data.frame())
         }
         if (!"VariantKey" %in% names(df)) {
-          df$REF <- ifelse(
-            is.null(df$REF) | is.na(df$REF),
-            "",
-            as.character(df$REF)
-          )
-          df$ALT <- ifelse(
-            is.null(df$ALT) | is.na(df$ALT),
-            "",
-            as.character(df$ALT)
-          )
-          df$VariantKey <- paste0(
-            df$Chromosome, "_", df$Position, "_", df$REF, "_", df$ALT
-          )
+          df$VariantKey <- build_variant_key(df)
         }
         df
       }),
@@ -411,6 +427,208 @@ server <- function(
       )
     })
 
+
+    # ==========================================
+    # TABLE OUTPUTS (defined after all modal APIs)
+    # ==========================================
+
+    # Table outputs for SNV/Indel data - show only curated variants ordered by priority
+    output$snv_table <- shiny$renderTable({
+      df <- gds_data()
+      if (is.null(df) || nrow(df) == 0) {
+        return(data.frame(Message = "No SNV/Indel data loaded"))
+      }
+
+      # Get curated variant states (returns a named list of lists)
+      states <- modal_api$states()
+      if (is.null(states) || length(states) == 0) {
+        return(data.frame(Message = "No curated SNV/Indel variants. Click variants on the plot to classify them."))
+      }
+
+      # Extract ONLY the Class field from each state (don't unlist entire structure)
+      # This creates a named character vector: names=VariantKey, values=Classification
+      states_class <- vapply(states, function(x) {
+        if (is.list(x) && !is.null(x$Class)) x$Class else NA_character_
+      }, character(1))
+
+      # Filter to only curated variants (exclude "Unselected" and empty values)
+      curated_states <- states_class[!is.na(states_class) & states_class != "Unselected"]
+
+      if (length(curated_states) == 0) {
+        return(data.frame(Message = "No curated SNV/Indel variants. Click variants on the plot to classify them."))
+      }
+
+      # Ensure VariantKey exists in df and aligns with plot keys
+      if (!"VariantKey" %in% names(df)) {
+        df$VariantKey <- build_variant_key(df)
+      }
+
+      # Filter to only classified variants
+      curated_keys <- names(curated_states)
+      df_curated <- df[df$VariantKey %in% curated_keys, , drop = FALSE]
+
+      if (nrow(df_curated) == 0) {
+        return(data.frame(Message = "No curated SNV/Indel variants found in current view"))
+      }
+
+      # Add classification column by looking up each VariantKey
+      df_curated$Classification <- vapply(
+        df_curated$VariantKey,
+        function(k) {
+          val <- curated_states[k]
+          if (is.null(val) || is.na(val)) "Unknown" else as.character(val)
+        },
+        character(1)
+      )
+
+      # Define priority order and sort
+      priority_order <- c("High Impact" = 1L, "Potential Candidate" = 2L, "Discard" = 3L)
+      df_curated$Priority <- priority_order[df_curated$Classification]
+      df_curated$Priority[is.na(df_curated$Priority)] <- 999L
+      df_curated <- df_curated[order(df_curated$Priority), , drop = FALSE]
+
+      # Remove internal columns and return
+      cols_to_remove <- c("Shape", "Priority", "VariantKey")
+      df_curated[, setdiff(names(df_curated), cols_to_remove), drop = FALSE]
+    })
+
+    # Table output for SV data - show only curated variants ordered by priority
+    output$sv_table <- shiny$renderTable({
+      sv_fp <- NULL
+      if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_file_paths)) {
+        paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
+        if (!is.null(paths) && !is.null(paths$sv)) sv_fp <- paths$sv
+      }
+
+      if (is.null(sv_fp) || !nzchar(sv_fp) || !file.exists(sv_fp)) {
+        return(data.frame(Message = "No SV file available for this sample"))
+      }
+
+      df <- tryCatch(plot_sv$load_sv_data(sv_fp), error = function(e) NULL)
+      if (is.null(df) || nrow(df) == 0) {
+        return(data.frame(Message = "No SV data loaded"))
+      }
+
+      # Get curated variant states (returns a named list of lists)
+      states <- sv_modal_api$states()
+      if (is.null(states) || length(states) == 0) {
+        return(data.frame(Message = "No curated SV variants. Click variants on the plot to classify them."))
+      }
+
+      # Extract ONLY the Class field from each state (don't unlist entire structure)
+      states_class <- vapply(states, function(x) {
+        if (is.list(x) && !is.null(x$Class)) x$Class else NA_character_
+      }, character(1))
+
+      # Filter to only curated variants (exclude "Unselected" and empty values)
+      curated_states <- states_class[!is.na(states_class) & states_class != "Unselected"]
+
+      if (length(curated_states) == 0) {
+        return(data.frame(Message = "No curated SV variants. Click variants on the plot to classify them."))
+      }
+
+      # Filter data to only classified variants
+      if (!("AnnotSV_ID" %in% names(df))) {
+        return(data.frame(Message = "SV data missing AnnotSV_ID column"))
+      }
+
+      curated_keys <- names(curated_states)
+      cleaned_keys <- sub("^SV_", "", curated_keys)
+      df_curated <- df[as.character(df$AnnotSV_ID) %in% cleaned_keys, , drop = FALSE]
+
+      if (nrow(df_curated) == 0) {
+        return(data.frame(Message = "No curated SV variants found in data"))
+      }
+
+      # Add classification column
+      df_curated$Classification <- vapply(
+        as.character(df_curated$AnnotSV_ID),
+        function(k) {
+          val <- curated_states[paste0("SV_", k)]
+          if (is.null(val)) val <- curated_states[k]
+          if (is.null(val) || is.na(val)) "Unknown" else as.character(val)
+        },
+        character(1)
+      )
+
+      # Define priority order and sort
+      priority_order <- c("High Impact" = 1L, "Potential Candidate" = 2L, "Discard" = 3L)
+      df_curated$Priority <- priority_order[df_curated$Classification]
+      df_curated$Priority[is.na(df_curated$Priority)] <- 999L
+      df_curated <- df_curated[order(df_curated$Priority), , drop = FALSE]
+
+      # Remove internal columns and return
+      df_curated[, setdiff(names(df_curated), c("Priority")), drop = FALSE]
+    })
+
+    # Table output for CNV data - show only curated variants ordered by priority
+    output$cnv_table <- shiny$renderTable({
+      cnv_fp <- NULL
+      if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_file_paths)) {
+        paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
+        if (!is.null(paths) && !is.null(paths$cnv)) cnv_fp <- paths$cnv
+      }
+
+      if (is.null(cnv_fp) || !nzchar(cnv_fp) || !file.exists(cnv_fp)) {
+        return(data.frame(Message = "No CNV file available for this sample"))
+      }
+
+      df <- tryCatch(plot_cnv$load_cnv_data(cnv_fp), error = function(e) NULL)
+      if (is.null(df) || nrow(df) == 0) {
+        return(data.frame(Message = "No CNV data loaded"))
+      }
+
+      # Get curated variant states (returns a named list of lists)
+      states <- cnv_modal_api$states()
+      if (is.null(states) || length(states) == 0) {
+        return(data.frame(Message = "No curated CNV variants. Click variants on the plot to classify them."))
+      }
+
+      # Extract ONLY the Class field from each state (don't unlist entire structure)
+      states_class <- vapply(states, function(x) {
+        if (is.list(x) && !is.null(x$Class)) x$Class else NA_character_
+      }, character(1))
+
+      # Filter to only curated variants (exclude "Unselected" and empty values)
+      curated_states <- states_class[!is.na(states_class) & states_class != "Unselected"]
+
+      if (length(curated_states) == 0) {
+        return(data.frame(Message = "No curated CNV variants. Click variants on the plot to classify them."))
+      }
+
+      # Filter data to only classified variants
+      if (!("ID" %in% names(df))) {
+        return(data.frame(Message = "CNV data missing ID column"))
+      }
+
+      curated_keys <- names(curated_states)
+      cleaned_keys <- sub("^CNV_", "", curated_keys)
+      df_curated <- df[as.character(df$ID) %in% cleaned_keys, , drop = FALSE]
+
+      if (nrow(df_curated) == 0) {
+        return(data.frame(Message = "No curated CNV variants found in data"))
+      }
+
+      # Add classification column
+      df_curated$Classification <- vapply(
+        as.character(df_curated$ID),
+        function(k) {
+          val <- curated_states[paste0("CNV_", k)]
+          if (is.null(val)) val <- curated_states[k]
+          if (is.null(val) || is.na(val)) "Unknown" else as.character(val)
+        },
+        character(1)
+      )
+
+      # Define priority order and sort
+      priority_order <- c("High Impact" = 1L, "Potential Candidate" = 2L, "Discard" = 3L)
+      df_curated$Priority <- priority_order[df_curated$Classification]
+      df_curated$Priority[is.na(df_curated$Priority)] <- 999L
+      df_curated <- df_curated[order(df_curated$Priority), , drop = FALSE]
+
+      # Remove internal columns and return
+      df_curated[, setdiff(names(df_curated), c("Priority")), drop = FALSE]
+    })
 
     # Build GDS plot (and capture y-range) via logic module
     gds_plot_bundle <- shiny$reactive({
