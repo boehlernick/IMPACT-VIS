@@ -6,7 +6,7 @@
 
 ## 1. Application Overview
 
-IMPACT-VIS is an interactive R Shiny application for visualization and exploration of genomic variant data processed through the IMPACT (Integrated Mutation Profiling of Actionable Cancer Targets) preprocessing pipeline. The application provides a modular architecture for loading, validating, and visualizing three classes of variants: single nucleotide variants (SNVs), structural variants (SVs), and copy number variants (CNVs).
+IMPACT-VIS is an interactive R Shiny application for visualization and exploration of genomic variant data processed through the IMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) preprocessing pipeline. The application provides a modular architecture for loading, validating, and visualizing three classes of variants: single nucleotide variants (SNVs), structural variants (SVs), and copy number variants (CNVs).
 
 ### 1.1 Technical Architecture
 

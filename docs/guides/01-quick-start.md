@@ -2,6 +2,11 @@
 
 Get IMPACT-VIS up and running in minutes.
 
+> **Note**: IMPACT-VIS is the visualization component of the IMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) pipeline. It visualizes outputs from upstream modules:
+> - **[IMPACT-SNV](https://github.com/boehlernick/IMPACT-SNV)**: SNV VCF → annotated GDS files
+> - **[IMPACT-SV](https://github.com/boehlernick/IMPACT-SV)**: SV VCF → AnnotSV TSV files
+> - **[IMPACT-CNV](https://github.com/boehlernick/IMPACT-CNV)**: CNV VCF → SCIP TXT files
+
 ## Prerequisites
 
 - R >= 4.0

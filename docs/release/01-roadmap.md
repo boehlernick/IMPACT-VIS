@@ -1,20 +1,20 @@
-# Release Roadmap: IMPACT-VIS v1.0.0
+# Release Roadmap: IMPACT-VIS
 
-**Status**: Publication-Ready Development Plan  
-**Target Release**: Q1 2025  
-**Current Version**: 0.1.0 (pre-release)
+**Status**: ✅ v1.0.0 Released  
+**Release Date**: December 17, 2025  
+**Current Version**: 1.0.0 (Publication Ready)
 
 ---
 
 ## Executive Summary
 
-This document outlines the planned work to bring `IMPACT-VIS` from its current state to a publication-ready v1.0.0 release. IMPACT-VIS is a rhino-based Shiny application for interactive exploration of genomic variants produced by the IMPACT preprocessing workflows (IMPACT-SNV for SNV/Indels in GDS format, IMPACT-SV for Structural Variants in AnnotSV TSV format, and IMPACT-CNV for Copy Number Variants in TXT format). The app supports interactive plotting, user annotations, and per-sample persistent variant states.
+This document outlines the development history that brought `IMPACT-VIS` to its publication-ready v1.0.0 release. IMPACT-VIS is a rhino-based Shiny application for interactive exploration of genomic variants produced by the IMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) preprocessing workflows (IMPACT-SNV for SNV/Indels in GDS format, IMPACT-SV for Structural Variants in AnnotSV TSV format, and IMPACT-CNV for Copy Number Variants in TXT format). The app supports interactive plotting, user annotations, and per-sample persistent variant states.
 
-**Key milestones**:
+**Completed milestones**:
 1. **Sprint 1** (Weeks 1–2): Core documentation, licensing, containerization, and unit test scaffold. ✅ *Completed*.
 2. **Sprint 2** (Weeks 3–4): GDS unit tests, vignette, contributor guidelines. ✅ *Completed*.
 3. **Sprint 3** (Weeks 5–6): Robust input validation, error handling, graceful fallbacks. ✅ *Completed*.
-4. **v1.0.0 Release** (Week 7): Tag, GitHub release, paper-ready methods documentation.
+4. **v1.0.0 Release** (December 17, 2025): Tag, GitHub release, paper-ready methods documentation. ✅ *Completed*.
 
 ---
 
@@ -44,14 +44,14 @@ This document outlines the planned work to bring `IMPACT-VIS` from its current s
 
 ---
 
-## Planned Work (Sprint 2–3)
+## Completed Work (Sprint 2)
 
-### Sprint 2: GDS Testing, Vignettes & Contributor Guidelines (Weeks 3–4)
+### Sprint 2: GDS Testing, Vignettes & Contributor Guidelines (Weeks 3–4) ✅
 
-#### 2.1: GDS Unit Tests & Fixture
+#### 2.1: GDS Unit Tests & Fixture ✅
 **Goal**: Ensure `load_gds_data()` and `apply_gds_filters()` are reliable and well-tested.
 
-**Tasks**:
+**Completed**:
 - Generate or provide a small synthetic GDS file (< 100 variants) for use in CI.
   - Option A: Create a tiny GDS programmatically using `SeqArray::seqVCF2GDS()` in a setup script.
   - Option B: Commit a small pre-built `.gds` fixture (not recommended due to binary size in git).
@@ -71,7 +71,7 @@ This document outlines the planned work to bring `IMPACT-VIS` from its current s
 **Goal**: Show bioinformaticians and developers a canonical usage pattern.
 
 **Tasks**:
-- Create `vignettes/` folder and add a markdown vignette (`vignettes/quick-start.Rmd` or similar).
+- Create `docs/guides/` folder and add a Quarto guide (`docs/guides/01-quick-start.qmd` or similar).
 - Content:
   - How to load a GDS and apply filters.
   - How to interpret variant annotations and tier classifications.

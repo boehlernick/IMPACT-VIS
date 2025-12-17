@@ -1,6 +1,6 @@
 # IMPACT-VIS Documentation
 
-Welcome to the **IMPACT-VIS** documentation site. IMPACT-VIS is a publication-ready, interactive R Shiny application for visualization and exploration of genomic variant data processed through the IMPACT (Integrated Mutation Profiling of Actionable Cancer Targets) preprocessing pipeline.
+Welcome to the **IMPACT-VIS** documentation site. IMPACT-VIS is a publication-ready, interactive R Shiny application for visualization and exploration of genomic variant data processed through the IMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) preprocessing pipeline.
 
 ## Quick Links
 
@@ -97,6 +97,6 @@ IMPACT-VIS is released under the **MIT License**. See [LICENSE](../LICENSE) for 
 
 ---
 
-**Last Updated**: December 10, 2025  
-**Version**: 1.0.0
-**Status**: ✅ Functional
+**Last Updated**: December 17, 2025  
+**Version**: 1.0.0  
+**Status**: ✅ Publication Ready

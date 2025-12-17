@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2025-12-08 (Publication Ready)
+## [1.0.0] - 2025-12-17 (Publication Ready)
 
 ### Added - Sprint 1 (Foundation)
 - README.md with quick-start guide and test data instructions
@@ -17,12 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - DOCKER.md with build, run, and optimization instructions
 
 ### Added - Sprint 2 (Testing & Documentation)
-- Comprehensive GDS unit tests (test-load-gds.R, 20 test cases)
-- AnnotSV TSV unit tests (test-load-sv.R, 20 test cases)
-- IMPACT-CNV TXT unit tests (test-load-cnv.R, 20 test cases)
-- vignettes/quick-start.Rmd with IMPACT-SNV/SV/CNV workflow guide
-- vignettes/quick-start.Rmd with performance tuning table and troubleshooting guide
-- RELEASE_ROADMAP.md with complete Sprint 1-3 roadmap
+- Comprehensive GDS unit tests (test-load-gds.R)
+- AnnotSV TSV unit tests (test-load-sv.R)
+- IMPACT-CNV TXT unit tests (test-load-cnv.R)
+- docs/guides/01-quick-start.qmd with IMPACT-SNV/SV/CNV workflow guide and performance tuning
+- docs/release/01-roadmap.md with complete Sprint 1-3 roadmap
 
 ### Added - Sprint 3 (Robustness & Schema Validation)
 - app/logic/validators.R (215+ lines): Comprehensive input validation framework

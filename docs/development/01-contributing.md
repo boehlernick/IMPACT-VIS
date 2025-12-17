@@ -17,7 +17,7 @@ Thank you for your interest in contributing to `IMPACT-VIS`! This guide outlines
 
 ## Code of Conduct
 
-We are committed to providing a welcoming and inclusive environment for all contributors. Please treat all community members with respect and kindness.
+We are committed to providing a welcoming and inclusive environment for all contributors. Please review our [Code of Conduct](../../CODE_OF_CONDUCT.md) for detailed community standards.
 
 ---
 
@@ -50,8 +50,8 @@ Then open the project in RStudio and run the app.
 #### Option 2: Docker (Recommended)
 
 ```bash
-docker build -t impact-vis:dev .
-docker run --rm -p 3838:3838 -v $(pwd):/srv/shiny-server impact-vis:dev
+docker build -t impact-vis:latest .
+docker run --rm -p 3838:3838 -v $(pwd):/srv/shiny-server impact-vis:latest
 ```
 
 This mounts your local directory into the container for live development.
@@ -67,22 +67,30 @@ IMPACT-VIS/
 ├── app/
 │   ├── main.R                 # App entry point
 │   ├── logic/                 # Business logic (data loading, filtering, plotting)
-│   │   ├── data_manager.R
-│   │   ├── plot_gds.R
-│   │   ├── plot_sv.R
-│   │   ├── plot_cnv.R
+│   │   ├── data_manager.R     # Load GDS/TSV/TXT files
+│   │   ├── sample_loader.R    # Sample discovery & file path utilities
+│   │   ├── validators.R       # Input validation framework
+│   │   ├── error_handler.R    # Error/warning/success notifications
+│   │   ├── plot_gds.R         # SNV scatter plots
+│   │   ├── plot_sv.R          # SV categorical plots
+│   │   ├── plot_cnv.R         # CNV segment plots
+│   │   ├── plot_combine.R     # Multi-panel layout
 │   │   └── variant_modal_helpers.R
 │   ├── view/                  # UI modules
-│   │   ├── gds_module.R
-│   │   ├── sv_module.R
-│   │   ├── cnv_module.R
-│   │   └── *_modal.R
+│   │   ├── main_panel.R       # Combined plot & variant display
+│   │   ├── sample_input.R     # Sample selector
+│   │   ├── plot_settings.R    # Filter/view options
+│   │   ├── filters_ui.R       # Filter panel controls
+│   │   ├── variant_modal.R    # SNV annotation modal
+│   │   ├── sv_variant_modal.R # SV annotation modal
+│   │   ├── cnv_variant_modal.R # CNV annotation modal
+│   │   └── export_ui.R        # Data export controls
 │   ├── data/                  # Sample data and persisted annotations
-│   ├── js/                    # JavaScript/React components (if any)
+│   ├── js/                    # JavaScript/React components
 │   └── styles/                # CSS/SASS
 ├── tests/
 │   └── testthat/              # Unit tests
-├── vignettes/                 # User documentation and examples
+├── docs/                      # Documentation (Quarto website)
 ├── Dockerfile                 # Container image
 ├── renv.lock                  # Dependency lock file (commit this)
 ├── rhino.yml                  # Rhino configuration
@@ -99,9 +107,9 @@ IMPACT-VIS/
   - Example: `load_gds_data()`, `build_gds_plotly()`
 
 - **`view/`**: Shiny UI and server modules
-  - UI: `uiModule <- function(id) { ... }`
-  - Server: `serverModule <- function(id) { ... }`
-  - Example: `gds_module.R` handles GDS plot display and interactivity
+  - UI: `ui <- function(id) { ... }`
+  - Server: `server <- function(id) { ... }`
+  - Example: `variant_modal.R` handles variant annotation modal display
 
 ### Hot Reload Development
 
