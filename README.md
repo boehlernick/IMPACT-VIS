@@ -83,7 +83,7 @@ For performance tuning and advanced configuration, see [Quick Start Guide](docs/
 
 ## Documentation
 
-**📖 Full Documentation**: Visit the [IMPACT-VIS Documentation Site](https://boehlernick.github.io/impact-dev) for comprehensive guides, schema references, and technical information.
+**📖 Full Documentation**: Visit the [IMPACT-VIS Documentation Site](https://boehlernick.github.io/IMPACT-VIS) for comprehensive guides, schema references, and technical information.
 
 **Quick Links**:
 - **[Quick Start Guide](docs/guides/01-quick-start.qmd)**: Installation, first steps, and workflow tutorial

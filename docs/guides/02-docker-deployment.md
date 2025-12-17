@@ -38,7 +38,7 @@ Then open your browser to `http://localhost:3838`.
 ### Run Unit Tests
 
 ```bash
-docker run --rm impact-vis:local \
+docker run --rm impact-vis:latest \
   R -e "if (!requireNamespace('testthat', quietly=TRUE)) install.packages('testthat', repos='https://cloud.r-project.org'); testthat::test_dir('tests/testthat', reporter='summary')"
 ```
 
@@ -49,7 +49,7 @@ This runs all tests in `tests/testthat/` and prints a summary.
 For development or debugging:
 
 ```bash
-docker run --rm -it impact-vis:local R
+docker run --rm -it impact-vis:latest R
 ```
 
 Then in the R console:
@@ -67,7 +67,7 @@ To mount your local directory for live code changes:
 ```bash
 docker run --rm -p 3838:3838 \
   -v $(pwd):/srv/shiny-server \
-  impact-vis:local
+  impact-vis:latest
 ```
 
 Now edit R files locally; the app will reload automatically (if using Shiny's hot reload).
@@ -117,14 +117,14 @@ To mimic this locally:
 
 ```bash
 # Build
-docker build -t impact-vis:ci .
+docker build -t impact-vis:latest .
 
 # Run tests (same as CI)
-docker run --rm impact-vis:ci \
+docker run --rm impact-vis:latest \
   R -e "if (!requireNamespace('testthat', quietly=TRUE)) install.packages('testthat', repos='https://cloud.r-project.org'); testthat::test_dir('tests/testthat', reporter='summary')"
 
 # Check the app starts
-docker run --rm -p 3838:3838 impact-vis:ci &
+docker run --rm -p 3838:3838 impact-vis:latest &
 sleep 5
 curl http://localhost:3838
 ```

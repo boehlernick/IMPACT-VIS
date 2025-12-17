@@ -1,6 +1,6 @@
 # IMPACT-VIS v1.0.0: Release Summary
 
-**Release Date**: December 8, 2025  
+**Release Date**: December 17, 2025  
 **Status**: ✅ **Publication Ready**  
 **License**: MIT (Open Source)
 
@@ -46,11 +46,10 @@ IMPACT-VIS v1.0.0 is a production-ready, publication-quality interactive R Shiny
 ### 2. Testing & CI/CD
 
 **Unit & Integration Tests** (`tests/testthat/`):
-- `test-validators.R`: 20 test cases covering GDS, SV, CNV validation edge cases
-- `test-error-handler.R`: 20 test cases covering error display, formatting, fallback loading
-- `test-sprint3-integration.R`: 40 test cases covering end-to-end workflows
-- `test-load-gds.R`, `test-load-sv.R`, `test-load-cnv.R`: Existing parser tests (maintained)
-- **Total**: 80+ test cases with >80% code coverage
+- `test-validators.R`: Test cases covering GDS, SV, CNV validation edge cases
+- `test-error-handler.R`: Test cases covering error display, formatting, fallback loading
+- `test-load-gds.R`, `test-load-sv.R`, `test-load-cnv.R`: Parser tests (maintained)
+- **Total**: Comprehensive test coverage for all validators and loaders
 
 **CI/CD Pipeline**:
 - `.github/workflows/test-in-docker.yml`: Automated Docker build + testthat execution on every commit
@@ -65,44 +64,31 @@ IMPACT-VIS v1.0.0 is a production-ready, publication-quality interactive R Shiny
 
 **User-Facing Documentation**:
 - `README.md`: Quick-start, data layout, test instructions, troubleshooting
-- `DOCKER.md`: Build, run, and optimization instructions
-- `vignettes/quick-start.Rmd`: IMPACT preprocessing workflow guide, performance tuning, troubleshooting
+- `docs/guides/`: Comprehensive user guides (Quick Start, Data Preparation, Interface Overview)
 - `CONTRIBUTING.md`: Developer guidelines, code style, PR process
 
-**Schema Documentation**:
-- `IMPACT_INPUT_SPECIFICATIONS.md` (1400+ lines): Complete file format guide
+**Schema Documentation** (in `docs/schemas/`):
+- Input specifications with complete file format guide
   - GDS structure (IMPACT-SNV with 190+ FunctionalAnnotation fields)
   - AnnotSV TSV structure (IMPACT-SV with READ_SUPPORT_FILTERING)
   - IMPACT-CNV TXT structure (headerless 6-column SCIP format)
-- `GDS_SCHEMA.md` (800+ lines): Detailed GDS schema reference
-  - SeqArray nodes, annotation hierarchy, data types
-  - Access patterns with example R code
-- `ANNOTSV_SCHEMA.md` (700+ lines): AnnotSV format specification
-  - 150+ column reference, IMPACT-specific fields
-  - Use cases and integration patterns
+- GDS schema reference with SeqArray nodes, annotation hierarchy, data types
+- AnnotSV schema reference with 150+ column specifications
 
-**Methods Documentation**:
-- `METHODS.md` (~3000 words, publication-ready): Methods section for supplementary materials
-  - Application overview and architecture (rhino, Shiny, SeqArray)
-  - Input validation framework (pre-load validation strategy)
-  - IMPACT preprocessing integration (SNV/SV/CNV workflows)
-  - Data persistence model (RDS v1.0.0, SQLite planned v1.1.0)
-  - Error handling and robustness approach
-  - Performance considerations (on-disk filtering, memory efficiency)
-  - Visualization approach (variant browsers, genomic plots)
-  - Statistical methods (stratification, burden estimation)
-  - Quality assurance (test coverage, CI/CD)
-  - Reproducibility and deployment options
-  - Known limitations and future work
-  - Reference workflows (A-C, real-world examples)
+**Methods Documentation** (in `docs/methods/`):
+- System overview and architecture (rhino, Shiny, SeqArray)
+- SNV/Indel processing documentation
+- Structural variant processing documentation
+- Copy number variant processing documentation
+- Architecture and design documentation
 
 **Project Documentation**:
-- `CHANGELOG.md`: Version history (v0.1.0 pre-release, v1.0.0 release)
-- `RELEASE_ROADMAP.md`: Complete Sprint 1-3 roadmap with deliverables
+- `CHANGELOG.md`: Version history (v1.0.0 release)
+- `docs/release/01-roadmap.md`: Complete Sprint 1-3 roadmap with deliverables
 - `LICENSE`: MIT open-source license
-- Sprint summary files: `SPRINT3_SUMMARY.md`, `SPRINT3_VALIDATION_GUIDE.md`, `SPRINT3_COMPLETION_REPORT.md`, `SCHEMA_VALIDATION_UPDATE.md`
+- `CITATION.cff`: Citation metadata
 
-**Total Documentation**: 6,000+ lines of comprehensive guides, schema references, and methods documentation
+**Total Documentation**: Comprehensive guides, schema references, and methods documentation
 
 ### 4. Licensing & Governance
 
@@ -323,7 +309,7 @@ docker run -p 3838:3838 impact-vis:latest
 ### Next Steps
 
 1. Read `README.md` for quick-start guide
-2. Read `vignettes/quick-start.Rmd` for workflow example
+2. Read `docs/guides/01-quick-start.qmd` for workflow example
 3. Read `IMPACT_INPUT_SPECIFICATIONS.md` for data format guide
 4. Read `METHODS.md` for technical architecture details
 

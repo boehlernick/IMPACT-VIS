@@ -6,6 +6,9 @@ authors:
   - family-names: "Boehler"
     given-names: "Nicholas"
     affiliation: "Department of Cell & Systems Biology, University of Toronto Mississauga"
+  - family-names: "Cheng"
+    given-names: "Hai-Ying Mary"
+    affiliation: "Department of Cell & Systems Biology, University of Toronto Mississauga"
 repository-code: "https://github.com/boehlernick/IMPACT-VIS"
 url: "https://boehlernick.github.io/IMPACT-VIS"
 license: MIT

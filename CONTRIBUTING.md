@@ -50,8 +50,8 @@ Then open the project in RStudio and run the app.
 #### Option 2: Docker (Recommended)
 
 ```bash
-docker build -t impact-dev:dev .
-docker run --rm -p 3838:3838 -v $(pwd):/srv/shiny-server impact-dev:dev
+docker build -t impact-vis:latest .
+docker run --rm -p 3838:3838 -v $(pwd):/srv/shiny-server impact-vis:latest
 ```
 
 This mounts your local directory into the container for live development.
@@ -120,42 +120,52 @@ IMPACT-VIS/
 ├── docs/                      # Documentation & Quarto website
 │   ├── _quarto.yml            # Quarto config
 │   ├── index.qmd              # Site homepage
+│   ├── index.md               # Markdown homepage
 │   ├── guides/                # Tutorial & reference guides
 │   │   ├── 01-quick-start.qmd
+│   │   ├── 01-quick-start.md
+│   │   ├── 02-data-preparation.qmd
 │   │   ├── 02-docker-deployment.md
-│   │   ├── 03-methods.md
-│   │   └── 04-development.md
+│   │   ├── 03-interface-overview.qmd
+│   │   └── 03-methods.md
+│   ├── methods/               # Technical methods documentation
+│   │   ├── 01-overview.qmd
+│   │   ├── 02-snv-processing.qmd
+│   │   ├── 03-sv-processing.qmd
+│   │   ├── 04-cnv-processing.qmd
+│   │   └── 05-architecture.qmd
 │   ├── schemas/               # Input format specifications
+│   │   ├── 01-overview.qmd
 │   │   ├── 01-input-specifications.md
+│   │   ├── 02-gds-format.qmd
 │   │   ├── 02-gds-schema.md
-│   │   └── 03-annotsv-schema.md
+│   │   ├── 03-sv-format.qmd
+│   │   ├── 03-annotsv-schema.md
+│   │   ├── 04-cnv-format.qmd
+│   │   └── 05-test-fixtures.qmd
+│   ├── reference/             # API reference documentation
+│   │   ├── index.qmd
+│   │   ├── data_manager.qmd
+│   │   ├── validators.qmd
+│   │   └── ...
 │   ├── release/               # Release notes & roadmap
 │   │   ├── 01-roadmap.md
-│   │   └── 02-changelog.md
+│   │   ├── 02-changelog.md
+│   │   ├── 03-v1-0-0-summary.md
+│   │   └── 04-v1-0-0-delivery.md
 │   ├── development/           # Developer documentation
+│   │   └── 01-contributing.md
 │   └── _site/                 # Rendered site (build artifact)
 ├── scripts/                   # Utility scripts
 │   └── build_test_sample_fixture.R
-├── archive/                   # Archived documentation
-│   ├── DOCKER.md
-│   ├── GDS_SCHEMA.md
-│   ├── IMPACT_INPUT_SPECIFICATIONS.md
-│   ├── METHODS.md
-│   └── RELEASE_ROADMAP.md
 ├── renv/                      # R dependency management
 │   ├── activate.R
 │   ├── settings.json
 │   └── library/
+├── rsconnect/                 # RStudio Connect deployment config
 ├── .github/                   # GitHub configuration
 │   ├── workflows/             # CI/CD pipelines
-│   │   ├── rhino-test.yml     # Lint, build, test
-│   │   ├── publish-docs.yml   # Build & deploy docs
-│   │   └── docker-test.yml    # Docker testing
-│   ├── ISSUE_TEMPLATE/        # Issue templates
-│   │   ├── bug_report.md
-│   │   └── feature_request.md
-│   ├── PULL_REQUEST_TEMPLATE.md
-│   ├── dependabot.yml
+│   │   └── rhino-test.yml     # Lint, build, test
 │   └── copilot-instructions.md
 ├── app.R                      # Rhino app launcher
 ├── rhino.yml                  # Rhino configuration
@@ -172,8 +182,7 @@ IMPACT-VIS/
 ├── CONTRIBUTING.md            # Contribution guidelines
 ├── CHANGELOG.md               # Version history
 ├── CODE_OF_CONDUCT.md         # Community standards
-├── CITATION.cff               # Citation metadata
-└── RELEASE_ROADMAP.md         # Future milestones
+└── CITATION.cff               # Citation metadata
 ```
 
 ### Understanding Rhino Modules
