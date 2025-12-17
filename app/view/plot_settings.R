@@ -39,7 +39,7 @@ ui <- function(id) {
   )
 }
 
-#' Variant display server stub
+#' Plot display settings server
 #' @export
 server <- function(id, sample_input_data = NULL) {
   moduleServer(id, function(input, output, session) {

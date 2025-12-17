@@ -6,3 +6,7 @@ box::use(
     app/logic/variant_modal_helpers,
 )
 
+#' @export
+box::use(
+    app/logic/error_handler,
+)

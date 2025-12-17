@@ -22,6 +22,7 @@ server <- function(id, sample_id, get_sv_info, data_dir = reactive(NULL)) {
     current <- reactiveVal(NULL)
     modalVisible <- reactiveVal(FALSE)
     states_reactive <- reactiveVal(list())
+    current_class_selection <- reactiveVal("Unselected")
 
     rds_path <- reactive({
       sid <- sample_id()
@@ -79,14 +80,15 @@ server <- function(id, sample_id, get_sv_info, data_dir = reactive(NULL)) {
       key2 <- paste0("SV_", key1)
       existing <- NULL
       if (!is.null(states[[key2]])) existing <- states[[key2]] else if (!is.null(states[[key1]])) existing <- states[[key1]]
-
+      class_choice <- if (!is.null(existing$Class)) existing$Class else "Unselected"
       current(list(
         key = key2,
         id = key1,
         row = row,
-        class_choice = if (!is.null(existing$Class)) existing$Class else "Unselected",
+        class_choice = class_choice,
         note_text = if (!is.null(existing$Note)) existing$Note else ""
       ))
+      current_class_selection(class_choice)
       modalVisible(TRUE)
     }
 
@@ -153,7 +155,7 @@ server <- function(id, sample_id, get_sv_info, data_dir = reactive(NULL)) {
               list(key = "Potential Candidate", text = "Potential Candidate"),
               list(key = "Discard", text = "Discard")
             ),
-            placeHolder = cur$class_choice
+            selectedKey = current_class_selection()
           ),
           sf$TextField.shinyInput(ns("note"), value = cur$note_text, multiline = TRUE, rows = 6),
           div(
@@ -171,6 +173,17 @@ server <- function(id, sample_id, get_sv_info, data_dir = reactive(NULL)) {
     observeEvent(input$cancel, {
       modalVisible(FALSE)
     })
+
+    observeEvent(input$class, {
+      if (!is.null(input$class)) {
+        val <- if (is.list(input$class) && !is.null(input$class$selectedKey)) {
+          input$class$selectedKey
+        } else {
+          input$class
+        }
+        current_class_selection(val)
+      }
+    }, ignoreInit = TRUE)
 
     observeEvent(input$save, {
       cur <- current()
