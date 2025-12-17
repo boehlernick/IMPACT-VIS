@@ -2,6 +2,7 @@
 # CNV plot helpers
 box::use(
   dplyr[filter, mutate],
+  fs[file_exists],
   ggplot2,
   magrittr[`%>%`],
   plotly[ggplotly],
@@ -38,7 +39,7 @@ baseline_cnv_plotly <- function() {
 #' Load CNV tab-delimited file
 #' @export
 load_cnv_data <- function(cnv_path) {
-  if (is.null(cnv_path) || !fs::file_exists(cnv_path)) {
+  if (is.null(cnv_path) || !file_exists(cnv_path)) {
     warning("No CNV file found for the selected sample.") & return(NULL)
   }
   # Open file
@@ -69,7 +70,7 @@ load_cnv_data <- function(cnv_path) {
 #' @export
 cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = NULL, show_failed_qc = FALSE) {
   # If no file, return baseline
-  if (is.null(cnv_path) || !nzchar(cnv_path) || !fs::file_exists(cnv_path)) {
+  if (is.null(cnv_path) || !nzchar(cnv_path) || !file_exists(cnv_path)) {
     return(baseline_cnv_plotly())
   }
 

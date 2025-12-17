@@ -41,7 +41,7 @@ ui <- function(id) {
   )
 }
 
-#' Tooltip variable server stub
+#' Tooltip variable selection server
 #' @export
 server <- function(id) {
   moduleServer(id, function(input, output, session) {

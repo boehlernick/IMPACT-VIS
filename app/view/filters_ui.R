@@ -68,13 +68,11 @@ ui <- function(id) {
               label = "Select Filter Category",
               options = c(
                 "ClinVar",
-                "Bravo AF",
                 "Genotype",
                 "Tier",
                 "VarInfo",
                 "Genes",
-                "ACMG Class",
-                "Gene-Disease Association"
+                "ACMG Class"
               ) %>% lapply(function(c) list(key = c, text = c))
             ),
             uiOutput(ns("dynamic_filter_ui")),
@@ -148,7 +146,7 @@ server <- function(id, sample_input_data = NULL) {
         "Pathogenic, low penetrance",
         "Likely pathogenic, low penetrance",
         "Established risk allele",
-        "Likely risk allele",
+        "Likely risk allele"
       )
 
       new_filters <- list(

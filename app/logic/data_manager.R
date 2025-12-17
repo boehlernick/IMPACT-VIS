@@ -115,7 +115,9 @@ load_gds_data <- function(gds_path,
   impact_score <- safe_get("annotation/info/impact_score")
   impact_score_calc <- safe_get("annotation/info/impact_score_calc", default = "")
   varinfo <- safe_get("annotation/info/FunctionalAnnotation/VarInfo", default = "")
-  genes <- safe_get("annotation/info/FunctionalAnnotation/genecode_comprehensive_info", default = "")
+  genes <- safe_get(
+    "annotation/info/FunctionalAnnotation/genecode_comprehensive_info", default = ""
+  )
 
   # ClinVar Logic (Handles lookup nodes vs raw strings - placeholder structure)
   clinvar <- tryCatch(

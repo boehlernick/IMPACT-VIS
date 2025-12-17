@@ -25,7 +25,7 @@
 #' )
 #' }
 #'
-#' @keywords internal
+#' @export
 error_modal <- function(title, message, details = NULL) {
   # Create a simple error message structure
   # This can be integrated with shiny.fluent or standard Shiny modals
@@ -47,7 +47,7 @@ error_modal <- function(title, message, details = NULL) {
 #' @param message Error message
 #' @param details Optional detailed error information
 #'
-#' @keywords internal
+#' @export
 show_error <- function(session, title, message, details = NULL) {
   tryCatch(
     {
@@ -77,7 +77,7 @@ show_error <- function(session, title, message, details = NULL) {
 #' @param title Warning title
 #' @param message Warning message
 #'
-#' @keywords internal
+#' @export
 show_warning <- function(session, title, message) {
   tryCatch(
     {
@@ -103,7 +103,7 @@ show_warning <- function(session, title, message) {
 #' @param title Success title
 #' @param message Success message
 #'
-#' @keywords internal
+#' @export
 show_success <- function(session, title, message) {
   tryCatch(
     {
@@ -134,7 +134,7 @@ show_success <- function(session, title, message) {
 #'
 #' @return Loaded data on success, or fallback_value on failure
 #'
-#' @keywords internal
+#' @export
 load_with_fallback <- function(file_path, file_type, validation_fn, load_fn, fallback_value = NULL) {
   # Step 1: Validate
   validation_result <- validation_fn(file_path)
@@ -195,7 +195,7 @@ load_with_fallback <- function(file_path, file_type, validation_fn, load_fn, fal
 #' - `errors`: Character vector of error messages
 #' - `warnings`: Character vector of warning messages
 #'
-#' @keywords internal
+#' @export
 load_all_files_with_fallback <- function(
     gds_path = NULL,
     sv_path = NULL,
@@ -276,7 +276,7 @@ load_all_files_with_fallback <- function(
 #'
 #' @return Formatted error summary string
 #'
-#' @keywords internal
+#' @export
 format_error_summary <- function(errors = NULL, warnings = NULL, show_details = TRUE) {
   lines <- character()
 
