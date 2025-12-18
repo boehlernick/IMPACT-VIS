@@ -107,7 +107,7 @@ server <- function(id, sample_input_data = NULL, parent_ns_prefix = "app-") {
         if (!is.null(paths)) {
           # Count SNVs/Indels from GDS file
           if (!is.null(paths$snv) && file.exists(paths$snv)) {
-            gds_df <- load_gds_data(paths$snv, num_variants = 100000)
+            gds_df <- load_gds_data(paths$snv, num_variants = 500000)
             if (!is.null(gds_df) && is.data.frame(gds_df)) {
               snv_count <- nrow(gds_df)
             }
@@ -131,7 +131,9 @@ server <- function(id, sample_input_data = NULL, parent_ns_prefix = "app-") {
         }
       }, silent = TRUE)
 
-      paste0("Variants: SNVs=", snv_count, " | SVs=", sv_count, " | CNVs=", cnv_count)
+      # Format SNV count display: show ">500000" if at or above limit
+      snv_display <- if (snv_count >= 500000) ">500000" else as.character(snv_count)
+      paste0("Variants: SNVs=", snv_display, " | SVs=", sv_count, " | CNVs=", cnv_count)
     })
   })
 }

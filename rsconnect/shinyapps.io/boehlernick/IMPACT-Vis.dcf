@@ -1,0 +1,13 @@
+name: IMPACT-Vis
+title: IMPACT-Vis
+username: boehlernick
+account: boehlernick
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 15075622
+bundleId: 11340860
+url: https://boehlernick.shinyapps.io/IMPACT-Vis/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
+ignoredFiles: CHANGELOG.md|CITATION.cff|CODE_OF_CONDUCT.md|CONTRIBUTING.md|Dockerfile|scripts/build_test_sample_fixture.R
