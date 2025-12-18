@@ -1,0 +1,108 @@
+// Tutorial overlay and popover styling for IMPACT-VIS
+// Overrides cicerone/Driver.js defaults to match Fluent UI theme
+
+/* Popover container */
+.driver-popover {
+  background-color: #ffffff !important;
+  border-radius: 4px !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2) !important;
+  max-width: 400px !important;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+}
+
+/* Popover title */
+.driver-popover-title {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 18px !important;
+  color: #0078D4 !important;
+  border-bottom: 1px solid #edebe9 !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 8px !important;
+}
+
+/* Popover description */
+.driver-popover-description {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+  font-size: 14px !important;
+  color: #323130 !important;
+  line-height: 1.5 !important;
+}
+
+.driver-popover-description ul {
+  margin: 8px 0 !important;
+  padding-left: 20px !important;
+}
+
+.driver-popover-description li {
+  margin-bottom: 4px !important;
+}
+
+.driver-popover-description code {
+  background-color: #f3f2f1 !important;
+  padding: 2px 6px !important;
+  border-radius: 2px !important;
+  font-size: 12px !important;
+}
+
+.driver-popover-description a {
+  color: #0078D4 !important;
+  text-decoration: underline !important;
+}
+
+/* Navigation buttons container */
+.driver-popover-navigation-btns {
+  margin-top: 12px !important;
+}
+
+/* Button base styling */
+.driver-popover-prev-btn,
+.driver-popover-next-btn,
+.driver-popover-close-btn,
+.driver-popover-done-btn {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+  font-size: 14px !important;
+  padding: 6px 12px !important;
+  border-radius: 2px !important;
+  cursor: pointer !important;
+  transition: background-color 0.2s ease !important;
+}
+
+/* Next and Done buttons (primary) */
+.driver-popover-next-btn,
+.driver-popover-done-btn {
+  background-color: #0078D4 !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+.driver-popover-next-btn:hover,
+.driver-popover-done-btn:hover {
+  background-color: #106ebe !important;
+}
+
+/* Previous button (secondary) */
+.driver-popover-prev-btn {
+  background-color: #ffffff !important;
+  color: #0078D4 !important;
+  border: 1px solid #0078D4 !important;
+}
+
+.driver-popover-prev-btn:hover {
+  background-color: #f3f2f1 !important;
+}
+
+/* Close button */
+.driver-popover-close-btn {
+  color: #605e5c !important;
+}
+
+.driver-popover-close-btn:hover {
+  color: #323130 !important;
+}
+
+/* Highlighted element styling */
+.driver-highlighted-element {
+  outline: 2px solid #0078D4 !important;
+  outline-offset: 2px !important;
+}

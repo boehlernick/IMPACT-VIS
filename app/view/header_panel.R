@@ -7,6 +7,7 @@ box::use(
 
 box::use(
   app/logic/data_manager[load_gds_data, load_sv_data, load_cnv_data],
+  app/view/tutorial_button,
 )
 
 #' @export
@@ -23,9 +24,13 @@ ui <- function(id) {
       borderBottom = "2px solid #e1dfdd"
     ),
     children = list(
-      sf$Image(
-        src = "static/IMPACT_transparent.png",
-        style = "width: 100px"
+      # Wrap logo in a div with ID for tutorial targeting
+      tags$div(
+        id = ns("logo_area"),
+        sf$Image(
+          src = "static/IMPACT_transparent.png",
+          style = "width: 100px"
+        )
       ),
       # Spacer
       sf$Stack(style = list(flex = 1)),
@@ -48,9 +53,14 @@ ui <- function(id) {
               marginBottom = "5px"
             )
           ),
-          textOutput(ns("header_counts"))
+          tags$div(
+            id = ns("header_counts"),
+            textOutput(ns("header_counts_text"))
+          )
         )
       ),
+      # Tutorial button
+      tutorial_button$ui(ns("tutorial")),
       # Icons on the right
       tags$a(
         href = "https://github.com/boehlernick/IMPACT-VIS",
@@ -77,10 +87,13 @@ ui <- function(id) {
 }
 
 #' @export
-server <- function(id, sample_input_data = NULL) {
+server <- function(id, sample_input_data = NULL, parent_ns_prefix = "app-") {
   moduleServer(id, function(input, output, session) {
+    # Initialize tutorial button server
+    tutorial_button$server("tutorial", parent_ns_prefix = parent_ns_prefix)
+
     # Count variants in each file type for current sample
-    output$header_counts <- renderText({
+    output$header_counts_text <- renderText({
       if (is.null(sample_input_data)) {
         return("Variants: SNVs=0 | SVs=0 | CNVs=0")
       }

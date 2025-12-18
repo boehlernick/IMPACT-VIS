@@ -5,6 +5,7 @@
 # Imports
 # ─────────────────────────────────────────────────────────────────────────────
 box::use(
+  cicerone[use_cicerone],
   shiny[...],
   sf = shiny.fluent,
   shinyjs[useShinyjs],
@@ -37,6 +38,8 @@ box::use(
 ui <- function(id) {
   ns <- NS(id)
   sf$fluentPage(
+    # Initialize cicerone JS/CSS for tutorial
+    use_cicerone(),
 
     # Outer container UI margins
     tags$div(
@@ -89,6 +92,10 @@ ui <- function(id) {
 #' @export
 server <- function(id) {
   moduleServer(id, function(input, output, session) {
+    # Calculate the namespace prefix for tutorial element targeting
+    # The session$ns("") returns "app-" when id="app"
+    ns_prefix <- paste0(session$ns(""))
+
     # Save output of sample_input module
     sample_input_data <- sample_input$server("sample_input")
     # Start plot settings server and capture its API (pass sample_input_data so slider max can reflect total variants)
@@ -100,7 +107,8 @@ server <- function(id) {
     # Passing 'sample_input_data' and 'plot_settings_data' to the main_panel sibling module
     main_panel$server("main_panel", sample_input_data, plot_settings_data, filters_data, tooltip_data)
     # Pass sample_input_data to header_panel for variant count display
-    header_panel$server("header_panel", sample_input_data)
+    # Pass ns_prefix for tutorial element targeting
+    header_panel$server("header_panel", sample_input_data, parent_ns_prefix = ns_prefix)
 
 
     export_ui$server(

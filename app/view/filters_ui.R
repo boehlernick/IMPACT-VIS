@@ -11,6 +11,7 @@ box::use(
     reactiveVal,
     renderUI,
     uiOutput,
+    tags,
   ],
   utils[read.delim],
 )
@@ -27,6 +28,11 @@ box::use(
 ui <- function(id) {
   ns <- NS(id)
 
+  # Reusable styles for TooltipHost to display block and fill width
+  tooltip_style <- list(root = list(display = "block", width = "100%"))
+  # Reusable styles for buttons to fill their container width
+  button_style <- list(root = list(width = "100%"))
+
   ToggleSection(
     id = ns(id),
     label = "Variant Filtering",
@@ -38,10 +44,46 @@ ui <- function(id) {
           tokens = list(childrenGap = 10),
           children = list(
             sf$PrimaryButton.shinyInput(ns("no_filters"), text = "Remove All Filters"),
-            sf$PrimaryButton.shinyInput(ns("impact_step_1"), text = "IMPACT Step 1"),
-            sf$PrimaryButton.shinyInput(ns("impact_step_2"), text = "IMPACT Step 2"),
-            sf$PrimaryButton.shinyInput(ns("impact_step_3"), text = "IMPACT Step 3"),
-            sf$PrimaryButton.shinyInput(ns("impact_step_4"), text = "IMPACT Step 4"),
+            sf$TooltipHost(
+              content = "Pathogenic/Likely pathogenic variants, ACMG 5/4, Bravo AF <= 1.0",
+              delay = 0,
+              styles = tooltip_style,
+              sf$PrimaryButton.shinyInput(
+                ns("impact_step_1"),
+                text = "IMPACT Step 1",
+                styles = button_style
+              )
+            ),
+            sf$TooltipHost(
+              content = "All ClinVar except benign/likely benign, ACMG 5/4/3, Bravo AF <= 0.10, Alt alleles >= 2",
+              delay = 0,
+              styles = tooltip_style,
+              sf$PrimaryButton.shinyInput(
+                ns("impact_step_2"),
+                text = "IMPACT Step 2",
+                styles = button_style
+              )
+            ),
+            sf$TooltipHost(
+              content = "All ClinVar except benign/likely benign, ACMG 5/4/3, Bravo AF <= 0.10, Alt alleles = 1",
+              delay = 0,
+              styles = tooltip_style,
+              sf$PrimaryButton.shinyInput(
+                ns("impact_step_3"),
+                text = "IMPACT Step 3",
+                styles = button_style
+              )
+            ),
+            sf$TooltipHost(
+              content = "Rare variants only: Bravo AF <= 0.01",
+              delay = 0,
+              styles = tooltip_style,
+              sf$PrimaryButton.shinyInput(
+                ns("impact_step_4"),
+                text = "IMPACT Step 4",
+                styles = button_style
+              )
+            ),
             sf$Stack(children = list(
               sf$Label("Bravo Allele Frequency"),
               sf$Slider.shinyInput(
