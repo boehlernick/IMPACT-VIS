@@ -41,6 +41,7 @@ IMPACT-VIS.log
 /tests/testthat/_snaps/
 tests/testthat.Rout
 /archive/
+/scripts/
 
 # Temporary and compiled files
 *.o
