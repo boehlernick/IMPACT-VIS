@@ -56,8 +56,8 @@
 # Imports
 # ─────────────────────────────────────────────────────────────────────────────
 box::use(
+  readr[read_tsv],
   stats[na.omit],
-  utils[read.table],
 )
 
 # SeqArray is optional - we check availability and use it conditionally
@@ -319,9 +319,10 @@ validate_sv_tsv <- function(tsv_path) {
       # Try to read a few rows to validate content
       df <- tryCatch(
         {
-          read.table(tsv_path,
-            sep = "\t", header = TRUE, nrows = 100,
-            stringsAsFactors = FALSE, na.strings = c(".", "")
+          read_tsv(tsv_path,
+            n_max = 100,
+            show_col_types = FALSE,
+            na = c(".", "")
           )
         },
         error = function(e) {
