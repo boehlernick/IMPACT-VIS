@@ -44,10 +44,19 @@ build_tutorial <- function(ns_prefix = "app-") {
     el = paste0(ns_prefix, "sample_input-sample_dropdown"),
     title = "Select a Sample",
     description = paste0(
-      "Choose which sample to analyze from this dropdown.",
+      "Choose which sample to analyze from the <strong>Current Sample</strong> dropdown.",
       "<br><br>",
-      "Samples are automatically loaded from the <code>app/data/</code> directory. ",
-      "Each sample should have SNV (.gds), SV (.tsv), and CNV (.txt) files."
+      "Samples are automatically populated from the data directory.",
+      "<br>",
+      "Each sample requires at least:",
+      "<ul>",
+      "<li>SNV (.gds)</li>",
+      "</ul>",
+      "Optional files:",
+      "<ul>",
+      "<li>SV (.tsv)</li>",
+      "<li>CNV (.txt)</li>",
+      "</ul>"
     ),
     position = "right"
   )
@@ -65,40 +74,42 @@ build_tutorial <- function(ns_prefix = "app-") {
     position = "bottom"
   )
 
-  # Step 4: Main Plot (moved up to show visualization early)
+  # Step 4: Main Plot
   guide$step(
     el = paste0(ns_prefix, "main_panel-combinedPlot"),
     title = "Interactive Plot",
     description = paste0(
-      "The main visualization area displays three stacked plots:",
+      "The main visualization displays three stacked plots:",
       "<ul>",
-      "<li><strong>Top</strong>: SNV/Indel variants (IMPACT score vs. position)</li>",
-      "<li><strong>Middle</strong>: Structural Variants (SV type vs. position)</li>",
-      "<li><strong>Bottom</strong>: Copy Number Variants (CNV segments vs. position)</li>",
+      "<li><strong>Top</strong>: Structural Variants (SV type vs. position)</li>",
+      "<li><strong>Middle</strong>: Copy Number Variants (CNV segments)</li>",
+      "<li><strong>Bottom</strong>: SNV/Indel variants (IMPACT score vs. position)</li>",
       "</ul>",
-      "<br>",
       "<strong>Interactions:</strong>",
       "<ul>",
       "<li>Hover to see variant details</li>",
-      "<li>Click a point to open the variant modal</li>",
-      "<li>Drag to zoom, double-click to reset</li>",
+      "<li>Click a point to open the variant modal for classification</li>",
+      "<li>Drag to zoom, double-click to reset view</li>",
       "</ul>"
     ),
     position = "left"
   )
 
   # Step 5: Plot Display section
-  # Note: ToggleSection IDs have double namespace due to ns(id) pattern
   guide$step(
     el = paste0(ns_prefix, "plot_settings-", ns_prefix, "plot_settings"),
     title = "Plot Display Settings",
     description = paste0(
-      "Expand this section to customize the visualization:",
+      "Customize the visualization:",
       "<ul>",
-      "<li>Select specific chromosomes or view all</li>",
-      "<li>Limit the number of variants displayed</li>",
-      "<li>Toggle dynamic Y-axis scaling</li>",
-      "<li>Adjust jitter to separate overlapping points</li>",
+      "<li><strong>Select Chromosome</strong>: View all or focus on one</li>",
+      "<li><strong>Top IMPACT Score SNV/Indels</strong>: Limit variants shown ",
+      "(default: 1000; max: 2000 for performance)</li>",
+      "<li><strong>Override maximum</strong>: Enable to show more variants ",
+      "(may slow rendering)</li>",
+      "<li><strong>Dynamic Y-axis</strong>: Auto-scale Y-axis to fit data</li>",
+      "<li><strong>Jitter Height</strong>: Separate overlapping points with similar ",
+      "IMPACT scores</li>",
       "</ul>"
     ),
     position = "right"
@@ -109,11 +120,19 @@ build_tutorial <- function(ns_prefix = "app-") {
     el = paste0(ns_prefix, "filters-", ns_prefix, "filters"),
     title = "Variant Filtering",
     description = paste0(
-      "Apply filters to focus on variants of interest:",
+      "Filter variants to focus on candidates of interest.",
+      "<br><br>",
+      "<strong>Quick Filters Tab</strong> provides four preset workflows:",
       "<ul>",
-      "<li><strong>Quick Filters Tab</strong>: Preset IMPACT workflows (hover over each step to see what filters are applied)</li>",
-      "<li><strong>Advanced Filters Tab</strong>: ClinVar, Genotype, Genes, ACMG, and more custom options</li>",
-      "</ul>"
+      "<li><strong>1. ClinVar Pathogenic</strong></li>",
+      "<li><strong>2. Homozygous Rare Variants</strong></li>",
+      "<li><strong>3. Heterozygous Rare Variants</strong></li>",
+      "<li><strong>4. Ultra Rare Variants</strong></li>",
+      "</ul>",
+      "Mouse over each button for full details.",
+      "<br><br>",
+      "<strong>Advanced Filters Tab:</strong> Additional options for ClinVar, Genotype, Tier, ",
+      "Genes, ACMG Class, and QC filters."
     ),
     position = "right"
   )
@@ -123,10 +142,12 @@ build_tutorial <- function(ns_prefix = "app-") {
     el = paste0(ns_prefix, "tooltip-", ns_prefix, "tooltip"),
     title = "Customize Tooltips",
     description = paste0(
-      "Control which fields appear when you hover over variants in the plot.",
+      "Control which fields appear when you hover over variants.",
       "<br><br>",
-      "Click to expand and check/uncheck the fields you want to see. ",
-      "Changes apply immediately."
+      "Expand this section to check/uncheck tooltip fields. ",
+      "Fewer fields = faster hover performance.",
+      "<br><br>",
+      "Changes apply immediately to the plot."
     ),
     position = "right"
   )
@@ -136,10 +157,12 @@ build_tutorial <- function(ns_prefix = "app-") {
     el = paste0(ns_prefix, "export-download_annotations_btn"),
     title = "Export Results",
     description = paste0(
-      "Download your annotations and variant classifications.",
+      "Download your variant classifications and notes as CSV.",
       "<br><br>",
-      "User annotations (classifications, notes) are saved per-sample ",
-      "and can be exported as CSV."
+      "Only variants you have <strong>classified</strong> (Pathogenic, VUS, Benign, etc.) ",
+      "will be included in the export.",
+      "<br><br>",
+      "Annotations are saved per-sample in RDS files and persist between sessions."
     ),
     position = "right"
   )
@@ -151,9 +174,14 @@ build_tutorial <- function(ns_prefix = "app-") {
     description = paste0(
       "You've completed the IMPACT-VIS tutorial!",
       "<br><br>",
+      "<strong>Quick tips:</strong>",
+      "<ul>",
+      "<li>Use the GitHub icon (top-right) to access the source code</li>",
+      "<li>Use the documentation icon for detailed guides</li>",
+      "</ul>",
       "For more details, visit the ",
       "<a href='https://boehlernick.github.io/IMPACT-VIS/' target='_blank'>",
-      "documentation</a>.",
+      "online documentation</a>.",
       "<br><br>",
       "Click <strong>Finish</strong> to start exploring your data."
     ),

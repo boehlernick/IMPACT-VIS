@@ -5,3 +5,5 @@
 .rhino
 .rscignore
 tests
+docs
+app/data/S073*
