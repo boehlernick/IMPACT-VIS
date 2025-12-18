@@ -68,3 +68,17 @@ node_modules/
 
 # Persisted annotation caches (local-only)
 *_IMPACT_VIS_annotations.rds
+
+# Quarto build artifacts (generated on CI/CD, deployed to gh-pages)
+/docs/_site/
+/docs/*.html
+/docs/**/*.html
+/docs/**/*.pdf
+/docs/**/*.tex
+
+# IMPACT-VIS comprehensive documentation (archived)
+/docs/IMPACT-VIS-Documentation.qmd
+/docs/IMPACT-VIS-Documentation.pdf
+/docs/IMPACT-VIS-Documentation.tex
+/docs/IMPACT-VIS-Documentation.html
+
