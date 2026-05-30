@@ -60,17 +60,34 @@ load_sample_files <- function(sample, dir) {
     warnings = character()
   )
 
-  # Try to load GDS
-  if (!is.null(paths$snv)) {
-    gds_result <- tryCatch(
-      {
-        load_gds_data(paths$snv)
-      },
-      error = function(e) {
-        result$errors <<- c(result$errors, paste("GDS:", e$message))
-        NULL
+  record_error <- function(file_type, message) {
+    result$errors <<- c(result$errors, sprintf("%s: %s", file_type, message))
+  }
+
+  load_with_reporting <- function(path, file_type, loader_fn) {
+    withCallingHandlers(
+      tryCatch(
+        loader_fn(path),
+        error = function(e) {
+          record_error(file_type, e$message)
+          NULL
+        }
+      ),
+      warning = function(w) {
+        record_error(file_type, conditionMessage(w))
+        invokeRestart("muffleWarning")
       }
     )
+  }
+
+  data_paths <- paths[c("snv", "sv", "cnv")]
+  if (all(vapply(data_paths, is.null, logical(1)))) {
+    record_error("Sample", paste("No files found for sample", sample))
+  }
+
+  # Try to load GDS
+  if (!is.null(paths$snv)) {
+    gds_result <- load_with_reporting(paths$snv, "GDS", load_gds_data)
     if (!is.null(gds_result)) {
       result$gds <- gds_result
     }
@@ -78,15 +95,7 @@ load_sample_files <- function(sample, dir) {
 
   # Try to load SV
   if (!is.null(paths$sv)) {
-    sv_result <- tryCatch(
-      {
-        load_sv_data(paths$sv)
-      },
-      error = function(e) {
-        result$errors <<- c(result$errors, paste("SV:", e$message))
-        NULL
-      }
-    )
+    sv_result <- load_with_reporting(paths$sv, "SV", load_sv_data)
     if (!is.null(sv_result)) {
       result$sv <- sv_result
     }
@@ -94,14 +103,10 @@ load_sample_files <- function(sample, dir) {
 
   # Try to load CNV
   if (!is.null(paths$cnv)) {
-    cnv_result <- tryCatch(
-      {
-        load_cnv_data(paths$cnv, include_failed = FALSE)
-      },
-      error = function(e) {
-        result$errors <<- c(result$errors, paste("CNV:", e$message))
-        NULL
-      }
+    cnv_result <- load_with_reporting(
+      paths$cnv,
+      "CNV",
+      function(path) load_cnv_data(path, include_failed = FALSE)
     )
     if (!is.null(cnv_result)) {
       result$cnv <- cnv_result
@@ -110,6 +115,9 @@ load_sample_files <- function(sample, dir) {
 
   # Check if any data loaded
   any_loaded <- any(!sapply(list(result$gds, result$sv, result$cnv), is.null))
+  if (any_loaded && length(result$errors) > 0) {
+    result$warnings <- result$errors
+  }
   result$any_data_loaded <- any_loaded
   result$partial_failure <- any_loaded && length(result$errors) > 0
 

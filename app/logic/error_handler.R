@@ -3,6 +3,23 @@
 #' This module provides functions to handle validation/parsing errors gracefully
 #' and display user-friendly error messages in the Shiny app.
 
+box::use(
+  shiny[HTML, showNotification],
+)
+
+box::use(
+  app/logic/data_manager[load_cnv_data, load_gds_data, load_sv_data],
+  app/logic/validators[validate_cnv_txt, validate_gds_file, validate_sv_tsv],
+)
+
+resolve_loader <- function(loader_fn, default_fn) {
+  if (is.null(loader_fn)) {
+    return(default_fn)
+  }
+
+  loader_fn
+}
+
 #' Create Error Modal UI
 #'
 #' Generates a Shiny modal dialog to display an error message to the user.
@@ -51,8 +68,8 @@ error_modal <- function(title, message, details = NULL) {
 show_error <- function(session, title, message, details = NULL) {
   tryCatch(
     {
-      shiny::showNotification(
-        ui = shiny::HTML(paste(
+      showNotification(
+        ui = HTML(paste(
           "<strong>", title, "</strong><br/>",
           message,
           if (!is.null(details)) paste("<br/><small>", details, "</small>") else ""
@@ -81,8 +98,8 @@ show_error <- function(session, title, message, details = NULL) {
 show_warning <- function(session, title, message) {
   tryCatch(
     {
-      shiny::showNotification(
-        ui = shiny::HTML(paste("<strong>", title, "</strong><br/>", message)),
+      showNotification(
+        ui = HTML(paste("<strong>", title, "</strong><br/>", message)),
         type = "warning",
         duration = 10,
         closeButton = TRUE,
@@ -107,8 +124,8 @@ show_warning <- function(session, title, message) {
 show_success <- function(session, title, message) {
   tryCatch(
     {
-      shiny::showNotification(
-        ui = shiny::HTML(paste("<strong>", title, "</strong><br/>", message)),
+      showNotification(
+        ui = HTML(paste("<strong>", title, "</strong><br/>", message)),
         type = "message",
         duration = 5,
         closeButton = TRUE,
@@ -184,9 +201,9 @@ load_with_fallback <- function(file_path, file_type, validation_fn, load_fn, fal
 #' @param gds_path Path to GDS file (or NULL to skip)
 #' @param sv_path Path to SV TSV file (or NULL to skip)
 #' @param cnv_path Path to CNV TXT file (or NULL to skip)
-#' @param load_gds_fn Function to load GDS (default: load_gds_file)
-#' @param load_sv_fn Function to load SV (default: load_sv_file)
-#' @param load_cnv_fn Function to load CNV (default: load_cnv_file)
+#' @param load_gds_fn Function to load GDS (default: \\code{load_gds_data})
+#' @param load_sv_fn Function to load SV (default: \\code{load_sv_data})
+#' @param load_cnv_fn Function to load CNV (default: \\code{load_cnv_data})
 #'
 #' @return List with:
 #' - `gds`: GDS data or NULL on failure
@@ -194,6 +211,8 @@ load_with_fallback <- function(file_path, file_type, validation_fn, load_fn, fal
 #' - `cnv`: CNV data or NULL on failure
 #' - `errors`: Character vector of error messages
 #' - `warnings`: Character vector of warning messages
+#' - `any_data_loaded`: TRUE if at least one file loaded successfully
+#' - `partial_failure`: TRUE if some files loaded and some failed
 #'
 #' @export
 load_all_files_with_fallback <- function(
@@ -203,6 +222,10 @@ load_all_files_with_fallback <- function(
     load_gds_fn = NULL,
     load_sv_fn = NULL,
     load_cnv_fn = NULL) {
+  gds_loader <- resolve_loader(load_gds_fn, load_gds_data)
+  sv_loader <- resolve_loader(load_sv_fn, load_sv_data)
+  cnv_loader <- resolve_loader(load_cnv_fn, load_cnv_data)
+
   errors <- character()
   warnings <- character()
   result <- list(gds = NULL, sv = NULL, cnv = NULL)
@@ -211,8 +234,8 @@ load_all_files_with_fallback <- function(
   if (!is.null(gds_path)) {
     gds_result <- load_with_fallback(
       gds_path, "GDS",
-      validators::validate_gds_file,
-      load_gds_fn %||% function(p) NULL
+      validate_gds_file,
+      gds_loader
     )
     if (gds_result$success) {
       result$gds <- gds_result$data
@@ -225,8 +248,8 @@ load_all_files_with_fallback <- function(
   if (!is.null(sv_path)) {
     sv_result <- load_with_fallback(
       sv_path, "SV",
-      validators::validate_sv_tsv,
-      load_sv_fn %||% function(p) NULL
+      validate_sv_tsv,
+      sv_loader
     )
     if (sv_result$success) {
       result$sv <- sv_result$data
@@ -239,8 +262,8 @@ load_all_files_with_fallback <- function(
   if (!is.null(cnv_path)) {
     cnv_result <- load_with_fallback(
       cnv_path, "CNV",
-      validators::validate_cnv_txt,
-      load_cnv_fn %||% function(p) NULL
+      validate_cnv_txt,
+      cnv_loader
     )
     if (cnv_result$success) {
       result$cnv <- cnv_result$data
@@ -251,16 +274,14 @@ load_all_files_with_fallback <- function(
 
   # Check if any data loaded
   any_loaded <- any(!sapply(result, is.null))
-  if (!any_loaded && length(errors) > 0) {
-    # Critical failure: no data loaded and errors exist
-    errors_msg <- paste(errors, collapse = "; ")
-  } else if (length(errors) > 0) {
-    # Partial failure: some data loaded but some failed
+  if (any_loaded && length(errors) > 0) {
     warnings <- errors
   }
 
   result$errors <- errors
   result$warnings <- warnings
+  result$any_data_loaded <- any_loaded
+  result$partial_failure <- any_loaded && length(errors) > 0
   result$partial_load <- any_loaded && length(errors) > 0
 
   result
