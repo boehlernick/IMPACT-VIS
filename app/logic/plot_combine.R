@@ -32,7 +32,10 @@ combine_plots <- function(sv_plot, cnv_plot, gds, selected_chr = "All", source =
       tickvals = chr_len_df$cum_start + chr_len_df$Length/2,
       ticktext = chr_len_df$Chromosome,
       tickmode = "array",
-      range = c(0, max(chr_len_df$cum_length))
+      range = c(0, max(chr_len_df$cum_length)),
+      tickangle = -45,
+      automargin = TRUE,
+      tickfont = list(size = 11)
     )
   } else {
     list(title = "Position (Mb)")
