@@ -31,7 +31,8 @@ IMPACT-VIS is an R Shiny application for interactive exploration of genomic vari
 **Option 1: Direct R**
 ```sh
 # from repo root
-R -e "install.packages('renv'); renv::restore(prompt = FALSE); shiny::runApp('app')"
+R -e "install.R"
+R -e "shiny::runApp()"
 ```
 
 **Option 2: RStudio**
