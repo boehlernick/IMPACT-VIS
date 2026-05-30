@@ -5,6 +5,7 @@ box::use(
 )
 
 box::use(
+  app/logic/plot_gds[normalize_chromosome_values],
   app/logic/validators,
 )
 
@@ -110,7 +111,7 @@ load_gds_data <- function(gds_path,
   }
 
   # Core fields
-  chromosome <- safe_get("chromosome")
+  chromosome <- normalize_chromosome_values(safe_get("chromosome"))
   position <- as.numeric(safe_get("position"))
   impact_score <- safe_get("annotation/info/impact_score")
   impact_score_calc <- safe_get("annotation/info/impact_score_calc", default = "")

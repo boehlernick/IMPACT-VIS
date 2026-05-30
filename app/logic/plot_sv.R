@@ -8,7 +8,7 @@ box::use(
 )
 
 box::use(
-  app/logic/plot_gds[chr_lengths],
+  app/logic/plot_gds[chr_lengths, normalize_chromosome_values],
 )
 
 #' SV colors
@@ -104,7 +104,7 @@ load_sv_data <- function(sv_path) {
 
   # Normalize chromosome strings (remove 'chr' prefix)
   if ("Chr" %in% names(df)) {
-    df$Chr <- sub("^chr", "", as.character(df$Chr), ignore.case = TRUE)
+    df$Chr <- normalize_chromosome_values(df$Chr)
   }
 
   # Alpha for READ_SUPPORT_FILTERING
@@ -133,6 +133,10 @@ sv_plotly <- function(
     show_failed_qc = FALSE,
     acmg_filter = NULL,
     sv_genotype = NULL) {
+  if (!is.null(selected_chr) && !identical(selected_chr, "All")) {
+    selected_chr <- normalize_chromosome_values(selected_chr)[1]
+  }
+
   if (is.null(sv_path) || !nzchar(sv_path) || !file.exists(sv_path)) {
     return(baseline_sv_plotly())
   }

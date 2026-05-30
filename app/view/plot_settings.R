@@ -7,6 +7,7 @@ box::use(
 
 box::use(
   app/view/react[ToggleSection],
+  app/logic/plot_gds[chromosome_choices],
 )
 
 #' Plot  display settings UI
@@ -21,7 +22,7 @@ ui <- function(id) {
       tokens = list(childrenGap = 10),
       sf$Dropdown.shinyInput(
         label = "Select Chromosome",
-        options = c("All", as.character(1:22)) |> lapply(function(c) list(key = c, text = c)),
+        options = c("All", chromosome_choices()) |> lapply(function(c) list(key = c, text = c)),
         inputId = ns("chromosome"),
         value = "All"
       ),
