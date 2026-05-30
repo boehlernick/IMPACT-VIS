@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Replaced the SNV/Indel and SV tabular views with compact DT tables that preserve full row context and support row selection into the existing modal workflow
+
+### Fixed
+- SNV/Indel and SV table interactions now surface the Plot tab and open the correct modal entry point from the row selection path
+
 ## [1.0.0] - 2025-12-17 (Publication Ready)
 
 ### Added - Sprint 1 (Foundation)
