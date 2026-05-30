@@ -17,6 +17,7 @@ ENV RENV_PATHS_CACHE=/usr/local/lib/R/renv/cache
 #    - cmake: required when nloptr builds NLopt from bundled sources
 #    - libnlopt-dev: system NLopt (>= 2.7.0) that nloptr can discover via pkg-config
 #    - libcurl4-openssl-dev, libssl-dev: common for CRAN/BioC package builds
+#    - libuv1-dev: required for the fs package and other transitive dependencies
 # -----------------------------------------------------------------------------
 RUN apt-get update -y && \
     apt-get install -y --no-install-recommends \
@@ -24,6 +25,7 @@ RUN apt-get update -y && \
       pkg-config \
       cmake \
       libnlopt-dev \
+      libuv1-dev \
       libcurl4-openssl-dev \
       libssl-dev \
       libxml2-dev \
