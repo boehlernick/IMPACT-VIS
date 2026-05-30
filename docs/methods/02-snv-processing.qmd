@@ -74,7 +74,7 @@ The resulting annotated GDS (aGDS) files serve as the foundation for variant pri
 
 ## Variant Prioritization: IMPACT Scoring System
 
-The IMPACT scoring system integrates variant-level pathogenicity with phenotype-specific gene relevance. Each variant is assigned to one of four tiers based on functional severity, and a final IMPACT score (0-100) is computed combining the tier-specific base score with the gene–disease association (GDA) score from Open Targets.
+The IMPACT scoring system is an in-house, rule-based prioritization framework that integrates variant-level evidence with phenotype-specific gene relevance. Each variant is assigned to one of four tiers based on functional severity, and a final IMPACT score (0-100) is computed combining the tier-specific base score with the gene–disease association (GDA) score from Open Targets.
 
 ### Tier Classification
 
