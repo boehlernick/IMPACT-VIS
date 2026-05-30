@@ -11,7 +11,7 @@ box::use(
 )
 
 box::use(
-  app/logic/plot_gds[chr_lengths],
+  app/logic/plot_gds[chr_lengths, normalize_chromosome_values],
 )
 
 #' CNV colors
@@ -59,6 +59,9 @@ load_cnv_data <- function(cnv_path) {
       Size = End - Start
     ) %>%
     filter(!is.na(Start) & !is.na(End))
+  if ("Chr" %in% names(cnv)) {
+    cnv$Chr <- normalize_chromosome_values(cnv$Chr)
+  }
   cnv
 }
 
@@ -69,6 +72,10 @@ load_cnv_data <- function(cnv_path) {
 #' @param variant_states optional named list or data.frame with per-variant annotations
 #' @export
 cnv_plotly <- function(cnv_path = NULL, selected_chr = "All", variant_states = NULL, show_failed_qc = FALSE) {
+  if (!is.null(selected_chr) && !identical(selected_chr, "All")) {
+    selected_chr <- normalize_chromosome_values(selected_chr)[1]
+  }
+
   # If no file, return baseline
   if (is.null(cnv_path) || !nzchar(cnv_path) || !file_exists(cnv_path)) {
     return(baseline_cnv_plotly())

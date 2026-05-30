@@ -11,17 +11,50 @@ tier_colors <- function() {
   c("1" = "blue", "2" = "orange", "3" = "purple", "4" = "brown")
 }
 
+#' Canonical chromosome labels -------------------------------------------------
+#' @export
+chromosome_choices <- function() {
+  c(as.character(1:22), "X", "Y", "MT")
+}
+
+#' Normalize chromosome values to canonical display labels.
+#' Accepts numeric, character, or factor inputs and maps 23/24/25 and chr-prefixed
+#' values to X/Y/MT respectively.
+#' @export
+normalize_chromosome_values <- function(x) {
+  if (is.null(x)) {
+    return(x)
+  }
+
+  chr <- trimws(as.character(x))
+  chr <- sub("^chr", "", chr, ignore.case = TRUE)
+
+  chr[chr %in% c("23")] <- "X"
+  chr[chr %in% c("24")] <- "Y"
+  chr[chr %in% c("25", "M", "m")] <- "MT"
+
+  numeric_chr <- suppressWarnings(as.integer(chr))
+  keep_numeric <- !is.na(numeric_chr) & numeric_chr >= 1L & numeric_chr <= 22L
+  chr[keep_numeric] <- as.character(numeric_chr[keep_numeric])
+
+  chr[toupper(chr) %in% c("MT", "M")] <- "MT"
+  chr[toupper(chr) == "X"] <- "X"
+  chr[toupper(chr) == "Y"] <- "Y"
+
+  chr
+}
+
 
 #' Chromosome lengths and derived positions (Mb) --------------------------------
 #' Returns a data.frame with Chromosome, Length, cum_length, cum_start, Midpoint
 #' @export
 chr_lengths <- function() {
   df <- data.frame(
-    Chromosome = as.character(1:22),
+    Chromosome = chromosome_choices(),
     Length = c(
       248.96, 242.19, 198.30, 190.21, 181.54, 170.81, 159.35, 145.14, 138.39,
       133.80, 135.09, 133.28, 114.36, 107.04, 101.99, 90.34, 83.26, 80.37,
-      58.62, 64.44, 46.71, 50.82
+      58.62, 64.44, 46.71, 50.82, 156.04, 57.23, 0.02
     ),
     stringsAsFactors = FALSE
   )
@@ -35,6 +68,10 @@ chr_lengths <- function() {
 #' Baseline for GDS (empty canvas configured for either "All" or single chr)
 #' @export
 baseline_gds_plot <- function(chr_len_df, selected_chr = "All") {
+  if (!is.null(selected_chr) && !identical(selected_chr, "All")) {
+    selected_chr <- normalize_chromosome_values(selected_chr)[1]
+  }
+
   p <- ggplot2$ggplot(data.frame(cum_position = numeric(), IMPACT_Score = numeric())) +
     ggplot2$geom_blank(ggplot2$aes(x = 0, y = 0)) +
     ggplot2$theme_minimal() +
@@ -194,10 +231,18 @@ build_gds_plotly <- function(df,
                              variant_states = NULL) {
   chr_len_df <- chr_lengths()
 
+  if (!is.null(selected_chr) && !identical(selected_chr, "All")) {
+    selected_chr <- normalize_chromosome_values(selected_chr)[1]
+  }
+
   # Placeholder if no data
   if (is.null(df) || nrow(df) == 0L) {
     p0 <- baseline_gds_plot(chr_len_df, selected_chr)
     return(list(plot = ggplotly(p0), y_range = c(0, 100)))
+  }
+
+  if ("Chromosome" %in% names(df)) {
+    df$Chromosome <- normalize_chromosome_values(df$Chromosome)
   }
 
   # Filter by chromosome if needed
