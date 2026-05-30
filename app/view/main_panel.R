@@ -68,7 +68,7 @@ ui <- function(id) {
       "Shiny.addCustomMessageHandler('switch_to_plot', function(msg) {\n  var root = document.getElementById('%s');\n  if (!root) return;\n  var tabs = root.querySelectorAll('[role=\\\"tab\\\"]');\n  if (tabs && tabs.length > 0) tabs[0].click();\n});",
       ns("main_pivot")
     ))),
-    shiny$tags$style(shiny$HTML("\n      .dataTable td {\n        white-space: nowrap;\n        overflow: hidden;\n        text-overflow: ellipsis;\n        max-width: 340px;\n      }\n      table.dataTable.compact tbody td,\n      table.dataTable.compact thead th {\n        padding: 4px 8px;\n        vertical-align: top;\n      }\n      table.dataTable.compact tbody td {\n        line-height: 1.2;\n      }\n    "))
+    shiny$tags$style(shiny$HTML("\n      .dataTable td {\n        white-space: nowrap;\n        overflow: hidden;\n        text-overflow: ellipsis;\n        max-width: 340px;\n      }\n      table.dataTable.compact tbody td,\n      table.dataTable.compact thead th {\n        padding: 4px 8px;\n        vertical-align: top;\n      }\n      table.dataTable.compact tbody td {\n        line-height: 1.2;\n      }\n      table.dataTable tbody tr.snv-curated-row > td {\n        background-color: #eef7ff !important;\n      }\n      table.dataTable tbody tr.snv-curated-row > td:first-child {\n        box-shadow: inset 3px 0 0 #3a7bd5;\n      }\n      table.dataTable tbody tr.sv-deletion > td {\n        background-color: #ffebeb !important;\n      }\n      table.dataTable tbody tr.sv-deletion > td:first-child {\n        box-shadow: inset 3px 0 0 #d84b4b;\n      }\n      table.dataTable tbody tr.sv-duplication > td {\n        background-color: #eaf2ff !important;\n      }\n      table.dataTable tbody tr.sv-duplication > td:first-child {\n        box-shadow: inset 3px 0 0 #3a7bd5;\n      }\n      table.dataTable tbody tr.sv-insertion > td {\n        background-color: #f4edff !important;\n      }\n      table.dataTable tbody tr.sv-insertion > td:first-child {\n        box-shadow: inset 3px 0 0 #8b63d6;\n      }\n      table.dataTable tbody tr.sv-inversion > td {\n        background-color: #fff4e6 !important;\n      }\n      table.dataTable tbody tr.sv-inversion > td:first-child {\n        box-shadow: inset 3px 0 0 #e08a2e;\n      }\n      table.dataTable tbody tr.sv-translocation > td {\n        background-color: #fff8df !important;\n      }\n      table.dataTable tbody tr.sv-translocation > td:first-child {\n        box-shadow: inset 3px 0 0 #d6a500;\n      }\n      table.dataTable tbody tr.sv-other > td {\n        background-color: #f3f3f3 !important;\n      }\n      table.dataTable tbody tr.sv-other > td:first-child {\n        box-shadow: inset 3px 0 0 #9b9b9b;\n      }\n      table.dataTable tbody tr.cnv-curated-dup > td {\n        background-color: #eaf2ff !important;\n      }\n      table.dataTable tbody tr.cnv-curated-dup > td:first-child {\n        box-shadow: inset 3px 0 0 #3a7bd5;\n      }\n      table.dataTable tbody tr.cnv-curated-del > td {\n        background-color: #ffebeb !important;\n      }\n      table.dataTable tbody tr.cnv-curated-del > td:first-child {\n        box-shadow: inset 3px 0 0 #d84b4b;\n      }\n      table.dataTable tbody tr.cnv-dup > td {\n        background-color: #f4f8ff !important;\n      }\n      table.dataTable tbody tr.cnv-dup > td:first-child {\n        box-shadow: inset 3px 0 0 #8fb0e8;\n      }\n      table.dataTable tbody tr.cnv-del > td {\n        background-color: #fff3f3 !important;\n      }\n      table.dataTable tbody tr.cnv-del > td:first-child {\n        box-shadow: inset 3px 0 0 #e6a0a0;\n      }\n    "))
   )
 }
 
@@ -441,30 +441,12 @@ server <- function(
     # TABLE OUTPUTS (defined after all modal APIs)
     # ==========================================
 
-    # Table data for SNV/Indel data - show only curated variants ordered by priority
+    # Table data for SNV/Indel data - always show top 50 with curated rows
+    # pinned to the top.
     snv_table_data <- shiny$reactive({
       df <- gds_data()
       if (is.null(df) || nrow(df) == 0) {
         return(data.frame(Message = "No SNV/Indel data loaded"))
-      }
-
-      # Get curated variant states (returns a named list of lists)
-      states <- modal_api$states()
-      if (is.null(states) || length(states) == 0) {
-        return(data.frame(Message = "No curated SNV/Indel variants. Click variants on the plot to classify them."))
-      }
-
-      # Extract ONLY the Class field from each state (don't unlist entire structure)
-      # This creates a named character vector: names=VariantKey, values=Classification
-      states_class <- vapply(states, function(x) {
-        if (is.list(x) && !is.null(x$Class)) x$Class else NA_character_
-      }, character(1))
-
-      # Filter to only curated variants (exclude "Unselected" and empty values)
-      curated_states <- states_class[!is.na(states_class) & states_class != "Unselected"]
-
-      if (length(curated_states) == 0) {
-        return(data.frame(Message = "No curated SNV/Indel variants. Click variants on the plot to classify them."))
       }
 
       # Ensure VariantKey exists in df and aligns with plot keys
@@ -472,33 +454,45 @@ server <- function(
         df$VariantKey <- build_variant_key(df)
       }
 
-      # Filter to only classified variants
-      curated_keys <- names(curated_states)
-      df_curated <- df[df$VariantKey %in% curated_keys, , drop = FALSE]
 
-      if (nrow(df_curated) == 0) {
-        return(data.frame(Message = "No curated SNV/Indel variants found in current view"))
+      # Map current curation state onto all visible variants
+      states <- modal_api$states()
+      states_class <- character(0)
+      if (!is.null(states) && length(states) > 0) {
+        states_class <- vapply(states, function(x) {
+          if (is.list(x) && !is.null(x$Class)) x$Class else NA_character_
+        }, character(1))
       }
 
-      # Add classification column by looking up each VariantKey
-      df_curated$Classification <- vapply(
-        df_curated$VariantKey,
+      df$Classification <- vapply(
+        df$VariantKey,
         function(k) {
-          val <- curated_states[k]
-          if (is.null(val) || is.na(val)) "Unknown" else as.character(val)
+          val <- states_class[k]
+          if (is.null(val) || is.na(val) || !nzchar(val)) {
+            "Unselected"
+          } else {
+            as.character(val)
+          }
         },
         character(1)
       )
 
-      # Define priority order and sort
       priority_order <- c("High Impact" = 1L, "Potential Candidate" = 2L, "Discard" = 3L)
-      df_curated$Priority <- priority_order[df_curated$Classification]
-      df_curated$Priority[is.na(df_curated$Priority)] <- 999L
-      df_curated <- df_curated[order(df_curated$Priority), , drop = FALSE]
+      df$CurationPriority <- unname(priority_order[df$Classification])
+      df$CurationPriority[is.na(df$CurationPriority)] <- 999L
+      df$IsCuratedFlag <- ifelse(df$CurationPriority < 999L, 1L, 0L)
 
-      # Remove internal columns and return
-      cols_to_remove <- c("Shape", "Priority")
-      df_curated[, setdiff(names(df_curated), cols_to_remove), drop = FALSE]
+      impact_numeric <- suppressWarnings(as.numeric(df$IMPACT_Score))
+      impact_numeric[is.na(impact_numeric)] <- -Inf
+      df$ImpactNumeric <- impact_numeric
+
+      ord <- order(-df$IsCuratedFlag, df$CurationPriority, -df$ImpactNumeric)
+      df_sorted <- df[ord, , drop = FALSE]
+      n_keep <- min(50L, nrow(df_sorted))
+      df_top <- df_sorted[seq_len(n_keep), , drop = FALSE]
+
+      cols_to_remove <- c("Shape")
+      df_top[, setdiff(names(df_top), cols_to_remove), drop = FALSE]
     })
 
     output$snv_table <- DT$renderDT({
@@ -532,12 +526,23 @@ server <- function(
           scrollX = TRUE,
           autoWidth = FALSE,
           dom = "tip",
-          order = list(list(0, "asc")),
-          rowCallback = tooltip_row_callback,
-          columnDefs = if ("VariantKey" %in% names(df)) {
-            list(list(targets = match("VariantKey", names(df)) - 1L, visible = FALSE))
+          order = list(),
+          columnDefs = {
+            hidden <- c("VariantKey", "IsCuratedFlag", "CurationPriority", "ImpactNumeric")
+            hidden_idx <- match(intersect(hidden, names(df)), names(df)) - 1L
+            if (length(hidden_idx) > 0) {
+              list(list(targets = hidden_idx, visible = FALSE))
+            } else {
+              NULL
+            }
+          },
+          rowCallback = if ("IsCuratedFlag" %in% names(df)) {
+            DT$JS(sprintf(
+              "function(row, data, displayNum, displayIndex, dataIndex) {\n                $('td', row).each(function() {\n                  var text = $(this).text();\n                  if (text) this.title = text;\n                });\n                if (parseInt(data[%d], 10) === 1) {\n                  $(row).addClass('snv-curated-row');\n                } else {\n                  $(row).removeClass('snv-curated-row');\n                }\n              }",
+              match("IsCuratedFlag", names(df)) - 1L
+            ))
           } else {
-            NULL
+            tooltip_row_callback
           }
         ),
         class = "compact stripe hover cell-border"
@@ -573,7 +578,8 @@ server <- function(
       modal_api$show_variant_modal(variant_key)
     }, ignoreInit = TRUE)
 
-    # Table data for SV table - show only curated variants ordered by priority
+    # Table data for SV table - show all variants, with curated rows first
+    # and the remainder ordered by ACMG class and size.
     sv_table_data <- shiny$reactive({
       sv_fp <- NULL
       if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_file_paths)) {
@@ -592,54 +598,40 @@ server <- function(
 
       # Get curated variant states (returns a named list of lists)
       states <- sv_modal_api$states()
-      if (is.null(states) || length(states) == 0) {
-        return(data.frame(Message = "No curated SV variants. Click variants on the plot to classify them."))
-      }
-
-      # Extract ONLY the Class field from each state (don't unlist entire structure)
-      states_class <- vapply(states, function(x) {
-        if (is.list(x) && !is.null(x$Class)) x$Class else NA_character_
-      }, character(1))
-
-      # Filter to only curated variants (exclude "Unselected" and empty values)
-      curated_states <- states_class[!is.na(states_class) & states_class != "Unselected"]
-
-      if (length(curated_states) == 0) {
-        return(data.frame(Message = "No curated SV variants. Click variants on the plot to classify them."))
-      }
-
-      # Filter data to only classified variants
       if (!("AnnotSV_ID" %in% names(df))) {
         return(data.frame(Message = "SV data missing AnnotSV_ID column"))
       }
 
-      curated_keys <- names(curated_states)
-      cleaned_keys <- sub("^SV_", "", curated_keys)
-      df_curated <- df[as.character(df$AnnotSV_ID) %in% cleaned_keys, , drop = FALSE]
-
-      if (nrow(df_curated) == 0) {
-        return(data.frame(Message = "No curated SV variants found in data"))
+      states_class <- character(0)
+      if (!is.null(states) && length(states) > 0) {
+        states_class <- vapply(states, function(x) {
+          if (is.list(x) && !is.null(x$Class)) x$Class else NA_character_
+        }, character(1))
       }
 
-      # Add classification column
-      df_curated$Classification <- vapply(
-        as.character(df_curated$AnnotSV_ID),
+      df$Classification <- vapply(
+        as.character(df$AnnotSV_ID),
         function(k) {
-          val <- curated_states[paste0("SV_", k)]
-          if (is.null(val)) val <- curated_states[k]
-          if (is.null(val) || is.na(val)) "Unknown" else as.character(val)
+          val <- states_class[paste0("SV_", k)]
+          if (length(val) == 0 || is.null(val) || is.na(val) || !nzchar(val)) {
+            "Unselected"
+          } else {
+            as.character(val)
+          }
         },
         character(1)
       )
 
-      # Define priority order and sort
-      priority_order <- c("High Impact" = 1L, "Potential Candidate" = 2L, "Discard" = 3L)
-      df_curated$Priority <- priority_order[df_curated$Classification]
-      df_curated$Priority[is.na(df_curated$Priority)] <- 999L
-      df_curated <- df_curated[order(df_curated$Priority), , drop = FALSE]
+      df$IsCuratedFlag <- ifelse(df$Classification != "Unselected", 1L, 0L)
+      df$AcmgNumeric <- suppressWarnings(as.numeric(as.character(df$ACMG_class)))
+      df$AcmgNumeric[is.na(df$AcmgNumeric)] <- -Inf
+      df$SizeNumeric <- suppressWarnings(abs(as.numeric(as.character(df$SV_length))))
+      if (all(is.na(df$SizeNumeric)) && all(c("Start", "End") %in% names(df))) {
+        df$SizeNumeric <- suppressWarnings(abs(as.numeric(df$End) - as.numeric(df$Start)))
+      }
+      df$SizeNumeric[is.na(df$SizeNumeric)] <- -Inf
 
-      # Remove internal columns and return
-      df_curated[, setdiff(names(df_curated), c("Priority")), drop = FALSE]
+      df[order(-df$IsCuratedFlag, -df$AcmgNumeric, -df$SizeNumeric), , drop = FALSE]
     })
 
     truncate_text <- function(x, max_chars = 36) {
@@ -687,8 +679,15 @@ server <- function(
           scrollX = TRUE,
           autoWidth = FALSE,
           dom = "tip",
-          order = list(list(0, "asc")),
-          rowCallback = tooltip_row_callback
+          order = list(),
+          rowCallback = if ("Type" %in% names(df)) {
+            DT$JS(sprintf(
+              "function(row, data, displayNum, displayIndex, dataIndex) {\n                $('td', row).each(function() {\n                  var text = $(this).text();\n                  if (text) this.title = text;\n                });\n                var type = String(data[%d] || '').toLowerCase();\n                $(row).removeClass('sv-deletion sv-duplication sv-insertion sv-inversion sv-translocation sv-other');\n                if (type === 'del' || type === 'deletion') {\n                  $(row).addClass('sv-deletion');\n                } else if (type === 'dup' || type === 'duplication') {\n                  $(row).addClass('sv-duplication');\n                } else if (type === 'ins' || type === 'insertion') {\n                  $(row).addClass('sv-insertion');\n                } else if (type === 'inv' || type === 'inversion') {\n                  $(row).addClass('sv-inversion');\n                } else if (type === 'tra' || type === 'translocation') {\n                  $(row).addClass('sv-translocation');\n                } else {\n                  $(row).addClass('sv-other');\n                }\n              }",
+              match("Type", names(df)) - 1L
+            ))
+          } else {
+            tooltip_row_callback
+          }
         ),
         class = "compact stripe hover cell-border"
       )
@@ -725,7 +724,8 @@ server <- function(
       sv_modal_api$show_sv_modal(sv_id)
     }, ignoreInit = TRUE)
 
-    # Table data for CNV data - show only curated variants ordered by priority
+    # Table data for CNV data - always show top 50 with curated rows
+    # pinned to the top, then QC Passed, then size.
     cnv_table_data <- shiny$reactive({
       cnv_fp <- NULL
       if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_file_paths)) {
@@ -742,56 +742,41 @@ server <- function(
         return(data.frame(Message = "No CNV data loaded"))
       }
 
-      # Get curated variant states (returns a named list of lists)
-      states <- cnv_modal_api$states()
-      if (is.null(states) || length(states) == 0) {
-        return(data.frame(Message = "No curated CNV variants. Click variants on the plot to classify them."))
-      }
-
-      # Extract ONLY the Class field from each state (don't unlist entire structure)
-      states_class <- vapply(states, function(x) {
-        if (is.list(x) && !is.null(x$Class)) x$Class else NA_character_
-      }, character(1))
-
-      # Filter to only curated variants (exclude "Unselected" and empty values)
-      curated_states <- states_class[!is.na(states_class) & states_class != "Unselected"]
-
-      if (length(curated_states) == 0) {
-        return(data.frame(Message = "No curated CNV variants. Click variants on the plot to classify them."))
-      }
-
-      # Filter data to only classified variants
       if (!("ID" %in% names(df))) {
         return(data.frame(Message = "CNV data missing ID column"))
       }
 
-      curated_keys <- names(curated_states)
-      cleaned_keys <- sub("^CNV_", "", curated_keys)
-      df_curated <- df[as.character(df$ID) %in% cleaned_keys, , drop = FALSE]
-
-      if (nrow(df_curated) == 0) {
-        return(data.frame(Message = "No curated CNV variants found in data"))
+      states <- cnv_modal_api$states()
+      states_class <- character(0)
+      if (!is.null(states) && length(states) > 0) {
+        states_class <- vapply(states, function(x) {
+          if (is.list(x) && !is.null(x$Class)) x$Class else NA_character_
+        }, character(1))
       }
 
-      # Add classification column
-      df_curated$Classification <- vapply(
-        as.character(df_curated$ID),
+      df$Classification <- vapply(
+        as.character(df$ID),
         function(k) {
-          val <- curated_states[paste0("CNV_", k)]
-          if (is.null(val)) val <- curated_states[k]
-          if (is.null(val) || is.na(val)) "Unknown" else as.character(val)
+          val <- states_class[paste0("CNV_", k)]
+          if (is.null(val) || is.na(val) || !nzchar(val)) {
+            "Unselected"
+          } else {
+            as.character(val)
+          }
         },
         character(1)
       )
 
-      # Define priority order and sort
-      priority_order <- c("High Impact" = 1L, "Potential Candidate" = 2L, "Discard" = 3L)
-      df_curated$Priority <- priority_order[df_curated$Classification]
-      df_curated$Priority[is.na(df_curated$Priority)] <- 999L
-      df_curated <- df_curated[order(df_curated$Priority), , drop = FALSE]
+      df$IsCuratedFlag <- ifelse(df$Classification != "Unselected", 1L, 0L)
+      df$QcPassFlag <- ifelse(as.character(df$QC) == "Passed", 1L, 0L)
+      df$SizeNumeric <- suppressWarnings(as.numeric(df$Size))
+      df$SizeNumeric[is.na(df$SizeNumeric)] <- -Inf
 
-      # Remove internal columns and return
-      df_curated[, setdiff(names(df_curated), c("Priority")), drop = FALSE]
+      df_sorted <- df[order(-df$IsCuratedFlag, -df$QcPassFlag, -df$SizeNumeric), , drop = FALSE]
+      n_keep <- min(50L, nrow(df_sorted))
+      df_top <- df_sorted[seq_len(n_keep), , drop = FALSE]
+
+      df_top
     })
 
     output$cnv_table <- DT$renderDT({
@@ -825,8 +810,25 @@ server <- function(
           scrollX = TRUE,
           autoWidth = FALSE,
           dom = "tip",
-          order = list(list(0, "asc")),
-          rowCallback = tooltip_row_callback
+          order = list(),
+          rowCallback = if (all(c("IsCuratedFlag") %in% names(df))) {
+            DT$JS(sprintf(
+              "function(row, data, displayNum, displayIndex, dataIndex) {\n                $('td', row).each(function() {\n                  var text = $(this).text();\n                  if (text) this.title = text;\n                });\n                var curated = parseInt(data[%d], 10) === 1;\n                var type = String(data[%d] || '').toLowerCase();\n                $(row).removeClass('cnv-curated-dup cnv-curated-del cnv-dup cnv-del');\n                if (type === 'dup' || type === 'duplication') {\n                  $(row).addClass(curated ? 'cnv-curated-dup' : 'cnv-dup');\n                } else if (type === 'del' || type === 'deletion') {\n                  $(row).addClass(curated ? 'cnv-curated-del' : 'cnv-del');\n                }\n              }",
+              match("IsCuratedFlag", names(df)) - 1L,
+              match("Type", names(df)) - 1L
+            ))
+          } else {
+            tooltip_row_callback
+          },
+          columnDefs = {
+            hidden <- c("Classification", "IsCuratedFlag", "QcPassFlag", "SizeNumeric")
+            hidden_idx <- match(intersect(hidden, names(df)), names(df)) - 1L
+            if (length(hidden_idx) > 0) {
+              list(list(targets = hidden_idx, visible = FALSE))
+            } else {
+              NULL
+            }
+          }
         ),
         class = "compact stripe hover cell-border"
       )
