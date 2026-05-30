@@ -3,19 +3,19 @@
 
 /* Popover container */
 .driver-popover {
-  background-color: #ffffff !important;
+  background-color: #fff !important;
   border-radius: 4px !important;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2) !important;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%) !important;
   max-width: 400px !important;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif !important;
 }
 
 /* Popover title */
 .driver-popover-title {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif !important;
   font-weight: 600 !important;
   font-size: 18px !important;
-  color: #0078D4 !important;
+  color: #0078d4 !important;
   border-bottom: 1px solid #edebe9 !important;
   padding-bottom: 8px !important;
   margin-bottom: 8px !important;
@@ -23,7 +23,7 @@
 
 /* Popover description */
 .driver-popover-description {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif !important;
   font-size: 14px !important;
   color: #323130 !important;
   line-height: 1.5 !important;
@@ -46,7 +46,7 @@
 }
 
 .driver-popover-description a {
-  color: #0078D4 !important;
+  color: #0078d4 !important;
   text-decoration: underline !important;
 }
 
@@ -60,7 +60,7 @@
 .driver-popover-next-btn,
 .driver-popover-close-btn,
 .driver-popover-done-btn {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif !important;
   font-size: 14px !important;
   padding: 6px 12px !important;
   border-radius: 2px !important;
@@ -71,8 +71,8 @@
 /* Next and Done buttons (primary) */
 .driver-popover-next-btn,
 .driver-popover-done-btn {
-  background-color: #0078D4 !important;
-  color: #ffffff !important;
+  background-color: #0078d4 !important;
+  color: #fff !important;
   border: none !important;
 }
 
@@ -83,9 +83,9 @@
 
 /* Previous button (secondary) */
 .driver-popover-prev-btn {
-  background-color: #ffffff !important;
-  color: #0078D4 !important;
-  border: 1px solid #0078D4 !important;
+  background-color: #fff !important;
+  color: #0078d4 !important;
+  border: 1px solid #0078d4 !important;
 }
 
 .driver-popover-prev-btn:hover {
@@ -103,6 +103,6 @@
 
 /* Highlighted element styling */
 .driver-highlighted-element {
-  outline: 2px solid #0078D4 !important;
+  outline: 2px solid #0078d4 !important;
   outline-offset: 2px !important;
 }
