@@ -78,6 +78,7 @@ baseline_gds_plot <- function(chr_len_df, selected_chr = "All") {
     ggplot2$labs(x = "Chromosome", y = "IMPACT Score") +
     ggplot2$scale_y_continuous(limits = c(0, 100)) +
     ggplot2$theme(
+      axis.text.x = ggplot2$element_text(angle = 45, hjust = 1, vjust = 1),
       panel.grid = ggplot2$element_blank(),
       legend.position = "none",
       axis.line = ggplot2$element_line(color = "black")
@@ -377,6 +378,7 @@ build_gds_plotly <- function(df,
       y = "IMPACT Score"
     ) +
     ggplot2$theme(
+      axis.text.x = ggplot2$element_text(angle = 45, hjust = 1, vjust = 1),
       panel.grid = ggplot2$element_blank(),
       legend.position = "none",
       axis.line = ggplot2$element_line(color = "black")
