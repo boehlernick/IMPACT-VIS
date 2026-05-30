@@ -157,12 +157,11 @@ build_tutorial <- function(ns_prefix = "app-") {
     el = paste0(ns_prefix, "export-download_annotations_btn"),
     title = "Export Results",
     description = paste0(
-      "Download your variant classifications and notes as CSV.",
+      "Download curated SNV/Indel, SV, and CNV tables as a ZIP of CSV files.",
       "<br><br>",
-      "Only variants you have <strong>classified</strong> (Pathogenic, VUS, Benign, etc.) ",
-      "will be included in the export.",
+      "Only variants you have <strong>classified</strong> will be included in the export.",
       "<br><br>",
-      "Annotations are saved per-sample in RDS files and persist between sessions."
+      "Classifications and notes are saved per-sample and persist between sessions."
     ),
     position = "right"
   )

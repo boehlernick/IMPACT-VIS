@@ -1,6 +1,6 @@
 box::use(
   DT,
-  plotly[event_data, plotlyOutput, renderPlotly],
+  plotly[config, event_data, plotlyOutput, renderPlotly],
   shiny,
   sf = shiny.fluent,
   utils[head],
@@ -65,10 +65,10 @@ ui <- function(id) {
     ),
     # client-side handler registered after the Pivot so tabs are present
     shiny$tags$script(shiny$HTML(sprintf(
-      "Shiny.addCustomMessageHandler('switch_to_plot', function(msg) {\n  var root = document.getElementById('%s');\n  if (!root) return;\n  var tabs = root.querySelectorAll('[role=\\\"tab\\\"]');\n  if (tabs && tabs.length > 0) tabs[0].click();\n});",
+      "(function() {\n  function adjustVisibleDataTables() {\n    if (!window.jQuery || !jQuery.fn || !jQuery.fn.dataTable) return;\n    try {\n      jQuery.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();\n    } catch (e) {}\n  }\n\n  Shiny.addCustomMessageHandler('switch_to_plot', function(msg) {\n    var root = document.getElementById('%s');\n    if (!root) return;\n    var tabs = root.querySelectorAll('[role=\\\"tab\\\"]');\n    if (tabs && tabs.length > 0) tabs[0].click();\n    setTimeout(adjustVisibleDataTables, 0);\n    setTimeout(adjustVisibleDataTables, 100);\n  });\n\n  document.addEventListener('click', function(evt) {\n    var el = evt.target;\n    if (!el || !el.closest) return;\n    var tab = el.closest('[role=\\\"tab\\\"]');\n    if (!tab) return;\n    setTimeout(adjustVisibleDataTables, 0);\n    setTimeout(adjustVisibleDataTables, 100);\n  });\n\n  window.addEventListener('resize', function() {\n    setTimeout(adjustVisibleDataTables, 0);\n  });\n})();",
       ns("main_pivot")
     ))),
-    shiny$tags$style(shiny$HTML("\n      .dataTable td {\n        white-space: nowrap;\n        overflow: hidden;\n        text-overflow: ellipsis;\n        max-width: 340px;\n      }\n      table.dataTable.compact tbody td,\n      table.dataTable.compact thead th {\n        padding: 4px 8px;\n        vertical-align: top;\n      }\n      table.dataTable.compact tbody td {\n        line-height: 1.2;\n      }\n      table.dataTable tbody tr.snv-curated-row > td {\n        background-color: #eef7ff !important;\n      }\n      table.dataTable tbody tr.snv-curated-row > td:first-child {\n        box-shadow: inset 3px 0 0 #3a7bd5;\n      }\n      table.dataTable tbody tr.sv-deletion > td {\n        background-color: #ffebeb !important;\n      }\n      table.dataTable tbody tr.sv-deletion > td:first-child {\n        box-shadow: inset 3px 0 0 #d84b4b;\n      }\n      table.dataTable tbody tr.sv-duplication > td {\n        background-color: #eaf2ff !important;\n      }\n      table.dataTable tbody tr.sv-duplication > td:first-child {\n        box-shadow: inset 3px 0 0 #3a7bd5;\n      }\n      table.dataTable tbody tr.sv-insertion > td {\n        background-color: #f4edff !important;\n      }\n      table.dataTable tbody tr.sv-insertion > td:first-child {\n        box-shadow: inset 3px 0 0 #8b63d6;\n      }\n      table.dataTable tbody tr.sv-inversion > td {\n        background-color: #fff4e6 !important;\n      }\n      table.dataTable tbody tr.sv-inversion > td:first-child {\n        box-shadow: inset 3px 0 0 #e08a2e;\n      }\n      table.dataTable tbody tr.sv-translocation > td {\n        background-color: #fff8df !important;\n      }\n      table.dataTable tbody tr.sv-translocation > td:first-child {\n        box-shadow: inset 3px 0 0 #d6a500;\n      }\n      table.dataTable tbody tr.sv-other > td {\n        background-color: #f3f3f3 !important;\n      }\n      table.dataTable tbody tr.sv-other > td:first-child {\n        box-shadow: inset 3px 0 0 #9b9b9b;\n      }\n      table.dataTable tbody tr.cnv-curated-dup > td {\n        background-color: #eaf2ff !important;\n      }\n      table.dataTable tbody tr.cnv-curated-dup > td:first-child {\n        box-shadow: inset 3px 0 0 #3a7bd5;\n      }\n      table.dataTable tbody tr.cnv-curated-del > td {\n        background-color: #ffebeb !important;\n      }\n      table.dataTable tbody tr.cnv-curated-del > td:first-child {\n        box-shadow: inset 3px 0 0 #d84b4b;\n      }\n      table.dataTable tbody tr.cnv-dup > td {\n        background-color: #f4f8ff !important;\n      }\n      table.dataTable tbody tr.cnv-dup > td:first-child {\n        box-shadow: inset 3px 0 0 #8fb0e8;\n      }\n      table.dataTable tbody tr.cnv-del > td {\n        background-color: #fff3f3 !important;\n      }\n      table.dataTable tbody tr.cnv-del > td:first-child {\n        box-shadow: inset 3px 0 0 #e6a0a0;\n      }\n    "))
+    shiny$tags$style(shiny$HTML("\n      .dataTables_wrapper table.dataTable thead th {\n        white-space: nowrap;\n      }\n      .dataTables_wrapper table.dataTable tbody td {\n        white-space: nowrap;\n        overflow: hidden;\n        text-overflow: ellipsis;\n        max-width: 340px;\n      }\n      .dt-truncate-varinfo {\n        display: inline-block;\n        max-width: 180px;\n        overflow: hidden;\n        text-overflow: ellipsis;\n        white-space: nowrap;\n        vertical-align: top;\n      }\n      table.dataTable.compact tbody td,\n      table.dataTable.compact thead th {\n        padding: 4px 8px;\n        vertical-align: top;\n      }\n      table.dataTable.compact tbody td {\n        line-height: 1.2;\n      }\n      table.dataTable tbody tr.snv-curated-row > td {\n        background-color: #eef7ff !important;\n      }\n      table.dataTable tbody tr.snv-curated-row > td:first-child {\n        box-shadow: inset 3px 0 0 #3a7bd5;\n      }\n      table.dataTable tbody tr.sv-deletion > td {\n        background-color: #ffebeb !important;\n      }\n      table.dataTable tbody tr.sv-deletion > td:first-child {\n        box-shadow: inset 3px 0 0 #d84b4b;\n      }\n      table.dataTable tbody tr.sv-duplication > td {\n        background-color: #eaf2ff !important;\n      }\n      table.dataTable tbody tr.sv-duplication > td:first-child {\n        box-shadow: inset 3px 0 0 #3a7bd5;\n      }\n      table.dataTable tbody tr.sv-insertion > td {\n        background-color: #f4edff !important;\n      }\n      table.dataTable tbody tr.sv-insertion > td:first-child {\n        box-shadow: inset 3px 0 0 #8b63d6;\n      }\n      table.dataTable tbody tr.sv-inversion > td {\n        background-color: #fff4e6 !important;\n      }\n      table.dataTable tbody tr.sv-inversion > td:first-child {\n        box-shadow: inset 3px 0 0 #e08a2e;\n      }\n      table.dataTable tbody tr.sv-translocation > td {\n        background-color: #fff8df !important;\n      }\n      table.dataTable tbody tr.sv-translocation > td:first-child {\n        box-shadow: inset 3px 0 0 #d6a500;\n      }\n      table.dataTable tbody tr.sv-other > td {\n        background-color: #f3f3f3 !important;\n      }\n      table.dataTable tbody tr.sv-other > td:first-child {\n        box-shadow: inset 3px 0 0 #9b9b9b;\n      }\n      table.dataTable tbody tr.cnv-curated-dup > td {\n        background-color: #eaf2ff !important;\n      }\n      table.dataTable tbody tr.cnv-curated-dup > td:first-child {\n        box-shadow: inset 3px 0 0 #3a7bd5;\n      }\n      table.dataTable tbody tr.cnv-curated-del > td {\n        background-color: #ffebeb !important;\n      }\n      table.dataTable tbody tr.cnv-curated-del > td:first-child {\n        box-shadow: inset 3px 0 0 #d84b4b;\n      }\n      table.dataTable tbody tr.cnv-dup > td {\n        background-color: #f4f8ff !important;\n      }\n      table.dataTable tbody tr.cnv-dup > td:first-child {\n        box-shadow: inset 3px 0 0 #8fb0e8;\n      }\n      table.dataTable tbody tr.cnv-del > td {\n        background-color: #fff3f3 !important;\n      }\n      table.dataTable tbody tr.cnv-del > td:first-child {\n        box-shadow: inset 3px 0 0 #e6a0a0;\n      }\n    "))
   )
 }
 
@@ -146,11 +146,6 @@ server <- function(
         result
       })
     })
-
-    # Expose gds_data for header panel
-    list(
-      gds_data = gds_data
-    )
 
     # Reactive settings from external modules
     selected_chr <- shiny$reactive({
@@ -492,7 +487,28 @@ server <- function(
       df_top <- df_sorted[seq_len(n_keep), , drop = FALSE]
 
       cols_to_remove <- c("Shape")
-      df_top[, setdiff(names(df_top), cols_to_remove), drop = FALSE]
+      df_top <- df_top[, setdiff(names(df_top), cols_to_remove), drop = FALSE]
+
+      preferred_order <- c(
+        "VarInfo",
+        "Classification",
+        "IMPACT_Score",
+        "Tier",
+        "Genes",
+        "REF_dosage",
+        "ALT_dosage",
+        "ClinVar",
+        "ClinVar_Disease",
+        "Bravo_AF"
+      )
+      ordered_cols <- c(intersect(preferred_order, names(df_top)), setdiff(names(df_top), preferred_order))
+      df_top <- df_top[, ordered_cols, drop = FALSE]
+
+      if ("IMPACT_Score" %in% names(df_top)) {
+        df_top$IMPACT_Score <- suppressWarnings(as.numeric(df_top$IMPACT_Score))
+      }
+
+      df_top
     })
 
     output$snv_table <- DT$renderDT({
@@ -515,7 +531,28 @@ server <- function(
         ))
       }
 
-      DT$datatable(
+      varinfo_idx <- match("VarInfo", names(df)) - 1L
+      hidden <- c("VariantKey", "IsCuratedFlag", "CurationPriority", "ImpactNumeric")
+      hidden_idx <- match(intersect(hidden, names(df)), names(df)) - 1L
+
+      column_defs <- list()
+      if (length(hidden_idx) > 0) {
+        column_defs <- c(column_defs, list(list(targets = hidden_idx, visible = FALSE)))
+      }
+      if (!is.na(varinfo_idx)) {
+        column_defs <- c(column_defs, list(
+          list(
+            targets = varinfo_idx,
+            width = "180px",
+            className = "dt-body-nowrap",
+            render = DT$JS(
+              "function(data, type, row, meta) {\n                if (type !== 'display') return data;\n                var txt = (data === null || data === undefined) ? '' : String(data);\n                var esc = $('<div/>').text(txt).html();\n                return '<span class=\"dt-truncate-varinfo\" title=\"' + esc + '\">' + esc + '</span>';\n              }"
+            )
+          )
+        ))
+      }
+
+      snv_dt <- DT$datatable(
         df,
         rownames = FALSE,
         selection = "single",
@@ -524,18 +561,11 @@ server <- function(
           pageLength = 10,
           lengthMenu = c(10, 25, 50),
           scrollX = TRUE,
-          autoWidth = FALSE,
+          autoWidth = TRUE,
           dom = "tip",
           order = list(),
-          columnDefs = {
-            hidden <- c("VariantKey", "IsCuratedFlag", "CurationPriority", "ImpactNumeric")
-            hidden_idx <- match(intersect(hidden, names(df)), names(df)) - 1L
-            if (length(hidden_idx) > 0) {
-              list(list(targets = hidden_idx, visible = FALSE))
-            } else {
-              NULL
-            }
-          },
+          initComplete = DT$JS("function() { this.api().columns.adjust(); }"),
+          columnDefs = if (length(column_defs) > 0) column_defs else NULL,
           rowCallback = if ("IsCuratedFlag" %in% names(df)) {
             DT$JS(sprintf(
               "function(row, data, displayNum, displayIndex, dataIndex) {\n                $('td', row).each(function() {\n                  var text = $(this).text();\n                  if (text) this.title = text;\n                });\n                if (parseInt(data[%d], 10) === 1) {\n                  $(row).addClass('snv-curated-row');\n                } else {\n                  $(row).removeClass('snv-curated-row');\n                }\n              }",
@@ -547,6 +577,12 @@ server <- function(
         ),
         class = "compact stripe hover cell-border"
       )
+
+      if ("IMPACT_Score" %in% names(df)) {
+        snv_dt <- DT$formatRound(snv_dt, columns = "IMPACT_Score", digits = 2)
+      }
+
+      snv_dt
     }, server = FALSE)
 
     shiny$observeEvent(input$snv_table_rows_selected, {
@@ -631,7 +667,23 @@ server <- function(
       }
       df$SizeNumeric[is.na(df$SizeNumeric)] <- -Inf
 
-      df[order(-df$IsCuratedFlag, -df$AcmgNumeric, -df$SizeNumeric), , drop = FALSE]
+      df_sorted <- df[order(-df$IsCuratedFlag, -df$AcmgNumeric, -df$SizeNumeric), , drop = FALSE]
+
+      preferred_order <- c(
+        "AnnotSV_ID",
+        "Classification",
+        "SV_chrom",
+        "Gene_name",
+        "Gene_count",
+        "ACMG_class",
+        "AnnotSV_ranking_criteria"
+      )
+      ordered_cols <- c(
+        intersect(preferred_order, names(df_sorted)),
+        setdiff(names(df_sorted), preferred_order)
+      )
+
+      df_sorted[, ordered_cols, drop = FALSE]
     })
 
     truncate_text <- function(x, max_chars = 36) {
@@ -668,6 +720,44 @@ server <- function(
 
       display_df <- df
 
+      annotsv_id_idx <- match("AnnotSV_ID", names(display_df)) - 1L
+      gene_name_idx <- match("Gene_name", names(display_df)) - 1L
+      rank_criteria_idx <- match("AnnotSV_ranking_criteria", names(display_df)) - 1L
+      hidden <- c("IsCuratedFlag", "AcmgNumeric", "SizeNumeric")
+      hidden_idx <- match(intersect(hidden, names(display_df)), names(display_df)) - 1L
+
+      column_defs <- list()
+      if (length(hidden_idx) > 0) {
+        column_defs <- c(column_defs, list(list(targets = hidden_idx, visible = FALSE)))
+      }
+      if (!is.na(annotsv_id_idx)) {
+        column_defs <- c(column_defs, list(
+          list(
+            targets = annotsv_id_idx,
+            width = "220px",
+            className = "dt-body-nowrap"
+          )
+        ))
+      }
+      if (!is.na(gene_name_idx)) {
+        column_defs <- c(column_defs, list(
+          list(
+            targets = gene_name_idx,
+            width = "120px",
+            className = "dt-body-nowrap"
+          )
+        ))
+      }
+      if (!is.na(rank_criteria_idx)) {
+        column_defs <- c(column_defs, list(
+          list(
+            targets = rank_criteria_idx,
+            width = "180px",
+            className = "dt-body-nowrap"
+          )
+        ))
+      }
+
       DT$datatable(
         display_df,
         rownames = FALSE,
@@ -677,9 +767,11 @@ server <- function(
           pageLength = 10,
           lengthMenu = c(10, 25, 50),
           scrollX = TRUE,
-          autoWidth = FALSE,
+          autoWidth = TRUE,
           dom = "tip",
           order = list(),
+          initComplete = DT$JS("function() { this.api().columns.adjust(); }"),
+          columnDefs = if (length(column_defs) > 0) column_defs else NULL,
           rowCallback = if ("Type" %in% names(df)) {
             DT$JS(sprintf(
               "function(row, data, displayNum, displayIndex, dataIndex) {\n                $('td', row).each(function() {\n                  var text = $(this).text();\n                  if (text) this.title = text;\n                });\n                var type = String(data[%d] || '').toLowerCase();\n                $(row).removeClass('sv-deletion sv-duplication sv-insertion sv-inversion sv-translocation sv-other');\n                if (type === 'del' || type === 'deletion') {\n                  $(row).addClass('sv-deletion');\n                } else if (type === 'dup' || type === 'duplication') {\n                  $(row).addClass('sv-duplication');\n                } else if (type === 'ins' || type === 'insertion') {\n                  $(row).addClass('sv-insertion');\n                } else if (type === 'inv' || type === 'inversion') {\n                  $(row).addClass('sv-inversion');\n                } else if (type === 'tra' || type === 'translocation') {\n                  $(row).addClass('sv-translocation');\n                } else {\n                  $(row).addClass('sv-other');\n                }\n              }",
@@ -808,9 +900,10 @@ server <- function(
           pageLength = 10,
           lengthMenu = c(10, 25, 50),
           scrollX = TRUE,
-          autoWidth = FALSE,
+          autoWidth = TRUE,
           dom = "tip",
           order = list(),
+          initComplete = DT$JS("function() { this.api().columns.adjust(); }"),
           rowCallback = if (all(c("IsCuratedFlag") %in% names(df))) {
             DT$JS(sprintf(
               "function(row, data, displayNum, displayIndex, dataIndex) {\n                $('td', row).each(function() {\n                  var text = $(this).text();\n                  if (text) this.title = text;\n                });\n                var curated = parseInt(data[%d], 10) === 1;\n                var type = String(data[%d] || '').toLowerCase();\n                $(row).removeClass('cnv-curated-dup cnv-curated-del cnv-dup cnv-del');\n                if (type === 'dup' || type === 'duplication') {\n                  $(row).addClass(curated ? 'cnv-curated-dup' : 'cnv-dup');\n                } else if (type === 'del' || type === 'deletion') {\n                  $(row).addClass(curated ? 'cnv-curated-del' : 'cnv-del');\n                }\n              }",
@@ -895,7 +988,30 @@ server <- function(
     )
 
     output$combinedPlot <- renderPlotly({
-      p_combined()
+      sample_name <- tryCatch(sample_id(), error = function(e) NULL)
+      chr_name <- tryCatch(selected_chr(), error = function(e) NULL)
+
+      export_name <- paste(
+        c(
+          "impact-vis",
+          if (!is.null(sample_name) && nzchar(sample_name)) sample_name,
+          if (!is.null(chr_name) && nzchar(chr_name)) paste0("chr-", chr_name),
+          Sys.Date()
+        ),
+        collapse = "_"
+      )
+
+      export_name <- gsub("[^A-Za-z0-9_-]+", "-", export_name)
+
+      config(
+        p_combined(),
+        displaylogo = FALSE,
+        toImageButtonOptions = list(
+          format = "png",
+          filename = export_name,
+          scale = 4
+        )
+      )
     })
 
 
@@ -1050,5 +1166,12 @@ server <- function(
         }
       }
     })
+
+    list(
+      gds_data = gds_data,
+      snv_states = modal_api$states,
+      sv_states = sv_modal_api$states,
+      cnv_states = cnv_modal_api$states
+    )
   })
 }

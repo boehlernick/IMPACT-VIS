@@ -13,7 +13,9 @@ IMPACT-VIS is an R Shiny application for interactive exploration of genomic vari
 ## Key Features
 
 - **Interactive multi-panel visualization**: Simultaneous view of SNVs, SVs, and CNVs in a stacked, linked layout
+- **High-resolution plot export**: Download the current combined plot view as a PNG from the Plotly toolbar camera button
 - **Interactive tabular views**: Compact DT-based SNV and SV tables with full-row context and click-to-modal workflow
+- **Curated table export**: Download curated SNV/Indel, SV, and CNV annotations as spreadsheet-ready CSV files
 - **Dynamic filtering**: Filter variants by tier, gene, annotation fields, BRAVO frequency, and QC status
 - **Per-variant annotation**: Add notes, classifications, and custom tags; persist annotations per sample
 - **Genome-wide and single-chromosome views**: Toggle between aggregate genome-wide analysis and detailed region inspection

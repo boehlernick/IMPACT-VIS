@@ -80,7 +80,46 @@ ui <- function(id) {
           main_panel$ui(ns("main_panel"))
         )
       )
-    )
+    ),
+    tags$script(HTML(
+      "Shiny.addCustomMessageHandler('trigger_download_annotations', function(msg) {
+         var shinyapp = window.Shiny && window.Shiny.shinyapp;
+         var relUrl = shinyapp && shinyapp.$values && shinyapp.$values[msg.downloadId];
+         if (!relUrl) return;
+
+         function parseFilename(disposition) {
+           if (!disposition) return 'variant_annotations.zip';
+           var match = disposition.match(/filename\\*?=(?:UTF-8''|\\\"?)([^\\\";]+)/i);
+           if (!match || !match[1]) return 'variant_annotations.zip';
+           return decodeURIComponent(String(match[1]).replace(/^\\\"|\\\"$/g, ''));
+         }
+
+         var url = new URL(relUrl, window.location.href).toString();
+         fetch(url, { credentials: 'same-origin' })
+           .then(function(response) {
+             if (!response.ok) throw new Error('Download failed with status ' + response.status);
+             var filename = parseFilename(response.headers.get('content-disposition'));
+             return response.blob().then(function(blob) {
+               return { blob: blob, filename: filename };
+             });
+           })
+           .then(function(result) {
+             var link = document.createElement('a');
+             var blobUrl = URL.createObjectURL(result.blob);
+             link.href = blobUrl;
+             link.download = result.filename;
+             document.body.appendChild(link);
+             link.click();
+             setTimeout(function() {
+               URL.revokeObjectURL(blobUrl);
+               link.remove();
+             }, 0);
+           })
+           .catch(function(error) {
+             console.error('IMPACT-VIS annotation download failed', error);
+           });
+       });"
+    ))
   )
 }
 
@@ -105,7 +144,13 @@ server <- function(id) {
     # Start tooltip server and capture selected tooltip variables
     tooltip_data <- tooltip_ui$server("tooltip")
     # Passing 'sample_input_data' and 'plot_settings_data' to the main_panel sibling module
-    main_panel$server("main_panel", sample_input_data, plot_settings_data, filters_data, tooltip_data)
+    main_panel_data <- main_panel$server(
+      "main_panel",
+      sample_input_data,
+      plot_settings_data,
+      filters_data,
+      tooltip_data
+    )
     # Pass sample_input_data to header_panel for variant count display
     # Pass ns_prefix for tutorial element targeting
     header_panel$server("header_panel", sample_input_data, parent_ns_prefix = ns_prefix)
@@ -113,7 +158,12 @@ server <- function(id) {
 
     export_ui$server(
       "export",
-      selected_sample_id = function() sample_input_data$sample_id() # <-- adjust to your accessor
+      selected_sample_id = function() sample_input_data$sample_id(),
+      sample_file_paths = function() sample_input_data$sample_file_paths(),
+      gds_data = main_panel_data$gds_data,
+      snv_states = main_panel_data$snv_states,
+      sv_states = main_panel_data$sv_states,
+      cnv_states = main_panel_data$cnv_states
     )
   })
 }
