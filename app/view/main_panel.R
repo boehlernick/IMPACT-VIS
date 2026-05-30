@@ -57,7 +57,7 @@ ui <- function(id) {
           headerText = "CNV Table",
           shiny$tagList(
             shiny$div(style = "overflow-x: auto; max-height: 600px; overflow-y: auto;",
-              shiny$tableOutput(ns("cnv_table"))
+              DT$DTOutput(ns("cnv_table"))
             )
           )
         )
@@ -497,7 +497,7 @@ server <- function(
       df_curated <- df_curated[order(df_curated$Priority), , drop = FALSE]
 
       # Remove internal columns and return
-      cols_to_remove <- c("Shape", "Priority", "VariantKey")
+      cols_to_remove <- c("Shape", "Priority")
       df_curated[, setdiff(names(df_curated), cols_to_remove), drop = FALSE]
     })
 
@@ -533,7 +533,12 @@ server <- function(
           autoWidth = FALSE,
           dom = "tip",
           order = list(list(0, "asc")),
-          rowCallback = tooltip_row_callback
+          rowCallback = tooltip_row_callback,
+          columnDefs = if ("VariantKey" %in% names(df)) {
+            list(list(targets = match("VariantKey", names(df)) - 1L, visible = FALSE))
+          } else {
+            NULL
+          }
         ),
         class = "compact stripe hover cell-border"
       )
@@ -559,6 +564,11 @@ server <- function(
       if (!nzchar(variant_key)) {
         return()
       }
+
+      try(
+        session$sendCustomMessage("switch_to_plot", list(id = session$ns("main_pivot"))),
+        silent = TRUE
+      )
 
       modal_api$show_variant_modal(variant_key)
     }, ignoreInit = TRUE)
@@ -715,8 +725,8 @@ server <- function(
       sv_modal_api$show_sv_modal(sv_id)
     }, ignoreInit = TRUE)
 
-    # Table output for CNV data - show only curated variants ordered by priority
-    output$cnv_table <- shiny$renderTable({
+    # Table data for CNV data - show only curated variants ordered by priority
+    cnv_table_data <- shiny$reactive({
       cnv_fp <- NULL
       if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_file_paths)) {
         paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
@@ -783,6 +793,73 @@ server <- function(
       # Remove internal columns and return
       df_curated[, setdiff(names(df_curated), c("Priority")), drop = FALSE]
     })
+
+    output$cnv_table <- DT$renderDT({
+      df <- cnv_table_data()
+      if (is.null(df) || nrow(df) == 0) {
+        return(DT$datatable(
+          data.frame(Message = "No CNV data loaded"),
+          rownames = FALSE,
+          options = list(dom = "t", paging = FALSE, searching = FALSE),
+          class = "compact stripe hover"
+        ))
+      }
+
+      if (identical(names(df), "Message") && ncol(df) == 1L) {
+        return(DT$datatable(
+          df,
+          rownames = FALSE,
+          options = list(dom = "t", paging = FALSE, searching = FALSE),
+          class = "compact stripe hover"
+        ))
+      }
+
+      DT$datatable(
+        df,
+        rownames = FALSE,
+        selection = "single",
+        filter = "none",
+        options = list(
+          pageLength = 10,
+          lengthMenu = c(10, 25, 50),
+          scrollX = TRUE,
+          autoWidth = FALSE,
+          dom = "tip",
+          order = list(list(0, "asc")),
+          rowCallback = tooltip_row_callback
+        ),
+        class = "compact stripe hover cell-border"
+      )
+    }, server = FALSE)
+
+    shiny$observeEvent(input$cnv_table_rows_selected, {
+      df <- cnv_table_data()
+      if (is.null(df) || nrow(df) == 0 || !"ID" %in% names(df)) {
+        return()
+      }
+
+      selected_idx <- input$cnv_table_rows_selected
+      if (is.null(selected_idx) || length(selected_idx) == 0) {
+        return()
+      }
+
+      selected_idx <- selected_idx[[1]]
+      if (is.na(selected_idx) || selected_idx < 1 || selected_idx > nrow(df)) {
+        return()
+      }
+
+      cnv_id <- as.character(df$ID[selected_idx])
+      if (!nzchar(cnv_id)) {
+        return()
+      }
+
+      try(
+        session$sendCustomMessage("switch_to_plot", list(id = session$ns("main_pivot"))),
+        silent = TRUE
+      )
+
+      cnv_modal_api$show_cnv_modal(cnv_id)
+    }, ignoreInit = TRUE)
 
     # Build GDS plot (and capture y-range) via logic module
     gds_plot_bundle <- shiny$reactive({
