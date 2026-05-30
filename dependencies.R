@@ -1,5 +1,6 @@
 # This file allows packrat (used by rsconnect during deployment) to pick up dependencies.
 library(BiocManager)
+library(DT)
 library(cicerone)
 library(dplyr)
 library(fs)

@@ -1,4 +1,5 @@
 box::use(
+  DT,
   plotly[event_data, plotlyOutput, renderPlotly],
   shiny,
   sf = shiny.fluent,
@@ -22,44 +23,52 @@ box::use(
 ui <- function(id) {
   ns <- shiny$NS(id)
   sf$Stack(
-    sf$Pivot(
-      sf$PivotItem(
-        headerText = "Plot",
-        shiny$tagList(
-          plotlyOutput(ns("combinedPlot"), height = "600px"),
-          # variant modal UI reactOutput is rendered here
-          variant_modal$ui(ns("variant_modal")),
-          # CNV-specific modal
-          cnv_variant_modal$ui(ns("cnv_variant_modal")),
-          # SV-specific modal
-          sv_variant_modal$ui(ns("sv_variant_modal"))
-        )
-      ),
-      sf$PivotItem(
-        headerText = "SNV/Indel Table",
-        shiny$tagList(
-          shiny$div(style = "overflow-x: auto; max-height: 600px; overflow-y: auto;",
-            shiny$tableOutput(ns("snv_table"))
+    shiny$div(id = ns("main_pivot"),
+      sf$Pivot(
+        sf$PivotItem(
+          headerText = "Plot",
+          shiny$tagList(
+            plotlyOutput(ns("combinedPlot"), height = "600px"),
+            # variant modal UI reactOutput is rendered here
+            variant_modal$ui(ns("variant_modal")),
+            # CNV-specific modal
+            cnv_variant_modal$ui(ns("cnv_variant_modal")),
+            # SV-specific modal
+            sv_variant_modal$ui(ns("sv_variant_modal"))
           )
-        )
-      ),
-      sf$PivotItem(
-        headerText = "SV Table",
-        shiny$tagList(
-          shiny$div(style = "overflow-x: auto; max-height: 600px; overflow-y: auto;",
-            shiny$tableOutput(ns("sv_table"))
+        ),
+        sf$PivotItem(
+          headerText = "SNV/Indel Table",
+          shiny$tagList(
+            shiny$div(style = "overflow-x: auto; max-height: 600px; overflow-y: auto;",
+              DT$DTOutput(ns("snv_table"))
+            )
           )
-        )
-      ),
-      sf$PivotItem(
-        headerText = "CNV Table",
-        shiny$tagList(
-          shiny$div(style = "overflow-x: auto; max-height: 600px; overflow-y: auto;",
-            shiny$tableOutput(ns("cnv_table"))
+        ),
+        sf$PivotItem(
+          headerText = "SV Table",
+          shiny$tagList(
+            shiny$div(style = "overflow-x: auto; max-height: 600px; overflow-y: auto;",
+              DT$DTOutput(ns("sv_table"))
+            )
+          )
+        ),
+        sf$PivotItem(
+          headerText = "CNV Table",
+          shiny$tagList(
+            shiny$div(style = "overflow-x: auto; max-height: 600px; overflow-y: auto;",
+              shiny$tableOutput(ns("cnv_table"))
+            )
           )
         )
       )
-    )
+    ),
+    # client-side handler registered after the Pivot so tabs are present
+    shiny$tags$script(shiny$HTML(sprintf(
+      "Shiny.addCustomMessageHandler('switch_to_plot', function(msg) {\n  var root = document.getElementById('%s');\n  if (!root) return;\n  var tabs = root.querySelectorAll('[role=\\\"tab\\\"]');\n  if (tabs && tabs.length > 0) tabs[0].click();\n});",
+      ns("main_pivot")
+    ))),
+    shiny$tags$style(shiny$HTML("\n      .dataTable td {\n        white-space: nowrap;\n        overflow: hidden;\n        text-overflow: ellipsis;\n        max-width: 340px;\n      }\n      table.dataTable.compact tbody td,\n      table.dataTable.compact thead th {\n        padding: 4px 8px;\n        vertical-align: top;\n      }\n      table.dataTable.compact tbody td {\n        line-height: 1.2;\n      }\n    "))
   )
 }
 
@@ -432,8 +441,8 @@ server <- function(
     # TABLE OUTPUTS (defined after all modal APIs)
     # ==========================================
 
-    # Table outputs for SNV/Indel data - show only curated variants ordered by priority
-    output$snv_table <- shiny$renderTable({
+    # Table data for SNV/Indel data - show only curated variants ordered by priority
+    snv_table_data <- shiny$reactive({
       df <- gds_data()
       if (is.null(df) || nrow(df) == 0) {
         return(data.frame(Message = "No SNV/Indel data loaded"))
@@ -492,8 +501,70 @@ server <- function(
       df_curated[, setdiff(names(df_curated), cols_to_remove), drop = FALSE]
     })
 
-    # Table output for SV data - show only curated variants ordered by priority
-    output$sv_table <- shiny$renderTable({
+    output$snv_table <- DT$renderDT({
+      df <- snv_table_data()
+      if (is.null(df) || nrow(df) == 0) {
+        return(DT$datatable(
+          data.frame(Message = "No SNV/Indel data loaded"),
+          rownames = FALSE,
+          options = list(dom = "t", paging = FALSE, searching = FALSE),
+          class = "compact stripe hover"
+        ))
+      }
+
+      if (identical(names(df), "Message") && ncol(df) == 1L) {
+        return(DT$datatable(
+          df,
+          rownames = FALSE,
+          options = list(dom = "t", paging = FALSE, searching = FALSE),
+          class = "compact stripe hover"
+        ))
+      }
+
+      DT$datatable(
+        df,
+        rownames = FALSE,
+        selection = "single",
+        filter = "none",
+        options = list(
+          pageLength = 10,
+          lengthMenu = c(10, 25, 50),
+          scrollX = TRUE,
+          autoWidth = FALSE,
+          dom = "tip",
+          order = list(list(0, "asc")),
+          rowCallback = tooltip_row_callback
+        ),
+        class = "compact stripe hover cell-border"
+      )
+    }, server = FALSE)
+
+    shiny$observeEvent(input$snv_table_rows_selected, {
+      df <- snv_table_data()
+      if (is.null(df) || nrow(df) == 0 || !"VariantKey" %in% names(df)) {
+        return()
+      }
+
+      selected_idx <- input$snv_table_rows_selected
+      if (is.null(selected_idx) || length(selected_idx) == 0) {
+        return()
+      }
+
+      selected_idx <- selected_idx[[1]]
+      if (is.na(selected_idx) || selected_idx < 1 || selected_idx > nrow(df)) {
+        return()
+      }
+
+      variant_key <- as.character(df$VariantKey[selected_idx])
+      if (!nzchar(variant_key)) {
+        return()
+      }
+
+      modal_api$show_variant_modal(variant_key)
+    }, ignoreInit = TRUE)
+
+    # Table data for SV table - show only curated variants ordered by priority
+    sv_table_data <- shiny$reactive({
       sv_fp <- NULL
       if (!is.null(sample_input_data) && !is.null(sample_input_data$sample_file_paths)) {
         paths <- tryCatch(sample_input_data$sample_file_paths(), error = function(e) NULL)
@@ -560,6 +631,89 @@ server <- function(
       # Remove internal columns and return
       df_curated[, setdiff(names(df_curated), c("Priority")), drop = FALSE]
     })
+
+    truncate_text <- function(x, max_chars = 36) {
+      x <- as.character(x)
+      x[is.na(x)] <- ""
+      too_long <- nchar(x) > max_chars
+      x[too_long] <- paste0(substr(x[too_long], 1, max_chars - 3), "...")
+      x
+    }
+
+    tooltip_row_callback <- DT$JS(
+      "function(row, data, displayNum, displayIndex, dataIndex) {\n        $('td', row).each(function() {\n          var text = $(this).text();\n          if (text) this.title = text;\n        });\n      }"
+    )
+
+    output$sv_table <- DT$renderDT({
+      df <- sv_table_data()
+      if (is.null(df) || nrow(df) == 0) {
+        return(DT$datatable(
+          data.frame(Message = "No SV data loaded"),
+          rownames = FALSE,
+          options = list(dom = "t", paging = FALSE, searching = FALSE),
+          class = "compact stripe hover"
+        ))
+      }
+
+      if (identical(names(df), "Message") && ncol(df) == 1L) {
+        return(DT$datatable(
+          df,
+          rownames = FALSE,
+          options = list(dom = "t", paging = FALSE, searching = FALSE),
+          class = "compact stripe hover"
+        ))
+      }
+
+      display_df <- df
+
+      DT$datatable(
+        display_df,
+        rownames = FALSE,
+        selection = "single",
+        filter = "none",
+        options = list(
+          pageLength = 10,
+          lengthMenu = c(10, 25, 50),
+          scrollX = TRUE,
+          autoWidth = FALSE,
+          dom = "tip",
+          order = list(list(0, "asc")),
+          rowCallback = tooltip_row_callback
+        ),
+        class = "compact stripe hover cell-border"
+      )
+    }, server = FALSE)
+
+    shiny$observeEvent(input$sv_table_rows_selected, {
+      df <- sv_table_data()
+      if (is.null(df) || nrow(df) == 0 || !"AnnotSV_ID" %in% names(df)) {
+        return()
+      }
+
+      selected_idx <- input$sv_table_rows_selected
+      if (is.null(selected_idx) || length(selected_idx) == 0) {
+        return()
+      }
+
+      selected_idx <- selected_idx[[1]]
+      if (is.na(selected_idx) || selected_idx < 1 || selected_idx > nrow(df)) {
+        return()
+      }
+
+      sv_id <- as.character(df$AnnotSV_ID[selected_idx])
+      if (!nzchar(sv_id)) {
+        return()
+      }
+
+      # Ensure the Plot pivot is surfaced so the modal (rendered there)
+      # becomes visible. Send a client message that clicks the Plot tab.
+      try(
+        session$sendCustomMessage("switch_to_plot", list(id = session$ns("main_pivot"))),
+        silent = TRUE
+      )
+
+      sv_modal_api$show_sv_modal(sv_id)
+    }, ignoreInit = TRUE)
 
     # Table output for CNV data - show only curated variants ordered by priority
     output$cnv_table <- shiny$renderTable({
