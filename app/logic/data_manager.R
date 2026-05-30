@@ -9,6 +9,165 @@ box::use(
   app/logic/validators,
 )
 
+build_variant_key_from_components <- function(
+    chromosome,
+    position,
+    ref_dosage,
+    alt_dosage) {
+  ref <- ifelse(is.na(ref_dosage), "", as.character(ref_dosage))
+  alt <- ifelse(is.na(alt_dosage), "", as.character(alt_dosage))
+  paste0(chromosome, "_", position, "_", ref, "_", alt)
+}
+
+extract_first_sample_dosage <- function(x, n_var) {
+  if (is.matrix(x)) {
+    return(x[1, ])
+  }
+
+  if (!is.null(x) && length(x) == n_var) {
+    return(as.vector(x))
+  }
+
+  rep(NA_real_, n_var)
+}
+
+extract_current_gds_data <- function(gds, include_variant_key = FALSE) {
+  variant_ids <- seqGetData(gds, "variant.id")
+  n_var <- length(variant_ids)
+
+  if (n_var == 0L) {
+    return(data.frame())
+  }
+
+  safe_get <- function(node, default = NA) {
+    val <- tryCatch(seqGetData(gds, node), error = function(e) NULL)
+    if (is.null(val)) {
+      rep(default, n_var)
+    } else {
+      val
+    }
+  }
+
+  chromosome <- normalize_chromosome_values(safe_get("chromosome"))
+  position <- as.numeric(safe_get("position"))
+  impact_score <- safe_get("annotation/info/impact_score")
+  impact_score_calc <- safe_get("annotation/info/impact_score_calc", default = "")
+  varinfo <- safe_get("annotation/info/FunctionalAnnotation/VarInfo", default = "")
+  genes <- safe_get(
+    "annotation/info/FunctionalAnnotation/genecode_comprehensive_info",
+    default = ""
+  )
+
+  clinvar <- tryCatch(
+    {
+      cv <- safe_get("annotation/info/FunctionalAnnotation/clnsig", default = "")
+      cv[cv == ""] <- "No data available"
+      cv
+    },
+    error = function(e) {
+      cv <- safe_get("annotation/info/FunctionalAnnotation/clnsig", default = "")
+      cv[cv == ""] <- "No data available"
+      cv
+    }
+  )
+
+  clinvar_disease <- safe_get(
+    "annotation/info/FunctionalAnnotation/clndn",
+    default = ""
+  )
+  bravo_af <- safe_get(
+    "annotation/info/FunctionalAnnotation/bravo_af",
+    default = NA_real_
+  )
+  aloft_prediction <- safe_get(
+    "annotation/info/FunctionalAnnotation/aloft_description",
+    default = ""
+  )
+  aloft_score <- safe_get(
+    "annotation/info/FunctionalAnnotation/aloft_value",
+    default = NA_real_
+  )
+  tier <- safe_get("annotation/info/tier", default = NA)
+
+  dosage_mat <- tryCatch(seqGetData(gds, "$dosage"), error = function(e) NULL)
+  dosage_alt_mat <- tryCatch(seqGetData(gds, "$dosage_alt"), error = function(e) NULL)
+
+  dosage_vec <- extract_first_sample_dosage(dosage_mat, n_var)
+  dosage_alt_vec <- extract_first_sample_dosage(dosage_alt_mat, n_var)
+
+  shape <- ifelse(
+    !is.na(dosage_alt_vec) & dosage_alt_vec >= 2,
+    "diamond",
+    "circle"
+  )
+
+  df <- data.frame(
+    Chromosome = chromosome,
+    Position = position,
+    IMPACT_Score = impact_score,
+    VarInfo = varinfo,
+    Genes = genes,
+    Tier = tier,
+    IMPACT_Calc = impact_score_calc,
+    ClinVar = clinvar,
+    ClinVar_Disease = clinvar_disease,
+    REF_dosage = dosage_vec,
+    ALT_dosage = dosage_alt_vec,
+    Shape = shape,
+    Bravo_AF = format(bravo_af, scientific = FALSE, trim = TRUE),
+    ALoFT_Prediction = aloft_prediction,
+    ALoFT_Score = aloft_score,
+    stringsAsFactors = FALSE
+  )
+
+  if (isTRUE(include_variant_key)) {
+    df$VariantKey <- build_variant_key_from_components(
+      df$Chromosome,
+      df$Position,
+      df$REF_dosage,
+      df$ALT_dosage
+    )
+  }
+
+  df
+}
+
+parse_requested_variant_keys <- function(variant_keys) {
+  keys <- as.character(variant_keys)
+  keys <- keys[!is.na(keys) & nzchar(keys) & !duplicated(keys)]
+
+  if (!length(keys)) {
+    return(data.frame(
+      VariantKey = character(0),
+      Chromosome = character(0),
+      Position = numeric(0),
+      stringsAsFactors = FALSE
+    ))
+  }
+
+  parts <- strsplit(keys, "_", fixed = TRUE)
+  out <- data.frame(
+    VariantKey = keys,
+    Chromosome = vapply(
+      parts,
+      function(x) if (length(x) >= 1) x[[1]] else NA_character_,
+      character(1)
+    ),
+    Position = suppressWarnings(as.numeric(vapply(
+      parts,
+      function(x) if (length(x) >= 2) x[[2]] else NA_character_,
+      character(1)
+    ))),
+    stringsAsFactors = FALSE
+  )
+
+  out[
+    !is.na(out$Chromosome) & nzchar(out$Chromosome) & !is.na(out$Position),
+    ,
+    drop = FALSE
+  ]
+}
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Data loading functions
 # ─────────────────────────────────────────────────────────────────────────────
@@ -98,117 +257,73 @@ load_gds_data <- function(gds_path,
   # 4. Final Subset: Set filter to exactly the Top N variants we want to visualize
   seqSetFilter(gds, variant.id = top_ids, verbose = FALSE)
 
-  # 5. Extract Annotations
-  # Helper to safely extract nodes
-  safe_get <- function(node, default = NA) {
-    tryCatch(
-      {
-        val <- seqGetData(gds, node)
-        if (is.null(val)) rep(default, num_variants) else val
-      },
-      error = function(e) rep(default, num_variants)
-    )
+  extract_current_gds_data(gds)
+}
+
+#' Load specific GDS variants by VariantKey
+#'
+#' Rehydrates exact SNV rows from a GDS file using VariantKey identifiers of
+#' the form Chromosome_Position_REFdosage_ALTdosage.
+#'
+#' @param gds_path Character string. Path to the .gds file.
+#' @param variant_keys Character vector of VariantKey values.
+#' @return A data.frame containing the matched GDS annotations.
+#' @export
+load_gds_data_by_keys <- function(gds_path, variant_keys) {
+  if (!file_exists(gds_path)) {
+    warning("GDS file not found: ", gds_path)
+    return(NULL)
   }
 
-  # Core fields
-  chromosome <- normalize_chromosome_values(safe_get("chromosome"))
-  position <- as.numeric(safe_get("position"))
-  impact_score <- safe_get("annotation/info/impact_score")
-  impact_score_calc <- safe_get("annotation/info/impact_score_calc", default = "")
-  varinfo <- safe_get("annotation/info/FunctionalAnnotation/VarInfo", default = "")
-  genes <- safe_get(
-    "annotation/info/FunctionalAnnotation/genecode_comprehensive_info", default = ""
-  )
-
-  # ClinVar Logic (Handles lookup nodes vs raw strings - placeholder structure)
-  clinvar <- tryCatch(
-    {
-      # (Complex ClinVar lookup logic from original codebase, simplified for
-      # clarity)
-      cv <- safe_get(
-        "annotation/info/FunctionalAnnotation/clnsig",
-        default = ""
-      )
-      cv[cv == ""] <- "No data available"
-      cv
-    },
-    error = function(e) {
-      cv <- safe_get(
-        "annotation/info/FunctionalAnnotation/clnsig",
-        default = ""
-      )
-      cv[cv == ""] <- "No data available"
-      cv
-    }
-  )
-
-  clinvar_disease <- safe_get(
-    "annotation/info/FunctionalAnnotation/clndn",
-    default = ""
-  )
-  bravo_af <- safe_get(
-    "annotation/info/FunctionalAnnotation/bravo_af",
-    default = NA_real_
-  )
-  aloft_prediction <- safe_get(
-    "annotation/info/FunctionalAnnotation/aloft_description",
-    default = ""
-  )
-  aloft_score <- safe_get(
-    "annotation/info/FunctionalAnnotation/aloft_value",
-    default = NA_real_
-  )
-  tier <- safe_get("annotation/info/tier", default = NA)
-
-  # Genotype extraction (Assumes single sample or takes first sample)
-  dosage_mat <- tryCatch(
-    seqGetData(gds, "$dosage"),
-    error = function(e) NULL
-  )
-  dosage_alt_mat <- tryCatch(
-    seqGetData(gds, "$dosage_alt"),
-    error = function(e) NULL
-  )
-
-  if (is.matrix(dosage_mat)) {
-    dosage_vec <- dosage_mat[1, ]
-  } else {
-    dosage_vec <- rep(NA, num_variants)
+  validation_result <- validators$validate_gds_file(gds_path)
+  if (!validation_result$is_valid) {
+    warning("GDS validation failed: ", validation_result$message)
+    return(NULL)
   }
 
-  if (is.matrix(dosage_alt_mat)) {
-    dosage_alt_vec <- dosage_alt_mat[1, ]
-  } else {
-    dosage_alt_vec <- rep(NA, num_variants)
+  parsed_keys <- parse_requested_variant_keys(variant_keys)
+  if (nrow(parsed_keys) == 0L) {
+    return(data.frame())
   }
 
-  # Determine shape for plotting
-  shape <- ifelse(
-    !is.na(dosage_alt_vec) & dosage_alt_vec >= 2,
-    "diamond",
-    "circle"
-  )
+  gds <- seqOpen(gds_path, allow.duplicate = TRUE)
+  on.exit(seqClose(gds), add = TRUE)
 
-  df <- data.frame(
-    Chromosome = chromosome,
-    Position = position,
-    IMPACT_Score = impact_score,
-    VarInfo = varinfo,
-    Genes = genes,
-    Tier = tier,
-    IMPACT_Calc = impact_score_calc,
-    ClinVar = clinvar,
-    ClinVar_Disease = clinvar_disease,
-    REF_dosage = dosage_vec,
-    ALT_dosage = dosage_alt_vec,
-    Shape = shape,
-    Bravo_AF = format(bravo_af, scientific = FALSE, trim = TRUE),
-    ALoFT_Prediction = aloft_prediction,
-    ALoFT_Score = aloft_score,
-    stringsAsFactors = FALSE
-  )
+  seqResetFilter(gds, verbose = FALSE)
 
-  df
+  variant_ids <- seqGetData(gds, "variant.id")
+  if (length(variant_ids) == 0L) {
+    return(data.frame())
+  }
+
+  chromosome <- normalize_chromosome_values(seqGetData(gds, "chromosome"))
+  position <- as.numeric(seqGetData(gds, "position"))
+
+  all_locations <- paste(chromosome, position, sep = ":")
+  requested_locations <- unique(paste(parsed_keys$Chromosome, parsed_keys$Position, sep = ":"))
+  candidate_idx <- which(all_locations %in% requested_locations)
+
+  if (length(candidate_idx) == 0L) {
+    return(data.frame())
+  }
+
+  seqSetFilter(gds, variant.id = variant_ids[candidate_idx], verbose = FALSE)
+  df <- extract_current_gds_data(gds, include_variant_key = TRUE)
+
+  if (!is.data.frame(df) || nrow(df) == 0L) {
+    return(data.frame())
+  }
+
+  match_idx <- match(parsed_keys$VariantKey, df$VariantKey)
+  match_idx <- match_idx[!is.na(match_idx)]
+
+  if (!length(match_idx)) {
+    return(data.frame())
+  }
+
+  out <- df[match_idx, , drop = FALSE]
+  row.names(out) <- NULL
+  out
 }
 
 #' Apply Filters to Open GDS Handle

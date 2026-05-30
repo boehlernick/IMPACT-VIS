@@ -6,6 +6,14 @@ box::use(
 # Get access to non-exported functions for testing
 impl <- attr(data_manager, "namespace")
 
+build_variant_key <- function(df) {
+  ref <- if ("REF_dosage" %in% names(df)) as.character(df$REF_dosage) else ""
+  alt <- if ("ALT_dosage" %in% names(df)) as.character(df$ALT_dosage) else ""
+  ref[is.na(ref)] <- ""
+  alt[is.na(alt)] <- ""
+  paste0(df$Chromosome, "_", df$Position, "_", ref, "_", alt)
+}
+
 testthat::test_that("GDS loader: returns NULL for missing file", {
   if (!requireNamespace("SeqArray", quietly = TRUE)) {
     testthat::skip("SeqArray not installed; skipping GDS tests in CI")
@@ -78,7 +86,10 @@ testthat::test_that("apply_gds_filters handles genotype filtering", {
   result <- NULL
   tryCatch(
     {
-      result <- impl$apply_gds_filters(SeqArray::seqOpen(gds_file),
+      gds_handle <- SeqArray::seqOpen(gds_file)
+      on.exit(SeqArray::seqClose(gds_handle), add = TRUE)
+
+      result <- impl$apply_gds_filters(gds_handle,
         filters_list,
         bravo_thresh = 0.01
       )
@@ -105,4 +116,31 @@ testthat::test_that("load_gds_data handles missing file gracefully", {
     "not found"
   )
   testthat::expect_null(result)
+})
+
+testthat::test_that("load_gds_data_by_keys returns exact requested variants", {
+  if (!requireNamespace("SeqArray", quietly = TRUE)) {
+    testthat::skip("SeqArray not installed")
+  }
+
+  gds_file <- "app/data/test_sample_SNV_IMPACT.gds"
+  if (!file.exists(gds_file)) {
+    gds_file <- file.path("..", "..", gds_file)
+  }
+  if (!file.exists(gds_file)) {
+    testthat::skip("GDS test file not found at app/data/test_sample_SNV_IMPACT.gds")
+  }
+
+  df <- data_manager$load_gds_data(gds_file, num_variants = 5, filters = list())
+  if (is.null(df) || nrow(df) < 2) {
+    testthat::skip("Not enough GDS rows available for by-key testing")
+  }
+
+  df$VariantKey <- build_variant_key(df)
+  requested_keys <- df$VariantKey[2:1 + min(2L, nrow(df) - 1L)]
+
+  reloaded <- data_manager$load_gds_data_by_keys(gds_file, requested_keys)
+
+  testthat::expect_true(is.data.frame(reloaded))
+  testthat::expect_equal(reloaded$VariantKey, requested_keys)
 })
