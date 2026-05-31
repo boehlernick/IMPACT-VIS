@@ -42,19 +42,20 @@ cd IMPACT-VIS
 #### Option 1: Local R + renv
 
 ```bash
-R -e "install.packages('renv'); renv::restore(prompt = FALSE)"
+Rscript install.R
+R -e "shiny::runApp()"
 ```
 
-Then open the project in RStudio and run the app.
+Or, in RStudio, restore once with `renv::restore(prompt = FALSE)` and then run `shiny::runApp()` from the Console.
 
 #### Option 2: Docker (Recommended)
 
 ```bash
 docker build -t impact-vis:latest .
-docker run --rm -p 3838:3838 -v $(pwd):/srv/shiny-server impact-vis:latest
+docker run --rm -p 3838:3838 impact-vis:latest
 ```
 
-This mounts your local directory into the container for live development.
+To test against local input data, mount it into `/app/app/data` inside the container.
 
 ---
 
@@ -64,8 +65,9 @@ This mounts your local directory into the container for live development.
 
 ```
 IMPACT-VIS/
+├── app.R                      # Rhino launcher (calls rhino::app())
 ├── app/                       # Rhino application root
-│   ├── main.R                 # App entry point (initialize & wire modules)
+│   ├── main.R                 # Top-level UI/server composition and module wiring
 │   ├── __init__.R             # Box module initialization
 │   ├── logic/                 # Pure R functions (data, validation, plotting)
 │   │   ├── __init__.R
@@ -117,45 +119,14 @@ IMPACT-VIS/
 │   │   └── fixtures/          # Test fixture files
 │   └── cypress/               # End-to-end tests
 │       └── cypress.config.js
-├── docs/                      # Documentation & Quarto website
+├── docs/                      # Quarto documentation source and rendered site
 │   ├── _quarto.yml            # Quarto config
 │   ├── index.qmd              # Site homepage
-│   ├── index.md               # Markdown homepage
-│   ├── guides/                # Tutorial & reference guides
-│   │   ├── 01-quick-start.qmd
-│   │   ├── 01-quick-start.md
-│   │   ├── 02-data-preparation.qmd
-│   │   ├── 02-docker-deployment.md
-│   │   ├── 03-interface-overview.qmd
-│   │   └── 03-methods.md
-│   ├── methods/               # Technical methods documentation
-│   │   ├── 01-overview.qmd
-│   │   ├── 02-snv-processing.qmd
-│   │   ├── 03-sv-processing.qmd
-│   │   ├── 04-cnv-processing.qmd
-│   │   └── 05-architecture.qmd
-│   ├── schemas/               # Input format specifications
-│   │   ├── 01-overview.qmd
-│   │   ├── 01-input-specifications.md
-│   │   ├── 02-gds-format.qmd
-│   │   ├── 02-gds-schema.md
-│   │   ├── 03-sv-format.qmd
-│   │   ├── 03-annotsv-schema.md
-│   │   ├── 04-cnv-format.qmd
-│   │   └── 05-test-fixtures.qmd
-│   ├── reference/             # API reference documentation
-│   │   ├── index.qmd
-│   │   ├── data_manager.qmd
-│   │   ├── validators.qmd
-│   │   └── ...
-│   ├── release/               # Release notes & roadmap
-│   │   ├── 01-roadmap.md
-│   │   ├── 02-changelog.md
-│   │   ├── 03-v1-0-0-summary.md
-│   │   └── 04-v1-0-0-delivery.md
-│   ├── development/           # Developer documentation
-│   │   └── 01-contributing.md
-│   └── _site/                 # Rendered site (build artifact)
+│   ├── guides/                # User guides
+│   ├── methods/               # Architecture and methods docs
+│   ├── schemas/               # Input format docs and fixtures
+│   ├── reference/             # API reference pages
+│   └── _site/                 # Rendered site output
 ├── scripts/                   # Utility scripts
 │   └── build_test_sample_fixture.R
 ├── renv/                      # R dependency management
@@ -167,7 +138,6 @@ IMPACT-VIS/
 │   ├── workflows/             # CI/CD pipelines
 │   │   └── rhino-test.yml     # Lint, build, test
 │   └── copilot-instructions.md
-├── app.R                      # Rhino app launcher
 ├── rhino.yml                  # Rhino configuration
 ├── rhino.Rproj               # RStudio project file
 ├── renv.lock                  # Locked R dependencies
@@ -175,7 +145,6 @@ IMPACT-VIS/
 ├── config.yml                 # App configuration
 ├── Dockerfile                 # Docker image definition
 ├── .gitignore                 # Git ignore rules
-├── .dockerignore               # Docker ignore rules
 ├── .lintr                     # Lint configuration
 ├── LICENSE                    # MIT License
 ├── README.md                  # Project overview
@@ -199,11 +168,14 @@ IMPACT-VIS/
   - Server: `serverModule <- function(id) { ... }`
   - Example: `main_panel.R` handles combined plot display; `sample_input.R` manages file selection
 
-### Hot Reload Development
+### Frontend Asset Workflow
 
-When editing R files in `app/logic/` or `app/view/`, the app will reload automatically (if using `rhino` dev mode or Shiny's `shinyOptions(autoReload=TRUE)`).
+JavaScript assets are managed through Rhino's Node toolchain in `.rhino/`. Before opening a PR, rebuild and lint the frontend assets with:
 
-For JavaScript/CSS changes, rebuild with `npm run build` (if applicable).
+```bash
+Rscript -e "rhino::build_js(); rhino::build_sass()"
+Rscript -e "rhino::lint_js(); rhino::lint_sass()"
+```
 
 ---
 
@@ -475,7 +447,7 @@ Aim for:
 ### PR Review Process
 
 - At least one maintainer review required
-- All CI checks must pass (tests in Docker)
+- All CI checks must pass (R tests, JS/Sass lint, Cypress)
 - Code style suggestions should be addressed
 - Once approved, merge with "Squash and merge" to keep history clean
 
@@ -489,7 +461,8 @@ Aim for:
 |------|---------|---------|
 | `app/logic/` | Pure R functions | Data loading, filtering, plotting |
 | `app/view/` | Shiny modules | UI and server logic |
-| `app/main.R` | App entry point | Initializes modules, defines app structure |
+| `app.R` | Rhino launcher | Calls `rhino::app()` |
+| `app/main.R` | App composition | Initializes modules, defines app structure |
 | `app/js/` | JavaScript/React components | Custom UI components |
 | `app/styles/` | SCSS stylesheets | Theming and layout |
 | `rhino.yml` | Rhino configuration | Build settings, JS dependencies |

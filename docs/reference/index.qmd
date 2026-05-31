@@ -162,7 +162,7 @@ box::use(
 
 # Load data
 snv_data <- load_gds_data(
-  gds_path = "app/data/sample001_SNV_IMPACT.gds",
+  gds_path = "app/data/test_sample_SNV_IMPACT.gds",
   num_variants = 500,
   filters = list(tier = c("1", "2"))
 )
@@ -182,7 +182,7 @@ box::use(
 )
 
 # Check file validity
-validation <- validate_gds_file("app/data/sample001_SNV_IMPACT.gds")
+validation <- validate_gds_file("app/data/test_sample_SNV_IMPACT.gds")
 
 if (isTRUE(validation$is_valid)) {
   print("GDS file is valid, proceeding with analysis")
@@ -200,7 +200,7 @@ box::use(
 )
 
 # Load all available files for a sample
-result <- load_sample_files("sample001", "app/data")
+result <- load_sample_files("test_sample", "app/data")
 
 if (result$any_data_loaded) {
   # Process loaded data
@@ -247,7 +247,7 @@ if (is.null(data)) {
 box::use(app/logic/data_manager)
 
 test_that("load_gds_data returns data.frame", {
-  path <- "tests/testthat/fixtures/sample.gds"
+  path <- "app/data/test_sample_SNV_IMPACT.gds"
   result <- data_manager$load_gds_data(path, num_variants = 100)
   
   expect_s3_class(result, "data.frame")
@@ -279,5 +279,3 @@ load_gds <- function() {
 
 
 
-**Document Version**: 1.0.0  
-**Last Updated**: 2025-12-10

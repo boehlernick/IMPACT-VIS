@@ -19,7 +19,7 @@ cd IMPACT-VIS
 
 # 2. Install system prerequisites (Debian/Ubuntu/WSL)
 sudo apt update
-sudo apt install -y build-essential pkg-config cmake libnlopt-dev libcurl4-openssl-dev libssl-dev
+sudo apt install -y build-essential pkg-config cmake libnlopt-dev libuv1-dev libcurl4-openssl-dev libssl-dev libxml2-dev zlib1g-dev
 
 # 3. Install R dependencies
 R -e "install.packages('renv'); renv::restore(prompt = FALSE)"
@@ -83,7 +83,7 @@ cd IMPACT-VIS
 
 ```bash
 sudo apt update
-sudo apt install -y build-essential pkg-config cmake libnlopt-dev libcurl4-openssl-dev libssl-dev
+sudo apt install -y build-essential pkg-config cmake libnlopt-dev libuv1-dev libcurl4-openssl-dev libssl-dev libxml2-dev zlib1g-dev
 ```
 
 **Step 3: Restore R Environment**
@@ -139,7 +139,7 @@ http://localhost:3838
 
 ```bash
 docker run -p 3838:3838 \
-  -v /path/to/your/data:/app/data:ro \
+  -v /path/to/your/data:/app/app/data:ro \
   impact-vis:latest
 ```
 
@@ -151,7 +151,7 @@ If you prefer RStudio, you can launch from the IDE:
 2. **Install system prerequisites** (Debian/Ubuntu/WSL terminal):
   ```bash
   sudo apt update
-  sudo apt install -y build-essential pkg-config cmake libnlopt-dev libcurl4-openssl-dev libssl-dev
+  sudo apt install -y build-essential pkg-config cmake libnlopt-dev libuv1-dev libcurl4-openssl-dev libssl-dev libxml2-dev zlib1g-dev
   ```
 3. **Restore R packages (one-time)**: In the RStudio Console, run:
   ```r
@@ -180,7 +180,7 @@ When IMPACT-VIS loads, you'll see:
 
 
 
-The app comes with a test_sample pre-loaded. However, you may simply add your input files to the /app/data directory and then select any valid sample from the dropdown.
+The app comes with a `test_sample` bundle pre-loaded. You can also add your own input files to `app/data/` and select any valid sample from the dropdown.
 
 ### Step 2: Plot Display Settings
 
@@ -191,7 +191,7 @@ In the **Plot Settings** panel (left sidebar), choose:
  - Override settings for maximum variants (caution: memory intensive)
  - **Dynamic Y-axis scaling** setting will automatically configure the GDS subplot Y-axis in accordance with IMPACT score values of variants currently displayed. Turning this setting off will restrict axis to 0-100.
 
-### Step 3: Apply Filters
+### Step 3: Adjust Filters
 
 Adjust filters to focus on variants of interest:
 
@@ -199,7 +199,7 @@ Adjust filters to focus on variants of interest:
 - **Allele Frequency**: Set threshold (default 1%)
 - **Genotype**: Heterozygous, Homozygous, Both
 
-Click "Apply Filters" to update plot.
+The plot updates automatically as you change these controls.
 
 ::: {.callout-tip}
 Start with default IMPACT quick filters, then progressively add custom filters as needed.
@@ -219,8 +219,8 @@ Interact with the visualization:
 
 In the **Export** panel:
 
-- **CSV**: Tabular variant data (for downstream analysis)
-- **PNG**: High-resolution plot (for presentations/publications)
+- **Download Annotations**: Downloads a ZIP archive containing curated SNV/Indel, SV, and CNV CSV files for the current sample
+- **Plot Image**: Use the Plotly toolbar camera button above the combined plot to export the current view as a PNG
 
 ---
 
@@ -282,7 +282,7 @@ Files must be in `app/data/` root directory, NOT in subdirectories. IMPACT-VIS a
 ### Step 2: Launch IMPACT-VIS
 
 ```bash
-R -e "shiny::runApp('app')"
+R -e "shiny::runApp()"
 ```
 
 Your samples will appear in the **Sample Selector** dropdown automatically.
@@ -291,7 +291,7 @@ Your samples will appear in the **Sample Selector** dropdown automatically.
 
 1. Expand **Sample Selector** dropdown
 2. Check that your sample IDs appear
-3. Click "Refresh Data" if samples don't immediately appear
+3. If you added files after the app was already running, restart IMPACT-VIS so it rescans `app/data/`
 4. Select a sample and verify plot loads
 
 For detailed troubleshooting, see [Data Preparation](02-data-preparation.qmd).
@@ -356,7 +356,3 @@ docker build --progress=plain -t impact-vis:latest .
 
 **Next**: Ready to load your own data? → [Data Preparation](02-data-preparation.qmd)
 
----
-
-**Document Version**: 1.0.0  
-**Last Updated**: 2025-12-10

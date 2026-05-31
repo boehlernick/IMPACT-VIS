@@ -8,7 +8,7 @@
 
 <meta name="author" content="Nicholas Boehler">
 <meta name="author" content="Hai-Ying Mary Cheng">
-<meta name="dcterms.date" content="2025-12-17">
+<meta name="dcterms.date" content="2026-05-30">
 <meta name="description" content="Tour of the IMPACT-VIS user interface and controls">
 
 <title>Interface Overview</title>
@@ -409,7 +409,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 17, 2025</p>
+      <p class="date">May 30, 2026</p>
     </div>
   </div>
   
@@ -645,22 +645,21 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="panel-5-export-results" class="level3" data-number="2.5">
 <h3 data-number="2.5" class="anchored" data-anchor-id="panel-5-export-results"><span class="header-section-number">2.5</span> Panel 5: Export Results</h3>
-<p><strong>Purpose</strong>: Download annotations and sample-specific variant states</p>
+<p><strong>Purpose</strong>: Download curated annotations for the current sample and export the active plot view</p>
 <pre><code>┌──────────────────────────────────────┐
 │ [Download Annotations]               │
 │                                      │
-│ (Under development)                  │
+│ Plot export via toolbar camera       │
 └──────────────────────────────────────┘</code></pre>
 <p><strong>Current Functionality</strong>:</p>
 <ul>
-<li><strong>Download Annotations Button</strong>: Downloads user-saved annotations (variant notes, classifications, flags)
+<li><strong>Download Annotations Button</strong>: Downloads a ZIP archive of curated SNV/Indel, SV, and CNV CSV files for the selected sample
 <ul>
-<li>Saves per-sample variant states stored in <code>.gds_variant_states.rds</code> files</li>
-<li>Exports as CSV for spreadsheet review</li>
-<li>Uses hidden <code>download</code> handler for browser download</li>
+<li>Combines current source files with saved modal annotations and classifications</li>
+<li>Triggers a browser download via the app’s export handler</li>
 </ul></li>
+<li><strong>Plot Export</strong>: Use the Plotly toolbar camera button above the combined plot to download the current view as a PNG</li>
 </ul>
-<p><strong>Future Enhancements</strong> (Planned): - Plot export (PNG, SVG, PDF formats) - Filtered variant table export - Customizable resolution for raster formats</p>
 </section>
 </section>
 <section id="interactive-plot-features" class="level2" data-number="3">
@@ -750,8 +749,6 @@ Note
 <li><strong>Email</strong>: nick.boehler@mail.utoronto.ca</li>
 </ul>
 <hr>
-<p><strong>Document Version</strong>: 1.0.0<br>
-<strong>Last Updated</strong>: 2025-12-10</p>
 
 
 </section>

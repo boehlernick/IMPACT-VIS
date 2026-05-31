@@ -61,7 +61,7 @@ graph TB
     D["Logic Layer<br/>(Processing,<br/>Filtering,<br/>Ranking)"]
     E["View Layer<br/>(UI Modules)"]
     F["Visualization Layer<br/>(ggplot2 + plotly)"]
-    G["Export<br/>(CSV, PNG, SVG)"]
+    G["Export<br/>(ZIP CSV, PNG)"]
     
     A -->|Preprocessing| B
     B -->|Load & Validate| C
@@ -425,7 +425,3 @@ For detailed exploration of each subsystem:
 3. **For CNV Processing**: See [CNV Processing](04-cnv-processing.qmd)
 4. **For Architecture Deep Dive**: See [Architecture & Design](05-architecture.qmd)
 
----
-
-**Document Version**: 1.0.0  
-**Last Updated**: 2025-12-10

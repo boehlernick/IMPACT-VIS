@@ -1,6 +1,6 @@
 ---
 title: "Test Fixtures Documentation"
-description: "Reference documentation for included test data"
+description: "Reference documentation for included demo and validator fixtures"
 ---
 
 # Test Fixtures Documentation
@@ -11,118 +11,59 @@ IMPACT-VIS includes test fixtures for validation and development.
 
 ## Overview
 
-Test fixtures are located in `tests/testthat/fixtures/` and `app/data/`.
+Test fixtures are split between bundled demo data in `app/data/` and smaller validator fixtures in `tests/testthat/fixtures/`.
 
 **Purpose**:
-- Validate data loaders
-- Test filtering and ranking algorithms
-- Demonstrate expected file formats
-- Enable reproducible testing
+- Validate data loaders and validators
+- Exercise sample discovery and modal workflows
+- Demonstrate the expected file naming convention
+- Provide reproducible data for docs, tests, and manual QA
 
-## Available Test Samples
+## Bundled Demo Sample
 
-### SNV/GDS Test Data
+The app ships with a complete demo bundle under `app/data/`:
 
-**File**: `app/data/sample001_SNV_IMPACT.gds`
+- `test_sample_SNV_IMPACT.gds`
+- `test_sample_SNV_IMPACT.gds_variant_states.rds`
+- `test_sample_SV_IMPACT.tsv`
+- `test_sample_CNV_IMPACT.txt`
+- `test_sample_variant_states.rds`
 
-| Property | Value |
-|----------|-------|
-| Sample ID | `sample001` |
-| Variants | ~10,000 |
-| Annotations | IMPACT, ClinVar, BRAVO AF, Consequence |
-| File Size | ~8 MB |
-| Build | GRCh38 |
-
-**Companion File**: `app/data/sample001_SNV_IMPACT.gds_variant_states.rds`
-- Contains annotation states (reviewed, flagged, notes)
-
-### SV Test Data
-
-**File**: `app/data/sample001_SV_IMPACT.tsv`
-
-| Property | Value |
-|----------|-------|
-| Sample ID | `sample001` |
-| SVs | ~150 |
-| Format | AnnotSV TSV |
-| Columns | 50+ |
-| File Size | ~2 MB |
-
-**Key Features**:
-- Mix of DEL, DUP, INV, BND types
-- Includes exonic and intronic variants
-- ACMG classifications present
-- AnnotSV ranking scores included
-
-### CNV Test Data
-
-**File**: `app/data/sample001_CNV_IMPACT.txt`
-
-| Property | Value |
-|----------|-------|
-| Sample ID | `sample001` |
-| Segments | ~200 |
-| Format | SCIP TXT |
-| Copy States | 0, 1, 2, 3, 4 |
-| File Size | ~10 KB |
-
-**Key Features**:
-- Representative deletions and amplifications
-- Common oncogene amplifications (MYC, MYCN)
-- Tumor suppressor deletions (TP53, BRCA1)
-
-## Additional Test Samples
-
-The repository includes 9 complete sample datasets:
-
-```
-app/data/
-├── sample001_*  (primary test sample)
-├── sample002_*
-├── sample003_*
-├── sample004_*
-├── sample005_*
-├── sample006_*
-├── sample007_*
-├── sample008_*
-└── sample009_*
-```
-
-Each sample includes:
-- `<ID>_SNV_IMPACT.gds`
-- `<ID>_SNV_IMPACT.gds_variant_states.rds`
-- `<ID>_SV_IMPACT.tsv`
-- `<ID>_CNV_IMPACT.txt`
-
-## Fixture Characteristics
-
-### Data Provenance
+These files support first-run exploration, modal annotation workflows, and download/export testing.
 
 ::: {.callout-important}
-Test data is **synthetic** and does not represent real patient data.
+The bundled demo sample is anonymized and intended for application validation and documentation examples.
 :::
 
-- Generated using simulation tools
-- Designed to cover edge cases
-- Includes known pathogenic variants
-- Balanced for performance testing
+## Additional Sample Bundles
 
-### Expected Validation Results
+The repository also includes several SNV-only sample bundles in `app/data/` for sample discovery and sample-switching tests:
 
-| File Type | Validation | Expected Outcome |
-|-----------|------------|------------------|
-| GDS | `validate_gds_file()` | `TRUE` |
-| SV TSV | `validate_sv_tsv()` | `TRUE` |
-| CNV TXT | `validate_cnv_file()` | `TRUE` |
+- `Case1_father_SNV_IMPACT.gds`
+- `Case1_mother_SNV_IMPACT.gds`
+- `Case1_proband_SNV_IMPACT.gds`
+- `Case2_father_SNV_IMPACT.gds`
+- `Case2_mother_SNV_IMPACT.gds`
+- `Case2_proband_SNV_IMPACT.gds`
 
-### Performance Benchmarks
+These files intentionally do not provide full SV/CNV companions for every sample.
 
-| Operation | Sample test_sample | Expected Time |
-|-----------|----------------|---------------|
-| Load GDS | 10,000 variants | 0.5s |
-| Load SV | 150 SVs | 0.1s |
-| Load CNV | 200 segments | 0.05s |
-| Render plot | All data | 1.2s |
+## Validator Fixtures
+
+Smaller validator-specific fixtures live in `tests/testthat/fixtures/`:
+
+- `annotsv.tsv` for AnnotSV validation tests
+- `sample_cnv.txt` for CNV validation tests
+
+The `.create-test-gds.R.bak` file in that directory is a historical scratch artifact, not a supported fixture.
+
+## Expected Validation Results
+
+| File Type | Example Fixture | Expected Outcome |
+|-----------|-----------------|------------------|
+| GDS | `app/data/test_sample_SNV_IMPACT.gds` | `validate_gds_file()` succeeds |
+| SV TSV | `tests/testthat/fixtures/annotsv.tsv` | `validate_sv_tsv()` succeeds |
+| CNV TXT | `tests/testthat/fixtures/sample_cnv.txt` | `validate_cnv_txt()` succeeds |
 
 ## Using Test Fixtures
 
@@ -130,89 +71,45 @@ Test data is **synthetic** and does not represent real patient data.
 
 ```r
 box::use(
-  testthat[test_that, expect_true]
+  app/logic/data_manager,
+  app/logic/validators[validate_sv_tsv],
+  testthat[expect_true, test_that]
 )
 
-test_that("GDS loader works with test fixture", {
-  fixture_path <- "tests/testthat/fixtures/test_sample_SNV_IMPACT.gds"
-  
-  data <- load_gds_data(
-    gds_path = fixture_path,
+test_that("GDS loader works with bundled demo data", {
+  data <- data_manager$load_gds_data(
+    gds_path = "app/data/test_sample_SNV_IMPACT.gds",
     num_variants = 100,
     filters = list(),
     bravo_thresh = 0.01
   )
-  
+
   expect_true(!is.null(data))
-  expect_true(nrow(data) > 0)
+})
+
+test_that("SV validator accepts the AnnotSV fixture", {
+  result <- validate_sv_tsv("tests/testthat/fixtures/annotsv.tsv")
+  expect_true(isTRUE(result$is_valid))
 })
 ```
 
 ### In Interactive Development
 
 ```r
-# Load test sample
-config <- config::get()
-sample_id <- "test_sample"
-data_dir <- config$default_sample_dir
+box::use(
+  app/logic/data_manager[load_cnv_data, load_gds_data, load_sv_data]
+)
 
-# Load all data types
 snv_data <- load_gds_data(
-  file.path(data_dir, paste0(sample_id, "_SNV_IMPACT.gds")),
+  "app/data/test_sample_SNV_IMPACT.gds",
   num_variants = 1000,
   filters = list(),
   bravo_thresh = 0.01
 )
 
-sv_data <- load_sv_data(
-  file.path(data_dir, paste0(sample_id, "_SV_IMPACT.tsv"))
-)
-
-cnv_data <- load_cnv_data(
-  file.path(data_dir, paste0(sample_id, "_CNV_IMPACT.txt"))
-)
+sv_data <- load_sv_data("app/data/test_sample_SV_IMPACT.tsv")
+cnv_data <- load_cnv_data("app/data/test_sample_CNV_IMPACT.txt")
 ```
-
-## Fixture Metadata
-
-### GDS Fixture Details
-
-**Variant Composition**:
-- Pathogenic: 15%
-- Likely pathogenic: 10%
-- VUS: 50%
-- Likely benign: 15%
-- Benign: 10%
-
-**Consequence Distribution**:
-- Missense: 60%
-- Synonymous: 20%
-- Frameshift: 10%
-- Stop-gain: 5%
-- Other: 5%
-
-### SV Fixture Details
-
-**Type Distribution**:
-- DEL: 45%
-- DUP: 30%
-- INV: 15%
-- BND: 10%
-
-**Size Distribution**:
-- <1 KB: 20%
-- 1-10 KB: 30%
-- 10-100 KB: 30%
-- >100 KB: 20%
-
-### CNV Fixture Details
-
-**Copy State Distribution**:
-- cn=0: 5%
-- cn=1: 20%
-- cn=2: 50% (baseline)
-- cn=3: 15%
-- cn≥4: 10%
 
 ## Regenerating Fixtures
 
@@ -223,11 +120,8 @@ Rscript scripts/build_test_sample_fixture.R
 ```
 
 This script:
-1. Generates synthetic variant data
-2. Adds realistic annotations
-3. Creates GDS, TSV, TXT files
-4. Validates outputs
-5. Saves to `app/data/`
+1. Rebuilds the bundled `test_sample_*` demo files in `app/data/`
+2. Regenerates companion annotation-state files used by the modal workflow
 
 ## See Also
 

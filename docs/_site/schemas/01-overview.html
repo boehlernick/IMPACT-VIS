@@ -8,7 +8,7 @@
 
 <meta name="author" content="Nicholas Boehler">
 <meta name="author" content="Hai-Ying Mary Cheng">
-<meta name="dcterms.date" content="2025-12-17">
+<meta name="dcterms.date" content="2026-05-30">
 <meta name="description" content="Introduction to IMPACT-VIS input data formats and validation">
 
 <title>Input Specifications Overview</title>
@@ -445,7 +445,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 17, 2025</p>
+      <p class="date">May 30, 2026</p>
     </div>
   </div>
   
@@ -506,29 +506,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 data-number="2" class="anchored" data-anchor-id="organization"><span class="header-section-number">2</span> Organization</h2>
 <p>All data must be placed in <code>app/data/</code> with this structure:</p>
 <pre><code>app/data/
-├── sample001_SNV_IMPACT.gds
-├── sample001_SNV_IMPACT.gds_variant_states.rds
-├── sample001_SV_IMPACT.tsv
-├── sample001_CNV_IMPACT.txt
-├── sample002_SNV_IMPACT.gds
-├── sample002_SNV_IMPACT.gds_variant_states.rds
-├── sample002_SV_IMPACT.tsv
-└── sample002_CNV_IMPACT.txt</code></pre>
+├── &lt;sample_id&gt;_SNV_IMPACT.gds
+├── &lt;sample_id&gt;_SNV_IMPACT.gds_variant_states.rds
+├── &lt;sample_id&gt;_SV_IMPACT.tsv
+└── &lt;sample_id&gt;_CNV_IMPACT.txt</code></pre>
+<p>The repository ships with a bundled demo sample that follows this layout using the <code>test_sample_*</code> prefix.</p>
 </section>
 <section id="quick-validation" class="level2" data-number="3">
 <h2 data-number="3" class="anchored" data-anchor-id="quick-validation"><span class="header-section-number">3</span> Quick Validation</h2>
 <p>Before loading data, verify:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check files exist and are readable</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> app/data/sample001<span class="pp">*</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> app/data/test_sample<span class="pp">*</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify GDS is valid (in R)</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">library</span><span class="er">(</span><span class="ex">SeqArray</span><span class="kw">)</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">gds</span> <span class="op">&lt;</span>- seqOpen<span class="er">(</span><span class="st">"app/data/sample001_SNV_IMPACT.gds"</span><span class="kw">)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">gds</span> <span class="op">&lt;</span>- seqOpen<span class="er">(</span><span class="st">"app/data/test_sample_SNV_IMPACT.gds"</span><span class="kw">)</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ex">seqClose</span><span class="er">(</span><span class="ex">gds</span><span class="kw">)</span>  <span class="co"># Should complete without error</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify TSV/TXT format</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-5</span> app/data/sample001_SV_IMPACT.tsv</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-5</span> app/data/sample001_CNV_IMPACT.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-5</span> app/data/test_sample_SV_IMPACT.tsv</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-5</span> app/data/test_sample_CNV_IMPACT.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="detailed-format-documentation" class="level2" data-number="4">
 <h2 data-number="4" class="anchored" data-anchor-id="detailed-format-documentation"><span class="header-section-number">4</span> Detailed Format Documentation</h2>
@@ -548,9 +545,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Creating from VCF?</strong> → See <a href="../guides/02-data-preparation.html#creating-gds-from-vcf">Data Preparation</a></li>
 <li><strong>Ready to load?</strong> → See <a href="../guides/01-quick-start.html">Quick Start</a></li>
 </ol>
-<hr>
-<p><strong>Document Version</strong>: 1.0.0<br>
-<strong>Last Updated</strong>: 2025-12-17</p>
 
 
 </section>
