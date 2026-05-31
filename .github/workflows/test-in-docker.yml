@@ -1,4 +1,3 @@
-
 name: Test in Docker
 
 on:
@@ -9,17 +8,66 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+
     env:
       DOCKER_BUILDKIT: 1
+
     steps:
-      - name: Checkout repository
+      - name: Checkout repository with LFS
         uses: actions/checkout@v6
+        with:
+          lfs: true
+
+      - name: Pull Git LFS files
+        run: |
+          set -eux
+          git lfs pull
+
+      - name: Verify LFS test data before Docker build
+        run: |
+          set -eux
+
+          git lfs ls-files
+
+          ls -lh app/data/test_sample_SNV_IMPACT.gds
+          ls -lh app/data/test_sample_SNV_IMPACT.gds_variant_states.rds
+
+          if head -n 1 app/data/test_sample_SNV_IMPACT.gds | grep -q "version https://git-lfs.github.com/spec/v1"; then
+            echo "ERROR: app/data/test_sample_SNV_IMPACT.gds is still a Git LFS pointer file."
+            exit 1
+          fi
+
+          if head -n 1 app/data/test_sample_SNV_IMPACT.gds_variant_states.rds | grep -q "version https://git-lfs.github.com/spec/v1"; then
+            echo "ERROR: app/data/test_sample_SNV_IMPACT.gds_variant_states.rds is still a Git LFS pointer file."
+            exit 1
+          fi
 
       - name: Build Docker image
         run: |
           set -eux
           docker build --pull -t impact-dev:ci .
+
+      - name: Verify LFS test data inside Docker image
+        run: |
+          set -eux
+
+          docker run --rm impact-dev:ci bash -lc '
+            set -eux
+
+            ls -lh /app/app/data/test_sample_SNV_IMPACT.gds
+            ls -lh /app/app/data/test_sample_SNV_IMPACT.gds_variant_states.rds
+
+            if head -n 1 /app/app/data/test_sample_SNV_IMPACT.gds | grep -q "version https://git-lfs.github.com/spec/v1"; then
+              echo "ERROR: /app/app/data/test_sample_SNV_IMPACT.gds is still a Git LFS pointer file inside Docker."
+              exit 1
+            fi
+
+            if head -n 1 /app/app/data/test_sample_SNV_IMPACT.gds_variant_states.rds | grep -q "version https://git-lfs.github.com/spec/v1"; then
+              echo "ERROR: /app/app/data/test_sample_SNV_IMPACT.gds_variant_states.rds is still a Git LFS pointer file inside Docker."
+              exit 1
+            fi
+          '
 
       - name: Run tests inside Docker with renv
         run: |
