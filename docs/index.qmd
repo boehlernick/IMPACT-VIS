@@ -21,7 +21,7 @@ This documentation is designed for genomics researchers and computational biolog
 ## Key Features
 
 - **Integrated Multi-Variant Analysis**: Simultaneous exploration of SNVs/Indels, SVs, and CNVs
-- **Interactive Visualizations**: Publication-ready plots with Plotly interactivity
+- **Interactive Visualizations**: Plotly-based exploration with built-in PNG export from the combined plot toolbar
 - **On-Disk Processing**: Memory-efficient filtering of large datasets via SeqArray
 - **Persistent Annotations**: Per-sample annotation states saved across sessions
 - **Reproducible Workflows**: Full dependency versioning via renv, Docker reproducibility
@@ -43,7 +43,7 @@ IMPACT (Integrated Mapping of Phenotype-Associated Candidate Targets) is an open
 
 1. **Unified Interface**: Single application for exploring SNVs/Indels, SVs, and CNVs alongside phenotype-relevant prioritization
 2. **Reproducibility**: Versioned dependencies and containerization support for reproducible analyses
-3. **High-Quality Dynamic Plotting**: Publication-ready interactive visualizations for exploratory genomic analysis
+3. **High-Quality Dynamic Plotting**: Interactive visualizations with linked tables, hover tooltips, and exportable PNG snapshots
 4. **Phenotype-Aware Prioritization**: Variant filtering and ranking reflect disease relevance via Open Targets gene associations
 
 ## About This Documentation
@@ -57,7 +57,7 @@ Practical tutorials and walkthroughs for researchers using IMPACT-VIS.
 Technical documentation of algorithms, system design, performance characteristics, and reproducibility protocols.
 
 ### 🔧 API Reference
-Auto-generated documentation extracted from roxygen2 comments within the IMPACT-VIS Box modules. This reference covers all public functions and internal structures within the codebase.
+Reference documentation for the exported IMPACT-VIS Box modules and their supported entry points.
 
 ### 📋 Input Specifications
 Detailed schemas and validation rules for input file formats (FAVOR-annotated GDS, AnnotSV-annotated TSV, and SCIP-annotated TXT).
@@ -66,8 +66,9 @@ Detailed schemas and validation rules for input file formats (FAVOR-annotated GD
 
 ### Path 1: The Demo (Recommended First-Time)
 ```bash
-# Install and run IMPACT-VIS with demo data (Unix/Linux/macOS/WSL)
-R -e "renv::restore(); shiny::runApp('app')"
+# Install dependencies and run IMPACT-VIS with bundled demo data
+Rscript install.R
+R -e "shiny::runApp()"
 ```
 Then follow the [Quick Start Guide](guides/01-quick-start.qmd) to load sample data and create your first plot.
 
@@ -85,15 +86,16 @@ Jump directly to the [Methods](methods/01-overview.qmd) section to understand th
 If you use IMPACT-VIS in your research, please cite:
 
 ```bibtex
-@article{impact-TBA,
-  title={Integrated Mapping of Phenotype-Associated Candidate Targets for interpretation and prioritization of genomic variants},
-  authors={Boehler, N. and Cheng, H. Y. M.},
-  journal={TBA},
-  year={TBA},
-  volume={XX},
-  pages={XX}
+@software{boehler_2025_impact_vis,
+  title = {IMPACT-VIS: Interactive Visualization of Genomic Variants from IMPACT Preprocessing},
+  author = {Boehler, Nicholas},
+  year = {2025},
+  url = {https://github.com/boehlernick/IMPACT-VIS},
+  version = {1.0.0}
 }
 ```
+
+See `CITATION.cff` in the repository root for additional citation formats.
 
 ## System Requirements
 
@@ -139,10 +141,3 @@ We gratefully acknowledge the developers and communities who made IMPACT-VIS pos
 
 - **shiny**, **ggplot2**, **plotly**, and **SeqArray** maintainers for core visualization and data access
 - **shiny.fluent** team (Microsoft/Appsilon) for Fluent UI components in R
-
-
----
-
-**Last Updated**: 2025-12-10  
-**Version**: 1.0.0  
-**Repository**: [github.com/boehlernick/IMPACT-VIS](https://github.com/boehlernick/IMPACT-VIS)

@@ -8,7 +8,7 @@
 
 <meta name="author" content="Nicholas Boehler">
 <meta name="author" content="Hai-Ying Mary Cheng">
-<meta name="dcterms.date" content="2025-12-17">
+<meta name="dcterms.date" content="2026-05-30">
 <meta name="description" content="Running IMPACT-VIS">
 
 <title>User Guide</title>
@@ -395,7 +395,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#step-1-initiate-the-app-and-select-a-sample" id="toc-step-1-initiate-the-app-and-select-a-sample" class="nav-link" data-scroll-target="#step-1-initiate-the-app-and-select-a-sample"><span class="header-section-number">5.1</span> Step 1: Initiate the app and select a sample</a></li>
   <li><a href="#step-2-plot-display-settings" id="toc-step-2-plot-display-settings" class="nav-link" data-scroll-target="#step-2-plot-display-settings"><span class="header-section-number">5.2</span> Step 2: Plot Display Settings</a></li>
-  <li><a href="#step-3-apply-filters" id="toc-step-3-apply-filters" class="nav-link" data-scroll-target="#step-3-apply-filters"><span class="header-section-number">5.3</span> Step 3: Apply Filters</a></li>
+  <li><a href="#step-3-adjust-filters" id="toc-step-3-adjust-filters" class="nav-link" data-scroll-target="#step-3-adjust-filters"><span class="header-section-number">5.3</span> Step 3: Adjust Filters</a></li>
   <li><a href="#step-4-explore-the-plot" id="toc-step-4-explore-the-plot" class="nav-link" data-scroll-target="#step-4-explore-the-plot"><span class="header-section-number">5.4</span> Step 4: Explore the Plot</a></li>
   <li><a href="#step-5-export-results" id="toc-step-5-export-results" class="nav-link" data-scroll-target="#step-5-export-results"><span class="header-section-number">5.5</span> Step 5: Export Results</a></li>
   </ul></li>
@@ -464,7 +464,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 17, 2025</p>
+      <p class="date">May 30, 2026</p>
     </div>
   </div>
   
@@ -484,7 +484,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Install system prerequisites (Debian/Ubuntu/WSL)</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> build-essential pkg-config cmake libnlopt-dev libcurl4-openssl-dev libssl-dev</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> build-essential pkg-config cmake libnlopt-dev libuv1-dev libcurl4-openssl-dev libssl-dev libxml2-dev zlib1g-dev</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Install R dependencies</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"install.packages('renv'); renv::restore(prompt = FALSE)"</span></span>
@@ -542,7 +542,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> IMPACT-VIS</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Step 2: Install system prerequisites (Debian/Ubuntu/WSL)</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> build-essential pkg-config cmake libnlopt-dev libcurl4-openssl-dev libssl-dev</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> build-essential pkg-config cmake libnlopt-dev libuv1-dev libcurl4-openssl-dev libssl-dev libxml2-dev zlib1g-dev</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Step 3: Restore R Environment</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"install.packages('renv'); renv::restore(prompt = FALSE)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This installs all packages with exact versions specified in <code>renv.lock</code>. May take &gt;10 minutes for initial install depending on internet speed.</p>
@@ -567,7 +567,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>http://localhost:3838</p>
 <p><strong>To use your own data</strong>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-p</span> 3838:3838 <span class="dt">\</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> /path/to/your/data:/app/data:ro <span class="dt">\</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> /path/to/your/data:/app/app/data:ro <span class="dt">\</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  impact-vis:latest</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="method-3-rstudio" class="level3" data-number="4.3">
@@ -578,7 +578,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Install system prerequisites</strong> (Debian/Ubuntu/WSL terminal):</li>
 </ol>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> build-essential pkg-config cmake libnlopt-dev libcurl4-openssl-dev libssl-dev</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> build-essential pkg-config cmake libnlopt-dev libuv1-dev libcurl4-openssl-dev libssl-dev libxml2-dev zlib1g-dev</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ol start="3" type="1">
 <li><strong>Restore R packages (one-time)</strong>: In the RStudio Console, run:</li>
 </ol>
@@ -617,7 +617,7 @@ Note
 <p><img src="../static/sample-selector.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-caption="Sample Selector dropdown in IMPACT-VIS" alt="IMPACT-VIS sample selector"></p>
 </figure>
 </div>
-<p>The app comes with a test_sample pre-loaded. However, you may simply add your input files to the /app/data directory and then select any valid sample from the dropdown.</p>
+<p>The app comes with a <code>test_sample</code> bundle pre-loaded. You can also add your own input files to <code>app/data/</code> and select any valid sample from the dropdown.</p>
 </section>
 <section id="step-2-plot-display-settings" class="level3" data-number="5.2">
 <h3 data-number="5.2" class="anchored" data-anchor-id="step-2-plot-display-settings"><span class="header-section-number">5.2</span> Step 2: Plot Display Settings</h3>
@@ -629,15 +629,15 @@ Note
 <li><strong>Dynamic Y-axis scaling</strong> setting will automatically configure the GDS subplot Y-axis in accordance with IMPACT score values of variants currently displayed. Turning this setting off will restrict axis to 0-100.</li>
 </ul>
 </section>
-<section id="step-3-apply-filters" class="level3" data-number="5.3">
-<h3 data-number="5.3" class="anchored" data-anchor-id="step-3-apply-filters"><span class="header-section-number">5.3</span> Step 3: Apply Filters</h3>
+<section id="step-3-adjust-filters" class="level3" data-number="5.3">
+<h3 data-number="5.3" class="anchored" data-anchor-id="step-3-adjust-filters"><span class="header-section-number">5.3</span> Step 3: Adjust Filters</h3>
 <p>Adjust filters to focus on variants of interest:</p>
 <ul>
 <li><strong>ClinVar Status</strong>: Pathogenic, VUS, Benign</li>
 <li><strong>Allele Frequency</strong>: Set threshold (default 1%)</li>
 <li><strong>Genotype</strong>: Heterozygous, Homozygous, Both</li>
 </ul>
-<p>Click “Apply Filters” to update plot.</p>
+<p>The plot updates automatically as you change these controls.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -667,8 +667,8 @@ Tip
 <h3 data-number="5.5" class="anchored" data-anchor-id="step-5-export-results"><span class="header-section-number">5.5</span> Step 5: Export Results</h3>
 <p>In the <strong>Export</strong> panel:</p>
 <ul>
-<li><strong>CSV</strong>: Tabular variant data (for downstream analysis)</li>
-<li><strong>PNG</strong>: High-resolution plot (for presentations/publications)</li>
+<li><strong>Download Annotations</strong>: Downloads a ZIP archive containing curated SNV/Indel, SV, and CNV CSV files for the current sample</li>
+<li><strong>Plot Image</strong>: Use the Plotly toolbar camera button above the combined plot to export the current view as a PNG</li>
 </ul>
 <hr>
 </section>
@@ -754,7 +754,7 @@ Important
 </section>
 <section id="step-2-launch-impact-vis" class="level3" data-number="7.3">
 <h3 data-number="7.3" class="anchored" data-anchor-id="step-2-launch-impact-vis"><span class="header-section-number">7.3</span> Step 2: Launch IMPACT-VIS</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"shiny::runApp('app')"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">-e</span> <span class="st">"shiny::runApp()"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Your samples will appear in the <strong>Sample Selector</strong> dropdown automatically.</p>
 </section>
 <section id="step-3-verify-data-loaded" class="level3" data-number="7.4">
@@ -762,7 +762,7 @@ Important
 <ol type="1">
 <li>Expand <strong>Sample Selector</strong> dropdown</li>
 <li>Check that your sample IDs appear</li>
-<li>Click “Refresh Data” if samples don’t immediately appear</li>
+<li>If you added files after the app was already running, restart IMPACT-VIS so it rescans <code>app/data/</code></li>
 <li>Select a sample and verify plot loads</li>
 </ol>
 <p>For detailed troubleshooting, see <a href="../guides/02-data-preparation.html">Data Preparation</a>.</p>
@@ -817,9 +817,6 @@ Important
 </ul>
 <hr>
 <p><strong>Next</strong>: Ready to load your own data? → <a href="../guides/02-data-preparation.html">Data Preparation</a></p>
-<hr>
-<p><strong>Document Version</strong>: 1.0.0<br>
-<strong>Last Updated</strong>: 2025-12-10</p>
 
 
 </section>

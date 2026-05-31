@@ -87,4 +87,4 @@ tryCatch({
 # ---- 9. Done ----
 message("✅ IMPACT-VIS setup complete!")
 message("To run the app:")
-message("  shiny::runApp('app')")
+message("  shiny::runApp()")

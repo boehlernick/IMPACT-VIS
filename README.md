@@ -15,7 +15,7 @@ IMPACT-VIS is an R Shiny application for interactive exploration of genomic vari
 - **Interactive multi-panel visualization**: Simultaneous view of SNVs, SVs, and CNVs in a stacked, linked layout
 - **High-resolution plot export**: Download the current combined plot view as a PNG from the Plotly toolbar camera button
 - **Interactive tabular views**: Compact DT-based SNV and SV tables with full-row context and click-to-modal workflow
-- **Curated table export**: Download curated SNV/Indel, SV, and CNV annotations as spreadsheet-ready CSV files
+- **Curated table export**: Download curated SNV/Indel, SV, and CNV annotations as a ZIP archive of CSV files
 - **Dynamic filtering**: Filter variants by tier, gene, annotation fields, BRAVO frequency, and QC status
 - **Per-variant annotation**: Add notes, classifications, and custom tags; persist annotations per sample
 - **Genome-wide and single-chromosome views**: Toggle between aggregate genome-wide analysis and detailed region inspection
@@ -34,12 +34,12 @@ IMPACT-VIS is an R Shiny application for interactive exploration of genomic vari
 **Option 1: Direct R**
 ```sh
 # from repo root
-R -e "install.R"
+Rscript install.R
 R -e "shiny::runApp()"
 ```
 
 **Option 2: RStudio**
-Open `app/main.R` and click "Run App"
+Open the project in RStudio, restore the environment if needed with `renv::restore(prompt = FALSE)`, then run `shiny::runApp()` from the Console.
 
 **Option 3: Docker**
 ```bash
@@ -47,6 +47,14 @@ docker build -t impact-vis:latest .
 docker run -p 3838:3838 impact-vis:latest
 ```
 Then visit `http://localhost:3838` in your browser.
+
+To run the container against your own data directory, mount it into `app/data/` inside the image:
+
+```bash
+docker run -p 3838:3838 \
+  -v /path/to/your/data:/app/app/data:ro \
+  impact-vis:latest
+```
 
 ### Try with Sample Data
 
@@ -60,9 +68,9 @@ Place sample files into `app/data/` using these naming patterns (outputs from IM
 - **SV data**: `<sample>_SV_IMPACT.tsv` (AnnotSV format with READ_SUPPORT_FILTERING)
 - **CNV data**: `<sample>_CNV_IMPACT.txt` (headerless 6-column format with QC interpretation)
 
-For format details and validation, see [Input Specifications](docs/schemas/01-input-specifications.md).
+For format details and validation, see [Input Specifications](docs/schemas/01-overview.qmd).
 
-**Test Fixture**: Run `Rscript scripts/build_test_sample_fixture.R` to generate sample data from source files (see `docs/guides/test-sample-fixture.md`).
+**Demo Fixture**: Run `Rscript scripts/build_test_sample_fixture.R` to rebuild the bundled `test_sample_*` files in `app/data/`.
 
 ## Testing
 
@@ -91,10 +99,11 @@ For performance tuning and advanced configuration, see [Quick Start Guide](docs/
 
 **Quick Links**:
 - **[Quick Start Guide](docs/guides/01-quick-start.qmd)**: Installation, first steps, and workflow tutorial
-- **[Methods Documentation](docs/guides/03-methods.md)**: Technical methods
-- **[Input Specifications](docs/schemas/01-input-specifications.md)**: IMPACT data formats
-- **[GDS Schema](docs/schemas/02-gds-schema.md)**: GDS structure with 190+ field details
-- **[AnnotSV Schema](docs/schemas/03-annotsv-schema.md)**: AnnotSV format with 150+ columns
+- **[Methods Documentation](docs/methods/01-overview.qmd)**: Architecture, workflows, and implementation notes
+- **[Input Specifications](docs/schemas/01-overview.qmd)**: Supported file layouts and validation flow
+- **[GDS Format](docs/schemas/02-gds-format.qmd)**: SNV/Indel GDS expectations
+- **[SV Format](docs/schemas/03-sv-format.qmd)**: AnnotSV TSV expectations
+- **[CNV Format](docs/schemas/04-cnv-format.qmd)**: SCIP TXT expectations
 - **[Contributing](CONTRIBUTING.md)**: Development setup and code style
 - **[Changelog](CHANGELOG.md)**: Release history and updates
 

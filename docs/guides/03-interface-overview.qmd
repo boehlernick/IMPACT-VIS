@@ -253,27 +253,22 @@ date: last-modified
 
 ### Panel 5: Export Results
 
-**Purpose**: Download annotations and sample-specific variant states
+**Purpose**: Download curated annotations for the current sample and export the active plot view
 
 ```
 ┌──────────────────────────────────────┐
 │ [Download Annotations]               │
 │                                      │
-│ (Under development)                  │
+│ Plot export via toolbar camera       │
 └──────────────────────────────────────┘
 ```
 
 **Current Functionality**:
 
-- **Download Annotations Button**: Downloads user-saved annotations (variant notes, classifications, flags)
-  - Saves per-sample variant states stored in `.gds_variant_states.rds` files
-  - Exports as CSV for spreadsheet review
-  - Uses hidden `download` handler for browser download
-
-**Future Enhancements** (Planned):
-- Plot export (PNG, SVG, PDF formats)
-- Filtered variant table export
-- Customizable resolution for raster formats
+- **Download Annotations Button**: Downloads a ZIP archive of curated SNV/Indel, SV, and CNV CSV files for the selected sample
+  - Combines current source files with saved modal annotations and classifications
+  - Triggers a browser download via the app's export handler
+- **Plot Export**: Use the Plotly toolbar camera button above the combined plot to download the current view as a PNG
 
 
 ## Interactive Plot Features
@@ -362,5 +357,3 @@ Dark theme and customizable color schemes are not currently implemented. Custom 
 
 ---
 
-**Document Version**: 1.0.0  
-**Last Updated**: 2025-12-10

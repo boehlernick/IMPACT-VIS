@@ -49,7 +49,7 @@ Before loading data into IMPACT-VIS, verify you have:
 - [ ] **File location**: All files in `app/data/` root directory (NOT subdirectories)
 - [ ] **File permissions**: Readable by the user running IMPACT-VIS
 
-**Troubleshooting**: If files don't appear in the sample selector after starting IMPACT-VIS, verify file permissions and naming convention, then click "Refresh Data" in the Sample Input panel.
+**Troubleshooting**: If files do not appear in the sample selector, verify permissions and naming first. If you copied files into `app/data/` after the app was already open, restart IMPACT-VIS so it rescans the directory.
 
 ## File Organization
 
@@ -317,7 +317,3 @@ This encoding allows IMPACT-VIS to extract coordinates without separate numeric 
 - **Ready to load?** Start IMPACT-VIS and follow [Quick Start](01-quick-start.qmd)
 - **Curious about algorithms?** See [Methods](../methods/02-snv-processing.qmd)
 
----
-
-**Document Version**: 1.0.0  
-**Last Updated**: 2025-12-10

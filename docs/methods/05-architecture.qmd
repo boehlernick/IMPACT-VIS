@@ -637,7 +637,7 @@ box::use(
 
 describe("data_manager$load_gds_data", {
   it("loads GDS and returns data.frame", {
-    path <- "tests/testthat/fixtures/sample001_SNV_IMPACT.gds"
+    path <- "app/data/test_sample_SNV_IMPACT.gds"
     result <- data_manager$load_gds_data(path, num_variants = 100)
     
     expect_s3_class(result, "data.frame")
@@ -650,7 +650,7 @@ describe("data_manager$load_gds_data", {
   })
   
   it("applies filters correctly", {
-    path <- "tests/testthat/fixtures/sample001_SNV_IMPACT.gds"
+    path <- "app/data/test_sample_SNV_IMPACT.gds"
     
     unfiltered <- data_manager$load_gds_data(path)
     filtered <- data_manager$load_gds_data(
@@ -679,7 +679,7 @@ describe("validators internals", {
     # Get internal namespace
     impl <- attr(validators, "namespace")
     
-    path <- "tests/testthat/fixtures/sample001_SNV_IMPACT.gds"
+    path <- "app/data/test_sample_SNV_IMPACT.gds"
     
     # Test private function
     result <- impl$.check_gds_nodes(path)
@@ -705,11 +705,11 @@ R -e "covr::package_coverage()" | less
 
 Fixtures are stored in `tests/testthat/fixtures/` and represent realistic (but anonymized) sample data:
 
-- `sample001_SNV_IMPACT.gds` — Complete valid GDS file (~10k variants)
-- `sample001_SV_IMPACT.tsv` — AnnotSV-format SV file (~150 variants)
-- `sample001_CNV_IMPACT.txt` — SCIP-format CNV file (~200 segments)
+- `app/data/test_sample_SNV_IMPACT.gds` — Bundled demo GDS used by the app and loader tests
+- `tests/testthat/fixtures/annotsv.tsv` — Minimal AnnotSV validator fixture
+- `tests/testthat/fixtures/sample_cnv.txt` — Minimal CNV validator fixture
 
-All fixtures are derived from actual IMPACT outputs but use generic sample IDs.
+The bundled demo sample is intended for UI exploration, while the smaller fixtures target validator edge cases.
 
 ## Error Handling & Resilience
 
@@ -777,19 +777,26 @@ Errors are communicated to users via the error handler:
 ```r
 # app/logic/error_handler.R
 
-show_error <- function(title, message) {
-  # Display modal with error details
-  shinyjs::runjs(sprintf(
-    "alert('%s: %s')", title, message
-  ))
+show_error <- function(session, title, message, details = NULL) {
+  shiny$showNotification(
+    shiny$HTML(paste0("<strong>", title, "</strong><br>", message)),
+    type = "error",
+    duration = NULL
+  )
 }
 
-show_warning <- function(message) {
-  # Display inline warning banner
+show_warning <- function(session, title, message) {
+  shiny$showNotification(
+    shiny$HTML(paste0("<strong>", title, "</strong><br>", message)),
+    type = "warning"
+  )
 }
 
-show_success <- function(message) {
-  # Display success toast
+show_success <- function(session, title, message) {
+  shiny$showNotification(
+    shiny$HTML(paste0("<strong>", title, "</strong><br>", message)),
+    type = "message"
+  )
 }
 ```
 
@@ -800,11 +807,15 @@ observe({
   
   if (is.null(data)) {
     error_handler$show_error(
+      session,
       "Data Loading Failed",
-      "Unable to read GDS file. Check file permissions."
+      "Unable to read the selected GDS file.",
+      "Confirm the sample files are present and pass validation."
     )
   } else {
     error_handler$show_success(
+      session,
+      "Loaded",
       paste("Loaded", nrow(data), "variants")
     )
   }
@@ -813,22 +824,18 @@ observe({
 
 ### File Access Constraints
 
-IMPACT-VIS restricts file access to `app/data/` for security:
+IMPACT-VIS discovers samples from the configured data directory and groups files by naming convention. In the default configuration, that directory is `app/data/`.
 
 ```r
-# app/logic/sample_loader.R
+box::use(
+  app/logic/sample_loader[get_sample_names, expected_sample_paths]
+)
 
-get_sample_names <- function(dir = "app/data") {
-  # Enforce directory limit
-  if (!grepl("^app/data/?$", dir)) {
-    warning("Access denied: can only read from app/data/")
-    return(NULL)
-  }
-  
-  # Scan for sample files
-  ...
-}
+samples <- get_sample_names("app/data")
+paths <- expected_sample_paths("test_sample", "app/data")
 ```
+
+For containerized deployments, the recommended pattern is to mount an external data directory into `app/data/` rather than broadening file-system access inside the app.
 
 ## Reproducibility & Environments
 
@@ -837,15 +844,15 @@ get_sample_names <- function(dir = "app/data") {
 **Setup** (one-time):
 ```bash
 cd IMPACT-VIS
-R -e "renv::restore(prompt = FALSE)"
+Rscript install.R
 ```
 
 **Run**:
 ```bash
-R -e "shiny::runApp('app')"
+R -e "shiny::runApp()"
 ```
 
-**Rationale**: `renv::restore()` installs exact package versions from `renv.lock`, ensuring reproducibility across machines.
+**Rationale**: `install.R` bootstraps `renv` and restores the package set locked in `renv.lock`.
 
 ### Docker Deployment
 
@@ -856,36 +863,48 @@ docker build -t impact-vis:1.0.0 .
 
 **Run**:
 ```bash
-docker run -p 3838:3838 \
-  -e SHINY_LOG_LEVEL=INFO \
+docker run --rm -p 3838:3838 \
+  impact-vis:1.0.0
+```
+
+**Use your own data**:
+```bash
+docker run --rm -p 3838:3838 \
+  -v /data/samples:/app/app/data:ro \
   impact-vis:1.0.0
 ```
 
 **Dockerfile Structure**:
 ```dockerfile
-FROM r-base:4.3.0
-RUN apt-get update && apt-get install -y \
-    libgdal-dev libgeos-dev libproj-dev \
-    pandoc-citeproc
+FROM rocker/r-ver:4.5.1
+RUN apt-get update -y && apt-get install -y --no-install-recommends \
+    build-essential pkg-config cmake \
+    libnlopt-dev libuv1-dev libcurl4-openssl-dev \
+    libssl-dev libxml2-dev zlib1g-dev \
+    locales ca-certificates curl git && \
+    rm -rf /var/lib/apt/lists/*
 
-COPY renv.lock /app/renv.lock
 WORKDIR /app
-RUN R -e "renv::restore(prompt = FALSE)"
-
+COPY renv.lock ./
+COPY renv/activate.R renv/settings.json ./renv/
+RUN R -q -e 'install.packages(c("renv","BiocManager","rhino"), repos="https://cloud.r-project.org"); \
+  options(repos = BiocManager::repositories(version = "3.22")); \
+  renv::settings$bioconductor.version("3.22"); \
+  renv::restore(prompt = FALSE)'
 COPY . /app
-CMD ["R", "-e", "shiny::runApp('app')"]
+CMD ["R", "-q", "-e", "options(shiny.host=Sys.getenv('SHINY_HOST', '0.0.0.0'), shiny.port=as.integer(Sys.getenv('PORT', Sys.getenv('SHINY_PORT', '3838')))); rhino::app()"]
 ```
 
-**Rationale**: Docker encapsulates OS, system libraries, R version, and all R packages. Guarantees reproducibility across any host.
+**Rationale**: Docker pins the OS image, system libraries, Bioconductor release, and `renv` package set so runs are reproducible across hosts.
 
 ### Dependency Versioning
 
-`renv.lock` is the source of truth for reproducibility:
+`renv.lock` is the source of truth for reproducibility. It records the R version, package sources, package hashes, and Bioconductor provenance used by the project:
 
 ```json
 {
   "R": {
-    "Version": "4.3.0",
+    "Version": "...",
     "Repositories": [{"Name": "CRAN", "URL": "..."}]
   },
   "Packages": {
@@ -922,15 +941,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: r-lib/actions/setup-r@v2
-        with:
-          r-version: '4.3.0'
-      - run: R -e "renv::restore(prompt = FALSE)"
-      - run: R -e "testthat::test_dir('tests/testthat')"
+      - uses: actions/checkout@v4
+      - run: Rscript -e "renv::restore(prompt = FALSE)"
+      - run: Rscript -e "rhino::lint_r(); rhino::lint_js(); rhino::lint_sass()"
+      - run: Rscript -e "testthat::test_dir('tests/testthat')"
+      - run: npm run run-cypress
 ```
 
-**Rationale**: Every pull request runs in a clean environment with locked dependencies, ensuring changes don't break reproducibility.
+**Rationale**: Every pull request runs in a clean environment with locked R dependencies plus JavaScript, Sass, and Cypress checks.
 
 ## Performance Optimization
 
@@ -998,26 +1016,17 @@ high_impact <- data[data$impact == "HIGH", ]
 
 ```yaml
 default:
-  sample_dir: "app/data"
-  max_variants: 1000
-  log_level: "INFO"
-  bravo_threshold: 0.01
-
-development:
-  log_level: "DEBUG"
-  max_variants: 500
-
-production:
-  sample_dir: "/data/samples"
-  max_variants: 5000
-  log_level: "WARN"
+  rhino_log_level: !expr Sys.getenv("RHINO_LOG_LEVEL", "INFO")
+  rhino_log_file: !expr Sys.getenv("RHINO_LOG_FILE", NA)
+  default_sample_dir: "app/data"
+  default_sample_id: "test_sample"
 ```
 
 **Access in R**:
 ```r
 box::use(config)
 
-sample_dir <- config::get("sample_dir")
+sample_dir <- config$get("default_sample_dir")
 ```
 
 ## Deployment Strategies
@@ -1026,10 +1035,10 @@ sample_dir <- config::get("sample_dir")
 
 ```bash
 # One-time setup
-R -e "renv::restore(prompt = FALSE)"
+Rscript install.R
 
 # Daily development
-R -e "shiny::runApp('app')"
+R -e "shiny::runApp()"
 ```
 
 ### Docker for Production
@@ -1039,9 +1048,9 @@ R -e "shiny::runApp('app')"
 docker build -t impact-vis:1.0.0 .
 
 # Run with volume mount
-docker run -p 3838:3838 \
+docker run --rm -p 3838:3838 \
   -v /data/samples:/app/app/data \
-  -e SHINY_LOG_LEVEL=INFO \
+  -e RHINO_LOG_LEVEL=INFO \
   impact-vis:1.0.0
 ```
 
@@ -1052,31 +1061,29 @@ IMPACT-VIS can deploy to:
 - **ShinyApps.io**: Rapid cloud deployment
 - **Kubernetes**: Scalable orchestration (via Docker)
 
-## Security & Access Control
+## Operational Considerations
 
 ### Input Validation
 
-All user inputs validated before processing:
-- File paths restricted to `app/data/`
-- File types validated by extension
-- GDS structure validated before opening
-- Sample IDs sanitized to prevent path traversal
+All sample files are validated before the app tries to render them:
+- `validate_gds_file()` checks the SeqArray structure and required annotations
+- `validate_sv_tsv()` checks required AnnotSV columns
+- `validate_cnv_txt()` checks SCIP TXT layout and field formats
+- `load_sample_files()` and `load_all_files_with_fallback()` tolerate partial failure and surface actionable notifications
 
 ### Resource Limits
 
 ```r
-# In config.yml
-default:
-  max_upload_size_mb: 100
-  max_variants_per_query: 5000
-  session_timeout_minutes: 60
+options(shiny.maxRequestSize = 100 * 1024 ^ 2)
 ```
 
-### Data Access
+Large cohort deployments may need higher upload limits and more container memory.
 
-- **Read-only**: Application never modifies input files
-- **Isolated**: Each session operates on separate data copy
-- **Logging**: All file access logged to `app/data/IMPACT-VIS.log`
+### Persistence Model
+
+- Variant annotations are stored beside the sample data as per-sample `.rds` files
+- This is simple and reproducible for local and small-team use
+- Multi-user deployments should replace file-backed state with a shared database or service
 
 ## Extending IMPACT-VIS
 
@@ -1199,5 +1206,3 @@ ui <- function(id) {
 
 ---
 
-**Document Version**: 1.0.0  
-**Last Updated**: 2025-12-10

@@ -26,15 +26,13 @@ All data must be placed in `app/data/` with this structure:
 
 ```
 app/data/
-├── sample001_SNV_IMPACT.gds
-├── sample001_SNV_IMPACT.gds_variant_states.rds
-├── sample001_SV_IMPACT.tsv
-├── sample001_CNV_IMPACT.txt
-├── sample002_SNV_IMPACT.gds
-├── sample002_SNV_IMPACT.gds_variant_states.rds
-├── sample002_SV_IMPACT.tsv
-└── sample002_CNV_IMPACT.txt
+├── <sample_id>_SNV_IMPACT.gds
+├── <sample_id>_SNV_IMPACT.gds_variant_states.rds
+├── <sample_id>_SV_IMPACT.tsv
+└── <sample_id>_CNV_IMPACT.txt
 ```
+
+The repository ships with a bundled demo sample that follows this layout using the `test_sample_*` prefix.
 
 ## Quick Validation
 
@@ -42,16 +40,16 @@ Before loading data, verify:
 
 ```bash
 # Check files exist and are readable
-ls -lh app/data/sample001*
+ls -lh app/data/test_sample*
 
 # Verify GDS is valid (in R)
 library(SeqArray)
-gds <- seqOpen("app/data/sample001_SNV_IMPACT.gds")
+gds <- seqOpen("app/data/test_sample_SNV_IMPACT.gds")
 seqClose(gds)  # Should complete without error
 
 # Verify TSV/TXT format
-head -5 app/data/sample001_SV_IMPACT.tsv
-head -5 app/data/sample001_CNV_IMPACT.txt
+head -5 app/data/test_sample_SV_IMPACT.tsv
+head -5 app/data/test_sample_CNV_IMPACT.txt
 ```
 
 ## Detailed Format Documentation
@@ -70,7 +68,3 @@ For complete format specifications, see:
 3. **Creating from VCF?** → See [Data Preparation](../guides/02-data-preparation.qmd#creating-gds-from-vcf)
 4. **Ready to load?** → See [Quick Start](../guides/01-quick-start.qmd)
 
----
-
-**Document Version**: 1.0.0  
-**Last Updated**: 2025-12-17
