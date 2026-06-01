@@ -84,7 +84,7 @@ jobs:
 
       - name: E2E tests (Cypress)
         if: always()
-        uses: cypress-io/github-action@v6
+        uses: cypress-io/github-action@v7
         with:
           install: false
           working-directory: .rhino
