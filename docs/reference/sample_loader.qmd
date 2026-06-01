@@ -30,7 +30,7 @@ Searches directory for files matching pattern `*_SNV_IMPACT.gds`, extracts the s
 box::use(app/logic/sample_loader[get_sample_names])
 
 samples <- get_sample_names("app/data")
-# Returns: c("test_sample", "1142012", "1357986", ...)
+# Returns: c("test_sample", "Case1_father", "Case1_mother", ...)
 ```
 
 ### `expected_sample_paths()`

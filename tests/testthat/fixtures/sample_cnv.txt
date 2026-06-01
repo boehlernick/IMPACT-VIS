@@ -1,3 +1,3 @@
-1752006991.14028	test_sample.12.7844087.7971371.DEL	Passed	Further Review - Not Likely Reportable	Likely heterozygous deletion. No documented link to epilepsy.	2025-07-08T16:36:31Z	nboehler
-1752092239.12654	test_sample.12.2051740.2054739.DEL	Passed	Further Review - Potentially Reportable	Het DEL of CACNA1C. Further Review needed	2025-07-09T16:17:19Z	nboehler
-1752094007.21964	test_sample.12.8863035.8865835.DEL	Failed	Ruled Out - Quality Inadequate	NA	2025-07-09T16:46:47Z	nboehler
+1752006991.14028	test_sample.12.7844087.7971371.DEL	Passed	Further Review - Not Likely Reportable	Likely heterozygous deletion. No documented link to epilepsy.	2025-07-08T16:36:31Z	test_user
+1752092239.12654	test_sample.12.2051740.2054739.DEL	Passed	Further Review - Potentially Reportable	Het DEL of CACNA1C. Further Review needed	2025-07-09T16:17:19Z	test_user
+1752094007.21964	test_sample.12.8863035.8865835.DEL	Failed	Ruled Out - Quality Inadequate	NA	2025-07-09T16:46:47Z	test_user

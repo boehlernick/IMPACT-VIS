@@ -30,7 +30,7 @@ The CNV file contains exactly **7 tab-separated columns** (no header):
 | 4 | `Classification` | character | Curation classification (see below) | `Further Review - Potentially Reportable` |
 | 5 | `Evidence` | character | Curated evidence summary or `NA` | `Het DEL of CACNA1C. Further Review needed` |
 | 6 | `Date_Time` | character | Last modification timestamp (ISO 8601) | `2025-07-09T16:17:19Z` |
-| 7 | `Username` | character | Curator username | `nboehler` |
+| 7 | `Username` | character | Curator username | `test_user` |
 
 ## Classification Values
 
@@ -48,10 +48,10 @@ The `Classification` column (column 4) contains curation classifications:
 ## File Example
 
 ```txt
-1752094007.21964	test_sample.12.8863035.8865835.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:46:47Z	nboehler
-1752092239.12654	test_sample.12.2051740.2054739.DEL	Passed	Further Review - Potentially Reportable	Het DEL of CACNA1C. Further Review needed	2025-07-09T16:17:19Z	nboehler
-1752091645.91913	test_sample.5.76790253.76840052.DUP	Passed	Further Review - Potentially Reportable	DUP of F2RL1. Further Review needed.	2025-07-09T16:07:25Z	nboehler
-1752062920.41666	test_sample.7.33090339.33148281.DUP	Passed	Further Review - Potentially Reportable	DUP overlaps BBS9, RP9. No clear pathogenicity known.	2025-07-09T08:08:40Z	nboehler
+1752094007.21964	test_sample.12.8863035.8865835.DEL	Failed	Ruled Out - Quality Inadequate / Difficult to Assess	NA	2025-07-09T16:46:47Z	test_user
+1752092239.12654	test_sample.12.2051740.2054739.DEL	Passed	Further Review - Potentially Reportable	Het DEL of CACNA1C. Further Review needed	2025-07-09T16:17:19Z	test_user
+1752091645.91913	test_sample.5.76790253.76840052.DUP	Passed	Further Review - Potentially Reportable	DUP of F2RL1. Further Review needed.	2025-07-09T16:07:25Z	test_user
+1752062920.41666	test_sample.7.33090339.33148281.DUP	Passed	Further Review - Potentially Reportable	DUP overlaps BBS9, RP9. No clear pathogenicity known.	2025-07-09T08:08:40Z	test_user
 ```
 
 ## Validation Rules
